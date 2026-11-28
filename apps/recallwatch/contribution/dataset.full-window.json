@@ -2,7 +2,7 @@
   "schema_version": "pale.dataset.v1",
   "dataset_id": "recallwatch-full-window",
   "version": "1.0.0",
-  "description": "Full-window (2025-01-01 through 2026-12-31) synthetic evaluation corpus for RecallWatch (fixtures/full-window.json; 446 records across 318 distinct UTC dates and all 24 months; reproducible report in examples/coverage-report.cjs). Distinct from the 44-record smoke fixture (fixtures/minimal.json). Not an as-of snapshot at fixtures/clock.json (2026-11-18T09:00:00+00:00): includes 18 recall publications and 4 inventory creations dated after that clock instant; Tasks using this corpus for pre-session history must load a strict pre-session subset or stage later records via Infra events.",
+  "description": "Full-window (2025-01-01 through 2026-12-31) synthetic evaluation corpus for RecallWatch (fixtures/full-window.json; 446 records across 318 distinct UTC dates and all 24 months; reproducible report in examples/coverage-report.cjs). Distinct from the 44-record smoke fixture (fixtures/minimal.json). Not an as-of snapshot at fixtures/clock.json (2026-11-18T12:00:00+00:00): includes 18 recall publications and 4 inventory creations dated after that clock instant; Tasks using this corpus for pre-session history must load a strict pre-session subset or stage later records via Infra events.",
   "record_source_ids": [
     "authored"
   ],
@@ -82,6 +82,6 @@
   "review": {
     "status": "pending",
     "reviewer": null,
-    "notes": "Full-window Environment corpus (fixtures/full-window.json, verified by examples/coverage-report.cjs). At fixtures/clock.json (2026-11-18T09:00:00+00:00), 18 recalls and 4 inventory records are post-clock; Tasks must filter to strict pre-session history or stage later records as Infra events. Automated checks do not replace human review."
+    "notes": "Full-window Environment corpus (fixtures/full-window.json, verified by examples/coverage-report.cjs). At fixtures/clock.json (2026-11-18T12:00:00+00:00), 18 recalls and 4 inventory records are post-clock; Tasks must filter to strict pre-session history or stage later records as Infra events. Automated checks do not replace human review."
   }
 }

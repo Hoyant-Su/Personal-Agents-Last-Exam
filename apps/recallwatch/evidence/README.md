@@ -51,7 +51,7 @@ This index documents the real Chromium GUI workflow sequence, reference-product 
     - `inventory` (`created_at`): 76 records across 63 distinct dates
     - `watchlists` (`created_at`): 6 records across 1 distinct date
     - `claims` (`created_at`): 32 records across 29 distinct dates
-  - **As-of-clock boundary note:** `fixtures/full-window.json` spans the full 2025–2026 Environment coverage window and is **not** an as-of snapshot at `fixtures/clock.json` (`2026-11-18T09:00:00+00:00`): 18 recall publications and 4 inventory creations are dated on or after that instant. Any Task reusing this corpus for pre-session history should filter to a strict pre-session subset (`< first_session_at`) or stage later records through authorized Infra events (`recall.publish`, etc.).
+  - **As-of-clock boundary note:** `fixtures/full-window.json` spans the full 2025–2026 Environment coverage window and is **not** an as-of snapshot at `fixtures/clock.json` (`2026-11-18T12:00:00+00:00`): 18 recall publications and 4 inventory creations are dated on or after that instant. Any Task reusing this corpus for pre-session history should filter to a strict pre-session subset (`< first_session_at`) or stage later records through authorized Infra events (`recall.publish`, etc.).
 - **Reproducible calculation & live MCP load/query verification:**
   ```bash
   node apps/recallwatch/examples/coverage-report.cjs
