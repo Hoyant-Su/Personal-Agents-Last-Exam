@@ -1,0 +1,87 @@
+{
+  "schema_version": "pale.dataset.v1",
+  "dataset_id": "shelfmark-library-full-window",
+  "version": "1.0.0",
+  "description": "Full-window (2025-01-01 through 2026-12-31) synthetic evaluation corpus for ShelfMark Public Library (fixtures/full-window.json; 198 total records: 37 static catalog/branch/room/card records + 161 dated loan/hold/fine/room-booking records covering all 24 months with 0 gaps; reproducible report in examples/coverage-report.cjs). Distinct from the 54-record smoke fixture (fixtures/minimal.json). Not an as-of snapshot at fixtures/clock.json (2026-11-18T09:00:00+00:00): includes post-clock late-November and December 2026 records; Tasks reusing this corpus for pre-session history should filter to a strict pre-session subset or stage later records via Infra events.",
+  "record_source_ids": [
+    "authored"
+  ],
+  "sources": [
+    {
+      "source_id": "authored",
+      "kind": "synthetic",
+      "description": "100% synthetic municipal library records in fixtures/full-window.json (SHA-256 b65d81036fd844153dd5b199ad80f0bad06550aea424e3f1c2e5cb03b793b094) spanning 2025-01-03 through 2026-12-25; zero scraped catalogs or live ILS data.",
+      "uri": null,
+      "license": "MIT",
+      "usage": "permitted",
+      "collection": null,
+      "generation": {
+        "method": "scripted",
+        "tool": "ShelfMark full-window fixture authoring",
+        "tool_version": "1.0.0",
+        "seed": null,
+        "parameters": {
+          "fixture_ref": "fixtures/full-window.json",
+          "coverage_report_ref": "examples/coverage-report.cjs",
+          "timezone": "UTC",
+          "window": "2025-01-01..2026-12-31"
+        }
+      }
+    },
+    {
+      "source_id": "synthetic-graphics",
+      "kind": "synthetic",
+      "description": "Programmatically generated synthetic PNG branch maps and format cover cards (320x180 RGB).",
+      "uri": null,
+      "license": "MIT",
+      "usage": "permitted",
+      "collection": null,
+      "generation": {
+        "method": "scripted",
+        "tool": "ShelfMark PNG generator",
+        "tool_version": "1.0.0",
+        "seed": null,
+        "parameters": {
+          "width": 320,
+          "height": 180
+        }
+      }
+    },
+    {
+      "source_id": "ui-generated",
+      "kind": "synthetic",
+      "description": "Original synthetic 64x64 ShelfMark emblem PNG.",
+      "uri": null,
+      "license": "MIT",
+      "usage": "permitted",
+      "collection": null,
+      "generation": {
+        "method": "scripted",
+        "tool": "ShelfMark PNG generator",
+        "tool_version": "1.0.0",
+        "seed": null,
+        "parameters": {
+          "width": 64,
+          "height": 64
+        }
+      }
+    }
+  ],
+  "transformations": [
+    "Normalized offset-bearing ISO-8601 timestamps across 2025-01-01..2026-12-31 (UTC), shared person_ref/account_id bindings, and municipal fine-threshold policies; verified via examples/coverage-report.cjs."
+  ],
+  "expected_counts": {
+    "records": 198,
+    "assets": 8
+  },
+  "quality_policy": {
+    "duplicate_records": "reject",
+    "duplicate_assets": "reject",
+    "missing_assets": "allow_declared"
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": "Full-window Environment corpus (fixtures/full-window.json, verified by examples/coverage-report.cjs). Not an as-of snapshot at fixtures/clock.json (2026-11-18T09:00:00+00:00); Tasks should filter to strict pre-session history or stage later records as Infra events. Automated checks do not replace human review."
+  }
+}

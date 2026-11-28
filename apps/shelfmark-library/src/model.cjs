@@ -2,7 +2,7 @@
 
 const { fail, parseIso } = require('./common.cjs');
 
-const DATE_FLOOR_MS = Date.parse('2026-01-01T00:00:00+00:00');
+const DATE_FLOOR_MS = Date.parse('2025-01-01T00:00:00+00:00');
 
 function checkUnique(list, label) {
   const seen = new Set();
@@ -19,7 +19,7 @@ function checkDateFloor(iso, label) {
   if (iso == null) return;
   const ms = parseIso(iso, label);
   if (ms < DATE_FLOOR_MS) {
-    throw fail('validation_error', `${label} '${iso}' predates 2026-01-01.`, { label, value: iso });
+    throw fail('validation_error', `${label} '${iso}' predates 2025-01-01.`, { label, value: iso });
   }
 }
 
@@ -115,12 +115,12 @@ function assetReferences(data) {
   const refs = [];
   for (const b of data.branches || []) {
     if (b.asset_id) {
-      refs.push({ asset_id: b.asset_id, object_type: 'branch', object_id: b.id });
+      refs.push({ asset_id: b.asset_id, object_type: 'catalog', object_id: b.id });
     }
   }
   for (const t of data.titles || []) {
     if (t.cover_asset_id) {
-      refs.push({ asset_id: t.cover_asset_id, object_type: 'title', object_id: t.id });
+      refs.push({ asset_id: t.cover_asset_id, object_type: 'catalog', object_id: t.id });
     }
   }
   return refs;

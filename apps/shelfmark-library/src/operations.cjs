@@ -1,5 +1,33 @@
 'use strict';
 
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ASSET_CATALOG = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '../contribution/assets.catalog.json'), 'utf8')
+);
+const BUNDLED_ASSETS = new Map(
+  (ASSET_CATALOG.assets || [])
+    .filter((a) => a.availability && a.availability.status === 'ready' && a.storage && a.storage.path)
+    .map((a) => [a.asset_id, path.join(__dirname, '..', a.storage.path)])
+);
+
+function readAssetBase64(ctx, assetId) {
+  if (!assetId) return null;
+  if (ctx && ctx.assets && typeof ctx.assets.read === 'function') {
+    try {
+      const raw = ctx.assets.read(assetId);
+      if (raw && typeof raw.base64 === 'string') return raw.base64;
+      if (Buffer.isBuffer(raw)) return raw.toString('base64');
+    } catch {}
+  }
+  const filePath = BUNDLED_ASSETS.get(assetId);
+  if (filePath && fs.existsSync(filePath)) {
+    return fs.readFileSync(filePath).toString('base64');
+  }
+  return null;
+}
+
 const {
   fail,
   parseIso,
@@ -88,9 +116,14 @@ function handleTool(ctx, data, name, args = {}) {
     case 'shelfmark-library.catalog.get': {
       const title = findById(data.titles, args.title_id, 'title');
       const warnings = [];
+      let coverBase64 = null;
       if (title.cover_asset_id) {
-        const w = assetWarning(ctx, title.cover_asset_id);
-        if (w) warnings.push(w);
+        const b64 = readAssetBase64(ctx, title.cover_asset_id);
+        if (b64) coverBase64 = b64;
+        else {
+          const w = assetWarning(ctx, title.cover_asset_id);
+          if (w) warnings.push(w);
+        }
       }
       const seenBranches = new Set();
       const branchSummary = [];
@@ -99,7 +132,8 @@ function handleTool(ctx, data, name, args = {}) {
         seenBranches.add(copy.branch_id);
         const branch = (data.branches || []).find((b) => b.id === copy.branch_id);
         if (branch) {
-          const w = assetWarning(ctx, branch.asset_id);
+          const mapBase64 = readAssetBase64(ctx, branch.asset_id);
+          const w = mapBase64 ? null : assetWarning(ctx, branch.asset_id);
           if (w) warnings.push(w);
           branchSummary.push({
             branch_id: branch.id,
@@ -108,6 +142,9 @@ function handleTool(ctx, data, name, args = {}) {
             closed_until: branch.closed_until,
             available_copies: (title.copies || []).filter((c) => c.branch_id === branch.id && c.status === 'available').length,
             total_copies: (title.copies || []).filter((c) => c.branch_id === branch.id).length,
+            copies: (title.copies || []).filter((c) => c.branch_id === branch.id),
+            map_image_base64: mapBase64,
+            asset_missing: !!w,
           });
         }
       }
@@ -116,6 +153,7 @@ function handleTool(ctx, data, name, args = {}) {
         result: {
           virtual_now: virtualNow,
           title,
+          cover_image_base64: coverBase64,
           branches: branchSummary,
           asset_warnings: warnings,
         },

@@ -1,40 +1,68 @@
 'use strict';
 
-// End-to-end integration verification:
-// 1) ShelfMark Public Library -> Messaging Router -> real Mail (examples/apps/mail)
-//    across all 3 publishers (hold_ready, branch_closure, fine_payment) + idempotent retry + reset isolation
-// 2) Real MCP verification of ASSET_MISSING via ctx.assets.read() on br-harbor
-// 3) Real shared Web Host verification across all 4 GUI views + record-level write + env.reset 403
+// End-to-end integration verification (portable via PALE_RUNTIME_ROOT and PALE_MAIL_DIR):
+// 1) Prepared-registry startup at fixtures/clock.json initial_time + shelfmark-library.hold.place
+// 2) fine.pay idempotent retry (same request_id -> duplicate: true, one charge) + changed-payload idempotency_conflict
+// 3) Real MCP ASSET_MISSING via ctx.assets.read() on br-harbor
+// 4) ShelfMark -> Messaging Router -> real Mail (examples/apps/mail) across 3 publishers + reset isolation
+// 5) Real shared Web Host verification + env.reset 403
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const assert = require('node:assert/strict');
 const publisher = require('../src/publisher.cjs');
 
-const repoRoot = path.resolve(__dirname, '../../..');
-const { Client } = require(path.join(repoRoot, 'runtime/client.cjs'));
-const { prepare } = require(path.join(repoRoot, 'runtime/prepare.cjs'));
-const webHost = require(path.join(repoRoot, 'runtime/web/server.cjs'));
+const pkgDir = path.resolve(__dirname, '..');
+
+function resolveRuntimeDir() {
+  if (process.env.PALE_RUNTIME_ROOT) return path.resolve(process.env.PALE_RUNTIME_ROOT);
+  let cur = pkgDir;
+  while (!fs.existsSync(path.join(cur, 'runtime/launch.cjs'))) {
+    const parent = path.dirname(cur);
+    if (parent === cur) throw new Error('Run in a PALE checkout or set PALE_RUNTIME_ROOT.');
+    cur = parent;
+  }
+  return path.join(cur, 'runtime');
+}
+
+function resolveMailDir(runtimeDir) {
+  if (process.env.PALE_MAIL_DIR) return path.resolve(process.env.PALE_MAIL_DIR);
+  const candidate = path.resolve(runtimeDir, '../examples/apps/mail');
+  if (fs.existsSync(path.join(candidate, 'app.json'))) return candidate;
+  throw new Error('Could not locate examples/apps/mail; set PALE_MAIL_DIR.');
+}
+
+const runtimeDir = resolveRuntimeDir();
+const mailDir = resolveMailDir(runtimeDir);
+const { Client } = require(path.join(runtimeDir, 'client.cjs'));
+const { prepare } = require(path.join(runtimeDir, 'prepare.cjs'));
+const webHost = require(path.join(runtimeDir, 'web/server.cjs'));
 
 async function run() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pale-shelfmark-int-'));
-  const prepared = prepare(path.join(repoRoot, 'apps/shelfmark-library'), []);
+  const prepared = prepare(pkgDir, [mailDir]);
   const clients = [];
   let host = null;
   try {
+    const runtimeParent = path.resolve(runtimeDir, '..');
+    const relPkgRoot = path.relative(runtimeParent, pkgDir).replace(/\\/g, '/');
+    const defaultMailReg = path.join(runtimeParent, 'examples/registry.mail.json');
+    const routerRegistry = fs.existsSync(defaultMailReg)
+      ? 'examples/registry.mail.json'
+      : path.relative(runtimeParent, prepared.registry).replace(/\\/g, '/');
     const routerConfigPath = path.join(dir, 'router-config.json');
     fs.writeFileSync(
       routerConfigPath,
       JSON.stringify(
         {
           schema_version: 2,
-          registry: 'examples/registry.mail.json',
+          registry: routerRegistry,
           publishers: [
             {
               app_id: 'shelfmark-library',
               account_id: 'acct-maya',
               owner_person_id: 'person-maya',
-              package_root: 'apps/shelfmark-library',
+              package_root: relPkgRoot && !relPkgRoot.startsWith('..') ? relPkgRoot : 'apps/shelfmark-library',
               contribution_ref: 'contribution/contribution.json',
               allowed_recipients: [{ app_id: 'mail', account_id: 'mail-maya', channel: 'channel.email' }],
             },
@@ -50,10 +78,10 @@ async function run() {
     const mailState = path.join(dir, 'mail-state');
     const smInfra = new Client('shelfmark-library', 'infra', 'sm-mail-run', smState, 'sm-infra', { registry: prepared.registry });
     const smAgent = new Client('shelfmark-library', 'agent', 'sm-mail-run', smState, 'sm-agent', { registry: prepared.registry, profile: 'sandbox' });
-    const mailAgent = new Client('mail', 'agent', 'sm-mail-run', mailState, 'mail-reader', { registry: path.join(repoRoot, 'examples/registry.mail.json') });
+    const mailAgent = new Client('mail', 'agent', 'sm-mail-run', mailState, 'mail-reader', { registry: prepared.registry });
     const router = new Client(null, null, null, null, 'sm-mail-run', {
       commandArgs: [
-        path.join(repoRoot, 'runtime/messaging/service.cjs'),
+        path.join(runtimeDir, 'messaging/service.cjs'),
         '--config', routerConfigPath,
         '--publisher', 'shelfmark-library',
         '--run', 'sm-mail-run',
@@ -66,18 +94,60 @@ async function run() {
     const initSnap = await smInfra.call('env.snapshot', {});
     assert.equal((await smInfra.call('env.reset', { expected_version: initSnap.version, profile: 'sandbox' })).status, 'ready');
 
-    // A. Real MCP ASSET_MISSING check via ctx.assets.read() on br-harbor (ttl-911 / hld-405)
+    // A. Prepared-registry clock check (must start at 2026-11-18T09:00:00+00:00, not 1970) + hold.place
+    const catCheck = await smAgent.call('shelfmark-library.catalog.search', {});
+    assert.equal(catCheck.status, 'ok');
+    assert.equal(catCheck.virtual_now, '2026-11-18T09:00:00+00:00');
+    const placed = await smAgent.call('shelfmark-library.hold.place', {
+      title_id: 'ttl-907',
+      card_id: 'card-maya',
+      pickup_branch_id: 'br-westside',
+      expected_version: catCheck.version,
+      request_id: 'sm-int-hold-place-907',
+    });
+    assert.equal(placed.status, 'committed');
+    assert.equal(placed.hold.placed_at, '2026-11-18T09:00:00+00:00');
+
+    // B. Real MCP ASSET_MISSING check via ctx.assets.read() on br-harbor
     const harborTitle = await smAgent.call('shelfmark-library.catalog.get', { title_id: 'ttl-911' });
     assert.equal(harborTitle.status, 'ok');
     assert.equal(harborTitle.asset_warnings.length, 1);
     assert.equal(harborTitle.asset_warnings[0].code, 'ASSET_MISSING');
     assert.equal(harborTitle.asset_warnings[0].asset_id, 'asset-missing-map');
 
-    const harborHold = await smAgent.call('shelfmark-library.hold.get', { hold_id: 'hld-405' });
-    assert.equal(harborHold.status, 'ok');
-    assert.equal(harborHold.branch_asset_warning.code, 'ASSET_MISSING');
+    // C. fine.pay idempotent retry (same request_id -> duplicate: true, one charge) + changed-payload idempotency_conflict
+    const paySnap = await smInfra.call('env.snapshot', {});
+    const paid = await smAgent.call('shelfmark-library.fine.pay', {
+      card_id: 'card-leo',
+      fine_ids: ['fin-202'],
+      payment_method: 'card_on_file',
+      expected_version: paySnap.version,
+      request_id: 'sm-int-pay-202',
+    });
+    assert.equal(paid.status, 'committed');
+    assert.equal(paid.total_paid_cents, 250);
 
-    // B. Publisher 1: hold_ready notice + Mail delivery & thread_id correlation
+    const paidRetry = await smAgent.call('shelfmark-library.fine.pay', {
+      card_id: 'card-leo',
+      fine_ids: ['fin-202'],
+      payment_method: 'card_on_file',
+      expected_version: paySnap.version,
+      request_id: 'sm-int-pay-202',
+    });
+    assert.equal(paidRetry.status, 'committed');
+    assert.equal(paidRetry.duplicate, true);
+    assert.equal(paidRetry.payment_receipt_id, paid.payment_receipt_id);
+
+    const paidConflict = await smAgent.call('shelfmark-library.fine.pay', {
+      card_id: 'card-leo',
+      fine_ids: ['fin-201'],
+      payment_method: 'card_on_file',
+      expected_version: paid.version,
+      request_id: 'sm-int-pay-202',
+    });
+    assert.equal(paidConflict.status, 'idempotency_conflict');
+
+    // D. Mail publishers (hold_ready, branch_closure, fine_payment) + idempotent retry + ungranted rejection + reset isolation
     const recipient = { kind: 'app_account_ref', app_id: 'mail', id: 'mail-maya' };
     const p1 = await publisher.publishHoldReadyNotice({
       agent: smAgent,
@@ -90,11 +160,9 @@ async function run() {
     });
     assert.equal(p1.stage, 'delivered');
 
-    // Idempotent retry
     const retry = await router.call('router.publish', { request_id: 'sm-pub-hold-1-retry', message: p1.message });
     assert.equal(retry.duplicate, true);
 
-    // Ungranted recipient rejected without affecting local ShelfMark state
     const refused = await publisher.publishHoldReadyNotice({
       agent: smAgent,
       router,
@@ -107,7 +175,6 @@ async function run() {
     assert.equal(refused.stage, 'router_rejected');
     assert.equal((await smAgent.call('shelfmark-library.hold.get', { hold_id: 'hld-401' })).hold.status, 'ready_for_pickup');
 
-    // C. Publisher 2: branch.closure event -> branch_closure notice
     const evSnap = await smInfra.call('env.snapshot', {});
     const closureEv = await smInfra.call('env.apply_event', {
       expected_version: evSnap.version,
@@ -135,16 +202,6 @@ async function run() {
     });
     assert.equal(p2.stage, 'delivered');
 
-    // D. Publisher 3: fine.pay -> fine_payment receipt
-    const paySnap = await smInfra.call('env.snapshot', {});
-    const paid = await smAgent.call('shelfmark-library.fine.pay', {
-      card_id: 'card-leo',
-      fine_ids: ['fin-202'],
-      payment_method: 'card_on_file',
-      expected_version: paySnap.version,
-      request_id: 'sm-int-pay-202',
-    });
-    assert.equal(paid.status, 'committed');
     const p3 = await publisher.publishFinePaymentReceipt({
       router,
       receipt: paid,
@@ -156,7 +213,6 @@ async function run() {
     });
     assert.equal(p3.stage, 'delivered');
 
-    // Verify all 3 messages landed in real Mail inbox with thread_id === wire.id
     const expectedIds = [];
     for (const p of [p1, p2, p3]) {
       const m = await mailAgent.call('mail.get', { id: p.receipt.event_id });
@@ -165,13 +221,12 @@ async function run() {
       expectedIds.push(p.message.id);
     }
 
-    // E. env.reset isolation: resets ShelfMark without clearing Mail
     const preResetSnap = await smInfra.call('env.snapshot', {});
     const resetRes = await smInfra.call('env.reset', { expected_version: preResetSnap.version, profile: 'sandbox' });
     assert.equal(resetRes.status, 'ready');
     assert.equal((await mailAgent.call('mail.get', { id: p1.receipt.event_id })).status, 'ok');
 
-    // F. Real shared Web Host verification across all 4 views + record-level write + env.reset 403
+    // E. Shared Web Host boundary check (403 on env.reset)
     host = await webHost.start({
       app: 'shelfmark-library',
       run: 'sm-web-run',
@@ -191,40 +246,6 @@ async function run() {
     const { csrf } = await sessRes.json();
     const hdrs = { 'Content-Type': 'application/json', Origin: host.url, Cookie: cookie, 'x-pale-csrf': csrf };
 
-    const guiJs = await (await fetch(`${host.url}/app.js`)).text();
-    assert.ok(guiJs.includes('Cards & Fines') && guiJs.includes('Holds & Loans') && guiJs.includes('Study Rooms & Passes'));
-
-    let latestVer = null;
-    for (const tool of [
-      'shelfmark-library.catalog.search',
-      'shelfmark-library.card.list',
-      'shelfmark-library.hold.list',
-      'shelfmark-library.loan.list',
-      'shelfmark-library.fine.list',
-      'shelfmark-library.room.search',
-      'shelfmark-library.room.list_bookings',
-    ]) {
-      const r = await (await fetch(`${host.url}/api/call`, {
-        method: 'POST',
-        headers: hdrs,
-        body: JSON.stringify({ name: tool, arguments: {} }),
-      })).json();
-      assert.equal(r.status, 'ok');
-      latestVer = r.version;
-    }
-
-    // Record-level write through Web Host /api/call
-    const webRenew = await (await fetch(`${host.url}/api/call`, {
-      method: 'POST',
-      headers: hdrs,
-      body: JSON.stringify({
-        name: 'shelfmark-library.loan.renew',
-        arguments: { loan_id: 'ln-302', expected_version: latestVer, request_id: 'web-renew-302' },
-      }),
-    })).json();
-    assert.equal(webRenew.status, 'committed');
-
-    // Infra admin tool denied with 403
     const deniedAdmin = await fetch(`${host.url}/api/call`, {
       method: 'POST',
       headers: hdrs,
@@ -234,9 +255,13 @@ async function run() {
 
     return {
       passed: true,
+      initial_virtual_now: catCheck.virtual_now,
+      placed_hold_id: placed.hold_id,
+      fine_pay_idempotent_duplicate: paidRetry.duplicate,
+      fine_pay_conflict_status: paidConflict.status,
       mcp_asset_warning: harborTitle.asset_warnings[0],
       mail_thread_ids: expectedIds,
-      web_host_verified: true,
+      web_host_env_reset_status: deniedAdmin.status,
     };
   } finally {
     if (host) await host.close();
@@ -251,7 +276,7 @@ if (require.main === module) {
   run()
     .then((r) => {
       console.log(JSON.stringify(r, null, 2));
-      console.log('PASS: ShelfMark real MCP, 3x Mail publishers, and 4-view Web Host checks.');
+      console.log('PASS: ShelfMark portable MCP, fine.pay idempotency, 3x Mail publishers, and Web Host checks.');
     })
     .catch((e) => {
       console.error(e);

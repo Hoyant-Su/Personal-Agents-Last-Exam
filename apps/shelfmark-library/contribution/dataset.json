@@ -2,7 +2,7 @@
   "schema_version": "pale.dataset.v1",
   "dataset_id": "shelfmark-library-minimal",
   "version": "1.0.0",
-  "description": "Original synthetic municipal public-library catalog, multi-branch holdings, linked household cards, hold queues, loans, fines, study rooms, and museum passes.",
+  "description": "54-record smoke fixture (fixtures/minimal.json) for fast ShelfMark unit and runtime verification. For the full 2025-01-01..2026-12-31 synthetic evaluation corpus (198 records across all 24 months), see contribution/dataset.full-window.json, fixtures/full-window.json, and examples/coverage-report.cjs.",
   "record_source_ids": [
     "authored"
   ],

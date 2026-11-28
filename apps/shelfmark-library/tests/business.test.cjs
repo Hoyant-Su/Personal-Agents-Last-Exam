@@ -15,7 +15,7 @@ function fresh() {
   return {
     data: structuredClone(seed),
     ctx: {
-      virtual_now: clock.now,
+      virtual_now: clock.initial_time,
       binding: { account_id: 'acct-maya', owner_person_id: 'person-maya' },
       assets: {
         read(assetId) {
@@ -31,12 +31,12 @@ function fresh() {
   };
 }
 
-test('seed validation passes, enforces >= 2026-01-01 date floor, and counts 54 records', () => {
+test('seed validation passes, enforces >= 2025-01-01 date floor, and counts 54 records', () => {
   const { ctx, data } = fresh();
   plugin.validateSeed(ctx, data);
   assert.equal(plugin.records(data).length, 54);
   const bad = structuredClone(data);
-  bad.loans[0].checked_out_at = '2025-12-31T23:59:59+00:00';
+  bad.loans[0].checked_out_at = '2024-12-31T23:59:59+00:00';
   assert.throws(() => plugin.validateSeed(ctx, bad), (e) => e.code === 'validation_error');
 });
 

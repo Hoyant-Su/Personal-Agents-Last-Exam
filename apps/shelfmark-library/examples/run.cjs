@@ -9,7 +9,7 @@ const clock = JSON.parse(fs.readFileSync(path.join(__dirname, '../fixtures/clock
 const scenario = JSON.parse(fs.readFileSync(path.join(__dirname, 'scenario.json'), 'utf8'));
 
 let data = structuredClone(seed);
-const ctx = { virtual_now: clock.now };
+const ctx = { virtual_now: clock.initial_time };
 
 // 1. Dispute Leo's erroneous fine for already-returned book ln-301
 const disputed = plugin.handleTool(ctx, data, 'shelfmark-library.fine.dispute', {
