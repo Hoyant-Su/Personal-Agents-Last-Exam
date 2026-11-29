@@ -118,62 +118,6 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "card-cleopatra-vax",
-      "scope": {
-        "level": "package",
-        "app_id": "clovervet"
-      },
-      "roles": [
-        "content.inline"
-      ],
-      "subjects": [
-        {
-          "app_id": "clovervet",
-          "account_id": "acct-hannah",
-          "object_type": "clinic_record",
-          "object_id": "pet-cleopatra"
-        }
-      ],
-      "mime_type": "image/png",
-      "availability": {
-        "status": "ready"
-      },
-      "storage": {
-        "adapter": "storage.file",
-        "path": "assets/card-cleopatra-vax.png",
-        "packaging": "bundled"
-      },
-      "provenance": {
-        "dataset_id": "clovervet-minimal",
-        "source_ids": [
-          "synthetic-cards"
-        ]
-      },
-      "publication": "public",
-      "access": {
-        "audience": [
-          "agent"
-        ],
-        "rule": "parent_object"
-      },
-      "presentation": {
-        "alt_text": "Synthetic color-coded placeholder card: Cleopatra feline vaccination card diagram"
-      },
-      "media": {
-        "image": {
-          "width": 320,
-          "height": 180
-        },
-        "captured_at": "2026-11-18T08:00:00+00:00"
-      },
-      "extensions": [],
-      "integrity": {
-        "bytes": 532,
-        "sha256": "a3421c308cdb6df822e69b29855a576069bd46ba718cc0d78556b859d9b93c84"
-      }
-    },
-    {
-      "schema_version": "pale.asset-descriptor.v1",
       "asset_id": "map-oakwood-clinic",
       "scope": {
         "level": "package",

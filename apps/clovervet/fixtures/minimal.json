@@ -530,6 +530,83 @@
           "action": "annual_exam_logged"
         }
       ]
+    },
+    {
+      "id": "pet-pepper",
+      "account_id": "acct-hannah",
+      "name": "Pepper",
+      "species": "cat",
+      "breed": "Domestic Shorthair",
+      "weight_kg": 4.3,
+      "microchip_id": "985112009911442",
+      "allergies": [],
+      "handling_flags": [
+        "cat_only_slot"
+      ],
+      "primary_branch_id": "br-harbor",
+      "primary_vet_id": "vet-lin",
+      "last_exam_at": "2025-05-14T15:00:00+00:00",
+      "exam_valid_until": "2026-05-14T23:59:59+00:00",
+      "status": "transferred",
+      "authorized_caretakers": [
+        {
+          "person_ref": "person-sam",
+          "scope": "routine_visits",
+          "emergency_cap_cents": 100000
+        }
+      ],
+      "notes": "Transferred to out-of-state clinic in late 2025.",
+      "card_asset_id": null,
+      "created_at": "2025-01-15T10:00:00+00:00",
+      "updated_at": "2025-10-20T12:00:00+00:00",
+      "history": [
+        {
+          "at": "2025-01-15T10:00:00+00:00",
+          "action": "registered"
+        },
+        {
+          "at": "2025-10-20T12:00:00+00:00",
+          "action": "transferred",
+          "note": "Records transferred to partner clinic"
+        }
+      ]
+    },
+    {
+      "id": "pet-oliver",
+      "account_id": "acct-hannah",
+      "name": "Oliver",
+      "species": "dog",
+      "breed": "Beagle",
+      "weight_kg": 10.6,
+      "microchip_id": "985112008811220",
+      "allergies": [],
+      "handling_flags": [],
+      "primary_branch_id": "br-oakwood",
+      "primary_vet_id": "vet-patel",
+      "last_exam_at": "2025-02-10T14:00:00+00:00",
+      "exam_valid_until": "2026-02-10T23:59:59+00:00",
+      "status": "deceased",
+      "authorized_caretakers": [
+        {
+          "person_ref": "person-sam",
+          "scope": "routine_visits",
+          "emergency_cap_cents": 100000
+        }
+      ],
+      "notes": "Senior patient memorialized in clinic archive.",
+      "card_asset_id": null,
+      "created_at": "2025-01-10T10:00:00+00:00",
+      "updated_at": "2025-07-02T16:00:00+00:00",
+      "history": [
+        {
+          "at": "2025-01-10T10:00:00+00:00",
+          "action": "registered"
+        },
+        {
+          "at": "2025-07-02T16:00:00+00:00",
+          "action": "deceased"
+        }
+      ]
     }
   ],
   "vaccinations": [
@@ -825,6 +902,33 @@
           "action": "issued"
         }
       ]
+    },
+    {
+      "id": "cert-cleo-travel-draft",
+      "account_id": "acct-hannah",
+      "pet_id": "pet-cleopatra",
+      "rule_id": "rule-interstate-cat",
+      "clearance_type": "interstate_travel",
+      "status": "draft",
+      "stay_start_at": "2026-12-18T12:00:00+00:00",
+      "stay_end_at": "2026-12-23T12:00:00+00:00",
+      "issued_at": "2026-11-17T10:00:00+00:00",
+      "valid_until": "2026-12-28T23:59:59+00:00",
+      "requirement_ref": {
+        "kind": "file_ref",
+        "id": "file-aphis-2026",
+        "version": 1
+      },
+      "certificate_asset_id": null,
+      "notes": "Draft interstate travel certificate awaiting USDA-accredited exam sign-off.",
+      "created_at": "2026-11-17T10:00:00+00:00",
+      "updated_at": "2026-11-17T10:00:00+00:00",
+      "history": [
+        {
+          "at": "2026-11-17T10:00:00+00:00",
+          "action": "drafted"
+        }
+      ]
     }
   ],
   "appointments": [
@@ -973,8 +1077,8 @@
       "pet_id": "pet-mochi",
       "medication_name": "HeartGuard Beef Chew 11-22kg",
       "category": "heartworm_preventative",
-      "min_weight_kg": 11.0,
-      "max_weight_kg": 22.0,
+      "min_weight_kg": 11,
+      "max_weight_kg": 22,
       "allergen_tags": [
         "beef_protein"
       ],
@@ -991,8 +1095,8 @@
       "pet_id": "pet-mochi",
       "medication_name": "ClearShield Topical 9-20kg",
       "category": "heartworm_preventative",
-      "min_weight_kg": 9.0,
-      "max_weight_kg": 20.0,
+      "min_weight_kg": 9,
+      "max_weight_kg": 20,
       "allergen_tags": [],
       "requires_heartworm_test": true,
       "refills_remaining": 4,
@@ -1007,8 +1111,8 @@
       "pet_id": "pet-mochi",
       "medication_name": "HydroBalance Soy-Free Kibble 8lb",
       "category": "therapeutic_diet",
-      "min_weight_kg": 5.0,
-      "max_weight_kg": 25.0,
+      "min_weight_kg": 5,
+      "max_weight_kg": 25,
       "allergen_tags": [],
       "requires_heartworm_test": false,
       "refills_remaining": 5,
@@ -1023,8 +1127,8 @@
       "pet_id": "pet-biscuit",
       "medication_name": "TickStop Chew 12-25kg",
       "category": "flea_tick",
-      "min_weight_kg": 12.0,
-      "max_weight_kg": 25.0,
+      "min_weight_kg": 12,
+      "max_weight_kg": 25,
       "allergen_tags": [],
       "requires_heartworm_test": false,
       "refills_remaining": 2,
@@ -1039,8 +1143,8 @@
       "pet_id": "pet-biscuit",
       "medication_name": "HeartGuard Plus 25-45kg",
       "category": "heartworm_preventative",
-      "min_weight_kg": 25.0,
-      "max_weight_kg": 45.0,
+      "min_weight_kg": 25,
+      "max_weight_kg": 45,
       "allergen_tags": [
         "beef_protein"
       ],
@@ -1057,8 +1161,8 @@
       "pet_id": "pet-cleopatra",
       "medication_name": "Feline Renal Support Wet 24pk",
       "category": "therapeutic_diet",
-      "min_weight_kg": 2.0,
-      "max_weight_kg": 10.0,
+      "min_weight_kg": 2,
+      "max_weight_kg": 10,
       "allergen_tags": [],
       "requires_heartworm_test": false,
       "refills_remaining": 0,

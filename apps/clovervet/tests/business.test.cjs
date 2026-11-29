@@ -136,3 +136,45 @@ test('prescriptions enforce allergen, weight band, heartworm prerequisite, refil
   const html = view.render([{ id: 'xss', name: '<script>x()</script>' }]);
   assert.ok(!html.includes('<script>') && html.includes('&lt;script&gt;'));
 });
+
+test('ctx.assets.read() warns only on unavailable (never false-positiving on ready cards), and transferred/deceased pets + draft certificates are reachable', () => {
+  const { ctx, data } = fresh();
+
+  // Live ctx.assets.read() path: ready cards return null, unavailable returns ASSET_MISSING, not_available returns null
+  const assetsCtx = {
+    ...ctx,
+    assets: {
+      read(id) {
+        if (id === 'card-missing-optional') {
+          const e = new Error('missing bytes');
+          e.code = 'unavailable';
+          throw e;
+        }
+        return Buffer.from('png');
+      },
+    },
+  };
+  assert.equal(plugin.handleTool(assetsCtx, data, 'clovervet.pet.get', { id: 'pet-mochi' }).result.asset_warning, null);
+  assert.equal(plugin.handleTool(assetsCtx, data, 'clovervet.pet.get', { id: 'pet-biscuit' }).result.asset_warning, null);
+  assert.ok(plugin.handleTool(assetsCtx, data, 'clovervet.pet.get', { id: 'pet-cleopatra' }).result.asset_warning.startsWith('ASSET_MISSING:'));
+
+  const unregCtx = {
+    ...ctx,
+    assets: {
+      read() {
+        const e = new Error('not registered');
+        e.code = 'not_available';
+        throw e;
+      },
+    },
+  };
+  assert.equal(plugin.handleTool(unregCtx, data, 'clovervet.pet.get', { id: 'pet-mochi' }).result.asset_warning, null);
+
+  // Reachable transferred & deceased pets via include_inactive: true, and draft certificate in clearance.list
+  const allPets = plugin.handleTool(ctx, data, 'clovervet.pet.list', { include_inactive: true }).result.items;
+  assert.ok(allPets.some((p) => p.status === 'transferred'));
+  assert.ok(allPets.some((p) => p.status === 'deceased'));
+
+  const allClrs = plugin.handleTool(ctx, data, 'clovervet.clearance.list', {}).result.items;
+  assert.ok(allClrs.some((c) => c.status === 'draft'));
+});

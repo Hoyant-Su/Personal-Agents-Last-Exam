@@ -63,11 +63,11 @@
     }
   ],
   "transformations": [
-    "Normalized offset-bearing ISO-8601 timestamps (>= 2026-01-01), shared person_ref/account_id bindings, and clinical compliance rules."
+    "Normalized offset-bearing ISO-8601 timestamps (2025-01-01 through 2026-12-31), shared person_ref/account_id bindings, and clinical compliance rules."
   ],
   "expected_counts": {
-    "records": 66,
-    "assets": 8
+    "records": 69,
+    "assets": 7
   },
   "quality_policy": {
     "duplicate_records": "reject",
@@ -77,6 +77,6 @@
   "review": {
     "status": "pending",
     "reviewer": null,
-    "notes": "Automated checks do not replace human review of veterinary policy realism and provenance."
+    "notes": "Smoke seed for fast verification. See contribution/dataset.full-window.json and fixtures/full-window.json for the 24-month 2025-01..2026-12 full-window dataset (reproducible audit via examples/coverage-report.cjs)."
   }
 }

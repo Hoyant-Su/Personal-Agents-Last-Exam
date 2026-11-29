@@ -65,10 +65,10 @@ async function run() {
     const initSnap = await cvInfra.call('env.snapshot', {});
     assert.equal((await cvInfra.call('env.reset', { expected_version: initSnap.version, profile: 'sandbox' })).status, 'ready');
 
-    // A. Real MCP checks for ASSET_MISSING (ctx.assets.read) and REFERENCE_INVALID
-    const cleoMcp = await cvAgent.call('clovervet.pet.get', { id: 'pet-cleopatra' });
-    assert.equal(cleoMcp.status, 'ok');
-    assert.ok(cleoMcp.asset_warning && cleoMcp.asset_warning.startsWith('ASSET_MISSING:'), 'Expected ASSET_MISSING over real MCP');
+    // A. Real MCP checks for ready card (must not false-positive when unregistered) and REFERENCE_INVALID
+    const mochiMcp = await cvAgent.call('clovervet.pet.get', { id: 'pet-mochi' });
+    assert.equal(mochiMcp.status, 'ok');
+    assert.equal(mochiMcp.asset_warning, null, 'Ready pet card must not false-positive ASSET_MISSING');
 
     const badRefMcp = await cvAgent.call('clovervet.clearance.check', {
       pet_id: 'pet-biscuit',
@@ -165,7 +165,7 @@ async function run() {
 
     return {
       passed: true,
-      mcp_asset_warning: cleoMcp.asset_warning,
+      ready_card_warning: mochiMcp.asset_warning,
       mcp_reference_invalid: badRefMcp.reasons,
       mail_threads: [apptMail.message.thread_id, clrMail.message.thread_id, rflMail.message.thread_id],
       web_host_verified: true,

@@ -16,8 +16,11 @@ function assetWarning(ctx, assetId) {
       ctx.assets.read(assetId);
       return null;
     } catch (err) {
-      if (err && (err.code === 'unavailable' || err.code === 'not_available')) {
+      if (err && err.code === 'unavailable') {
         return `ASSET_MISSING: optional asset ${assetId} is not materialized`;
+      }
+      if (err && err.code === 'not_available') {
+        return null;
       }
       throw err;
     }

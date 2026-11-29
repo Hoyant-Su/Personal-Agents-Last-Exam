@@ -1,0 +1,82 @@
+{
+  "schema_version": "pale.dataset.v1",
+  "dataset_id": "clovervet-full-window",
+  "version": "1.0.0",
+  "description": "Full-window 24-month synthetic veterinary dataset (2025-01-01 through 2026-12-31) with multi-pet care records, appointments, vaccinations, labs, clearances, and prescriptions.",
+  "record_source_ids": [
+    "authored"
+  ],
+  "sources": [
+    {
+      "source_id": "authored",
+      "kind": "synthetic",
+      "description": "Original synthetic veterinary records spanning 2025-01-01 through late 2026; zero external clinic or patient data.",
+      "uri": null,
+      "license": "MIT",
+      "usage": "permitted",
+      "collection": null,
+      "generation": {
+        "method": "manual",
+        "tool": "CloverVet fixture authoring",
+        "tool_version": "1.0.0",
+        "seed": null,
+        "parameters": {}
+      }
+    },
+    {
+      "source_id": "synthetic-cards",
+      "kind": "synthetic",
+      "description": "Programmatically generated synthetic PNG vaccination/clinic cards (320x180 RGB).",
+      "uri": null,
+      "license": "MIT",
+      "usage": "permitted",
+      "collection": null,
+      "generation": {
+        "method": "scripted",
+        "tool": "CloverVet PNG generator",
+        "tool_version": "1.0.0",
+        "seed": null,
+        "parameters": {
+          "width": 320,
+          "height": 180
+        }
+      }
+    },
+    {
+      "source_id": "ui-generated",
+      "kind": "synthetic",
+      "description": "Original synthetic 64x64 CloverVet icon PNG.",
+      "uri": null,
+      "license": "MIT",
+      "usage": "permitted",
+      "collection": null,
+      "generation": {
+        "method": "scripted",
+        "tool": "CloverVet PNG generator",
+        "tool_version": "1.0.0",
+        "seed": null,
+        "parameters": {
+          "width": 64,
+          "height": 64
+        }
+      }
+    }
+  ],
+  "transformations": [
+    "Normalized offset-bearing ISO-8601 timestamps (2025-01-01 through 2026-12-31), shared person_ref/account_id bindings, and clinical compliance rules."
+  ],
+  "expected_counts": {
+    "records": 95,
+    "assets": 7
+  },
+  "quality_policy": {
+    "duplicate_records": "reject",
+    "duplicate_assets": "reject",
+    "missing_assets": "allow_declared"
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": "Full 24-month window dataset (2025-01..2026-12). Default fixture clock is 2026-11-18T12:00:00+00:00 (UTC). Run `node apps/clovervet/examples/coverage-report.cjs` to reproduce monthly/source counts and excluded 2027 expiry dates."
+  }
+}
