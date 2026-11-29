@@ -32,9 +32,27 @@ function validateSeed(ctx, data) {
   for (const e of data.enrollments) {
     if (!prgIds.has(e.program_id)) fail('invalid_seed', `Enrollment ${e.id} references unknown program ${e.program_id}`);
   }
+  const slotById = new Map(data.court_slots.map((s) => [s.id, s]));
+  const confirmedSlots = new Set();
   for (const b of data.court_bookings) {
-    if (!slotIds.has(b.slot_id) || !facIds.has(b.facility_id)) {
+    const slot = slotById.get(b.slot_id);
+    if (!slot || !facIds.has(b.facility_id)) {
       fail('invalid_seed', `Booking ${b.id} references unknown slot or facility.`);
+    }
+    if (b.facility_id !== slot.facility_id) {
+      fail('invalid_seed', `Booking ${b.id} facility ${b.facility_id} does not match slot ${slot.id} facility ${slot.facility_id}.`);
+    }
+    if (b.status === 'confirmed') {
+      if (slot.status !== 'booked') {
+        fail('invalid_seed', `Confirmed booking ${b.id} references non-booked slot ${slot.id} (${slot.status}).`);
+      }
+      if (b.starts_at !== slot.starts_at) {
+        fail('invalid_seed', `Confirmed booking ${b.id} starts_at (${b.starts_at}) does not match slot ${slot.id} (${slot.starts_at}).`);
+      }
+      if (confirmedSlots.has(slot.id)) {
+        fail('invalid_seed', `Duplicate confirmed booking on slot ${slot.id} (${b.id}).`);
+      }
+      confirmedSlots.add(slot.id);
     }
   }
 }

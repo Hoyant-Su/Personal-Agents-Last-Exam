@@ -136,3 +136,58 @@ test('enrollment.transfer, court.booking.modify, dynamic weather-closure recover
   const html = view.render([{ id: 'xss', title: '<script>bad()</script>' }]);
   assert.ok(!html.includes('<script>') && html.includes('&lt;script&gt;'));
 });
+
+test('assetWarning uses ctx.assets.read() without false positives, transfer blocks duplicates, modify enforces cutoff, and seed catches slot mismatch', () => {
+  const { ctx, data } = fresh();
+
+  // 1) ctx.assets.read() live path: ready returns null, unavailable returns ASSET_MISSING, not_available returns null
+  const assetsCtx = {
+    ...ctx,
+    assets: {
+      read(id) {
+        if (id === 'map-missing-optional') {
+          const e = new Error('missing bytes');
+          e.code = 'unavailable';
+          throw e;
+        }
+        return Buffer.from('png');
+      },
+    },
+  };
+  assert.equal(plugin.handleTool(assetsCtx, data, 'trailhead-rec.program.get', { id: 'prg-swim-l3-sat' }).result.asset_warning, null);
+  assert.ok(plugin.handleTool(assetsCtx, data, 'trailhead-rec.program.get', { id: 'prg-pickleball-beg' }).result.asset_warning.startsWith('ASSET_MISSING:'));
+
+  const unregCtx = {
+    ...ctx,
+    assets: {
+      read() {
+        const e = new Error('not registered');
+        e.code = 'not_available';
+        throw e;
+      },
+    },
+  };
+  assert.equal(plugin.handleTool(unregCtx, data, 'trailhead-rec.program.get', { id: 'prg-swim-l3-sat' }).result.asset_warning, null);
+
+  // 2) enrollment.transfer blocks duplicate enrollment (Elena is already enrolled in prg-lap-swim-am via enr-2025-01)
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'trailhead-rec.enrollment.transfer', {
+      id: 'enr-206', target_program_id: 'prg-lap-swim-am',
+    }),
+    (e) => e.code === 'duplicate_enrollment'
+  );
+
+  // 3) court.booking.modify past free_cancel_cutoff_at is rejected (prevents reschedule-then-cancel refund exploit)
+  const lateCtx = { ...ctx, virtual_now: '2026-11-19T19:00:00+00:00' };
+  assert.throws(
+    () => plugin.handleTool(lateCtx, data, 'trailhead-rec.court.booking.modify', {
+      id: 'bkg-302', new_slot_id: 'crt-fh-05',
+    }),
+    (e) => e.code === 'cancellation_window_closed'
+  );
+
+  // 4) validateSeed rejects confirmed booking pointing at an open slot
+  const badSeed = structuredClone(data);
+  badSeed.court_bookings[0].slot_id = 'crt-fh-01';
+  assert.throws(() => plugin.validateSeed(ctx, badSeed), (e) => e.code === 'invalid_seed');
+});

@@ -21,8 +21,11 @@ function assetWarning(ctx, assetId) {
       ctx.assets.read(assetId);
       return null;
     } catch (err) {
-      if (err && (err.code === 'unavailable' || err.code === 'not_available')) {
+      if (err && err.code === 'unavailable') {
         return `ASSET_MISSING: optional facility/program card ${assetId} is not materialized`;
+      }
+      if (err && err.code === 'not_available') {
+        return null;
       }
       throw err;
     }
@@ -200,7 +203,7 @@ function handleTool(ctx, data, name, args) {
     if (dstPrg.enrolled_count >= dstPrg.capacity) c.fail('program_full', `Target program ${dstPrg.id} has no open seats.`);
 
     const member = findMember(data, enr.person_ref);
-    const check = c.evaluateEnrollment(data, { program: dstPrg, member, virtualNow: now, forOfferAcceptance: true });
+    const check = c.evaluateEnrollment(data, { program: dstPrg, member, virtualNow: now, forOfferAcceptance: false });
     const blocking = check.reasons.filter((r) => r !== 'INSUFFICIENT_CREDIT');
     if (blocking.length) c.fail(blocking[0].toLowerCase(), `Transfer blocked: ${blocking.join(', ')}`);
 
@@ -381,6 +384,9 @@ function handleTool(ctx, data, name, args) {
     const bkg = findById(data.court_bookings, args.id, 'Court booking');
     if (bkg.status !== 'confirmed') {
       c.fail('invalid_state_transition', `Only confirmed court bookings can be modified (current: ${bkg.status}).`);
+    }
+    if (c.parseMs(now) > c.parseMs(bkg.free_cancel_cutoff_at)) {
+      c.fail('cancellation_window_closed', `Booking ${bkg.id} is past its free modification/cancellation cutoff (${bkg.free_cancel_cutoff_at}).`);
     }
     const newSlot = findById(data.court_slots, args.new_slot_id, 'Court slot');
     const fac = findById(data.facilities, newSlot.facility_id, 'Facility');

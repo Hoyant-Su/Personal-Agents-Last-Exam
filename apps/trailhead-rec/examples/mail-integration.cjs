@@ -65,10 +65,10 @@ async function run() {
     const initSnap = await thInfra.call('env.snapshot', {});
     assert.equal((await thInfra.call('env.reset', { expected_version: initSnap.version, profile: 'sandbox' })).status, 'ready');
 
-    // A. Real MCP ASSET_MISSING check via ctx.assets.read()
-    const missingPrg = await thAgent.call('trailhead-rec.program.get', { id: 'prg-pickleball-beg' });
-    assert.equal(missingPrg.status, 'ok');
-    assert.ok(missingPrg.asset_warning && missingPrg.asset_warning.startsWith('ASSET_MISSING:'), 'Expected ASSET_MISSING over real MCP');
+    // A. Real MCP asset_warning check via ctx.assets.read() (ready card must not false-positive when unregistered)
+    const readyPrg = await thAgent.call('trailhead-rec.program.get', { id: 'prg-swim-l3-sat' });
+    assert.equal(readyPrg.status, 'ok');
+    assert.equal(readyPrg.asset_warning, null, 'Ready program card must not fire ASSET_MISSING');
 
     // B. Accept waitlist offer enr-205 & publish to real Mail
     const before = await thAgent.call('trailhead-rec.enrollment.get', { id: 'enr-205' });
@@ -136,7 +136,7 @@ async function run() {
     });
     assert.equal(deniedAdmin.status, 403);
 
-    return { passed: true, mcp_asset_warning: missingPrg.asset_warning, mail_thread_id: mailMsg.message.thread_id, web_host_verified: true };
+    return { passed: true, ready_card_warning: readyPrg.asset_warning, mail_thread_id: mailMsg.message.thread_id, web_host_verified: true };
   } finally {
     if (host) await host.close();
     await Promise.allSettled(clients.map((c) => c.close()));

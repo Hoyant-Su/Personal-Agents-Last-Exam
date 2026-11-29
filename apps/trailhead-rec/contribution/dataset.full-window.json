@@ -1,0 +1,82 @@
+{
+  "schema_version": "pale.dataset.v1",
+  "dataset_id": "trailhead-rec-full-window",
+  "version": "1.0.0",
+  "description": "Full-window 24-month synthetic municipal recreation dataset (2025-01-01 through 2026-12-31) with multi-season 2025/2026 programs, household roster/passes, waitlist enrollments, and court reservations.",
+  "record_source_ids": [
+    "authored"
+  ],
+  "sources": [
+    {
+      "source_id": "authored",
+      "kind": "synthetic",
+      "description": "Original synthetic municipal recreation records spanning 2025-01-15 through late 2026; zero municipal scraping.",
+      "uri": null,
+      "license": "MIT",
+      "usage": "permitted",
+      "collection": null,
+      "generation": {
+        "method": "manual",
+        "tool": "Trailhead fixture authoring",
+        "tool_version": "1.0.0",
+        "seed": null,
+        "parameters": {}
+      }
+    },
+    {
+      "source_id": "synthetic-maps",
+      "kind": "synthetic",
+      "description": "Programmatically generated synthetic PNG facility/program cards (320x180 RGB).",
+      "uri": null,
+      "license": "MIT",
+      "usage": "permitted",
+      "collection": null,
+      "generation": {
+        "method": "scripted",
+        "tool": "Trailhead PNG generator",
+        "tool_version": "1.0.0",
+        "seed": null,
+        "parameters": {
+          "width": 320,
+          "height": 180
+        }
+      }
+    },
+    {
+      "source_id": "ui-generated",
+      "kind": "synthetic",
+      "description": "Original synthetic 64x64 Trailhead emblem PNG.",
+      "uri": null,
+      "license": "MIT",
+      "usage": "permitted",
+      "collection": null,
+      "generation": {
+        "method": "scripted",
+        "tool": "Trailhead PNG generator",
+        "tool_version": "1.0.0",
+        "seed": null,
+        "parameters": {
+          "width": 64,
+          "height": 64
+        }
+      }
+    }
+  ],
+  "transformations": [
+    "Normalized offset-bearing ISO-8601 timestamps (2025-01-01 through 2026-12-31), shared person_ref/account_id bindings, and recreation refund cutoffs."
+  ],
+  "expected_counts": {
+    "records": 114,
+    "assets": 8
+  },
+  "quality_policy": {
+    "duplicate_records": "reject",
+    "duplicate_assets": "reject",
+    "missing_assets": "allow_declared"
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": "Full 24-month window dataset (2025-01..2026-12). Default fixture clock is 2026-11-18T12:00:00+00:00 (UTC). Run `node apps/trailhead-rec/examples/coverage-report.cjs` to reproduce monthly/source counts and excluded out-of-window pass expiries."
+  }
+}

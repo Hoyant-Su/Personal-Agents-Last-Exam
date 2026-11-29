@@ -7,27 +7,33 @@ Trailhead Parks & Rec is a standalone, resettable synthetic PALE Environment pac
 Requires Node.js >= 18 and no external runtime services or paid APIs.
 
 ```bash
-# 1. Standalone unit tests and local event example
+# 1. Standalone unit tests, local event example, and 24-month coverage audit
 cd apps/trailhead-rec
 npm test
 npm run example
+npm run coverage
 
 # 2. Official PALE runtime verification (from repo root)
 cd ../..
 npm run app:verify -- --app apps/trailhead-rec
 
-# 3. Real MCP (ASSET_MISSING), Mail integration & 4-view Web Host test
+# 3. Real MCP, Mail integration & 4-view Web Host test
 node apps/trailhead-rec/examples/mail-integration.cjs
 
-# 4. Launch the 4-view Web GUI via PALE shared Web Host with an explicit registry
-node runtime/web/server.cjs --app trailhead-rec --registry /path/to/registry.json --profile sandbox
+# 4. Launch the 4-view Web GUI directly via PALE shared Web Host
+cd apps/trailhead-rec
+npm run web
 ```
 
-## Implementation notes (addressing PR #145 code review)
+When launching via `node runtime/web/server.cjs --app trailhead-rec --registry <registry.json> --profile sandbox` with a custom registry, ensure the registry's `initial_time` matches `fixtures/clock.json` (`2026-11-18T12:00:00+00:00`).
 
-- **Added missing approved operations:** Implemented `trailhead-rec.enrollment.transfer` (state `transferred`, settling fee delta against household credit) and `trailhead-rec.court.booking.modify` (rescheduling a confirmed court booking to another open non-past slot).
-- **4-view Web GUI:** Rebuilt `gui/src/app.js` with four interactive views (Programs Catalog, Household & Passes, Enrollments & Waitlist Offers, Courts & Bookings) and direct record-level action buttons (`Accept waitlist offer`, `Decline offer`, `Withdraw`, `Cancel booking`) passing exact record `id` via `/api/call`.
-- **Dynamic weather closures:** `facility.weather_closure` is derived from `closed_until` vs `ctx.virtual_now` rather than permanently closing a facility; slots scheduled after `closed_until` remain bookable once `virtual_now` advances past the closure window.
-- **Runtime `ctx.assets.read()`:** `assetWarning` reads through `ctx.assets.read()` (catching `unavailable`/`not_available`) and is verified over real MCP on `prg-pickleball-beg`.
-- **Event alignment & policy notes:** Restored the proposal's exact `waitlist.spot_opened` event name; `use_pass_id` consumes active passes down to `depleted`; past court slots are rejected with `slot_in_past`; `prg-bball-u12` `min_age` is 8 (matching `enr-207`); `household.update_member` is narrowed to `emergency_contact` and `preferred_facility_id`. Withdrawals credit `household_credit_cents` at 100% before `full_refund_cutoff_at` (or during `penalty_free_until`), 50% before `partial_refund_cutoff_at`, and 0% thereafter.
-- **Seeded history span:** Seeded historical records span `2025-01-15` through late 2026 (`>= 2025-01-01` historical baseline for `>= 2026-01-01` task timelines).
+## Implementation notes & proposal alignment
+
+- **Operations & state mapping:**
+  - `trailhead-rec.enrollment.transfer`: transfers an `enrolled` registration to another open program, enforces duplicate-enrollment and eligibility checks, settles fee delta against `household_credit_cents`, and marks the prior record `transferred`.
+  - `trailhead-rec.court.booking.modify`: reschedules a `confirmed` court booking to another open future slot while enforcing `free_cancel_cutoff_at` (rejecting post-cutoff rescheduling with `cancellation_window_closed` so reschedule-then-cancel cannot bypass forfeiture).
+  - Refund policy on `trailhead-rec.enrollment.withdraw`: 100% credit before `full_refund_cutoff_at` (or during `penalty_free_until`), 50% before `partial_refund_cutoff_at`, and 0% thereafter.
+- **Asset warning & Infra registration boundary:** `assetWarning` reads through `ctx.assets.read()` and flags `ASSET_MISSING` only on `err.code === 'unavailable'` (declared asset, missing bytes). When `runtime/registrations/trailhead-rec.json` is not yet registered by Infra, `not_available` returns `null` rather than false-positiving on ready cards; adding `{"rec_record": "trailhead-rec.program.get"}` under `runtime/registrations/` requires Infra review.
+- **4-view Web GUI:** Built on PALE's shared Host stylesheet classes (`.app-shell`, `.sidebar`, `.toolbar`, `.workspace`, `.collection`, `.record`, `.detail`, `.tag`, `.metadata-line`) with human-readable labels/dates/badges, active household member picker, pass selector, and inline transfer/reschedule controls.
+- **Full-window 24-month dataset:** `fixtures/full-window.json` (manifest `contribution/dataset.full-window.json`) covers all 24 months (`2025-01` through `2026-12`) with multi-season 2025 and 2026 pricing; run `npm run coverage` for the reproducible UTC monthly/source audit.
+- **Visual comparison evidence:** See [`evidence/README.md`](evidence/README.md) for paired municipal parks-and-rec reference captures and implemented Web Host walkthrough captures.
