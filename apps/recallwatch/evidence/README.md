@@ -24,18 +24,22 @@ This index documents the real Chromium GUI workflow sequence, reference-product 
 
 ## 3. Ordered Chromium GUI Sequence (4 Delivered Views + Proof-Required Claim Flow)
 
-1. **View 1 — Recalls (`02-recalls-view.png`):** Initial load via `host.accessUrl` -> `/session` handshake -> `recallwatch.recall.search`. Displays synthetic advisories including `RW-2026-014` (`Honey Oat Bites 12oz`, `CLASS_I`, `Proof required: Yes`, affected lot `LOT-26B`).
+1. **View 1 — Safety Recalls (`02-recalls-view.png`):** Initial load via `host.accessUrl` -> `/session` handshake -> `recallwatch.recall.search`. Uses PALE's shared Host stylesheet classes (`.app-shell`, `.sidebar`, `.toolbar`, `.workspace`, `.collection`, `.record`, `.detail`, `.tag`, `.metadata-line`) with prominent `Start Remedy Claim` CTA, top search bar, readable severity/hazard labels (`Class I (High Risk)`, `Undeclared Peanut`), and human-readable dates (`Dec 2, 2026`).
    ![Recalls view](screenshots/02-recalls-view.png)
-2. **View 2 — Household Inventory & Exposure (`03-inventory-view.png`):** Clicked `Household Inventory` tab (`recallwatch.inventory.list`). Demonstrates lot-level matching: `item-oat-daycare` (`LOT-26B`) shows `matched_active (RW-2026-014)` while identical-UPC `item-oat-pantry` (`LOT-26C`) shows `unaffected`.
+2. **View 1 — Empty Search State (`02b-recalls-empty-state.png`):** Searching a non-matching term renders the clean empty-state panel (`No matching recalls found`).
+   ![Recalls empty state](screenshots/02b-recalls-empty-state.png)
+3. **View 2 — Household Inventory & Exposure (`03-inventory-view.png`):** Clicked `Household Inventory` (`recallwatch.inventory.list`). Demonstrates lot-level matching with human-readable household member names (`Anika Nair` / `LOT-26B` -> `Active Recall Match` vs `Priya Nair` / `LOT-26Z` -> `No Active Recall`).
    ![Inventory view](screenshots/03-inventory-view.png)
-3. **View 3 — Watchlists (`04-watchlists-view.png`):** Clicked `Watchlists` tab (`recallwatch.watchlist.list`). Displays household alert rules with `Remove Watchlist` controls.
+4. **View 3 — Alert Watchlists (`04-watchlists-view.png`):** Clicked `Alert Watchlists` (`recallwatch.watchlist.list`). Displays household alert rules with human-readable severity and delivery cadence labels.
    ![Watchlists view](screenshots/04-watchlists-view.png)
-4. **View 4 — Proof-Required Claim Rejection (`05-claims-proof-rejected.png`):** Clicked `Remedy Claims` tab, left `Proof Ref ID` empty for `RW-2026-014` / `item-oat-daycare`, and clicked `Create & Submit Proof-Required Claim`. `recallwatch.claim.preview` returned `PROOF_REQUIRED`; the GUI rendered the `[role=alert]` error banner and the MCP snapshot confirmed `0` claims were persisted.
+5. **View 4 — Proof-Required Claim Rejection (`05-claims-proof-rejected.png`):** Clicked `Start Remedy Claim`, left `Proof Reference Number` empty, and clicked `Submit Remedy Claim`. `recallwatch.claim.preview` returned `PROOF_REQUIRED`; the GUI rendered `#status[data-error=true][role=alert]` and MCP snapshot confirmed `0` claims were persisted.
    ![Proof required error](screenshots/05-claims-proof-rejected.png)
-5. **View 4 — Proof-Required Claim Submission & Persisted Receipt (`06-claims-proof-submitted.png`):** Entered `rcpt-oat-daycare-2026` (`receipt_ref`, `v1`) and clicked `Create & Submit Proof-Required Claim`. Executed `recallwatch.claim.preview` -> `recallwatch.claim.create_draft` -> `recallwatch.claim.submit`, committing `clm-6` (`status: submitted`, persisted `claim_receipt_id: rcpt-clm-6`, `proof_ref: receipt_ref:rcpt-oat-daycare-2026 (v1)`).
+6. **View 4 — Proof-Required Claim Submission & Persisted Receipt (`06-claims-proof-submitted.png`):** Entered `rcpt-oat-daycare-2026` (`Purchase Receipt`) and clicked `Submit Remedy Claim`. Executed `recallwatch.claim.preview` -> `recallwatch.claim.create_draft` -> `recallwatch.claim.submit`, displaying `Confirmation Receipt: rcpt-clm-6` in both the status bar and the newly selected claim detail card.
    ![Proof claim submitted](screenshots/06-claims-proof-submitted.png)
-6. **Reload Persistence & Independent MCP/Infra Event Update (`07-claims-after-reload-and-mcp.png`):** Executed full `Page.reload()` (verified `clm-6` and `rcpt-clm-6` persisted), then applied an independent Infra `env.apply_event` (`claim.decision` -> `approved_refund`, `$18.50`) and clicked `Refresh` in Chromium; the GUI updated `clm-6` to `approved_refund` with the decision note.
+7. **Reload Persistence & Independent MCP/Infra Event Update (`07-claims-after-reload-and-mcp.png`):** Executed full `Page.reload()` (verified `clm-6` and `rcpt-clm-6` persisted), then applied an independent Infra `env.apply_event` (`claim.decision` -> `approved_refund`, `$18.50`) and clicked `Refresh`; the GUI updated the claim to `Refund Approved` with the manufacturer decision note.
    ![After reload and MCP update](screenshots/07-claims-after-reload-and-mcp.png)
+8. **Small-Screen Responsive Layout (`08-mobile-recalls.png`):** Verified at `390×844` mobile viewport with clean stacked navigation, prominent `Start Remedy Claim` button, search bar, and detail pane.
+   ![Mobile layout](screenshots/08-mobile-recalls.png)
 
 ## 4. Proof-Reference Validation Boundary (v1)
 
