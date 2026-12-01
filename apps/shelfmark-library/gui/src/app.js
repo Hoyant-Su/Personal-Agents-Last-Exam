@@ -1,110 +1,19 @@
-import { el, human, tag, metadata } from '/shared/client.js';
+// ShelfMark Public Library interactive Web GUI (BiblioCommons & LibCal structural parity).
+// Uses PALE's shared Host stylesheet classes (.app-shell, .sidebar, .toolbar, .workspace, .collection,
+// .record, .detail, .tag, .metadata-line, .fields, dialog) with zero inline styles/scripts and zero Infra controls.
 
-// ShelfMark Public Library — Patron-facing Web Portal backed exclusively by Agent MCP tools.
-// Uses PALE's shared stylesheet (/shared/style.css) for a responsive two-column master-detail layout.
-const root = document.getElementById('app');
 let csrfToken = '';
+const pendingWrites = new Map(); // preserves request_id & expected_version across lost-response retries
 
-const state = {
-  tab: 'catalog',
-  version: null,
-  virtualNow: '2026-11-18T09:00:00+00:00',
-  branches: [],
-  titles: [],
-  cards: [],
-  holds: [],
-  loans: [],
-  fines: [],
-  rooms: [],
-  bookings: [],
-  selectedId: null,
-  selectedDetail: null,
-  query: '',
-  catalogFormat: '',
-  catalogBranch: '',
-  catalogAvailableOnly: false,
-  roomBranch: '',
-  roomKind: '',
-  roomMinCapacity: '',
-  roomAmenity: '',
-  roomDate: '',
-  roomStartTime: '10:00',
-  roomEndTime: '12:00',
-  statusText: 'Ready',
-  statusError: false,
-  pendingRequests: new Map(), // actionKey -> { requestId, version } for lost-response retry reuse
-  blobUrls: [],
-};
-
-function clearBlobs() {
-  for (const u of state.blobUrls) URL.revokeObjectURL(u);
-  state.blobUrls = [];
-}
-
-function base64ToBlobUrl(b64) {
-  if (!b64) return null;
-  const bin = atob(b64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
-  state.blobUrls.push(url);
-  return url;
-}
-
-function fmtMoney(cents) {
-  return `$${((cents || 0) / 100).toFixed(2)}`;
-}
-
-function fmtDate(iso) {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(d);
-}
-
-function fmtDateTime(iso) {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC',
-  }).format(d) + ' UTC';
-}
-
-function addDaysIsoDate(baseIso, days) {
-  const ms = Date.parse(baseIso || '2026-11-18T09:00:00+00:00') + days * 86400000;
-  return new Date(ms).toISOString().slice(0, 10);
-}
-
-function branchName(id) {
-  const b = state.branches.find((x) => x.id === id);
-  return b ? b.name : human(id);
-}
-
-function cardName(id) {
-  const c = state.cards.find((x) => x.id === id);
-  return c ? `${c.holder_name} (${c.role === 'parent' ? 'Parent' : 'Child'} Card)` : human(id);
-}
-
-function titleName(id) {
-  const t = state.titles.find((x) => x.id === id);
-  return t ? t.title : human(id);
-}
-
-function roomName(id) {
-  const r = state.rooms.find((x) => x.id === id);
-  return r ? r.name : human(id);
-}
-
-const COPY_STATUS_LABELS = {
-  available: 'Available',
-  checked_out: 'Checked Out',
-  on_hold_shelf: 'On Hold Shelf',
-  in_transit: 'In Transit',
+const BRANCH_NAMES = {
+  'br-central': 'Central Downtown Library',
+  'br-westside': 'Westside Neighborhood Branch',
+  'br-oakridge': 'Oakridge Tech & Study Annex',
+  'br-harbor': 'Harborview Reading Room',
 };
 
 const FORMAT_LABELS = {
-  print: 'Print Book',
+  print: 'Book (Print)',
   large_print: 'Large Print',
   audiobook: 'Audiobook',
   ebook: 'eBook',
@@ -112,70 +21,301 @@ const FORMAT_LABELS = {
   library_of_things: 'Library of Things',
 };
 
-function friendlyError(code, msg) {
-  const map = {
-    ACCOUNT_BLOCKED: 'This library card is blocked because unpaid fines (including disputed fines awaiting review) have reached the $10.00 threshold.',
-    DUPLICATE_HOLD: 'This patron card already has an active hold for this title.',
-    RENEWAL_BLOCKED_BY_HOLD: 'Renewal is unavailable because another patron is waiting in the hold queue.',
-    RENEWAL_LIMIT_REACHED: 'This loan has already used all allowed renewals.',
-    SLOT_CONFLICT: 'That time slot overlaps an existing confirmed reservation.',
-    QUOTA_EXCEEDED: 'This request exceeds your household daily study-room or hold quota.',
-    BRANCH_CLOSED: 'The selected branch is closed during that time window.',
-    stale_version: 'Your view was out of date after another change. We refreshed your account—please review and try again.',
-  };
-  return map[code] || msg || 'The request could not be completed.';
+const STATUS_LABELS = {
+  active: 'Checked Out',
+  overdue: 'Overdue',
+  returned: 'Returned',
+  queued: 'In Queue',
+  suspended: 'Paused',
+  ready_for_pickup: 'Ready for Pickup',
+  checked_out: 'Checked Out',
+  expired: 'Expired',
+  cancelled: 'Cancelled',
+  open: 'Unpaid',
+  disputed: 'Appeal Pending',
+  paid: 'Paid',
+  waived: 'Waived',
+  confirmed: 'Confirmed',
+  no_show: 'No Show',
+  available: 'Available',
+  on_hold_shelf: 'On Hold Shelf',
+  in_transit: 'In Transit',
+  blocked_fines: 'Blocked (Fines)',
+};
+
+const COVER_PALETTES = [
+  ['#1d3b5c', '#dfba69'],
+  ['#2f4a3c', '#e6c280'],
+  ['#4e2a45', '#e4b3c8'],
+  ['#5b321e', '#f0c987'],
+  ['#253d5b', '#9ad1d4'],
+  ['#3c315b', '#d4c1ec'],
+  ['#1b5258', '#f2d388'],
+  ['#5c2626', '#f2c6a0'],
+];
+
+const coverUrlCache = new Map();
+function titleCoverUrl(t) {
+  if (!t || !t.id) return '';
+  if (coverUrlCache.has(t.id)) return coverUrlCache.get(t.id);
+  const hash = Array.from(String(t.id)).reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  const [bg, accent] = COVER_PALETTES[hash % COVER_PALETTES.length];
+  const canvas = document.createElement('canvas');
+  canvas.width = 160;
+  canvas.height = 220;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return '';
+
+  // Cover background & spine shadow
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 160, 220);
+  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  ctx.fillRect(0, 0, 14, 220);
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(20, 12, 128, 196);
+
+  // Format badge
+  ctx.fillStyle = accent;
+  ctx.fillRect(28, 22, 112, 20);
+  ctx.fillStyle = '#151b24';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.fillText((FORMAT_LABELS[t.format] || t.format || 'BOOK').toUpperCase().slice(0, 16), 34, 36);
+
+  // Wrapped title text
+  ctx.fillStyle = '#fafaf8';
+  ctx.font = 'bold 15px Georgia, serif';
+  const words = String(t.title || '').split(/\s+/);
+  let line = '';
+  let y = 70;
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w;
+    if (ctx.measureText(test).width > 110 && line) {
+      ctx.fillText(line, 28, y);
+      line = w;
+      y += 20;
+      if (y > 140) break;
+    } else {
+      line = test;
+    }
+  }
+  if (line && y <= 145) ctx.fillText(line, 28, y);
+
+  // Divider & author
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(28, 166);
+  ctx.lineTo(138, 166);
+  ctx.stroke();
+  ctx.fillStyle = '#dce5ef';
+  ctx.font = '11px sans-serif';
+  ctx.fillText(String(t.author || '').slice(0, 19), 28, 186);
+
+  // Convert synchronously via data-to-blob for CSP img-src 'self' blob:
+  const dataUrl = canvas.toDataURL('image/png');
+  const bin = atob(dataUrl.split(',')[1]);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+  coverUrlCache.set(t.id, url);
+  return url;
 }
 
-async function initSession() {
-  const m = (location.hash || '').match(/access=([^&]+)/);
-  if (m) {
+function callNumberOf(t) {
+  const authorLast = String(t.author || 'LIB').trim().split(/\s+/).pop().slice(0, 3).toUpperCase();
+  const subj = (t.subjects && t.subjects[0]) || '';
+  if (/fiction|novel|mystery|fantasy/i.test(subj)) return `FIC ${authorLast}`;
+  if (/science|tech|coding|biology/i.test(subj)) return `500.${(t.id.charCodeAt(t.id.length - 1) % 9) + 1} ${authorLast}`;
+  if (/history|biography|maritime/i.test(subj)) return `909.${(t.id.charCodeAt(t.id.length - 1) % 9) + 1} ${authorLast}`;
+  if (t.format === 'museum_pass') return 'PASS MUSEUM';
+  if (t.format === 'library_of_things') return 'LOT KIT';
+  return `025.${(t.id.charCodeAt(t.id.length - 1) % 9) + 1} ${authorLast}`;
+}
+
+function pubYearOf(t) {
+  const num = Number(String(t.id || '0').replace(/\D/g, '')) || 1;
+  return 2018 + (num % 8);
+}
+
+const state = {
+  tab: 'catalog',
+  version: null,
+  virtualNow: '2026-11-18T09:00:00+00:00',
+  query: '',
+  formatFilter: '',
+  branchFilter: '',
+  availableOnly: false,
+  cardFilter: '', // '' = All Family Cards
+  roomDate: '2026-11-19',
+  roomBranchFilter: '',
+  roomKindFilter: '',
+  selectedId: null,
+  selectedDetail: null,
+  borrowingSubtab: 'current', // 'current' | 'history'
+  finesSubtab: 'open', // 'open' | 'history'
+  roomsSubtab: 'availability', // 'availability' | 'bookings'
+  titles: [],
+  allTitlesUnfiltered: [],
+  cards: [],
+  holds: [],
+  loans: [],
+  fines: [],
+  rooms: [],
+  bookings: [],
+  notice: '',
+  noticeError: false,
+  lastReceipt: null,
+};
+
+function labelOf(token) {
+  if (!token) return '—';
+  const k = String(token).toLowerCase();
+  if (STATUS_LABELS[k]) return STATUS_LABELS[k];
+  if (FORMAT_LABELS[k]) return FORMAT_LABELS[k];
+  return String(token)
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function branchName(id) {
+  return BRANCH_NAMES[id] || labelOf(id);
+}
+
+function cardName(id) {
+  const c = state.cards.find((x) => x.id === id);
+  return c ? `${c.holder_name} (${c.role === 'parent' ? 'Parent' : 'Child'})` : 'Library Card';
+}
+
+function money(cents) {
+  return `$${(Number(cents || 0) / 100).toFixed(2)}`;
+}
+
+function formatDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+}
+
+function formatDateTime(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return d.toLocaleString('en-US', {
+    month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC',
+  }) + ' UTC';
+}
+
+function formatTimeShort(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' });
+}
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') node.className = v;
+    else if (k === 'value') node.value = v;
+    else if (k === 'checked') node.checked = Boolean(v);
+    else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (v !== null && v !== undefined && v !== false) node.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const ch of children.flat()) {
+    if (ch === null || ch === undefined || ch === false) continue;
+    node.append(typeof ch === 'string' ? document.createTextNode(ch) : ch);
+  }
+  return node;
+}
+
+function metaRow(label, value) {
+  return el('div', { class: 'metadata-line' },
+    el('span', {}, label),
+    typeof value === 'string' ? el('strong', {}, value) : value
+  );
+}
+
+async function authenticate() {
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const token = hash.get('access');
+  if (token) {
     const r = await fetch('/session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: decodeURIComponent(m[1]) }),
+      body: JSON.stringify({ token }),
     });
-    const out = await r.json();
-    if (!r.ok) throw new Error(out.error || 'Could not start library session');
-    csrfToken = out.csrf;
-    history.replaceState(null, '', location.pathname + location.search);
-  } else {
-    const r = await fetch('/session');
-    const out = await r.json();
-    if (!r.ok) throw new Error(out.error || 'Library session unavailable');
-    csrfToken = out.csrf;
+    if (!r.ok) throw new Error('Session authentication failed');
+    csrfToken = (await r.json()).csrf;
+    history.replaceState(null, '', '/');
+    return;
   }
+  const r = await fetch('/session');
+  if (!r.ok) throw new Error('Open the access URL printed by runtime/web/server.cjs');
+  csrfToken = (await r.json()).csrf;
 }
 
 async function apiCall(name, args = {}) {
   const r = await fetch('/api/call', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Pale-CSRF': csrfToken },
+    headers: { 'Content-Type': 'application/json', 'x-pale-csrf': csrfToken },
     body: JSON.stringify({ name, arguments: args }),
   });
   const data = await r.json();
-  if (data && data.version) state.version = data.version;
-  if (data && data.virtual_now) state.virtualNow = data.virtual_now;
+  if (data.version) state.version = data.version;
+  if (data.virtual_now) state.virtualNow = data.virtual_now;
   return data;
 }
 
-async function refreshAll(preserveSelection = true) {
+async function performWrite(opKey, toolName, args, successMsgFn) {
+  let meta = pendingWrites.get(opKey);
+  if (!meta) {
+    meta = {
+      request_id: `gui-${opKey.replace(/[^a-z0-9_-]+/gi, '-')}-${Date.now()}`,
+      expected_version: state.version,
+    };
+    pendingWrites.set(opKey, meta);
+  }
+  try {
+    const res = await apiCall(toolName, {
+      ...args,
+      expected_version: meta.expected_version,
+      request_id: meta.request_id,
+    });
+    if (res.status === 'committed' || res.duplicate) {
+      pendingWrites.delete(opKey);
+      state.notice = successMsgFn ? successMsgFn(res) : 'Action completed.';
+      state.noticeError = false;
+      if (res.payment_receipt_id) state.lastReceipt = res.payment_receipt_id;
+    } else {
+      pendingWrites.delete(opKey);
+      state.notice = `${res.message || res.code || res.status}`;
+      state.noticeError = true;
+    }
+    await refreshAll();
+    return res;
+  } catch (err) {
+    // Keep pendingWrites entry so retrying reuses the exact request_id and expected_version
+    state.notice = `Network interruption (${err.message}). Click again to safely retry with the same request ID.`;
+    state.noticeError = true;
+    render();
+    return null;
+  }
+}
+
+async function refreshAll() {
   const catArgs = {};
-  if (state.query) catArgs.query = state.query;
-  if (state.catalogFormat) catArgs.format = state.catalogFormat;
-  if (state.catalogBranch) catArgs.branch_id = state.catalogBranch;
-  if (state.catalogAvailableOnly) catArgs.available_only = true;
+  if (state.query.trim()) catArgs.query = state.query.trim();
+  if (state.formatFilter) catArgs.format = state.formatFilter;
+  if (state.branchFilter) catArgs.branch_id = state.branchFilter;
+  if (state.availableOnly) catArgs.available_only = true;
 
   const roomArgs = {};
-  if (state.roomBranch) roomArgs.branch_id = state.roomBranch;
-  if (state.roomKind) roomArgs.kind = state.roomKind;
-  if (state.roomMinCapacity) roomArgs.min_capacity = Number.parseInt(state.roomMinCapacity, 10);
-  if (state.roomAmenity) roomArgs.amenity = state.roomAmenity;
-  if (state.roomDate && state.roomStartTime && state.roomEndTime) {
-    roomArgs.start_at = `${state.roomDate}T${state.roomStartTime}:00+00:00`;
-    roomArgs.end_at = `${state.roomDate}T${state.roomEndTime}:00+00:00`;
-  }
+  if (state.roomBranchFilter) roomArgs.branch_id = state.roomBranchFilter;
+  if (state.roomKindFilter) roomArgs.kind = state.roomKindFilter;
 
-  const [cat, cards, holds, loans, fines, rooms, bookings] = await Promise.all([
+  const [allCat, cat, cards, holds, loans, fines, rooms, bookings] = await Promise.all([
+    apiCall('shelfmark-library.catalog.search', {}),
     apiCall('shelfmark-library.catalog.search', catArgs),
     apiCall('shelfmark-library.card.list', {}),
     apiCall('shelfmark-library.hold.list', {}),
@@ -185,229 +325,126 @@ async function refreshAll(preserveSelection = true) {
     apiCall('shelfmark-library.room.list_bookings', {}),
   ]);
 
-  state.branches = cat.branches || [];
-  state.titles = cat.titles || [];
-  state.cards = cards.cards || [];
-  state.holds = holds.holds || [];
-  state.loans = loans.loans || [];
-  state.fines = fines.fines || [];
-  state.rooms = rooms.rooms || [];
-  state.bookings = bookings.bookings || [];
-  if (!state.roomDate) state.roomDate = addDaysIsoDate(state.virtualNow, 1);
+  state.allTitlesUnfiltered = allCat.titles || allCat.items || [];
+  state.titles = cat.titles || cat.items || [];
+  state.cards = cards.cards || cards.items || [];
+  state.holds = holds.holds || holds.items || [];
+  state.loans = loans.loans || loans.items || [];
+  state.fines = fines.fines || fines.items || [];
+  state.rooms = rooms.rooms || rooms.items || [];
+  state.bookings = bookings.bookings || bookings.items || [];
 
-  if (!preserveSelection) {
-    state.selectedId = null;
-    state.selectedDetail = null;
+  // Keep roomDate anchored to virtualNow + 1 day on initial load
+  if (!state._dateInit && state.virtualNow) {
+    const d = new Date(Date.parse(state.virtualNow) + 86400000);
+    if (!Number.isNaN(d.getTime())) state.roomDate = d.toISOString().slice(0, 10);
+    state._dateInit = true;
   }
-  await ensureSelectionDetail();
+
   render();
 }
 
-async function ensureSelectionDetail() {
-  if (state.tab === 'catalog') {
-    const pick = state.titles.find((t) => t.id === state.selectedId) || state.titles[0] || null;
-    state.selectedId = pick ? pick.id : null;
-    if (pick) {
-      const det = await apiCall('shelfmark-library.catalog.get', { title_id: pick.id });
-      state.selectedDetail = det.status === 'ok' ? det : null;
-    } else {
-      state.selectedDetail = null;
-    }
-  } else if (state.tab === 'holds') {
-    const items = [...state.holds.map((h) => ({ kind: 'hold', id: h.id })), ...state.loans.map((l) => ({ kind: 'loan', id: l.id }))];
-    const pick = items.find((x) => x.id === state.selectedId) || items[0] || null;
-    state.selectedId = pick ? pick.id : null;
-    if (pick && pick.kind === 'hold') {
-      const det = await apiCall('shelfmark-library.hold.get', { hold_id: pick.id });
-      state.selectedDetail = det.status === 'ok' ? { kind: 'hold', ...det } : null;
-    } else if (pick) {
-      state.selectedDetail = { kind: 'loan', loan: state.loans.find((l) => l.id === pick.id) };
-    } else {
-      state.selectedDetail = null;
-    }
-  } else if (state.tab === 'cards') {
-    const items = [...state.cards.map((c) => ({ kind: 'card', id: c.id })), ...state.fines.map((f) => ({ kind: 'fine', id: f.id }))];
-    const pick = items.find((x) => x.id === state.selectedId) || items[0] || null;
-    state.selectedId = pick ? pick.id : null;
-    state.selectedDetail = pick
-      ? (pick.kind === 'card'
-        ? { kind: 'card', card: state.cards.find((c) => c.id === pick.id) }
-        : { kind: 'fine', fine: state.fines.find((f) => f.id === pick.id) })
-      : null;
-  } else {
-    const items = [...state.rooms.map((r) => ({ kind: 'room', id: r.id })), ...state.bookings.map((b) => ({ kind: 'booking', id: b.id }))];
-    const pick = items.find((x) => x.id === state.selectedId) || items[0] || null;
-    state.selectedId = pick ? pick.id : null;
-    state.selectedDetail = pick
-      ? (pick.kind === 'room'
-        ? { kind: 'room', room: state.rooms.find((r) => r.id === pick.id) }
-        : { kind: 'booking', booking: state.bookings.find((b) => b.id === pick.id) })
-      : null;
-  }
-}
-
-// Reuses request_id + expected_version across retries after a dropped network response so the backend
-// returns duplicate: true with the original receipt rather than failing with stale_version.
-async function performWrite(actionKey, toolName, args, successFormatter) {
-  let pending = state.pendingRequests.get(actionKey);
-  if (!pending) {
-    pending = {
-      requestId: `web-${actionKey.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 28)}-${Date.now()}`,
-      version: state.version,
-    };
-    state.pendingRequests.set(actionKey, pending);
-  }
-  try {
-    const res = await apiCall(toolName, {
-      ...args,
-      expected_version: pending.version,
-      request_id: pending.requestId,
-    });
-    if (res.status === 'committed') {
-      state.pendingRequests.delete(actionKey);
-      const dupNote = res.duplicate ? ' (already recorded from your previous click)' : '';
-      state.statusText = `${successFormatter(res)}${dupNote}`;
-      state.statusError = false;
-      await refreshAll(true);
-      return res;
-    }
-    state.pendingRequests.delete(actionKey);
-    const code = res.code || (res.error && res.error.code) || res.status;
-    const msg = res.message || (res.error && res.error.message) || '';
-    state.statusText = friendlyError(code, msg);
-    state.statusError = true;
-    if (code === 'stale_version') {
-      await refreshAll(true);
-    } else {
-      render();
-    }
-    return res;
-  } catch (err) {
-    // Keep pending request_id + expected_version intact so clicking again recovers the original receipt!
-    state.statusText = 'Connection interrupted before confirmation arrived. Click the action again to safely retry without duplicating.';
-    state.statusError = true;
-    render();
-    return null;
-  }
-}
-
-function openDialog(title, bodyNodes, confirmLabel, onConfirm, isDanger = false) {
-  const existing = document.querySelector('dialog#sm-dialog');
+function openDialog(title, contentNodes, onSubmitLabel, onSubmit) {
+  const existing = document.querySelector('dialog.active-modal');
   if (existing) existing.remove();
-  const errEl = el('p', { role: 'alert', class: 'form-error' }, '');
-  const submitBtn = el('button', { type: 'submit', class: 'primary', id: 'dialog-confirm-btn' }, confirmLabel);
-  const cancelBtn = el('button', { type: 'button', onclick: () => dlg.close() }, 'Cancel');
-  const form = el(
-    'form',
-    {},
+  const dlg = el('dialog', { class: 'active-modal' },
     el('h2', {}, title),
-    el('div', { class: 'fields' }, ...bodyNodes),
-    errEl,
-    el('div', { class: 'form-actions' }, cancelBtn, submitBtn)
+    el('div', { class: 'fields' }, ...contentNodes),
+    el('div', { class: 'form-actions' },
+      el('button', { type: 'button', onClick: () => dlg.close() }, 'Cancel'),
+      onSubmit
+        ? el('button', {
+            type: 'button',
+            class: 'primary',
+            id: 'dialog-confirm-btn',
+            onClick: async () => {
+              await onSubmit(dlg);
+              dlg.close();
+            },
+          }, onSubmitLabel)
+        : null
+    )
   );
-  const dlg = el('dialog', { id: 'sm-dialog', 'aria-label': title }, form);
-  form.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    submitBtn.disabled = true;
-    errEl.textContent = '';
-    try {
-      const ok = await onConfirm(errEl);
-      if (ok) dlg.close();
-    } catch (e) {
-      errEl.textContent = e.message || 'Action failed.';
-    } finally {
-      submitBtn.disabled = false;
-    }
-  });
+  dlg.addEventListener('close', () => dlg.remove());
   document.body.appendChild(dlg);
   dlg.showModal();
+  return dlg;
 }
 
-// --- Modal workflows ---
 function openPlaceHoldDialog(title) {
-  const cardSel = el('select', { id: 'dlg-hold-card' },
-    ...state.cards.map((c) => el('option', { value: c.id }, `${c.holder_name} — ${c.card_status === 'active' ? 'Active' : 'Blocked by Fines'}`))
-  );
-  const branchSel = el('select', { id: 'dlg-hold-branch' },
-    ...state.branches.map((b) => el('option', { value: b.id }, b.name))
-  );
+  let chosenCard = state.cardFilter || (state.cards[0] ? state.cards[0].id : 'card-maya');
+  let chosenBranch = 'br-westside';
   openDialog(
     `Place Hold: ${title.title}`,
     [
-      el('label', { class: 'field' }, el('span', {}, 'Library Card'), cardSel),
-      el('label', { class: 'field' }, el('span', {}, 'Pickup Branch'), branchSel),
-      el('p', { class: 'muted' }, `Current hold queue: ${title.queued_patrons} patron(s) waiting.`),
+      el('label', { class: 'field' },
+        el('span', {}, 'Library Card'),
+        el('select', { id: 'hold-card-select', value: chosenCard, onChange: (e) => { chosenCard = e.target.value; } },
+          ...state.cards.map((c) => el('option', { value: c.id }, `${c.holder_name} (${c.card_status === 'blocked_fines' ? 'Blocked — Fines' : 'Active'})`))
+        )
+      ),
+      el('label', { class: 'field' },
+        el('span', {}, 'Pickup Branch'),
+        el('select', { id: 'hold-branch-select', value: chosenBranch, onChange: (e) => { chosenBranch = e.target.value; } },
+          ...Object.entries(BRANCH_NAMES).map(([id, name]) => el('option', { value: id }, name))
+        )
+      ),
     ],
     'Confirm Hold',
-    async (errEl) => {
-      const res = await performWrite(
-        `place-${title.id}-${cardSel.value}`,
+    async () => {
+      await performWrite(
+        `hold-place-${title.id}-${chosenCard}`,
         'shelfmark-library.hold.place',
-        { title_id: title.id, card_id: cardSel.value, pickup_branch_id: branchSel.value },
-        (r) => `Hold placed for "${title.title}" at ${branchName(branchSel.value)} (Hold #${r.hold_id}).`
+        { title_id: title.id, card_id: chosenCard, pickup_branch_id: chosenBranch },
+        (res) => `Hold placed on "${title.title}" for pickup at ${branchName(chosenBranch)} (Position #${res.queue_position || 1}).`
       );
-      if (!res || res.status !== 'committed') {
-        errEl.textContent = state.statusText;
-        return false;
-      }
-      return true;
     }
   );
 }
 
-function openSuspendHoldDialog(hold) {
-  const dateInp = el('input', { type: 'date', id: 'dlg-resume-date', value: addDaysIsoDate(state.virtualNow, 7) });
+function openPauseHoldDialog(hold) {
+  const defaultResume = new Date(Date.parse(state.virtualNow) + 14 * 86400000).toISOString().slice(0, 10);
+  let resumeDate = defaultResume;
   openDialog(
-    `Suspend Hold: ${hold.title_name || titleName(hold.title_id)}`,
+    `Pause Hold: ${hold.title_name || hold.title_id}`,
     [
-      el('p', {}, 'Freezing a hold keeps your place in line until the resume date you choose.'),
-      el('label', { class: 'field' }, el('span', {}, 'Resume Hold On (UTC)'), dateInp),
+      el('label', { class: 'field' },
+        el('span', {}, 'Automatically Resume On'),
+        el('input', { type: 'date', id: 'pause-resume-date', value: resumeDate, onInput: (e) => { resumeDate = e.target.value; } })
+      ),
     ],
-    'Suspend Hold',
-    async (errEl) => {
-      const resumeAt = `${dateInp.value}T09:00:00+00:00`;
-      const res = await performWrite(
-        `suspend-${hold.id}`,
+    'Pause Hold',
+    async () => {
+      await performWrite(
+        `hold-suspend-${hold.id}`,
         'shelfmark-library.hold.suspend',
-        { hold_id: hold.id, resume_at: resumeAt },
-        () => `Hold suspended until ${fmtDate(resumeAt)}. Your queue rank (#${hold.queue_position}) is preserved.`
+        { hold_id: hold.id, resume_at: `${resumeDate}T09:00:00+00:00` },
+        () => `Hold on "${hold.title_name || hold.title_id}" paused until ${formatDate(resumeDate)}.`
       );
-      if (!res || res.status !== 'committed') {
-        errEl.textContent = state.statusText;
-        return false;
-      }
-      return true;
     }
   );
 }
 
 function openChangeBranchDialog(hold) {
-  const branchSel = el('select', { id: 'dlg-new-branch' },
-    ...state.branches.map((b) => {
-      const o = el('option', { value: b.id }, b.name);
-      if (b.id === hold.pickup_branch_id) o.selected = true;
-      return o;
-    })
-  );
+  let nextBranch = hold.pickup_branch_id === 'br-central' ? 'br-westside' : 'br-central';
   openDialog(
-    `Change Pickup Branch: ${hold.title_name || titleName(hold.title_id)}`,
+    `Change Pickup Branch`,
     [
-      el('p', {}, `Current pickup branch: ${branchName(hold.pickup_branch_id)}`),
-      el('label', { class: 'field' }, el('span', {}, 'New Pickup Branch'), branchSel),
+      el('label', { class: 'field' },
+        el('span', {}, 'New Pickup Branch'),
+        el('select', { id: 'change-branch-select', value: nextBranch, onChange: (e) => { nextBranch = e.target.value; } },
+          ...Object.entries(BRANCH_NAMES).map(([id, name]) => el('option', { value: id }, name))
+        )
+      ),
     ],
-    'Update Pickup Branch',
-    async (errEl) => {
-      const res = await performWrite(
-        `redirect-${hold.id}`,
+    'Update Branch',
+    async () => {
+      await performWrite(
+        `hold-branch-${hold.id}`,
         'shelfmark-library.hold.change_branch',
-        { hold_id: hold.id, pickup_branch_id: branchSel.value },
-        () => `Pickup branch updated to ${branchName(branchSel.value)}.`
+        { hold_id: hold.id, pickup_branch_id: nextBranch },
+        () => `Pickup branch updated to ${branchName(nextBranch)}.`
       );
-      if (!res || res.status !== 'committed') {
-        errEl.textContent = state.statusText;
-        return false;
-      }
-      return true;
     }
   );
 }
@@ -415,616 +452,819 @@ function openChangeBranchDialog(hold) {
 function openCancelHoldDialog(hold) {
   openDialog(
     `Cancel Hold?`,
-    [
-      el('p', {}, `Are you sure you want to cancel your hold on "${hold.title_name || titleName(hold.title_id)}" at ${branchName(hold.pickup_branch_id)}?`),
-      el('p', { class: 'muted' }, 'Cancelling removes you from the queue. If you are traveling, consider suspending the hold instead.'),
-    ],
-    'Confirm Cancellation',
-    async (errEl) => {
-      const res = await performWrite(
-        `cancel-hold-${hold.id}`,
+    [el('p', {}, `Cancel the hold on "${hold.title_name || hold.title_id}" at ${branchName(hold.pickup_branch_id)}? You will lose your place in the queue.`)],
+    'Cancel Hold',
+    async () => {
+      await performWrite(
+        `hold-cancel-${hold.id}`,
         'shelfmark-library.hold.cancel',
-        { hold_id: hold.id, reason: 'Cancelled by patron' },
-        () => `Hold on "${hold.title_name || titleName(hold.title_id)}" has been cancelled.`
+        { hold_id: hold.id },
+        () => `Hold on "${hold.title_name || hold.title_id}" cancelled.`
       );
-      if (!res || res.status !== 'committed') {
-        errEl.textContent = state.statusText;
-        return false;
-      }
-      return true;
     }
   );
 }
 
-async function openPayFinePreviewDialog(cardId, fineIds = null) {
+async function openPayFineDialog(fine) {
   const preview = await apiCall('shelfmark-library.fine.preview_payment', {
-    card_id: cardId,
-    ...(fineIds ? { fine_ids: fineIds } : {}),
+    card_id: fine.card_id,
+    fine_ids: [fine.id],
   });
-  if (preview.status !== 'ok') {
-    state.statusText = friendlyError(preview.code, preview.message);
-    state.statusError = true;
-    render();
-    return;
-  }
-  const methodSel = el('select', { id: 'dlg-pay-method' },
-    el('option', { value: 'card_on_file' }, 'Card on File'),
-    el('option', { value: 'debit' }, 'Debit Card'),
-    el('option', { value: 'municipal_wallet' }, 'Municipal Wallet')
-  );
-  const unblockMsg = preview.will_unblock_card
-    ? 'Paying this amount will bring the card below the $10.00 block threshold and restore active borrowing.'
-    : `Remaining unpaid balance (including any disputed fines awaiting review) will be ${fmtMoney(preview.remaining_unpaid_cents)}, which is still at or above the ${fmtMoney(preview.block_threshold_cents)} block threshold.`;
-
   openDialog(
-    `Payment Preview — ${cardName(cardId)}`,
+    'Confirm Fine Payment',
     [
-      el('p', {}, `Fines included: ${(preview.fines_covered || []).map((f) => `${human(f.reason)} (${fmtMoney(f.amount_cents)})`).join(', ') || 'None'}`),
-      metadata('Total Due Now', fmtMoney(preview.total_cents)),
-      metadata('Remaining Balance After Payment', fmtMoney(preview.remaining_unpaid_cents)),
-      el('p', { class: 'muted', id: 'dlg-unblock-impact' }, unblockMsg),
-      el('label', { class: 'field' }, el('span', {}, 'Payment Method'), methodSel),
+      metaRow('Cardholder', cardName(fine.card_id)),
+      metaRow('Reason', labelOf(fine.reason)),
+      metaRow('Amount Due', money(preview.total_cents || fine.amount_cents)),
+      metaRow('Card Status After Payment', preview.will_unblock_card ? 'Card will be unblocked immediately' : 'Remains active / check remaining balance'),
     ],
-    `Confirm & Pay ${fmtMoney(preview.total_cents)}`,
-    async (errEl) => {
-      const res = await performWrite(
-        `pay-${cardId}-${(fineIds || ['all']).join('_')}`,
+    `Pay ${money(preview.total_cents || fine.amount_cents)}`,
+    async () => {
+      await performWrite(
+        `fine-pay-${fine.id}`,
         'shelfmark-library.fine.pay',
-        { card_id: cardId, ...(fineIds ? { fine_ids: fineIds } : {}), payment_method: methodSel.value },
-        (r) => `Payment of ${fmtMoney(r.total_paid_cents)} confirmed (Receipt ${r.payment_receipt_id}). Card status: ${r.card_status === 'active' ? 'Active' : 'Blocked by Fines'}.`
+        { card_id: fine.card_id, fine_ids: [fine.id], payment_method: 'card_on_file' },
+        (res) => `Payment confirmed (${money(res.paid_cents || fine.amount_cents)}). Receipt: ${res.payment_receipt_id || 'issued'}.`
       );
-      if (!res || res.status !== 'committed') {
-        errEl.textContent = state.statusText;
-        return false;
-      }
-      return true;
     }
   );
 }
 
-function openDisputeFineDialog(fine) {
-  const reasonInp = el('input', { type: 'text', id: 'dlg-dispute-reason', value: 'Item returned via Westside exterior drop box' });
-  const noteInp = el('textarea', { id: 'dlg-dispute-note', placeholder: 'Optional drop-box date or receipt details...' }, 'Checked in at Westside drop box on Oct 16, 2026');
+function openAppealFineDialog(fine) {
+  let reason = 'returned_in_drop_box';
+  let note = 'Returned book to exterior drop box before closing time.';
   openDialog(
-    `Dispute Fine (${fmtMoney(fine.amount_cents)})`,
+    'Appeal / Dispute Fine',
     [
-      el('p', {}, `Reason assessed: ${human(fine.reason)}`),
-      el('p', { class: 'muted' }, 'Note: Disputed fines remain counted toward the $10.00 block threshold until library staff review and waive them.'),
-      el('label', { class: 'field' }, el('span', {}, 'Dispute Reason'), reasonInp),
-      el('label', { class: 'field' }, el('span', {}, 'Supporting Details'), noteInp),
+      el('label', { class: 'field' },
+        el('span', {}, 'Appeal Reason'),
+        el('select', { id: 'appeal-reason-select', value: reason, onChange: (e) => { reason = e.target.value; } },
+          el('option', { value: 'returned_in_drop_box' }, 'Returned in Exterior Drop Box'),
+          el('option', { value: 'branch_closed' }, 'Branch Closed on Due Date'),
+          el('option', { value: 'item_already_returned' }, 'Already Returned on Shelf')
+        )
+      ),
+      el('label', { class: 'field' },
+        el('span', {}, 'Explanation'),
+        el('textarea', { id: 'appeal-note-input', value: note, onInput: (e) => { note = e.target.value; } }, note)
+      ),
     ],
-    'Submit Dispute',
-    async (errEl) => {
-      const res = await performWrite(
-        `dispute-${fine.id}`,
+    'Submit Appeal',
+    async () => {
+      await performWrite(
+        `fine-dispute-${fine.id}`,
         'shelfmark-library.fine.dispute',
-        { fine_id: fine.id, reason: reasonInp.value.trim(), evidence_note: noteInp.value.trim() },
-        () => `Dispute submitted for ${fmtMoney(fine.amount_cents)} fine. Library staff will review and update your balance.`
+        { fine_id: fine.id, reason, note },
+        () => `Appeal submitted for ${money(fine.amount_cents)} fine. Payment is paused pending staff review.`
       );
-      if (!res || res.status !== 'committed') {
-        errEl.textContent = state.statusText;
-        return false;
-      }
-      return true;
     }
   );
 }
 
-function openBookRoomDialog(room) {
-  const defaultDate = state.roomDate || addDaysIsoDate(state.virtualNow, 1);
-  const dateInp = el('input', { type: 'date', id: 'dlg-room-date', value: defaultDate });
-  const startInp = el('input', { type: 'time', id: 'dlg-room-start', value: room.kind === 'museum_pass' ? '09:00' : (state.roomStartTime || '10:00') });
-  const endInp = el('input', { type: 'time', id: 'dlg-room-end', value: room.kind === 'museum_pass' ? '17:00' : (state.roomEndTime || '12:00') });
-  const cardSel = el('select', { id: 'dlg-room-card' },
-    ...state.cards.map((c) => el('option', { value: c.id }, `${c.holder_name} (${c.card_status === 'active' ? 'Active' : 'Blocked'})`))
-  );
-  const purposeInp = el('input', { type: 'text', id: 'dlg-room-purpose', value: room.kind === 'museum_pass' ? 'Family museum visit' : 'Group study session' });
+function openBookSlotDialog(room, dateStr, startHour, endHour) {
+  let chosenCard = state.cardFilter || 'card-maya';
+  let purpose = room.kind === 'museum_pass' ? 'Family museum visit' : 'Quiet study session';
+  const startIso = `${dateStr}T${String(startHour).padStart(2, '0')}:00:00+00:00`;
+  const endIso = `${dateStr}T${String(endHour).padStart(2, '0')}:00:00+00:00`;
 
   openDialog(
-    `Reserve: ${room.name}`,
+    `Reserve ${room.name}`,
     [
-      el('p', { class: 'muted' }, `${branchName(room.branch_id)} · Up to ${room.capacity} people · Free cancellation up to ${room.free_cancel_hours_before} hours before start.`),
-      el('label', { class: 'field' }, el('span', {}, 'Patron Card'), cardSel),
-      el('label', { class: 'field' }, el('span', {}, 'Date (UTC)'), dateInp),
-      el('label', { class: 'field' }, el('span', {}, 'Start Time (UTC)'), startInp),
-      el('label', { class: 'field' }, el('span', {}, 'End Time (UTC)'), endInp),
-      el('label', { class: 'field' }, el('span', {}, 'Purpose'), purposeInp),
+      metaRow('Branch', branchName(room.branch_id)),
+      metaRow('Date & Time', `${formatDate(startIso)} · ${formatTimeShort(startIso)}–${formatTimeShort(endIso)} UTC`),
+      el('label', { class: 'field' },
+        el('span', {}, 'Reserve Under Card'),
+        el('select', { id: 'room-card-select', value: chosenCard, onChange: (e) => { chosenCard = e.target.value; } },
+          ...state.cards.map((c) => el('option', { value: c.id }, c.holder_name))
+        )
+      ),
+      el('label', { class: 'field' },
+        el('span', {}, 'Purpose'),
+        el('input', { type: 'text', id: 'room-purpose-input', value: purpose, onInput: (e) => { purpose = e.target.value; } })
+      ),
     ],
     'Confirm Reservation',
-    async (errEl) => {
-      const startAt = `${dateInp.value}T${startInp.value}:00+00:00`;
-      const endAt = `${dateInp.value}T${endInp.value}:00+00:00`;
-      const res = await performWrite(
-        `book-${room.id}-${startAt}`,
+    async () => {
+      await performWrite(
+        `room-book-${room.id}-${startIso}`,
         'shelfmark-library.room.book',
-        { room_id: room.id, card_id: cardSel.value, start_at: startAt, end_at: endAt, purpose: purposeInp.value.trim() },
-        (r) => `Reserved ${room.name} for ${fmtDateTime(startAt)} (Confirmation ${r.booking_confirmation_code}).`
+        { room_id: room.id, card_id: chosenCard, start_at: startIso, end_at: endIso, purpose },
+        (res) => `Reserved ${room.name} (${formatDate(startIso)}). Confirmation: ${(res.booking && res.booking.confirmation_code) || res.confirmation_code || res.booking_id || 'confirmed'}.`
       );
-      if (!res || res.status !== 'committed') {
-        errEl.textContent = state.statusText;
-        return false;
-      }
-      return true;
     }
   );
 }
 
-function openCancelBookingDialog(booking) {
-  const isPastCutoff = Date.parse(state.virtualNow) > Date.parse(booking.free_cancel_cutoff_at);
+function openCancelBookingDialog(bkg) {
+  const isLate = Date.parse(state.virtualNow) > Date.parse(bkg.free_cancel_cutoff_at);
   openDialog(
     'Cancel Reservation?',
     [
-      el('p', {}, `Cancel ${roomName(booking.room_id)} on ${fmtDateTime(booking.start_at)} (Confirmation ${booking.confirmation_code})?`),
-      el('p', { class: isPastCutoff ? 'form-error' : 'muted' },
-        isPastCutoff
-          ? `Warning: The free cancellation deadline (${fmtDateTime(booking.free_cancel_cutoff_at)}) has passed. Cancelling now will record a late-cancellation notice.`
-          : `Free cancellation is available until ${fmtDateTime(booking.free_cancel_cutoff_at)}.`
-      ),
+      el('p', {}, `Cancel reservation ${bkg.confirmation_code} at ${branchName(bkg.branch_id)} (${formatDateTime(bkg.start_at)})?`),
+      isLate ? el('p', { class: 'form-error' }, 'Note: Free cancellation window has passed; this will be recorded as a late cancellation.') : null,
     ],
-    'Confirm Cancellation',
-    async (errEl) => {
-      const res = await performWrite(
-        `cancel-booking-${booking.id}`,
+    'Cancel Reservation',
+    async () => {
+      await performWrite(
+        `room-cancel-${bkg.id}`,
         'shelfmark-library.room.cancel',
-        { booking_id: booking.id, reason: 'Cancelled by patron' },
-        (r) => `Reservation ${booking.confirmation_code} cancelled${r.late_cancellation ? ' (late-cancellation notice recorded)' : ' with no penalty'}.`
+        { booking_id: bkg.id },
+        () => `Reservation ${bkg.confirmation_code} cancelled.`
       );
-      if (!res || res.status !== 'committed') {
-        errEl.textContent = state.statusText;
-        return false;
-      }
-      return true;
     }
   );
 }
 
-// --- List & Detail Renderers ---
-function renderListAndDetail() {
-  clearBlobs();
-  const listEl = el('div', { id: 'records', class: 'records' });
-  const detailEl = el('section', { class: 'detail', 'aria-label': 'Selected item details' });
-  const filtersEl = el('div', { class: 'detail-actions' });
-  let countText = '';
-  let sectionTitle = '';
+function filterByCard(list) {
+  if (!state.cardFilter) return list;
+  return list.filter((x) => x.card_id === state.cardFilter);
+}
 
-  if (state.tab === 'catalog') {
-    sectionTitle = 'Library Catalog';
-    countText = `${state.titles.length} titles`;
-    const fmtSel = el('select', { 'aria-label': 'Filter by format', id: 'filter-format' },
-      el('option', { value: '' }, 'All Formats'),
-      ...Object.entries(FORMAT_LABELS).map(([k, v]) => {
-        const o = el('option', { value: k }, v);
-        if (state.catalogFormat === k) o.selected = true;
-        return o;
-      })
-    );
-    fmtSel.addEventListener('change', () => { state.catalogFormat = fmtSel.value; refreshAll(false); });
-    const brSel = el('select', { 'aria-label': 'Filter by branch', id: 'filter-branch' },
-      el('option', { value: '' }, 'All Branches'),
-      ...state.branches.map((b) => {
-        const o = el('option', { value: b.id }, b.name);
-        if (state.catalogBranch === b.id) o.selected = true;
-        return o;
-      })
-    );
-    brSel.addEventListener('change', () => { state.catalogBranch = brSel.value; refreshAll(false); });
-    const availBtn = el('button', { type: 'button', id: 'filter-avail-btn', 'aria-pressed': String(state.catalogAvailableOnly) },
-      state.catalogAvailableOnly ? 'Available Now: On' : 'Available Now'
-    );
-    availBtn.addEventListener('click', () => { state.catalogAvailableOnly = !state.catalogAvailableOnly; refreshAll(false); });
-    filtersEl.appendChild(el('div', { class: 'actions' }, fmtSel, brSel, availBtn));
+function renderCatalogView() {
+  const items = state.titles;
+  const selected = items.find((t) => t.id === state.selectedId) || items[0] || null;
+  if (selected && state.selectedId !== selected.id) state.selectedId = selected.id;
 
-    for (const t of state.titles) {
-      const availCount = (t.copies || []).filter((c) => c.status === 'available').length;
-      const btn = el(
-        'button',
-        { type: 'button', class: 'record', 'data-record-id': t.id, 'aria-pressed': String(state.selectedId === t.id) },
-        el('span', { class: 'record-title' }, t.title),
-        el('span', { class: 'record-subtitle' }, `${t.author} · ${availCount > 0 ? `${availCount} available` : 'All copies in use'} · ${t.queued_patrons} waiting`),
-        el('div', { class: 'row-bottom' }, tag(FORMAT_LABELS[t.format] || human(t.format)))
-      );
-      btn.addEventListener('click', async () => {
-        state.selectedId = t.id;
-        await ensureSelectionDetail();
-        render();
-      });
-      listEl.appendChild(btn);
-    }
-
-    if (state.selectedDetail && state.selectedDetail.title) {
-      const d = state.selectedDetail;
-      const t = d.title;
-      const actions = el('div', { class: 'detail-actions' },
-        el('div', { class: 'actions' },
-          el('button', { type: 'button', class: 'primary', id: 'btn-place-hold', onclick: () => openPlaceHoldDialog(t) }, 'Place Hold')
-        )
-      );
-      const mediaCards = [];
-      if (d.cover_image_base64) {
-        const coverUrl = base64ToBlobUrl(d.cover_image_base64);
-        mediaCards.push(el('div', { class: 'attachment-card' },
-          el('img', { src: coverUrl, alt: `Cover for ${t.title}`, width: '160', height: '90' }),
-          el('strong', {}, 'Edition Cover')
-        ));
-      }
-      for (const b of d.branches || []) {
-        if (b.map_image_base64) {
-          const mapUrl = base64ToBlobUrl(b.map_image_base64);
-          mediaCards.push(el('div', { class: 'attachment-card' },
-            el('img', { src: mapUrl, alt: `Floorplan for ${b.branch_name}`, width: '160', height: '90' }),
-            el('strong', {}, b.branch_name)
-          ));
-        } else if (b.asset_missing) {
-          mediaCards.push(el('div', { class: 'attachment-card unavailable' },
-            el('strong', {}, `${b.branch_name} Floorplan`),
-            el('small', {}, 'Branch floorplan image unavailable')
-          ));
-        }
-      }
-      const copyRows = (d.branches || []).map((b) =>
-        metadata(
-          b.branch_name,
-          (b.copies || []).map((c) => COPY_STATUS_LABELS[c.status] || human(c.status)).join(', ') + (b.closed_now ? ` (Closed until ${fmtDate(b.closed_until)})` : '')
-        )
-      );
-      detailEl.append(
-        actions,
-        el('article', {},
-          el('span', { class: 'kicker' }, `${FORMAT_LABELS[t.format] || human(t.format)} · ISBN ${t.isbn}`),
-          el('h2', {}, t.title),
-          el('p', { class: 'muted' }, `by ${t.author}`),
-          el('div', { class: 'tags' }, ...(t.subjects || []).map((s) => tag(human(s)))),
-          el('p', { class: 'body-text' }, t.description || ''),
-          metadata('Hold Queue', `${t.queued_patrons} patron(s) waiting`),
-          metadata('Loan Period', `${t.loan_days} days · Up to ${t.max_renewals} renewal(s)`),
-          el('h3', {}, 'Availability by Branch'),
-          ...copyRows,
-          mediaCards.length ? el('section', { class: 'attachments' }, el('h3', {}, 'Cover & Branch Floorplans'), el('div', { class: 'attachment-grid' }, ...mediaCards)) : null
-        )
-      );
-    }
-  } else if (state.tab === 'holds') {
-    sectionTitle = 'Holds & Loans';
-    countText = `${state.holds.length} holds · ${state.loans.length} loans`;
-    for (const h of state.holds) {
-      const btn = el(
-        'button',
-        { type: 'button', class: 'record', 'data-record-id': h.id, 'aria-pressed': String(state.selectedId === h.id) },
-        el('span', { class: 'record-title' }, h.title_name || titleName(h.title_id)),
-        el('span', { class: 'record-subtitle' }, `Hold · ${cardName(h.card_id)} · ${branchName(h.pickup_branch_id)}`),
-        el('div', { class: 'row-bottom' }, tag(human(h.effective_status)))
-      );
-      btn.addEventListener('click', async () => { state.selectedId = h.id; await ensureSelectionDetail(); render(); });
-      listEl.appendChild(btn);
-    }
-    for (const l of state.loans) {
-      const btn = el(
-        'button',
-        { type: 'button', class: 'record', 'data-record-id': l.id, 'aria-pressed': String(state.selectedId === l.id) },
-        el('span', { class: 'record-title' }, l.title_name || titleName(l.title_id)),
-        el('span', { class: 'record-subtitle' }, `Loan · ${cardName(l.card_id)} · Due ${fmtDate(l.due_at)}`),
-        el('div', { class: 'row-bottom' }, tag(human(l.effective_status)))
-      );
-      btn.addEventListener('click', async () => { state.selectedId = l.id; await ensureSelectionDetail(); render(); });
-      listEl.appendChild(btn);
-    }
-
-    if (state.selectedDetail && state.selectedDetail.kind === 'hold') {
-      const h = state.selectedDetail.hold;
-      const btns = [];
-      if (h.effective_status === 'queued') {
-        btns.push(el('button', { type: 'button', id: 'btn-suspend-hold', onclick: () => openSuspendHoldDialog(h) }, 'Suspend Hold'));
-      }
-      if (h.effective_status === 'suspended') {
-        btns.push(el('button', {
-          type: 'button', id: 'btn-resume-hold',
-          onclick: () => performWrite(`resume-${h.id}`, 'shelfmark-library.hold.resume', { hold_id: h.id }, () => `Hold on "${h.title_name}" resumed in queue.`),
-        }, 'Resume Hold'));
-      }
-      if (['queued', 'suspended'].includes(h.effective_status)) {
-        btns.push(el('button', { type: 'button', id: 'btn-change-branch', onclick: () => openChangeBranchDialog(h) }, 'Change Pickup Branch'));
-      }
-      if (['queued', 'suspended', 'ready_for_pickup'].includes(h.effective_status)) {
-        btns.push(el('button', { type: 'button', id: 'btn-cancel-hold', onclick: () => openCancelHoldDialog(h) }, 'Cancel Hold'));
-      }
-      detailEl.append(
-        el('div', { class: 'detail-actions' }, el('div', { class: 'actions' }, ...btns)),
-        el('article', {},
-          el('span', { class: 'kicker' }, 'Hold Request'),
-          el('h2', {}, h.title_name || titleName(h.title_id)),
-          el('div', { class: 'tags' }, tag(human(h.effective_status))),
-          metadata('Patron Card', cardName(h.card_id)),
-          metadata('Pickup Branch', branchName(h.pickup_branch_id)),
-          metadata('Queue Position', `#${h.queue_position}`),
-          metadata('Placed On', fmtDateTime(h.placed_at)),
-          h.resume_at ? metadata('Scheduled Resume', fmtDateTime(h.resume_at)) : null,
-          h.pickup_expires_at ? metadata('Pickup Deadline', fmtDateTime(h.pickup_expires_at)) : null,
-          state.selectedDetail.branch_asset_warning ? el('p', { class: 'muted' }, 'Note: Floorplan image for this pickup branch is currently unavailable.') : null
-        )
-      );
-    } else if (state.selectedDetail && state.selectedDetail.kind === 'loan') {
-      const l = state.selectedDetail.loan;
-      const exhausted = l.renewals_used >= l.max_renewals;
-      const renewBtn = el('button', {
-        type: 'button',
-        id: 'btn-renew-loan',
-        disabled: l.status === 'returned' || exhausted,
-        onclick: () => performWrite(
-          `renew-${l.id}`,
-          'shelfmark-library.loan.renew',
-          { loan_id: l.id },
-          (r) => `Renewed "${l.title_name}" — new due date is ${fmtDate(r.loan.due_at)}.`
-        ),
-      }, exhausted ? 'Renewal Limit Reached' : 'Renew Loan');
-      detailEl.append(
-        el('div', { class: 'detail-actions' }, el('div', { class: 'actions' }, renewBtn)),
-        el('article', {},
-          el('span', { class: 'kicker' }, 'Library Loan'),
-          el('h2', {}, l.title_name || titleName(l.title_id)),
-          el('div', { class: 'tags' }, tag(human(l.effective_status))),
-          metadata('Patron Card', cardName(l.card_id)),
-          metadata('Checked Out', fmtDate(l.checked_out_at)),
-          metadata('Due Date', fmtDateTime(l.due_at)),
-          metadata('Renewals', `${l.renewals_used} of ${l.max_renewals} used`),
-          metadata('Waiting Holds', l.queued_patrons > 0 ? `${l.queued_patrons} patron(s) waiting (blocks renewal)` : 'None'),
-          l.returned_at ? metadata('Returned On', fmtDateTime(l.returned_at)) : null
-        )
-      );
-    }
-  } else if (state.tab === 'cards') {
-    sectionTitle = 'Household Cards & Fines';
-    countText = `${state.cards.length} cards · ${state.fines.length} fines`;
-    for (const c of state.cards) {
-      const btn = el(
-        'button',
-        { type: 'button', class: 'record', 'data-record-id': c.id, 'aria-pressed': String(state.selectedId === c.id) },
-        el('div', { class: 'row-top' }, el('span', { class: 'record-title' }, c.holder_name), tag(c.card_status === 'active' ? 'Active' : 'Blocked — Fines')),
-        el('span', { class: 'record-subtitle' }, `Open: ${fmtMoney(c.open_fines_cents)} · Disputed: ${fmtMoney(c.disputed_fines_cents)} · Threshold: ${fmtMoney(c.block_threshold_cents)}`)
-      );
-      btn.addEventListener('click', async () => { state.selectedId = c.id; await ensureSelectionDetail(); render(); });
-      listEl.appendChild(btn);
-    }
-    for (const f of state.fines) {
-      const btn = el(
-        'button',
-        { type: 'button', class: 'record', 'data-record-id': f.id, 'aria-pressed': String(state.selectedId === f.id) },
-        el('div', { class: 'row-top' }, el('span', { class: 'record-title' }, `${human(f.reason)} — ${fmtMoney(f.amount_cents)}`), tag(human(f.status))),
-        el('span', { class: 'record-subtitle' }, `${cardName(f.card_id)} · Assessed ${fmtDate(f.assessed_at)}`)
-      );
-      btn.addEventListener('click', async () => { state.selectedId = f.id; await ensureSelectionDetail(); render(); });
-      listEl.appendChild(btn);
-    }
-
-    if (state.selectedDetail && state.selectedDetail.kind === 'card') {
-      const c = state.selectedDetail.card;
-      const previewBtn = el('button', {
-        type: 'button', class: 'primary', id: 'btn-preview-pay-card',
-        disabled: c.open_fines_cents <= 0,
-        onclick: () => openPayFinePreviewDialog(c.id),
-      }, c.open_fines_cents > 0 ? `Preview Payment (${fmtMoney(c.open_fines_cents)})` : 'No Open Fines');
-      detailEl.append(
-        el('div', { class: 'detail-actions' }, el('div', { class: 'actions' }, previewBtn)),
-        el('article', {},
-          el('span', { class: 'kicker' }, c.role === 'parent' ? 'Parent Library Card' : 'Managed Child Library Card'),
-          el('h2', {}, c.holder_name),
-          el('div', { class: 'tags' }, tag(c.card_status === 'active' ? 'Active' : 'Blocked — Fines')),
-          metadata('Home Branch', branchName(c.home_branch_id)),
-          metadata('Open Fines', fmtMoney(c.open_fines_cents)),
-          metadata('Disputed Fines (Under Review)', fmtMoney(c.disputed_fines_cents)),
-          metadata('Total Counted Toward Block', `${fmtMoney(c.unpaid_fines_cents)} of ${fmtMoney(c.block_threshold_cents)} threshold`),
-          metadata('Active Borrowing', `${c.active_loans_count} loans · ${c.active_holds_count} of ${c.max_holds} holds`),
-          c.card_status === 'blocked_fines'
-            ? el('p', { class: 'body-text' }, 'Borrowing and new holds are paused while unpaid fines (both open and disputed fines awaiting staff review) are at or above the $10.00 threshold.')
-            : null
-        )
-      );
-    } else if (state.selectedDetail && state.selectedDetail.kind === 'fine') {
-      const f = state.selectedDetail.fine;
-      const btns = [];
-      if (f.status === 'open') {
-        btns.push(el('button', { type: 'button', class: 'primary', id: 'btn-preview-pay-fine', onclick: () => openPayFinePreviewDialog(f.card_id, [f.id]) }, `Preview & Pay ${fmtMoney(f.amount_cents)}`));
-        btns.push(el('button', { type: 'button', id: 'btn-dispute-fine', onclick: () => openDisputeFineDialog(f) }, 'Dispute Fine'));
-      }
-      detailEl.append(
-        el('div', { class: 'detail-actions' }, el('div', { class: 'actions' }, ...btns)),
-        el('article', {},
-          el('span', { class: 'kicker' }, 'Fine Ledger Entry'),
-          el('h2', {}, `${human(f.reason)} — ${fmtMoney(f.amount_cents)}`),
-          el('div', { class: 'tags' }, tag(human(f.status))),
-          metadata('Patron Card', cardName(f.card_id)),
-          metadata('Assessed On', fmtDate(f.assessed_at)),
-          f.paid_at ? metadata('Paid On', `${fmtDateTime(f.paid_at)} (Receipt ${f.payment_receipt_id})`) : null,
-          f.dispute_reason ? metadata('Dispute Reason', f.dispute_reason) : null,
-          f.decision_note ? metadata('Library Decision', f.decision_note) : null
-        )
-      );
-    }
-  } else {
-    sectionTitle = 'Study Rooms & Passes';
-    countText = `${state.rooms.length} spaces · ${state.bookings.length} reservations`;
-    const brSel = el('select', { 'aria-label': 'Room branch', id: 'room-filter-branch' },
-      el('option', { value: '' }, 'All Branches'),
-      ...state.branches.map((b) => {
-        const o = el('option', { value: b.id }, b.name);
-        if (state.roomBranch === b.id) o.selected = true;
-        return o;
-      })
-    );
-    brSel.addEventListener('change', () => { state.roomBranch = brSel.value; refreshAll(false); });
-    const kindSel = el('select', { 'aria-label': 'Space type', id: 'room-filter-kind' },
-      el('option', { value: '' }, 'Rooms & Passes'),
-      el('option', { value: 'study_room' }, 'Study Rooms'),
-      el('option', { value: 'museum_pass' }, 'Museum Passes')
-    );
-    kindSel.value = state.roomKind;
-    kindSel.addEventListener('change', () => { state.roomKind = kindSel.value; refreshAll(false); });
-    const capSel = el('select', { 'aria-label': 'Minimum capacity', id: 'room-filter-cap' },
-      el('option', { value: '' }, 'Any Size'),
-      el('option', { value: '4' }, '4+ People'),
-      el('option', { value: '6' }, '6+ People')
-    );
-    capSel.value = state.roomMinCapacity;
-    capSel.addEventListener('change', () => { state.roomMinCapacity = capSel.value; refreshAll(false); });
-    const amenSel = el('select', { 'aria-label': 'Amenity', id: 'room-filter-amenity' },
-      el('option', { value: '' }, 'Any Amenity'),
-      el('option', { value: 'whiteboard' }, 'Whiteboard'),
-      el('option', { value: 'monitor' }, 'Monitor / Display'),
-      el('option', { value: 'hdmi' }, 'HDMI'),
-      el('option', { value: 'family_admission_4' }, 'Family Admission (4)')
-    );
-    amenSel.value = state.roomAmenity;
-    amenSel.addEventListener('change', () => { state.roomAmenity = amenSel.value; refreshAll(false); });
-    filtersEl.appendChild(el('div', { class: 'actions' }, brSel, kindSel, capSel, amenSel));
-
-    for (const r of state.rooms) {
-      const btn = el(
-        'button',
-        { type: 'button', class: 'record', 'data-record-id': r.id, 'aria-pressed': String(state.selectedId === r.id) },
-        el('span', { class: 'record-title' }, r.name),
-        el('span', { class: 'record-subtitle' }, `${branchName(r.branch_id)} · Up to ${r.capacity} people · ${(r.amenities || []).map(human).join(', ')}`),
-        el('div', { class: 'row-bottom' }, tag(r.available_for_window ? 'Available' : 'Unavailable'))
-      );
-      btn.addEventListener('click', async () => { state.selectedId = r.id; await ensureSelectionDetail(); render(); });
-      listEl.appendChild(btn);
-    }
-    for (const b of state.bookings) {
-      const btn = el(
-        'button',
-        { type: 'button', class: 'record', 'data-record-id': b.id, 'aria-pressed': String(state.selectedId === b.id) },
-        el('span', { class: 'record-title' }, `${roomName(b.room_id)} (${b.confirmation_code})`),
-        el('span', { class: 'record-subtitle' }, `${cardName(b.card_id)} · ${fmtDateTime(b.start_at)}`),
-        el('div', { class: 'row-bottom' }, tag(human(b.status)))
-      );
-      btn.addEventListener('click', async () => { state.selectedId = b.id; await ensureSelectionDetail(); render(); });
-      listEl.appendChild(btn);
-    }
-
-    if (state.selectedDetail && state.selectedDetail.kind === 'room') {
-      const r = state.selectedDetail.room;
-      detailEl.append(
-        el('div', { class: 'detail-actions' }, el('div', { class: 'actions' },
-          el('button', { type: 'button', class: 'primary', id: 'btn-book-room', onclick: () => openBookRoomDialog(r) }, r.kind === 'museum_pass' ? 'Reserve Museum Pass' : 'Book Study Room')
-        )),
-        el('article', {},
-          el('span', { class: 'kicker' }, r.kind === 'museum_pass' ? 'Museum Pass Pool' : 'Study Room'),
-          el('h2', {}, r.name),
-          el('div', { class: 'tags' }, ...(r.amenities || []).map((a) => tag(human(a)))),
-          metadata('Branch', branchName(r.branch_id)),
-          metadata('Capacity', `Up to ${r.capacity} people`),
-          metadata('Max Duration', `${Math.round(r.max_duration_minutes / 60)} hours`),
-          metadata('Free Cancellation', `Up to ${r.free_cancel_hours_before} hours before start`)
-        )
-      );
-    } else if (state.selectedDetail && state.selectedDetail.kind === 'booking') {
-      const b = state.selectedDetail.booking;
-      const cancelBtn = b.status === 'confirmed'
-        ? el('button', { type: 'button', id: 'btn-cancel-booking', onclick: () => openCancelBookingDialog(b) }, 'Cancel Reservation')
-        : null;
-      detailEl.append(
-        el('div', { class: 'detail-actions' }, el('div', { class: 'actions' }, cancelBtn)),
-        el('article', {},
-          el('span', { class: 'kicker' }, `Confirmation ${b.confirmation_code}`),
-          el('h2', {}, roomName(b.room_id)),
-          el('div', { class: 'tags' }, tag(human(b.status))),
-          metadata('Patron Card', cardName(b.card_id)),
-          metadata('Branch', branchName(b.branch_id)),
-          metadata('Time', `${fmtDateTime(b.start_at)} – ${fmtDateTime(b.end_at)}`),
-          metadata('Free Cancel Until', fmtDateTime(b.free_cancel_cutoff_at)),
-          b.purpose ? metadata('Purpose', b.purpose) : null,
-          b.waived_by_closure ? metadata('Closure Waiver', 'Cancelled due to branch closure (no penalty)') : null,
-          b.note ? metadata('Note', b.note) : null
-        )
-      );
-    }
+  // Facets with live counts from unfiltered catalog
+  const formatCounts = {};
+  const branchCounts = {};
+  for (const t of state.allTitlesUnfiltered) {
+    formatCounts[t.format] = (formatCounts[t.format] || 0) + 1;
+    const branches = new Set((t.copies || []).map((c) => c.branch_id));
+    for (const b of branches) branchCounts[b] = (branchCounts[b] || 0) + 1;
   }
 
-  return { sectionTitle, countText, filtersEl, listEl, detailEl };
+  const listPane = el('section', { class: 'collection', 'data-view': 'catalog', 'aria-label': 'Library catalog results' },
+    el('div', { class: 'collection-head' },
+      el('h2', { class: 'section-title' }, 'Catalog Results'),
+      el('span', { class: 'collection-count' }, String(items.length))
+    ),
+    el('div', { class: 'detail-actions' },
+      el('div', { class: 'actions' },
+        el('button', {
+          type: 'button',
+          class: state.availableOnly ? 'primary' : '',
+          id: 'available-only-btn',
+          onClick: () => { state.availableOnly = !state.availableOnly; refreshAll(); },
+        }, state.availableOnly ? '✓ Available Now' : 'Available Now'),
+        el('button', {
+          type: 'button',
+          class: !state.formatFilter ? 'primary' : '',
+          onClick: () => { state.formatFilter = ''; refreshAll(); },
+        }, `All Formats (${state.allTitlesUnfiltered.length})`),
+        ...Object.entries(formatCounts).map(([fmt, cnt]) =>
+          el('button', {
+            type: 'button',
+            class: state.formatFilter === fmt ? 'primary' : '',
+            onClick: () => { state.formatFilter = state.formatFilter === fmt ? '' : fmt; refreshAll(); },
+          }, `${labelOf(fmt)} (${cnt})`)
+        )
+      )
+    ),
+    el('div', { id: 'records' },
+      items.length
+        ? items.map((t) => {
+            const avail = (t.copies || []).filter((c) => c.status === 'available').length;
+            const active = selected && selected.id === t.id;
+            return el('div', {
+              class: 'record',
+              'data-record-id': t.id,
+              'aria-pressed': active ? 'true' : 'false',
+              onClick: () => { state.selectedId = t.id; render(); },
+            },
+              el('div', { class: 'thread-row' },
+                el('img', { src: titleCoverUrl(t), alt: `${t.title} cover`, width: '56', height: '76' }),
+                el('span', {},
+                  el('span', { class: 'record-title' }, t.title),
+                  el('span', { class: 'record-subtitle' }, `${t.author} · ${labelOf(t.format)}, ${pubYearOf(t)} · ${callNumberOf(t)}`),
+                  el('div', { class: 'row-bottom' },
+                    el('span', { class: 'tag' }, avail > 0 ? `${avail} available` : `All out · ${t.queued_patrons || 0} waiting`),
+                    el('button', {
+                      type: 'button',
+                      class: 'primary',
+                      'data-action': 'row-place-hold',
+                      'data-title-id': t.id,
+                      onClick: (ev) => { ev.stopPropagation(); openPlaceHoldDialog(t); },
+                    }, 'Place Hold')
+                  )
+                )
+              )
+            );
+          })
+        : el('div', { class: 'empty', 'data-empty': 'catalog' },
+            el('h3', {}, 'No matching titles found'),
+            el('p', {}, 'Try clearing the search query or facet filters.')
+          )
+    )
+  );
+
+  let detailPane;
+  if (!selected) {
+    detailPane = el('section', { class: 'detail' }, el('div', { class: 'empty' }, el('h3', {}, 'Select a catalog title')));
+  } else {
+    const avail = (selected.copies || []).filter((c) => c.status === 'available').length;
+    detailPane = el('section', { class: 'detail', 'aria-label': 'Title details' },
+      el('div', { class: 'detail-actions' },
+        el('div', { class: 'actions' },
+          el('button', { type: 'button', class: 'primary', id: 'detail-place-hold-btn', onClick: () => openPlaceHoldDialog(selected) }, 'Place Hold')
+        )
+      ),
+      el('article', {},
+        el('div', { class: 'thread-row' },
+          el('img', { src: titleCoverUrl(selected), alt: `${selected.title} cover`, width: '110', height: '150' }),
+          el('span', {},
+            el('span', { class: 'kicker' }, `${labelOf(selected.format)} · ${pubYearOf(selected)} · ${callNumberOf(selected)}`),
+            el('h2', {}, selected.title),
+            el('p', { class: 'muted' }, `By ${selected.author}`),
+            el('div', { class: 'tags' },
+              el('span', { class: 'tag' }, avail > 0 ? `${avail} Available Now` : 'Waitlist Only'),
+              el('span', { class: 'tag' }, `${selected.queued_patrons || 0} on waitlist`),
+              ...(selected.subjects || []).map((s) => el('span', { class: 'tag' }, labelOf(s)))
+            )
+          )
+        ),
+        selected.description ? el('p', { class: 'body-text' }, selected.description) : null,
+        metaRow('ISBN', selected.isbn),
+        metaRow('Loan Period', `${selected.loan_days} days (up to ${selected.max_renewals} renewals)`),
+        metaRow('Branch Availability',
+          el('div', { class: 'fields' },
+            ...(selected.copies || []).map((cp) =>
+              el('div', { class: 'row-top' },
+                el('strong', {}, branchName(cp.branch_id)),
+                el('span', { class: 'tag' }, labelOf(cp.status))
+              )
+            )
+          )
+        )
+      )
+    );
+  }
+  return el('div', { class: 'workspace' }, listPane, detailPane);
+}
+
+function renderBorrowingView() {
+  const allLoans = filterByCard(state.loans);
+  const allHolds = filterByCard(state.holds);
+
+  const currentLoans = allLoans
+    .filter((l) => l.status !== 'returned')
+    .sort((a, b) => Date.parse(a.due_at) - Date.parse(b.due_at));
+  const historyLoans = allLoans
+    .filter((l) => l.status === 'returned')
+    .sort((a, b) => Date.parse(b.returned_at || b.checked_out_at) - Date.parse(a.returned_at || a.checked_out_at));
+
+  const currentHolds = allHolds
+    .filter((h) => ['ready_for_pickup', 'queued', 'suspended'].includes(h.status))
+    .sort((a, b) => {
+      if (a.status === 'ready_for_pickup' && b.status !== 'ready_for_pickup') return -1;
+      if (b.status === 'ready_for_pickup' && a.status !== 'ready_for_pickup') return 1;
+      return Date.parse(a.placed_at) - Date.parse(b.placed_at);
+    });
+  const historyHolds = allHolds
+    .filter((h) => ['checked_out', 'expired', 'cancelled'].includes(h.status))
+    .sort((a, b) => Date.parse(b.placed_at) - Date.parse(a.placed_at));
+
+  const readyCount = currentHolds.filter((h) => h.status === 'ready_for_pickup').length;
+  const dueSoonCount = currentLoans.filter((l) => Date.parse(l.due_at) - Date.parse(state.virtualNow) <= 4 * 86400000).length;
+
+  const currentItems = [
+    ...currentHolds.map((h) => ({ kind: 'hold', id: `h:${h.id}`, data: h })),
+    ...currentLoans.map((l) => ({ kind: 'loan', id: `l:${l.id}`, data: l })),
+  ];
+  const historyItems = [
+    ...historyLoans.map((l) => ({ kind: 'loan', id: `l:${l.id}`, data: l })),
+    ...historyHolds.map((h) => ({ kind: 'hold', id: `h:${h.id}`, data: h })),
+  ];
+
+  const visibleItems = state.borrowingSubtab === 'current' ? currentItems : historyItems;
+  const selected = visibleItems.find((x) => x.id === state.selectedId) || visibleItems[0] || null;
+  if (selected && state.selectedId !== selected.id) state.selectedId = selected.id;
+
+  const listPane = el('section', { class: 'collection', 'data-view': 'borrowing', 'aria-label': 'My Borrowing' },
+    el('div', { class: 'collection-head' },
+      el('h2', { class: 'section-title' }, 'My Borrowing'),
+      el('span', { class: 'collection-count' }, `${currentLoans.length} out · ${currentHolds.length} holds`)
+    ),
+    el('div', { class: 'detail-actions' },
+      el('div', { class: 'actions' },
+        el('button', {
+          type: 'button',
+          class: state.borrowingSubtab === 'current' ? 'primary' : '',
+          id: 'borrowing-current-btn',
+          onClick: () => { state.borrowingSubtab = 'current'; state.selectedId = null; render(); },
+        }, `Current (${currentItems.length})`),
+        el('button', {
+          type: 'button',
+          class: state.borrowingSubtab === 'history' ? 'primary' : '',
+          id: 'borrowing-history-btn',
+          onClick: () => { state.borrowingSubtab = 'history'; state.selectedId = null; render(); },
+        }, `History (${historyItems.length})`),
+        el('span', { class: 'tag' }, `${dueSoonCount} due soon`),
+        el('span', { class: 'tag' }, `${readyCount} ready for pickup`)
+      )
+    ),
+    el('div', { id: 'records' },
+      visibleItems.length
+        ? visibleItems.map((item) => {
+            const active = selected && selected.id === item.id;
+            if (item.kind === 'hold') {
+              const h = item.data;
+              const dateLabel = h.status === 'ready_for_pickup' && h.pickup_expires_at
+                ? `Pick up by ${formatDate(h.pickup_expires_at)}`
+                : `Placed ${formatDate(h.placed_at)}`;
+              return el('button', {
+                class: 'record',
+                type: 'button',
+                'data-record-id': h.id,
+                'aria-pressed': active ? 'true' : 'false',
+                onClick: () => { state.selectedId = item.id; render(); },
+              },
+                el('div', { class: 'row-top' },
+                  el('strong', {}, `Hold · ${cardName(h.card_id)}`),
+                  el('time', {}, dateLabel)
+                ),
+                el('span', { class: 'record-title' }, h.title_name || h.title_id),
+                el('span', { class: 'record-subtitle' }, branchName(h.pickup_branch_id)),
+                el('div', { class: 'row-bottom' },
+                  el('span', { class: 'tag' }, labelOf(h.status)),
+                  h.status === 'queued' ? el('span', { class: 'tag' }, `Queue #${h.queue_position}`) : null
+                )
+              );
+            }
+            const l = item.data;
+            const dateLabel = l.status === 'returned' ? `Returned ${formatDate(l.returned_at)}` : `Due ${formatDate(l.due_at)}`;
+            return el('button', {
+              class: 'record',
+              type: 'button',
+              'data-record-id': l.id,
+              'aria-pressed': active ? 'true' : 'false',
+              onClick: () => { state.selectedId = item.id; render(); },
+            },
+              el('div', { class: 'row-top' },
+                el('strong', {}, `Loan · ${cardName(l.card_id)}`),
+                el('time', {}, dateLabel)
+              ),
+              el('span', { class: 'record-title' }, l.title_name || l.title_id),
+              el('span', { class: 'record-subtitle' }, branchName(l.branch_id)),
+              el('div', { class: 'row-bottom' },
+                el('span', { class: 'tag' }, labelOf(l.status)),
+                el('span', { class: 'tag' }, `Renewals: ${l.renewals_used}`)
+              )
+            );
+          })
+        : el('div', { class: 'empty', 'data-empty': 'borrowing' },
+            el('h3', {}, 'No borrowing records here'),
+            el('p', {}, 'Switch cardholder filter or browse the catalog to borrow or place a hold.')
+          )
+    )
+  );
+
+  let detailPane;
+  if (!selected) {
+    detailPane = el('section', { class: 'detail' }, el('div', { class: 'empty' }, el('h3', {}, 'Select a loan or hold')));
+  } else if (selected.kind === 'hold') {
+    const h = selected.data;
+    const actions = [];
+    if (h.status === 'queued') {
+      actions.push(el('button', { type: 'button', id: 'pause-hold-btn', onClick: () => openPauseHoldDialog(h) }, 'Pause Hold'));
+      actions.push(el('button', { type: 'button', id: 'change-branch-btn', onClick: () => openChangeBranchDialog(h) }, 'Change Pickup Branch'));
+    }
+    if (h.status === 'suspended') {
+      actions.push(el('button', {
+        type: 'button',
+        class: 'primary',
+        id: 'resume-hold-btn',
+        onClick: () => performWrite(`resume-${h.id}`, 'shelfmark-library.hold.resume', { hold_id: h.id }, () => `Hold on "${h.title_name || h.title_id}" resumed in queue.`),
+      }, 'Resume Hold'));
+    }
+    if (['queued', 'suspended', 'ready_for_pickup'].includes(h.status)) {
+      actions.push(el('button', { type: 'button', id: 'cancel-hold-btn', onClick: () => openCancelHoldDialog(h) }, 'Cancel Hold'));
+    }
+    detailPane = el('section', { class: 'detail', 'aria-label': 'Hold details' },
+      el('div', { class: 'detail-actions' }, el('div', { class: 'actions' }, ...actions)),
+      el('article', {},
+        el('span', { class: 'kicker' }, `Hold Request · ${cardName(h.card_id)}`),
+        el('h2', {}, h.title_name || h.title_id),
+        el('div', { class: 'tags' },
+          el('span', { class: 'tag' }, labelOf(h.status)),
+          el('span', { class: 'tag' }, branchName(h.pickup_branch_id))
+        ),
+        metaRow('Cardholder', cardName(h.card_id)),
+        metaRow('Pickup Branch', branchName(h.pickup_branch_id)),
+        metaRow('Placed On', formatDate(h.placed_at)),
+        h.ready_at ? metaRow('Ready Since', formatDate(h.ready_at)) : null,
+        h.pickup_expires_at ? metaRow('Pickup Deadline', formatDateTime(h.pickup_expires_at)) : null,
+        h.resume_at ? metaRow('Scheduled Resume', formatDate(h.resume_at)) : null
+      )
+    );
+  } else {
+    const l = selected.data;
+    const titleObj = state.allTitlesUnfiltered.find((t) => t.id === l.title_id);
+    const maxRen = titleObj ? titleObj.max_renewals : 2;
+    const waiting = titleObj ? titleObj.queued_patrons : 0;
+    const isReturned = l.status === 'returned';
+    const actions = [];
+    if (!isReturned) {
+      actions.push(el('button', {
+        type: 'button',
+        class: 'primary',
+        id: 'renew-loan-btn',
+        disabled: l.renewals_used >= maxRen,
+        onClick: () => performWrite(`renew-${l.id}`, 'shelfmark-library.loan.renew', { loan_id: l.id }, (res) => `Loan renewed. New due date: ${formatDate(res.due_at)}.`),
+      }, l.renewals_used >= maxRen ? 'Max Renewals Reached' : 'Renew Loan'));
+    }
+    detailPane = el('section', { class: 'detail', 'aria-label': 'Loan details' },
+      el('div', { class: 'detail-actions' }, el('div', { class: 'actions' }, ...actions)),
+      el('article', {},
+        el('span', { class: 'kicker' }, `Loan · ${cardName(l.card_id)}`),
+        el('h2', {}, l.title_name || l.title_id),
+        el('div', { class: 'tags' },
+          el('span', { class: 'tag' }, labelOf(l.status)),
+          el('span', { class: 'tag' }, `Renewals ${l.renewals_used}/${maxRen}`)
+        ),
+        metaRow('Cardholder', cardName(l.card_id)),
+        metaRow('Checkout Branch', branchName(l.branch_id)),
+        metaRow('Checked Out', formatDate(l.checked_out_at)),
+        metaRow('Due Date', formatDate(l.due_at)),
+        l.returned_at ? metaRow('Returned On', formatDate(l.returned_at)) : null,
+        !isReturned && waiting > 0 ? metaRow('Hold Queue', `${waiting} patron(s) waiting (blocks renewal)`) : null,
+        l.note ? metaRow('Notes', l.note) : null
+      )
+    );
+  }
+  return el('div', { class: 'workspace' }, listPane, detailPane);
+}
+
+function renderFinesView() {
+  const allFines = filterByCard(state.fines);
+  const openFines = allFines.filter((f) => ['open', 'disputed'].includes(f.status));
+  const historyFines = allFines.filter((f) => ['paid', 'waived'].includes(f.status));
+  const visible = state.finesSubtab === 'open' ? openFines : historyFines;
+  const selected = visible.find((f) => f.id === state.selectedId) || visible[0] || null;
+  if (selected && state.selectedId !== selected.id) state.selectedId = selected.id;
+
+  const openTotal = openFines.filter((f) => f.status === 'open').reduce((s, f) => s + f.amount_cents, 0);
+
+  const listPane = el('section', { class: 'collection', 'data-view': 'fines', 'aria-label': 'Fines and fees' },
+    el('div', { class: 'collection-head' },
+      el('h2', { class: 'section-title' }, 'Fines & Fees'),
+      el('span', { class: 'collection-count' }, money(openTotal))
+    ),
+    el('div', { class: 'detail-actions' },
+      el('div', { class: 'actions' },
+        el('button', {
+          type: 'button',
+          class: state.finesSubtab === 'open' ? 'primary' : '',
+          onClick: () => { state.finesSubtab = 'open'; state.selectedId = null; render(); },
+        }, `Unpaid & Disputed (${openFines.length})`),
+        el('button', {
+          type: 'button',
+          class: state.finesSubtab === 'history' ? 'primary' : '',
+          onClick: () => { state.finesSubtab = 'history'; state.selectedId = null; render(); },
+        }, `Paid & Waived (${historyFines.length})`)
+      )
+    ),
+    el('div', { id: 'records' },
+      visible.length
+        ? visible.map((f) => {
+            const active = selected && selected.id === f.id;
+            return el('button', {
+              class: 'record',
+              type: 'button',
+              'data-record-id': f.id,
+              'aria-pressed': active ? 'true' : 'false',
+              onClick: () => { state.selectedId = f.id; render(); },
+            },
+              el('div', { class: 'row-top' },
+                el('strong', {}, cardName(f.card_id)),
+                el('time', {}, money(f.amount_cents))
+              ),
+              el('span', { class: 'record-title' }, labelOf(f.reason)),
+              el('span', { class: 'record-subtitle' }, `Assessed ${formatDate(f.assessed_at)}${f.payment_receipt_id ? ` · Receipt ${f.payment_receipt_id}` : ''}`),
+              el('div', { class: 'row-bottom' },
+                el('span', { class: 'tag' }, labelOf(f.status))
+              )
+            );
+          })
+        : el('div', { class: 'empty', 'data-empty': 'fines' }, el('h3', {}, 'No fines in this view'))
+    )
+  );
+
+  let detailPane;
+  if (!selected) {
+    detailPane = el('section', { class: 'detail' }, el('div', { class: 'empty' }, el('h3', {}, 'Select a fine record')));
+  } else {
+    const actions = [];
+    if (selected.status === 'open') {
+      actions.push(el('button', { type: 'button', class: 'primary', id: 'pay-fine-btn', onClick: () => openPayFineDialog(selected) }, `Pay ${money(selected.amount_cents)}`));
+      actions.push(el('button', { type: 'button', id: 'appeal-fine-btn', onClick: () => openAppealFineDialog(selected) }, 'Appeal Fine'));
+    }
+    detailPane = el('section', { class: 'detail', 'aria-label': 'Fine details' },
+      el('div', { class: 'detail-actions' }, el('div', { class: 'actions' }, ...actions)),
+      el('article', {},
+        el('span', { class: 'kicker' }, `Fine · ${cardName(selected.card_id)}`),
+        el('h2', {}, `${money(selected.amount_cents)} — ${labelOf(selected.reason)}`),
+        el('div', { class: 'tags' },
+          el('span', { class: 'tag' }, labelOf(selected.status)),
+          selected.payment_receipt_id ? el('span', { class: 'tag' }, `Receipt: ${selected.payment_receipt_id}`) : null
+        ),
+        metaRow('Cardholder', cardName(selected.card_id)),
+        metaRow('Assessed On', formatDate(selected.assessed_at)),
+        selected.paid_at ? metaRow('Paid On', formatDate(selected.paid_at)) : null,
+        selected.payment_receipt_id ? metaRow('Payment Receipt', selected.payment_receipt_id) : null,
+        selected.dispute_reason ? metaRow('Appeal Reason', labelOf(selected.dispute_reason)) : null,
+        selected.dispute_note ? metaRow('Appeal Note', selected.dispute_note) : null,
+        selected.decision_note ? metaRow('Staff Decision', selected.decision_note) : null
+      )
+    );
+  }
+  return el('div', { class: 'workspace' }, listPane, detailPane);
+}
+
+function renderRoomsView() {
+  const allBkgs = filterByCard(state.bookings);
+  const nowMs = Date.parse(state.virtualNow);
+  const upcomingBkgs = allBkgs
+    .filter((b) => b.status === 'confirmed' && Date.parse(b.end_at) >= nowMs)
+    .sort((a, b) => Date.parse(a.start_at) - Date.parse(b.start_at));
+  const pastBkgs = allBkgs
+    .filter((b) => !(b.status === 'confirmed' && Date.parse(b.end_at) >= nowMs))
+    .sort((a, b) => Date.parse(b.start_at) - Date.parse(a.start_at));
+
+  if (state.roomsSubtab === 'bookings') {
+    const selected = [...upcomingBkgs, ...pastBkgs].find((b) => b.id === state.selectedId) || upcomingBkgs[0] || pastBkgs[0] || null;
+    if (selected && state.selectedId !== selected.id) state.selectedId = selected.id;
+
+    const listPane = el('section', { class: 'collection', 'data-view': 'rooms-bookings', 'aria-label': 'My room bookings' },
+      el('div', { class: 'collection-head' },
+        el('h2', { class: 'section-title' }, 'My Bookings'),
+        el('span', { class: 'collection-count' }, `${upcomingBkgs.length} upcoming`)
+      ),
+      el('div', { class: 'detail-actions' },
+        el('div', { class: 'actions' },
+          el('button', { type: 'button', id: 'rooms-grid-tab-btn', onClick: () => { state.roomsSubtab = 'availability'; state.selectedId = null; render(); } }, 'Slot Availability'),
+          el('button', { type: 'button', class: 'primary', id: 'rooms-my-tab-btn' }, `My Bookings (${upcomingBkgs.length})`)
+        )
+      ),
+      el('div', { id: 'records' },
+        ...upcomingBkgs.map((b) =>
+          el('button', {
+            class: 'record',
+            type: 'button',
+            'data-record-id': b.id,
+            'aria-pressed': selected && selected.id === b.id ? 'true' : 'false',
+            onClick: () => { state.selectedId = b.id; render(); },
+          },
+            el('div', { class: 'row-top' },
+              el('strong', {}, cardName(b.card_id)),
+              el('time', {}, formatDate(b.start_at))
+            ),
+            el('span', { class: 'record-title' }, (state.rooms.find((r) => r.id === b.room_id) || {}).name || b.room_id),
+            el('span', { class: 'record-subtitle' }, `${formatTimeShort(b.start_at)}–${formatTimeShort(b.end_at)} UTC · ${branchName(b.branch_id)}`),
+            el('div', { class: 'row-bottom' }, el('span', { class: 'tag' }, 'Upcoming'), el('span', { class: 'tag' }, b.confirmation_code))
+          )
+        ),
+        pastBkgs.length
+          ? el('details', { class: 'more-actions' },
+              el('summary', {}, `Past Booking History (${pastBkgs.length})`),
+              ...pastBkgs.map((b) =>
+                el('button', {
+                  class: 'record',
+                  type: 'button',
+                  'data-record-id': b.id,
+                  'aria-pressed': selected && selected.id === b.id ? 'true' : 'false',
+                  onClick: () => { state.selectedId = b.id; render(); },
+                },
+                  el('div', { class: 'row-top' },
+                    el('strong', {}, cardName(b.card_id)),
+                    el('time', {}, formatDate(b.start_at))
+                  ),
+                  el('span', { class: 'record-title' }, (state.rooms.find((r) => r.id === b.room_id) || {}).name || b.room_id),
+                  el('div', { class: 'row-bottom' },
+                    el('span', { class: 'tag' }, b.status === 'confirmed' ? 'Completed' : labelOf(b.status))
+                  )
+                )
+              )
+            )
+          : null
+      )
+    );
+
+    let detailPane;
+    if (!selected) {
+      detailPane = el('section', { class: 'detail' }, el('div', { class: 'empty' }, el('h3', {}, 'No bookings found')));
+    } else {
+      const isUpcoming = selected.status === 'confirmed' && Date.parse(selected.end_at) >= nowMs;
+      detailPane = el('section', { class: 'detail', 'aria-label': 'Booking details' },
+        el('div', { class: 'detail-actions' },
+          el('div', { class: 'actions' },
+            isUpcoming
+              ? el('button', { type: 'button', id: 'cancel-booking-btn', onClick: () => openCancelBookingDialog(selected) }, 'Cancel Reservation')
+              : null
+          )
+        ),
+        el('article', {},
+          el('span', { class: 'kicker' }, `Confirmation ${selected.confirmation_code}`),
+          el('h2', {}, (state.rooms.find((r) => r.id === selected.room_id) || {}).name || selected.room_id),
+          el('div', { class: 'tags' },
+            el('span', { class: 'tag' }, isUpcoming ? 'Confirmed' : (selected.status === 'confirmed' ? 'Completed' : labelOf(selected.status))),
+            el('span', { class: 'tag' }, branchName(selected.branch_id))
+          ),
+          metaRow('Reserved By', cardName(selected.card_id)),
+          metaRow('Date & Time', `${formatDate(selected.start_at)} · ${formatTimeShort(selected.start_at)}–${formatTimeShort(selected.end_at)} UTC`),
+          metaRow('Free Cancellation Until', formatDateTime(selected.free_cancel_cutoff_at)),
+          selected.purpose ? metaRow('Purpose', selected.purpose) : null,
+          selected.note ? metaRow('Notes', selected.note) : null
+        )
+      );
+    }
+    return el('div', { class: 'workspace' }, listPane, detailPane);
+  }
+
+  // LibCal-style daily slot availability view
+  const rooms = state.rooms;
+  const selected = rooms.find((r) => r.id === state.selectedId) || rooms[0] || null;
+  if (selected && state.selectedId !== selected.id) state.selectedId = selected.id;
+
+  const listPane = el('section', { class: 'collection', 'data-view': 'rooms', 'aria-label': 'Study rooms and museum passes' },
+    el('div', { class: 'collection-head' },
+      el('h2', { class: 'section-title' }, 'Rooms & Passes'),
+      el('span', { class: 'collection-count' }, String(rooms.length))
+    ),
+    el('div', { class: 'detail-actions' },
+      el('div', { class: 'actions' },
+        el('button', { type: 'button', class: 'primary', id: 'rooms-grid-tab-btn' }, 'Slot Availability'),
+        el('button', { type: 'button', id: 'rooms-my-tab-btn', onClick: () => { state.roomsSubtab = 'bookings'; state.selectedId = null; render(); } }, `My Bookings (${upcomingBkgs.length})`)
+      )
+    ),
+    el('div', { class: 'calendar-toolbar' },
+      el('label', { class: 'field' },
+        el('span', {}, 'Availability Date'),
+        el('input', {
+          type: 'date',
+          id: 'room-date-input',
+          value: state.roomDate,
+          onChange: (e) => { state.roomDate = e.target.value; render(); },
+        })
+      )
+    ),
+    el('div', { id: 'records' },
+      rooms.map((r) => {
+        const active = selected && selected.id === r.id;
+        return el('button', {
+          class: 'record',
+          type: 'button',
+          'data-record-id': r.id,
+          'aria-pressed': active ? 'true' : 'false',
+          onClick: () => { state.selectedId = r.id; render(); },
+        },
+          el('div', { class: 'row-top' },
+            el('strong', {}, labelOf(r.kind)),
+            el('time', {}, `Up to ${r.capacity} people`)
+          ),
+          el('span', { class: 'record-title' }, r.name),
+          el('span', { class: 'record-subtitle' }, branchName(r.branch_id)),
+          el('div', { class: 'row-bottom' },
+            ...(r.amenities || []).slice(0, 3).map((a) => el('span', { class: 'tag' }, labelOf(a)))
+          )
+        );
+      })
+    )
+  );
+
+  let detailPane;
+  if (!selected) {
+    detailPane = el('section', { class: 'detail' }, el('div', { class: 'empty' }, el('h3', {}, 'Select a study room or pass')));
+  } else {
+    const slotDefs = selected.kind === 'museum_pass'
+      ? [[9, 13], [13, 17]]
+      : [[9, 11], [11, 13], [13, 15], [15, 17], [17, 19]];
+    const dayBkgs = state.bookings.filter(
+      (b) => b.room_id === selected.id && b.status === 'confirmed' && String(b.start_at).startsWith(state.roomDate)
+    );
+
+    detailPane = el('section', { class: 'detail', 'aria-label': 'Room time slot grid' },
+      el('div', { class: 'detail-actions' },
+        el('div', { class: 'actions' },
+          el('span', { class: 'tag' }, `Showing slots for ${formatDate(`${state.roomDate}T12:00:00+00:00`)}`)
+        )
+      ),
+      el('article', {},
+        el('span', { class: 'kicker' }, `${branchName(selected.branch_id)} · ${labelOf(selected.kind)}`),
+        el('h2', {}, selected.name),
+        el('div', { class: 'tags' },
+          el('span', { class: 'tag' }, `Capacity ${selected.capacity}`),
+          el('span', { class: 'tag' }, `Max ${selected.max_duration_minutes} min`),
+          ...(selected.amenities || []).map((a) => el('span', { class: 'tag' }, labelOf(a)))
+        ),
+        metaRow('Free Cancellation', `${selected.free_cancel_hours_before} hours before start`),
+        el('h3', {}, 'Available Time Slots (Click a slot to reserve)'),
+        el('div', { class: 'actions', id: 'room-slot-bar' },
+          ...slotDefs.map(([sh, eh]) => {
+            const sMs = Date.parse(`${state.roomDate}T${String(sh).padStart(2, '0')}:00:00+00:00`);
+            const eMs = Date.parse(`${state.roomDate}T${String(eh).padStart(2, '0')}:00:00+00:00`);
+            const isBooked = dayBkgs.some((b) => Date.parse(b.start_at) < eMs && Date.parse(b.end_at) > sMs);
+            const label = `${String(sh).padStart(2, '0')}:00–${String(eh).padStart(2, '0')}:00`;
+            return el('button', {
+              type: 'button',
+              class: isBooked ? '' : 'primary',
+              disabled: isBooked,
+              'data-slot-hour': String(sh),
+              onClick: () => openBookSlotDialog(selected, state.roomDate, sh, eh),
+            }, isBooked ? `${label} (Booked)` : `${label} · Reserve`);
+          })
+        )
+      )
+    );
+  }
+  return el('div', { class: 'workspace' }, listPane, detailPane);
 }
 
 function render() {
-  const { sectionTitle, countText, filtersEl, listEl, detailEl } = renderListAndDetail();
+  const root = document.getElementById('app');
+  const activeLoansCount = filterByCard(state.loans).filter((l) => l.status !== 'returned').length;
+  const activeHoldsCount = filterByCard(state.holds).filter((h) => ['ready_for_pickup', 'queued', 'suspended'].includes(h.status)).length;
+  const openFinesCount = filterByCard(state.fines).filter((f) => ['open', 'disputed'].includes(f.status)).length;
+
   const navItems = [
-    ['catalog', 'Catalog', state.titles.length],
-    ['holds', 'Holds & Loans', state.holds.length + state.loans.length],
-    ['cards', 'Cards & Fines', state.fines.filter((f) => f.status === 'open').length],
-    ['rooms', 'Rooms & Passes', state.bookings.filter((b) => b.status === 'confirmed').length],
+    { id: 'catalog', label: 'Catalog', count: state.titles.length },
+    { id: 'borrowing', label: 'Borrowing', count: activeLoansCount + activeHoldsCount },
+    { id: 'fines', label: 'Fines', count: openFinesCount },
+    { id: 'rooms', label: 'Rooms', count: state.rooms.length },
   ];
-  const nav = el('nav', { 'aria-label': 'Library sections' },
-    ...navItems.map(([id, label, count]) =>
-      el('button', {
-        type: 'button',
-        'data-tab': id,
-        'aria-current': state.tab === id ? 'page' : null,
-        onclick: async () => {
-          state.tab = id;
-          await refreshAll(false);
-        },
-      }, el('span', {}, label), el('small', {}, String(count)))
-    )
-  );
 
-  const searchInput = el('input', {
-    type: 'search',
-    id: 'catalog-search',
-    'aria-label': 'Search library catalog by title, author, or subject',
-    placeholder: 'Search library catalog by title, author, or subject…',
-    value: state.query,
-  });
-  searchInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      state.query = searchInput.value.trim();
-      state.tab = 'catalog';
-      refreshAll(false);
-    }
-  });
-  const searchBtn = el('button', {
-    type: 'button',
-    id: 'catalog-search-btn',
-    onclick: () => {
-      state.query = searchInput.value.trim();
-      state.tab = 'catalog';
-      refreshAll(false);
-    },
-  }, 'Search');
-  const refreshBtn = el('button', { type: 'button', id: 'refresh-btn', onclick: () => refreshAll(true) }, 'Refresh');
-
-  const statusBar = el('p', {
-    id: 'status',
-    role: state.statusError ? 'alert' : 'status',
-    'data-error': state.statusError ? 'true' : null,
-  }, state.statusText);
-
-  const shell = el(
-    'div',
-    { class: 'app-shell' },
-    el('aside', { class: 'sidebar' },
-      el('div', { class: 'brand' }, el('h1', {}, 'ShelfMark')),
-      nav,
-      el('div', { class: 'sidebar-foot' },
-        el('span', { class: 'avatar small', 'aria-hidden': 'true' }, 'ML'),
-        el('div', {}, el('strong', {}, 'Maya Lin'), el('small', {}, `Library Date: ${fmtDate(state.virtualNow)}`))
-      )
-    ),
-    el('main', { class: 'app-main' },
-      el('header', { class: 'toolbar' }, searchInput, searchBtn, refreshBtn),
-      statusBar,
-      el('div', { class: 'workspace' },
-        el('section', { class: 'collection', 'aria-label': sectionTitle },
-          el('div', { class: 'collection-head' }, el('h2', { class: 'section-title' }, sectionTitle), el('span', { class: 'collection-count' }, countText)),
-          filtersEl.childNodes.length ? filtersEl : null,
-          listEl
+  root.replaceChildren(
+    el('div', { class: 'app-shell' },
+      el('aside', { class: 'sidebar' },
+        el('div', { class: 'brand' },
+          el('span', { class: 'brand-mark', 'aria-hidden': 'true' }, 'S'),
+          el('h1', {}, 'ShelfMark')
         ),
-        detailEl
+        el('nav', { 'aria-label': 'ShelfMark views' },
+          ...navItems.map((n) =>
+            el('button', {
+              type: 'button',
+              'data-tab': n.id,
+              'aria-current': state.tab === n.id ? 'page' : null,
+              onClick: () => { state.tab = n.id; state.selectedId = null; render(); },
+            },
+              el('span', {}, n.label),
+              el('small', {}, String(n.count))
+            )
+          )
+        ),
+        el('div', { class: 'fields' },
+          el('label', { class: 'field' },
+            el('span', {}, 'Cardholder'),
+            el('select', {
+              id: 'cardholder-filter',
+              'aria-label': 'Filter by family cardholder',
+              value: state.cardFilter,
+              onChange: (e) => { state.cardFilter = e.target.value; state.selectedId = null; render(); },
+            },
+              el('option', { value: '' }, 'All Family Cards'),
+              ...state.cards.map((c) =>
+                el('option', { value: c.id }, `${c.holder_name}${c.card_status === 'blocked_fines' ? ' (Blocked)' : ''}`)
+              )
+            )
+          )
+        ),
+        el('div', { class: 'sidebar-foot' },
+          el('div', {},
+            el('strong', {}, 'Lin Household'),
+            el('small', {}, `${state.cards.length} library cards`)
+          )
+        )
+      ),
+      el('div', { class: 'app-main' },
+        el('div', { class: 'toolbar' },
+          el('input', {
+            type: 'search',
+            id: 'catalog-search-input',
+            placeholder: 'Search books, authors, ISBN, or subjects…',
+            value: state.query,
+            onInput: (e) => { state.query = e.target.value; },
+            onKeydown: (e) => { if (e.key === 'Enter') { state.tab = 'catalog'; refreshAll(); } },
+          }),
+          el('button', {
+            type: 'button',
+            id: 'catalog-search-btn',
+            onClick: () => { state.tab = 'catalog'; refreshAll(); },
+          }, 'Search'),
+          el('button', { type: 'button', id: 'refresh-btn', onClick: refreshAll }, 'Refresh')
+        ),
+        el('div', { id: 'status', role: state.noticeError ? 'alert' : 'status', 'data-error': state.noticeError ? 'true' : 'false' },
+          state.notice || `${activeLoansCount} checked out · ${activeHoldsCount} active holds · ${openFinesCount} open fines`
+        ),
+        state.tab === 'catalog' ? renderCatalogView()
+          : state.tab === 'borrowing' ? renderBorrowingView()
+          : state.tab === 'fines' ? renderFinesView()
+          : renderRoomsView()
       )
     )
   );
-  root.replaceChildren(shell);
 }
 
-initSession()
-  .then(() => refreshAll(false))
-  .catch((err) => {
-    state.statusText = `Unable to connect: ${err.message}`;
-    state.statusError = true;
-    render();
-  });
+authenticate().then(refreshAll).catch((e) => {
+  document.getElementById('app').textContent = e.message;
+});

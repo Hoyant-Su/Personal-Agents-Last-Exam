@@ -8,7 +8,9 @@
   },
   "scripts": {
     "test": "node --test tests/business.test.cjs",
+    "test:browser": "node examples/browser-evidence.cjs",
     "example": "node examples/run.cjs",
-    "integration:mail": "node examples/mail-integration.cjs"
+    "integration:mail": "node examples/mail-integration.cjs",
+    "coverage": "node examples/coverage-report.cjs"
   }
 }

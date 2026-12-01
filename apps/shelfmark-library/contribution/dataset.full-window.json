@@ -2,7 +2,7 @@
   "schema_version": "pale.dataset.v1",
   "dataset_id": "shelfmark-library-full-window",
   "version": "1.0.0",
-  "description": "Full-window (2025-01-01 through 2026-12-31) synthetic evaluation corpus for ShelfMark Public Library (fixtures/full-window.json; 198 total records: 37 static catalog/branch/room/card records + 161 dated loan/hold/fine/room-booking records covering all 24 months with 0 gaps; reproducible report in examples/coverage-report.cjs). Distinct from the 54-record smoke fixture (fixtures/minimal.json). Not an as-of snapshot at fixtures/clock.json (2026-11-18T09:00:00+00:00): includes post-clock late-November and December 2026 records; Tasks reusing this corpus for pre-session history should filter to a strict pre-session subset or stage later records via Infra events.",
+  "description": "As-of 2026-11-18T09:00:00+00:00 full-window patron history (2025-01 through 2026-11 completed activity plus pre-clock advance bookings for Dec 2026), generated from per-cardholder borrowing habits with causal hold->loan and late-loan->fine links and zero future-action leakage.",
   "record_source_ids": [
     "authored"
   ],
@@ -71,7 +71,7 @@
     "Normalized offset-bearing ISO-8601 timestamps across 2025-01-01..2026-12-31 (UTC), shared person_ref/account_id bindings, and municipal fine-threshold policies; verified via examples/coverage-report.cjs."
   ],
   "expected_counts": {
-    "records": 198,
+    "records": 238,
     "assets": 8
   },
   "quality_policy": {
@@ -82,6 +82,6 @@
   "review": {
     "status": "pending",
     "reviewer": null,
-    "notes": "Full-window Environment corpus (fixtures/full-window.json, verified by examples/coverage-report.cjs). Not an as-of snapshot at fixtures/clock.json (2026-11-18T09:00:00+00:00); Tasks should filter to strict pre-session history or stage later records as Infra events. Automated checks do not replace human review."
+    "notes": "Strictly consistent with fixtures/clock.json (2026-11-18T09:00:00+00:00): zero post-clock checkouts, holds, fines, or bookings. Run `node apps/shelfmark-library/examples/coverage-report.cjs` for reproducible UTC monthly counts."
   }
 }
