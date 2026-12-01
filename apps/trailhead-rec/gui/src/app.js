@@ -1,6 +1,220 @@
 // Trailhead Parks & Rec 4-view interactive Web GUI backed exclusively by Agent MCP tools via /api/call.
-// Built on the shared PALE Host stylesheet classes (.app-shell, .sidebar, .toolbar, .workspace, .collection,
-// .record, .detail, .tag, .metadata-line, .fields) with zero inline styles/scripts and zero Infra controls.
+// Uses adoptedStyleSheets (CSP style-src 'self' compliant, zero inline styles) to style a municipal parks &
+// recreation portal over PALE's Web Host with zero Infra controls.
+
+const TRAILHEAD_CSS = `
+:root {
+  --th-forest: #1b4d3e;
+  --th-forest-dark: #13382d;
+  --th-pine: #2a6f56;
+  --th-mint: #e8f3ee;
+  --th-sand: #f7f6f2;
+  --th-card: #ffffff;
+  --th-border: #d9e2dc;
+  --th-ink: #1a2421;
+  --th-muted: #52635c;
+  --th-warn-bg: #fff4e5;
+  --th-warn-ink: #8a4b08;
+  --th-err-bg: #fdeceb;
+  --th-err-ink: #8f1d1d;
+  --th-ok-bg: #e7f6ec;
+  --th-ok-ink: #165b33;
+}
+body {
+  background: var(--th-sand);
+  color: var(--th-ink);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.app-shell {
+  background: var(--th-sand);
+  min-height: 100vh;
+}
+.sidebar {
+  background: linear-gradient(180deg, var(--th-forest) 0%, var(--th-forest-dark) 100%);
+  color: #f4faf7;
+  border-right: 1px solid #102e25;
+}
+.sidebar .brand {
+  border-bottom: 1px solid rgba(255,255,255,0.14);
+  padding-bottom: 12px;
+}
+.sidebar .brand-mark {
+  background: #f3c969;
+  color: var(--th-forest-dark);
+  font-weight: 800;
+  border-radius: 8px;
+}
+.sidebar .brand h1 {
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+.sidebar nav button {
+  color: #dcebe4;
+  border-radius: 8px;
+  transition: background 120ms ease;
+}
+.sidebar nav button:hover {
+  background: rgba(255,255,255,0.1);
+}
+.sidebar nav button[aria-current="page"] {
+  background: rgba(243,201,105,0.2);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 #f3c969;
+}
+.sidebar nav button small {
+  background: rgba(255,255,255,0.15);
+  color: #ffffff;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.sidebar .field span {
+  color: #cfe3da;
+  font-size: 12px;
+}
+.sidebar .field select {
+  background: rgba(255,255,255,0.12);
+  color: #ffffff;
+  border: 1px solid rgba(255,255,255,0.24);
+  border-radius: 8px;
+}
+.sidebar .field select option {
+  color: var(--th-ink);
+  background: #ffffff;
+}
+.sidebar-foot {
+  border-top: 1px solid rgba(255,255,255,0.14);
+  color: #e6f2ec;
+}
+.toolbar {
+  background: var(--th-card);
+  border-bottom: 1px solid var(--th-border);
+  padding: 12px 18px;
+}
+.toolbar input[type="search"] {
+  border: 1px solid var(--th-border);
+  border-radius: 8px;
+  background: #fafcfb;
+}
+.toolbar button {
+  border-radius: 8px;
+  border: 1px solid var(--th-border);
+  background: #ffffff;
+  color: var(--th-forest);
+  font-weight: 600;
+}
+#status {
+  margin: 12px 18px 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--th-ok-bg);
+  color: var(--th-ok-ink);
+  border: 1px solid #bfe3cb;
+  font-size: 13px;
+  font-weight: 500;
+}
+#status[data-error="true"] {
+  background: var(--th-err-bg);
+  color: var(--th-err-ink);
+  border-color: #f3c0bd;
+}
+.workspace {
+  padding: 14px 18px 24px;
+  gap: 16px;
+}
+.collection, .detail {
+  background: var(--th-card);
+  border: 1px solid var(--th-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(20, 44, 34, 0.05);
+}
+.collection-head {
+  border-bottom: 1px solid var(--th-border);
+  background: #fafcfb;
+  border-radius: 12px 12px 0 0;
+}
+.collection-count {
+  background: var(--th-mint);
+  color: var(--th-forest);
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+.record {
+  border-bottom: 1px solid #edf2ef;
+  transition: background 100ms ease;
+}
+.record:hover {
+  background: #f5faf7;
+}
+.record[aria-pressed="true"] {
+  background: var(--th-mint);
+  box-shadow: inset 3px 0 0 var(--th-forest);
+}
+.record .record-title {
+  color: var(--th-ink);
+  font-weight: 600;
+}
+.record .record-subtitle {
+  color: var(--th-muted);
+}
+.tag {
+  background: #edf4f0;
+  color: var(--th-forest);
+  border: 1px solid #d2e4da;
+  border-radius: 999px;
+  font-weight: 500;
+}
+.detail-actions {
+  border-bottom: 1px solid var(--th-border);
+  background: #fafcfb;
+  border-radius: 12px 12px 0 0;
+}
+button.primary {
+  background: var(--th-forest);
+  color: #ffffff;
+  border: 1px solid var(--th-forest-dark);
+  border-radius: 8px;
+  font-weight: 600;
+}
+button.primary:hover {
+  background: var(--th-pine);
+}
+.detail article h2 {
+  color: var(--th-forest-dark);
+}
+.kicker {
+  color: var(--th-pine);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.metadata-line {
+  border-bottom: 1px dashed #e6ede9;
+  padding: 8px 0;
+}
+.reader-footer, .detail .fields {
+  margin-top: 14px;
+  padding: 12px;
+  background: #f7faf8;
+  border: 1px solid var(--th-border);
+  border-radius: 10px;
+}
+@media (max-width: 720px) {
+  .workspace { padding: 10px; gap: 12px; }
+  #status { margin: 8px 10px 0; }
+}
+`;
+
+if (typeof CSSStyleSheet !== 'undefined' && 'adoptedStyleSheets' in document) {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(TRAILHEAD_CSS);
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+}
+
+const VIRTUAL_NOW_MS = Date.parse('2026-11-18T12:00:00+00:00');
+const LOCAL_TZ = 'America/Los_Angeles';
 
 let csrfToken = '';
 let state = {
@@ -12,7 +226,11 @@ let state = {
   transferTarget: '',
   rescheduleSlot: '',
   selectedPass: '',
+  editMemberRef: null,
+  editEmergencyContact: '',
+  editPreferredFacility: '',
   programs: [],
+  facilities: [],
   credit: 0,
   members: [],
   passes: [],
@@ -23,13 +241,6 @@ let state = {
   bookings: [],
   notice: '',
   noticeError: false,
-};
-
-const FACILITY_NAMES = {
-  'fac-aquatics': 'Cedar Ridge Aquatics Center',
-  'fac-pinecourts': 'Pineview Tennis & Pickleball Courts',
-  'fac-fieldhouse': 'Trailhead Fieldhouse',
-  'fac-civicgym': 'Civic Center Gym',
 };
 
 const TOKEN_LABELS = {
@@ -84,16 +295,16 @@ function formatDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: LOCAL_TZ });
 }
 
 function formatDateTime(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
-  const datePart = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-  const timePart = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' });
-  return `${datePart} · ${timePart} UTC`;
+  const datePart = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: LOCAL_TZ });
+  const timePart = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: LOCAL_TZ });
+  return `${datePart} · ${timePart}`;
 }
 
 function formatTimeRange(startIso, endIso) {
@@ -101,11 +312,11 @@ function formatTimeRange(startIso, endIso) {
   const s = new Date(startIso);
   const e = endIso ? new Date(endIso) : null;
   if (Number.isNaN(s.getTime())) return String(startIso);
-  const day = s.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-  const t1 = s.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' });
-  if (!e || Number.isNaN(e.getTime())) return `${day} · ${t1} UTC`;
-  const t2 = e.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' });
-  return `${day} · ${t1}–${t2} UTC`;
+  const day = s.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: LOCAL_TZ });
+  const t1 = s.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: LOCAL_TZ });
+  if (!e || Number.isNaN(e.getTime())) return `${day} · ${t1}`;
+  const t2 = e.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: LOCAL_TZ });
+  return `${day} · ${t1}–${t2}`;
 }
 
 function memberName(ref) {
@@ -113,8 +324,51 @@ function memberName(ref) {
   return m ? m.name : 'Household Member';
 }
 
-function facilityName(id) {
-  return FACILITY_NAMES[id] || labelOf(id);
+function facilityName(id, fallbackName = '') {
+  if (fallbackName) return fallbackName;
+  const f = state.facilities.find((x) => x.id === id);
+  return f ? f.name : labelOf(id);
+}
+
+function formatErrorNotice(label, res) {
+  const code = String((res && (res.code || res.status)) || '').toLowerCase();
+  if (code === 'duplicate_enrollment') {
+    return `${label} could not be completed: this household member is already registered for that program.`;
+  }
+  if (code === 'age_ineligible') {
+    return `${label} could not be completed: participant age is outside the eligible range for this program.`;
+  }
+  if (code === 'prerequisite_missing') {
+    return `${label} could not be completed: a required prerequisite skill is not yet on file for this participant.`;
+  }
+  if (code === 'waiver_consent_required') {
+    return `${label} could not be completed: a signed waiver is required on file before registering.`;
+  }
+  if (code === 'insufficient_credit') {
+    return `${label} could not be completed: household credit balance is insufficient for this fee.`;
+  }
+  if (code === 'program_full') {
+    return `${label} could not be completed: the target program currently has no open seats.`;
+  }
+  if (code === 'offer_expired') {
+    return `${label} could not be completed: this 24-hour waitlist offer has expired.`;
+  }
+  if (code === 'cancellation_window_closed') {
+    return `${label} could not be completed: the free modification and cancellation window for this reservation has closed.`;
+  }
+  if (code === 'facility_closed') {
+    return `${label} could not be completed: this facility is currently closed for weather.`;
+  }
+  if (code === 'slot_conflict' || code === 'slot_in_past') {
+    return `${label} could not be completed: this court slot is no longer available.`;
+  }
+  if (code === 'pass_unavailable') {
+    return `${label} could not be completed: the selected facility pass is expired or has no remaining visits.`;
+  }
+  if (code === 'stale_version' || code === 'version_conflict') {
+    return 'Records were updated in another session. The portal has been refreshed—please review and try again.';
+  }
+  return `${label} could not be completed. Please review eligibility and try again.`;
 }
 
 function programTitle(id) {
@@ -187,6 +441,7 @@ async function refreshAll() {
     callTool('trailhead-rec.court.list_bookings', {}),
   ]);
   state.programs = prgs.items || [];
+  state.facilities = hh.facilities || [];
   state.credit = hh.household_credit_cents || 0;
   state.members = hh.members || [];
   state.passes = hh.passes || [];
@@ -207,7 +462,7 @@ async function runWrite(label, name, args) {
     state.notice = `${label} completed.`;
     state.noticeError = false;
   } else {
-    state.notice = `${label} could not be completed: ${res.message || res.code || res.status}`;
+    state.notice = formatErrorNotice(label, res);
     state.noticeError = true;
   }
   await refreshAll();
@@ -397,6 +652,11 @@ function renderHouseholdView() {
     detailPane = el('section', { class: 'detail' }, el('div', { class: 'empty' }, el('h3', {}, 'Select a member or pass')));
   } else if (selected.kind === 'member') {
     const m = selected.data;
+    if (state.editMemberRef !== m.person_ref) {
+      state.editMemberRef = m.person_ref;
+      state.editEmergencyContact = m.emergency_contact || '';
+      state.editPreferredFacility = m.preferred_facility_id || (state.facilities[0] ? state.facilities[0].id : '');
+    }
     detailPane = el('section', { class: 'detail', 'aria-label': 'Member details' },
       el('div', { class: 'detail-actions' },
         el('div', { class: 'actions' },
@@ -423,6 +683,42 @@ function renderHouseholdView() {
             ...(m.waivers || []).map((w) =>
               el('span', { class: 'tag' }, `${labelOf(w.waiver_type)}: ${labelOf(w.status)}`)
             )
+          )
+        ),
+        el('div', { class: 'fields' },
+          el('h3', {}, `Update ${m.name}'s Contact & Facility`),
+          el('label', { class: 'field' },
+            el('span', {}, 'Emergency Contact'),
+            el('input', {
+              type: 'text',
+              value: state.editEmergencyContact,
+              placeholder: 'Name and phone number',
+              onInput: (ev) => { state.editEmergencyContact = ev.target.value; },
+            })
+          ),
+          state.facilities.length
+            ? el('label', { class: 'field' },
+                el('span', {}, 'Preferred Facility'),
+                el('select', {
+                  value: state.editPreferredFacility,
+                  onChange: (ev) => { state.editPreferredFacility = ev.target.value; },
+                },
+                  ...state.facilities.map((f) => el('option', { value: f.id }, f.name))
+                )
+              )
+            : null,
+          el('div', { class: 'actions' },
+            el('button', {
+              type: 'button',
+              class: 'primary',
+              onClick: () => runWrite(`Update ${m.name}'s profile`, 'trailhead-rec.household.update_member', {
+                person_ref: m.person_ref,
+                patch: {
+                  emergency_contact: state.editEmergencyContact,
+                  ...(state.editPreferredFacility ? { preferred_facility_id: state.editPreferredFacility } : {}),
+                },
+              }),
+            }, 'Save member changes')
           )
         )
       )
@@ -643,11 +939,12 @@ function renderCourtsView() {
     detailPane = el('section', { class: 'detail' }, el('div', { class: 'empty' }, el('h3', {}, 'Select a booking or open court slot')));
   } else if (selected.kind === 'booking') {
     const b = selected.data;
+    const isUpcoming = b.status === 'confirmed' && Date.parse(b.starts_at) > VIRTUAL_NOW_MS;
     const chosenSlot = state.rescheduleSlot || (state.slots[0] ? state.slots[0].id : '');
     detailPane = el('section', { class: 'detail', 'aria-label': 'Court booking details' },
       el('div', { class: 'detail-actions' },
         el('div', { class: 'actions' },
-          b.status === 'confirmed'
+          isUpcoming
             ? el('button', {
                 type: 'button',
                 onClick: () => runWrite('Cancel booking', 'trailhead-rec.court.cancel', { id: b.id, reason: 'Cancelled in portal' }),
@@ -659,15 +956,15 @@ function renderCourtsView() {
         el('span', { class: 'kicker' }, `Confirmation ${b.confirmation_code}`),
         el('h2', {}, `${labelOf(b.sport)} Court Reservation`),
         el('div', { class: 'tags' },
-          el('span', { class: 'tag' }, labelOf(b.status)),
-          el('span', { class: 'tag' }, facilityName(b.facility_id))
+          el('span', { class: 'tag' }, isUpcoming ? labelOf(b.status) : (b.status === 'confirmed' ? 'Completed' : labelOf(b.status))),
+          el('span', { class: 'tag' }, facilityName(b.facility_id, b.facility_name))
         ),
         metaRow('Reserved For', memberName(b.person_ref)),
         metaRow('Session Time', formatTimeRange(b.starts_at, b.ends_at)),
         metaRow('Free Cancellation Until', formatDateTime(b.free_cancel_cutoff_at)),
         metaRow('Fee Paid', money(b.fee_paid_cents)),
         metaRow('Refunded', money(b.refunded_cents)),
-        b.status === 'confirmed' && state.slots.length
+        isUpcoming && state.slots.length
           ? el('div', { class: 'reader-footer' },
               el('div', { class: 'fields' },
                 el('label', { class: 'field' },

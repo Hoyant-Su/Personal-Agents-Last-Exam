@@ -14,6 +14,15 @@ function findMember(data, personRef) {
   return m;
 }
 
+function facilityName(data, facilityId) {
+  const f = (data.facilities || []).find((x) => x.id === facilityId);
+  return f ? f.name : facilityId;
+}
+
+function withFacilityName(data, item) {
+  return { ...c.copy(item), facility_name: facilityName(data, item.facility_id) };
+}
+
 function assetWarning(ctx, assetId) {
   if (!assetId) return null;
   if (ctx && ctx.assets && typeof ctx.assets.read === 'function') {
@@ -66,7 +75,7 @@ function handleTool(ctx, data, name, args) {
       }
       return true;
     });
-    return { data, result: { items: c.copy(items) } };
+    return { data, result: { items: items.map((p) => withFacilityName(data, p)) } };
   }
 
   if (name === 'trailhead-rec.program.get') {
@@ -74,7 +83,7 @@ function handleTool(ctx, data, name, args) {
     return {
       data,
       result: {
-        item: c.copy(item),
+        item: withFacilityName(data, item),
         seats_open: Math.max(0, item.capacity - item.enrolled_count),
         asset_warning: assetWarning(ctx, item.card_asset_id),
       },
@@ -94,6 +103,7 @@ function handleTool(ctx, data, name, args) {
         members: c.copy(data.members),
         passes: c.copy(data.passes),
         effective_pass_statuses,
+        facilities: c.copy(data.facilities),
       },
     };
   }
@@ -218,6 +228,19 @@ function handleTool(ctx, data, name, args) {
     enr.status = 'transferred';
     c.stamp(enr, now, 'transferred', `Transferred to ${dstPrg.id}`);
 
+    // Preserve any source refund-cutoff floor so transfer-then-withdraw cannot bypass a 50% or 0% cutoff
+    const nowMs = c.parseMs(now);
+    const srcPenaltyFree = srcPrg.penalty_free_until && nowMs <= c.parseMs(srcPrg.penalty_free_until);
+    let inheritedCapPct = 100;
+    const prevCapMatch = (enr.history || [])
+      .map((h) => h.note && h.note.match(/refund_cap_pct=(\d+)/))
+      .find(Boolean);
+    if (prevCapMatch) inheritedCapPct = Math.min(inheritedCapPct, Number(prevCapMatch[1]));
+    if (!srcPenaltyFree) {
+      if (nowMs > c.parseMs(srcPrg.partial_refund_cutoff_at)) inheritedCapPct = 0;
+      else if (nowMs > c.parseMs(srcPrg.full_refund_cutoff_at)) inheritedCapPct = Math.min(inheritedCapPct, 50);
+    }
+
     const newId = c.nextId('enr', data.enrollments, args.new_enrollment_id);
     data.enrollments.push({
       id: newId,
@@ -233,7 +256,11 @@ function handleTool(ctx, data, name, args) {
       notes: `Transferred from ${enr.id}`,
       created_at: now,
       updated_at: now,
-      history: [{ at: now, action: 'transferred_in', note: `From ${enr.id}` }],
+      history: [{
+        at: now,
+        action: 'transferred_in',
+        note: inheritedCapPct < 100 ? `From ${enr.id}; refund_cap_pct=${inheritedCapPct}` : `From ${enr.id}`,
+      }],
     });
     return { data, result: { id: newId, previous_enrollment_id: enr.id, fee_delta_cents } };
   }
@@ -296,6 +323,13 @@ function handleTool(ctx, data, name, args) {
       } else if (nowMs <= c.parseMs(program.partial_refund_cutoff_at)) {
         refunded_cents = Math.floor(enr.fee_paid_cents / 2);
       }
+      const capMatch = (enr.history || [])
+        .map((h) => h.note && h.note.match(/refund_cap_pct=(\d+)/))
+        .find(Boolean);
+      if (capMatch && !penaltyFree) {
+        const capCents = Math.floor((enr.fee_paid_cents * Number(capMatch[1])) / 100);
+        refunded_cents = Math.min(refunded_cents, capCents);
+      }
       data.household_credit_cents += refunded_cents;
     }
     enr.status = 'withdrawn';
@@ -319,7 +353,7 @@ function handleTool(ctx, data, name, args) {
       if (args.indoor !== undefined && s.indoor !== args.indoor) return false;
       return true;
     });
-    return { data, result: { items: c.copy(items) } };
+    return { data, result: { items: items.map((s) => withFacilityName(data, s)) } };
   }
 
   if (name === 'trailhead-rec.court.list_bookings') {
@@ -328,7 +362,7 @@ function handleTool(ctx, data, name, args) {
       if (args.status && b.status !== args.status) return false;
       return true;
     });
-    return { data, result: { items: c.copy(items) } };
+    return { data, result: { items: items.map((b) => withFacilityName(data, b)) } };
   }
 
   if (name === 'trailhead-rec.court.book') {
@@ -373,7 +407,7 @@ function handleTool(ctx, data, name, args) {
       confirmation_code,
       created_at: now,
       updated_at: now,
-      history: [{ at: now, action: 'booked' }],
+      history: [{ at: now, action: 'booked', ...(args.use_pass_id ? { note: `Paid with pass ${args.use_pass_id}` } : {}) }],
     };
     data.court_bookings.push(booking);
     return { data, result: { id, confirmation_code, fee_charged_cents } };
@@ -398,11 +432,20 @@ function handleTool(ctx, data, name, args) {
     }
     if (newSlot.status !== 'open') c.fail('slot_conflict', `Court slot ${newSlot.id} is not open.`);
 
-    const fee_delta_cents = newSlot.resident_fee_cents - bkg.fee_paid_cents;
-    if (fee_delta_cents > 0 && data.household_credit_cents < fee_delta_cents) {
-      c.fail('insufficient_credit', 'Insufficient household credit for modified court fee delta.');
+    const passPaid = (bkg.history || []).some((h) => h.note && h.note.startsWith('Paid with pass '));
+    let fee_delta_cents = 0;
+    if (passPaid) {
+      if (newSlot.facility_id !== bkg.facility_id) {
+        c.fail('validation_error', `Pass-covered booking can only be rescheduled at ${bkg.facility_id}.`);
+      }
+      fee_delta_cents = 0;
+    } else {
+      fee_delta_cents = newSlot.resident_fee_cents - bkg.fee_paid_cents;
+      if (fee_delta_cents > 0 && data.household_credit_cents < fee_delta_cents) {
+        c.fail('insufficient_credit', 'Insufficient household credit for modified court fee delta.');
+      }
+      data.household_credit_cents -= fee_delta_cents;
     }
-    data.household_credit_cents -= fee_delta_cents;
 
     const oldSlot = data.court_slots.find((s) => s.id === bkg.slot_id);
     if (oldSlot && oldSlot.status === 'booked') oldSlot.status = 'open';
@@ -413,7 +456,7 @@ function handleTool(ctx, data, name, args) {
     bkg.starts_at = newSlot.starts_at;
     bkg.ends_at = newSlot.ends_at;
     bkg.free_cancel_cutoff_at = newSlot.free_cancel_cutoff_at;
-    bkg.fee_paid_cents = newSlot.resident_fee_cents;
+    bkg.fee_paid_cents = passPaid ? 0 : newSlot.resident_fee_cents;
     c.stamp(bkg, now, 'modified', `Rescheduled to ${newSlot.id}`);
     return { data, result: { id: bkg.id, new_slot_id: newSlot.id, fee_delta_cents } };
   }

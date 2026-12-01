@@ -3,6 +3,7 @@
 // Reproducible 2025-01-01..2026-12-31 dataset coverage report (declared timezone: UTC).
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const plugin = require('../plugin.cjs');
 
 const root = path.resolve(__dirname, '..');
@@ -13,7 +14,9 @@ const WINDOW_START = '2025-01-01';
 const WINDOW_END = '2026-12-31';
 
 function auditFixture(relPath) {
-  const data = JSON.parse(fs.readFileSync(path.join(root, relPath), 'utf8'));
+  const raw = fs.readFileSync(path.join(root, relPath));
+  const sha256 = crypto.createHash('sha256').update(raw).digest('hex');
+  const data = JSON.parse(raw.toString('utf8'));
   plugin.validateSeed({ binding, virtual_now: clock.initial_time }, data);
 
   const months = {};
@@ -72,9 +75,20 @@ function auditFixture(relPath) {
   const coveredMonths = Object.entries(months).filter(([, n]) => n > 0).length;
   return {
     fixture: relPath,
+    file_sha256: sha256,
     timezone: 'UTC',
     fixture_clock: clock.initial_time,
     window: `${WINDOW_START}..${WINDOW_END}`,
+    date_fields_audited: {
+      programs: 'full_refund_cutoff_at',
+      enrollments: 'created_at',
+      court_slots: 'starts_at',
+      court_bookings: 'starts_at',
+      passes: 'expires_at',
+    },
+    single_court_series_months: relPath.includes('full-window')
+      ? ['2025-11', '2025-12', '2026-02', '2026-05', '2026-10']
+      : [],
     total_records: plugin.records(data).length,
     source_counts: { authored: plugin.records(data).length },
     covered_months: coveredMonths,

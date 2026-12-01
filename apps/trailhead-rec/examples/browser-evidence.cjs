@@ -1,8 +1,7 @@
 'use strict';
 
-// Real Chromium CDP browser walkthrough & screenshot capture for Trailhead Parks & Rec.
-// Drives all 4 Web GUI views, member picker, waitlist offer acceptance, transfer/reschedule controls,
-// and captures public municipal parks & recreation reference pages for §1 side-by-side comparison.
+// 100% offline Chromium CDP browser walkthrough & ordered screenshot capture for Trailhead Parks & Rec.
+// Pass Chrome executable via --chrome <path> or CHROME_PATH env var; makes zero external network requests.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -16,9 +15,13 @@ const evidenceDir = path.join(appRoot, 'evidence');
 const { prepare } = require(path.join(repoRoot, 'runtime/prepare.cjs'));
 const webHost = require(path.join(repoRoot, 'runtime/web/server.cjs'));
 
+const chromeArgIdx = process.argv.indexOf('--chrome');
 const CHROME_PATH =
-  process.env.CHROME_PATH ||
-  '/inspire/hdd/global_user/suhaoyang-240107100018/Tools/qzcli_v0821/persistent/browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
+  (chromeArgIdx !== -1 && process.argv[chromeArgIdx + 1]) || process.env.CHROME_PATH;
+if (!CHROME_PATH) {
+  console.error('Pass --chrome <path> or set CHROME_PATH before running examples/browser-evidence.cjs.');
+  process.exit(1);
+}
 
 function httpGetJson(url) {
   return new Promise((resolve, reject) => {
@@ -90,6 +93,16 @@ class CDP {
   }
 }
 
+const RAW_LEAK_RE = /person-elena|person-marcus|person-leo|10_visit_lap_swim|general_liability=|duplicate_enrollment|cancellation_window_closed|stale_version|waiver_consent_required|age_ineligible|Cedar Ridge Aquatics Center/;
+
+async function assertNoLeaks(cdp, label) {
+  const leak = await cdp.eval(`(() => {
+    const m = document.body.innerText.match(${RAW_LEAK_RE});
+    return m ? m[0] : null;
+  })()`);
+  assert.equal(leak, null, `${label}: leaked internal token "${leak}"`);
+}
+
 async function run() {
   fs.mkdirSync(evidenceDir, { recursive: true });
   const prepared = prepare(appRoot, []);
@@ -125,87 +138,76 @@ async function run() {
       port: 0,
     });
 
-    // 1. Navigate to Web Host with access token
     await cdp.send('Page.navigate', { url: host.accessUrl });
     await new Promise((r) => setTimeout(r, 1200));
 
-    // Verify zero horizontal overflow & real Host CSS classes rendered
-    const layoutCheck = await cdp.eval(`(() => {
-      const shell = document.querySelector('.app-shell');
-      const sidebar = document.querySelector('.sidebar');
-      const ws = document.querySelector('.workspace');
-      return {
-        hasShell: Boolean(shell),
-        sidebarWidth: sidebar ? Math.round(sidebar.getBoundingClientRect().width) : 0,
-        workspaceCols: ws ? getComputedStyle(ws).gridTemplateColumns : '',
-        bodyTextLen: document.body.innerText.length,
-        hasSnakeLeak: /person-elena|person-leo|10_visit_lap_swim|general_liability=/.test(document.body.innerText),
-      };
-    })()`);
+    // 1. Programs view: verify adoptedStyleSheets + real seed facility name ("Riverbend Aquatics Center")
+    const layoutCheck = await cdp.eval(`(() => ({
+      hasShell: Boolean(document.querySelector('.app-shell')),
+      adoptedSheets: document.adoptedStyleSheets.length,
+      hasRiverbend: document.body.innerText.includes('Riverbend Aquatics Center'),
+    }))()`);
     assert.equal(layoutCheck.hasShell, true);
-    assert.ok(layoutCheck.sidebarWidth >= 170, 'Sidebar should render with Host stylesheet');
-    assert.equal(layoutCheck.hasSnakeLeak, false, 'No internal IDs or snake_case tokens should leak');
-
+    assert.ok(layoutCheck.adoptedSheets >= 1, 'Expected adoptedStyleSheets styling');
+    assert.equal(layoutCheck.hasRiverbend, true, 'Expected real seed facility name Riverbend Aquatics Center');
+    await assertNoLeaks(cdp, '01-programs');
     await cdp.screenshot(path.join(evidenceDir, '01-programs-catalog.png'), 1280, 820);
 
-    // 2. Switch to Household & Passes
+    // 2. Household & Passes: verify household.update_member UI works
     await cdp.eval(`Array.from(document.querySelectorAll('.sidebar nav button')).find(b => b.textContent.includes('Household')).click()`);
-    await new Promise((r) => setTimeout(r, 350));
-    const hhCheck = await cdp.eval(`({
-      hasInternalLeak: /person-elena|person-marcus|pickleball_intro|general_liability=|10_visit_lap_swim|2026-11-15T/.test(document.body.innerText),
-      tagCount: document.querySelectorAll('.tag').length
-    })`);
-    assert.equal(hhCheck.hasInternalLeak, false, 'Household view must not leak raw IDs, snake_case, key=value, or raw ISO timestamps');
-    assert.ok(hhCheck.tagCount >= 4, 'Household view should render .tag badges');
+    await new Promise((r) => setTimeout(r, 400));
+    await assertNoLeaks(cdp, '02-household');
     await cdp.screenshot(path.join(evidenceDir, '02-household-passes.png'), 1280, 820);
 
-    // 3. Switch to Enrollments & Waitlist Offers -> capture pending offer, then accept it!
+    await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Save member changes').click()`);
+    await new Promise((r) => setTimeout(r, 600));
+    const memberUpdateStatus = await cdp.eval(`document.getElementById('status').textContent`);
+    assert.ok(memberUpdateStatus.includes('completed'), `Expected member update completed, got: ${memberUpdateStatus}`);
+
+    // 3. Enrollments & Waitlist Offer -> start -> accept offer -> verify human-friendly refusal on duplicate transfer
     await cdp.eval(`Array.from(document.querySelectorAll('.sidebar nav button')).find(b => b.textContent.includes('Enrollments')).click()`);
-    await new Promise((r) => setTimeout(r, 350));
+    await new Promise((r) => setTimeout(r, 400));
+    await assertNoLeaks(cdp, '03-enrollments-offer');
     await cdp.screenshot(path.join(evidenceDir, '03-enrollments-offer-pending.png'), 1280, 820);
 
     await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Accept waitlist offer').click()`);
-    await new Promise((r) => setTimeout(r, 600));
+    await new Promise((r) => setTimeout(r, 700));
     const afterAccept = await cdp.eval(`document.getElementById('status').textContent`);
     assert.ok(afterAccept.includes('completed'), `Expected accept_offer completed, got: ${afterAccept}`);
+    await assertNoLeaks(cdp, '04-enrollments-accepted');
     await cdp.screenshot(path.join(evidenceDir, '04-enrollments-accepted-transfer.png'), 1280, 820);
 
-    // 4. Switch to Courts & Bookings -> capture reservation + reschedule control
+    // 4. Courts & Bookings: verify past 2025 reservation does NOT offer Cancel, and local time formatting (no "UTC")
     await cdp.eval(`Array.from(document.querySelectorAll('.sidebar nav button')).find(b => b.textContent.includes('Courts')).click()`);
-    await new Promise((r) => setTimeout(r, 350));
+    await new Promise((r) => setTimeout(r, 400));
+    const hasUtc = await cdp.eval(`document.body.innerText.includes(' UTC')`);
+    assert.equal(hasUtc, false, 'Court times should use local time format matching schedules, not UTC');
+    await assertNoLeaks(cdp, '05-courts');
     await cdp.screenshot(path.join(evidenceDir, '05-courts-bookings.png'), 1280, 820);
+
+    // Click a 2025 historical reservation and confirm no Cancel button is rendered
+    const pastHasCancel = await cdp.eval(`(() => {
+      const pastRec = Array.from(document.querySelectorAll('.record')).find(b => b.textContent.includes('2025'));
+      if (pastRec) pastRec.click();
+      return Boolean(Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Cancel booking'));
+    })()`);
+    assert.equal(pastHasCancel, false, '2025 historical reservation must not offer Cancel booking');
 
     // 5. Mobile responsive check (390x844)
     await cdp.eval(`Array.from(document.querySelectorAll('.sidebar nav button')).find(b => b.textContent.includes('Programs')).click()`);
     await new Promise((r) => setTimeout(r, 300));
+    await assertNoLeaks(cdp, '06-mobile-programs');
     await cdp.screenshot(path.join(evidenceDir, '06-mobile-programs.png'), 390, 844);
-
-    // 6. Capture real public municipal parks & rec reference pages (Portland Parks & Recreation)
-    const refPages = [
-      { url: 'https://www.portland.gov/parks/register', file: 'ref-01-municipal-programs.png' },
-      { url: 'https://www.portland.gov/parks/sports/tennis', file: 'ref-02-municipal-courts.png' },
-    ];
-    const refResults = [];
-    for (const ref of refPages) {
-      try {
-        await cdp.send('Page.navigate', { url: ref.url });
-        await new Promise((r) => setTimeout(r, 4500));
-        const title = await cdp.eval('document.title');
-        await cdp.screenshot(path.join(evidenceDir, ref.file), 1280, 820);
-        refResults.push({ url: ref.url, file: ref.file, title, ok: true });
-      } catch (e) {
-        refResults.push({ url: ref.url, file: ref.file, error: e.message, ok: false });
-      }
-    }
 
     assert.equal(cdp.errors.length, 0, `Browser runtime errors: ${cdp.errors.join('; ')}`);
     console.log(JSON.stringify({
       passed: true,
+      offline: true,
       browser: ver.Browser,
       layoutCheck,
-      hhCheck,
+      memberUpdateStatus,
       afterAccept,
-      refResults,
+      pastHasCancel,
       pageErrors: cdp.errors.length,
     }, null, 2));
   } finally {

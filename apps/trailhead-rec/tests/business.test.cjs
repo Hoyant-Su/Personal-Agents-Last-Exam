@@ -9,7 +9,7 @@ const view = require('../gui/src/view.js');
 const publisher = require('../src/publisher.cjs');
 
 const root = path.resolve(__dirname, '..');
-const baseSeed = JSON.parse(fs.readFileSync(path.join(root, 'fixtures/minimal.json'), 'utf8'));
+const baseSeed = JSON.parse(fs.readFileSync(path.join(root, 'fixtures/full-window.json'), 'utf8'));
 const baseBinding = JSON.parse(fs.readFileSync(path.join(root, 'fixtures/binding.json'), 'utf8'));
 const baseAssets = JSON.parse(fs.readFileSync(path.join(root, 'contribution/assets.catalog.json'), 'utf8'));
 
@@ -190,4 +190,39 @@ test('assetWarning uses ctx.assets.read() without false positives, transfer bloc
   const badSeed = structuredClone(data);
   badSeed.court_bookings[0].slot_id = 'crt-fh-01';
   assert.throws(() => plugin.validateSeed(ctx, badSeed), (e) => e.code === 'invalid_seed');
+});
+
+test('facility names come from seed, pass-paid court reschedule charges 0, and post-cutoff transfer preserves refund cap', () => {
+  const { ctx, data } = fresh();
+
+  // Facility names match seed facilities (e.g. Riverbend Aquatics Center, not hard-coded mismatch)
+  const search = plugin.handleTool(ctx, data, 'trailhead-rec.program.search', { facility_id: 'fac-aquatics' }).result;
+  assert.ok(search.items.length > 0 && search.items.every((p) => p.facility_name === 'Riverbend Aquatics Center'));
+  const hh = plugin.handleTool(ctx, data, 'trailhead-rec.household.get', {}).result;
+  assert.equal(hh.facilities.find((f) => f.id === 'fac-aquatics').name, 'Riverbend Aquatics Center');
+
+  // Rescheduling a pass-paid court booking at the same facility charges $0 extra credit
+  const creditBefore = data.household_credit_cents;
+  const passBook = plugin.handleTool(ctx, data, 'trailhead-rec.court.book', {
+    id: 'bkg-pass-resched', slot_id: 'crt-fh-01', person_ref: 'person-marcus', use_pass_id: 'pass-marcus-court',
+  }).result;
+  assert.equal(passBook.fee_charged_cents, 0);
+  const resched = plugin.handleTool(ctx, data, 'trailhead-rec.court.booking.modify', {
+    id: 'bkg-pass-resched', new_slot_id: 'crt-fh-05',
+  }).result;
+  assert.equal(resched.fee_delta_cents, 0);
+  assert.equal(data.household_credit_cents, creditBefore);
+
+  // Transferring after source full_refund_cutoff_at then withdrawing cannot recover 100% (capped at 50%)
+  const srcPrg = data.programs.find((p) => p.id === 'prg-yoga-flow');
+  const dstPrg = data.programs.find((p) => p.id === 'prg-pilates-core');
+  // Set virtual_now past srcPrg.full_refund_cutoff_at but before srcPrg.partial_refund_cutoff_at and dstPrg.full_refund_cutoff_at
+  srcPrg.full_refund_cutoff_at = '2026-11-17T00:00:00+00:00';
+  srcPrg.partial_refund_cutoff_at = '2026-11-25T00:00:00+00:00';
+  dstPrg.full_refund_cutoff_at = '2026-11-25T00:00:00+00:00';
+  const xfer = plugin.handleTool(ctx, data, 'trailhead-rec.enrollment.transfer', {
+    id: 'enr-206', target_program_id: 'prg-pilates-core', new_enrollment_id: 'enr-cap-test',
+  }).result;
+  const wd = plugin.handleTool(ctx, data, 'trailhead-rec.enrollment.withdraw', { id: xfer.id }).result;
+  assert.equal(wd.refunded_cents, Math.floor(dstPrg.resident_fee_cents / 2));
 });

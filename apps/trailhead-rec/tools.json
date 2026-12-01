@@ -211,6 +211,9 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "facility_name": {
+                "type": "string"
               }
             },
             "required": [
@@ -446,6 +449,9 @@
                 ],
                 "additionalProperties": false
               }
+            },
+            "facility_name": {
+              "type": "string"
             }
           },
           "required": [
@@ -719,6 +725,51 @@
               "effective_status"
             ],
             "additionalProperties": false
+          }
+        },
+        "facilities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "address": {
+                "type": "string"
+              },
+              "indoor": {
+                "type": "boolean"
+              },
+              "closed_until": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "closure_reason": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": true
           }
         }
       },
@@ -1825,6 +1876,9 @@
                   "booked",
                   "closed_weather"
                 ]
+              },
+              "facility_name": {
+                "type": "string"
               }
             },
             "required": [
@@ -2000,6 +2054,9 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "facility_name": {
+                "type": "string"
               }
             },
             "required": [
