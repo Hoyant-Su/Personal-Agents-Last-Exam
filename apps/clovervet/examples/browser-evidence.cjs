@@ -1,9 +1,8 @@
 'use strict';
 
-// Real Chromium CDP browser walkthrough & screenshot capture for CloverVet.
-// Drives all 4 Web GUI views, verifies bundled pet card PNG rendering (CSP-safe blob: URL),
-// inactive pets toggle (transferred/deceased), draft certificate visibility, ALLERGEN_CONFLICT denial,
-// and captures live public pet-travel & veterinary reference pages for §1 side-by-side comparison.
+// 100% offline Chromium CDP browser walkthrough & ordered workflow screenshot capture for CloverVet.
+// Requires CHROME_PATH in the environment; makes zero external network requests.
+// For live public reference captures (APHIS Pet Travel / VCA myVCA), run examples/capture-references.cjs separately.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -17,9 +16,11 @@ const evidenceDir = path.join(appRoot, 'evidence');
 const { prepare } = require(path.join(repoRoot, 'runtime/prepare.cjs'));
 const webHost = require(path.join(repoRoot, 'runtime/web/server.cjs'));
 
-const CHROME_PATH =
-  process.env.CHROME_PATH ||
-  '/inspire/hdd/global_user/suhaoyang-240107100018/Tools/qzcli_v0821/persistent/browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
+const CHROME_PATH = process.env.CHROME_PATH;
+if (!CHROME_PATH) {
+  console.error('Set CHROME_PATH to a Chromium / Chrome executable before running examples/browser-evidence.cjs.');
+  process.exit(1);
+}
 
 function httpGetJson(url) {
   return new Promise((resolve, reject) => {
@@ -91,6 +92,17 @@ class CDP {
   }
 }
 
+const RAW_LEAK_RE = /person-sam|person-claire|beef_protein|fear_free_room|routine_visits|pickup_only|ALLERGEN_CONFLICT|HEARTWORM_TEST_OVERDUE|HANDLING_CONSTRAINT_MISMATCH|WEIGHT_BAND_MISMATCH|NO_REFILLS_REMAINING|stale_version|virtual_now|\bpet-mochi\b|\brfl-101\b|\bappt-201\b/;
+
+async function assertNoLeaks(cdp, label) {
+  const leak = await cdp.eval(`(() => {
+    const text = document.body.innerText;
+    const m = text.match(${RAW_LEAK_RE});
+    return m ? m[0] : null;
+  })()`);
+  assert.equal(leak, null, `${label}: leaked internal token "${leak}"`);
+}
+
 async function run() {
   fs.mkdirSync(evidenceDir, { recursive: true });
   const prepared = prepare(appRoot, []);
@@ -129,80 +141,118 @@ async function run() {
     await cdp.send('Page.navigate', { url: host.accessUrl });
     await new Promise((r) => setTimeout(r, 1200));
 
-    // 1. Pets view: verify Host layout, zero raw IDs/snake_case/ISO, and real rendered pet card PNG
+    // 01: Pets view (profile + vaccination card PNG + vaccination & lab ledgers beside pet)
     const petsCheck = await cdp.eval(`(() => {
       const img = document.querySelector('.media-preview img');
+      const text = document.body.innerText;
       return {
         hasShell: Boolean(document.querySelector('.app-shell')),
         imgLoaded: Boolean(img && img.complete && img.naturalWidth > 0),
-        imgWidth: img ? img.naturalWidth : 0,
-        tagCount: document.querySelectorAll('.tag').length,
-        hasRawLeak: /person-sam|person-claire|beef_protein|fear_free_room|routine_visits|pickup_only|2027-06-05T/.test(document.body.innerText),
+        hasVaxLedger: text.includes('Vaccination Record'),
+        hasLabLedger: text.includes('Lab Results'),
       };
     })()`);
     assert.equal(petsCheck.hasShell, true);
     assert.equal(petsCheck.imgLoaded, true, 'Bundled pet card PNG must render inside .media-preview');
-    assert.equal(petsCheck.hasRawLeak, false, 'Pets view must not leak raw IDs, snake_case, or ISO timestamps');
+    assert.equal(petsCheck.hasVaxLedger, true, 'Pet detail must display Vaccination Record');
+    assert.equal(petsCheck.hasLabLedger, true, 'Pet detail must display Lab Results');
+    await assertNoLeaks(cdp, '01-pets');
     await cdp.screenshot(path.join(evidenceDir, '01-pets-profile-card.png'), 1280, 820);
 
-    // 2. Show inactive pets (transferred & deceased reachable)
+    // 02: Inactive pets toggle (transferred + deceased reachable)
     await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Show inactive pets')).click()`);
-    await new Promise((r) => setTimeout(r, 500));
+    await new Promise((r) => setTimeout(r, 600));
+    await assertNoLeaks(cdp, '02-inactive-pets');
     await cdp.screenshot(path.join(evidenceDir, '02-pets-with-inactive.png'), 1280, 820);
 
-    // 3. Appointments & Open Slots
+    // 03: Appointments & Slots -> start state, then cancel appt-201 (sequence: start -> result)
     await cdp.eval(`Array.from(document.querySelectorAll('.sidebar nav button')).find(b => b.textContent.includes('Appointments')).click()`);
-    await new Promise((r) => setTimeout(r, 350));
+    await new Promise((r) => setTimeout(r, 400));
+    await assertNoLeaks(cdp, '03-appointments-start');
     await cdp.screenshot(path.join(evidenceDir, '03-appointments-slots.png'), 1280, 820);
 
-    // 4. Vaccinations & Clearances (shows expired + issued + draft certificates)
+    await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Cancel appointment').click()`);
+    await new Promise((r) => setTimeout(r, 800));
+    const cancelStatus = await cdp.eval(`document.getElementById('status').textContent`);
+    assert.ok(cancelStatus.includes('Cancel appointment saved'), `Expected cancel confirmation, got: ${cancelStatus}`);
+    await assertNoLeaks(cdp, '03b-appointments-cancelled');
+    await cdp.screenshot(path.join(evidenceDir, '03b-appointment-cancelled.png'), 1280, 820);
+
+    // 04: Vaccinations, Labs & Clearances (shows certificates + vaccination ledger + lab results + issue/revoke controls)
     await cdp.eval(`Array.from(document.querySelectorAll('.sidebar nav button')).find(b => b.textContent.includes('Vaccinations')).click()`);
-    await new Promise((r) => setTimeout(r, 350));
+    await new Promise((r) => setTimeout(r, 400));
+    await assertNoLeaks(cdp, '04-clearances-ledger');
     await cdp.screenshot(path.join(evidenceDir, '04-clearances-draft-expired.png'), 1280, 820);
 
-    // 5. Prescriptions & Refills -> trigger ALLERGEN_CONFLICT denial on Mochi's beef chew
+    // 05: Prescriptions & Refills -> trigger allergen denial (human-friendly banner, zero internal codes/IDs)
     await cdp.eval(`Array.from(document.querySelectorAll('.sidebar nav button')).find(b => b.textContent.includes('Prescriptions')).click()`);
-    await new Promise((r) => setTimeout(r, 350));
+    await new Promise((r) => setTimeout(r, 400));
     await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Request clinic pickup refill')).click()`);
-    await new Promise((r) => setTimeout(r, 1500));
+    await new Promise((r) => setTimeout(r, 900));
     const denialStatus = await cdp.eval(`document.getElementById('status').textContent`);
-    assert.ok(denialStatus.includes('ALLERGEN_CONFLICT'), `Expected ALLERGEN_CONFLICT denial, got: ${denialStatus}`);
+    assert.ok(denialStatus.includes('Beef Protein') && denialStatus.includes('Mochi'), `Expected human-friendly allergen banner, got: ${denialStatus}`);
+    await assertNoLeaks(cdp, '05-allergen-denied');
     await cdp.screenshot(path.join(evidenceDir, '05-prescriptions-allergen-denied.png'), 1280, 820);
 
-    // 6. Mobile responsive check (390x844)
+    // 05b: Select HydroBalance Kibble (has active refill rfl-101) -> verify Amend & Cancel refill controls + cancel refill
+    await cdp.eval(`Array.from(document.querySelectorAll('.record')).find(b => b.textContent.includes('HydroBalance')).click()`);
+    await new Promise((r) => setTimeout(r, 350));
+    await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Cancel refill').click()`);
+    await new Promise((r) => setTimeout(r, 900));
+    const cancelRefillStatus = await cdp.eval(`document.getElementById('status').textContent`);
+    assert.ok(cancelRefillStatus.includes('Cancel refill request saved'), `Expected cancel refill confirmation, got: ${cancelRefillStatus}`);
+    await assertNoLeaks(cdp, '05b-refill-cancelled');
+    await cdp.screenshot(path.join(evidenceDir, '05b-refill-cancelled.png'), 1280, 820);
+
+    // 05c: Trigger stale-version conflict via an out-of-band /api/call write that advances server version
+    // while leaving the UI's cached state.version stale, then trigger a UI write to verify human-friendly conflict handling.
+    await cdp.eval(`(async () => {
+      const sess = await fetch('/session').then(r => r.json());
+      const cur = await fetch('/api/call', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-pale-csrf': sess.csrf },
+        body: JSON.stringify({ name: 'clovervet.pet.list', arguments: {} }),
+      }).then(r => r.json());
+      const body = await fetch('/api/call', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-pale-csrf': sess.csrf },
+        body: JSON.stringify({
+          name: 'clovervet.pet.update',
+          arguments: {
+            id: 'pet-biscuit',
+            patch: { notes: 'Concurrent clinic chart update.' },
+            expected_version: cur.version,
+            request_id: 'concurrent-write-1',
+          },
+        }),
+      }).then(r => r.json());
+      if (body.status !== 'committed') throw new Error('Expected concurrent write to commit: ' + JSON.stringify(body));
+    })()`);
+    await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Request clinic pickup refill')).click()`);
+    await new Promise((r) => setTimeout(r, 900));
+    const staleStatus = await cdp.eval(`document.getElementById('status').textContent`);
+    assert.ok(staleStatus.includes('updated in another session'), `Expected human-friendly stale-version banner, got: ${staleStatus}`);
+    await assertNoLeaks(cdp, '05c-stale-version');
+    await cdp.screenshot(path.join(evidenceDir, '05c-stale-version-refresh.png'), 1280, 820);
+
+    // 06: Mobile responsive view (390x844)
     await cdp.eval(`Array.from(document.querySelectorAll('.sidebar nav button')).find(b => b.textContent.includes('Pets')).click()`);
     await new Promise((r) => setTimeout(r, 300));
+    await assertNoLeaks(cdp, '06-mobile-pets');
     await cdp.screenshot(path.join(evidenceDir, '06-mobile-pets.png'), 390, 844);
 
-    // Assert zero runtime errors in CloverVet's own Web GUI before visiting external reference sites
     assert.equal(cdp.errors.length, 0, `CloverVet browser runtime errors: ${cdp.errors.join('; ')}`);
-    const appPageErrors = cdp.errors.length;
-
-    // 7. Capture live public pet-travel & veterinary reference pages
-    const refPages = [
-      { url: 'https://www.gov.uk/bring-pet-to-great-britain', file: 'ref-01-pet-travel-clearance.png' },
-      { url: 'https://www.avma.org/resources-tools/pet-owners/petcare/traveling-your-pet-faq', file: 'ref-02-vet-travel-guidance.png' },
-    ];
-    const refResults = [];
-    for (const ref of refPages) {
-      try {
-        await cdp.send('Page.navigate', { url: ref.url });
-        await new Promise((r) => setTimeout(r, 4500));
-        const title = await cdp.eval('document.title');
-        await cdp.screenshot(path.join(evidenceDir, ref.file), 1280, 820);
-        refResults.push({ url: ref.url, file: ref.file, title, ok: true });
-      } catch (e) {
-        refResults.push({ url: ref.url, file: ref.file, error: e.message, ok: false });
-      }
-    }
 
     console.log(JSON.stringify({
       passed: true,
+      offline: true,
       browser: ver.Browser,
       petsCheck,
+      cancelStatus,
       denialStatus,
-      refResults,
-      pageErrors: appPageErrors,
+      cancelRefillStatus,
+      staleStatus,
+      pageErrors: cdp.errors.length,
     }, null, 2));
   } finally {
     if (cdp) cdp.close();

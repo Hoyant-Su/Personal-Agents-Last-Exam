@@ -32,7 +32,7 @@
         "packaging": "bundled"
       },
       "provenance": {
-        "dataset_id": "clovervet-minimal",
+        "dataset_id": "clovervet-full-window",
         "source_ids": [
           "synthetic-cards"
         ]
@@ -88,7 +88,7 @@
         "packaging": "bundled"
       },
       "provenance": {
-        "dataset_id": "clovervet-minimal",
+        "dataset_id": "clovervet-full-window",
         "source_ids": [
           "synthetic-cards"
         ]
@@ -144,7 +144,7 @@
         "packaging": "bundled"
       },
       "provenance": {
-        "dataset_id": "clovervet-minimal",
+        "dataset_id": "clovervet-full-window",
         "source_ids": [
           "synthetic-cards"
         ]
@@ -200,7 +200,7 @@
         "packaging": "bundled"
       },
       "provenance": {
-        "dataset_id": "clovervet-minimal",
+        "dataset_id": "clovervet-full-window",
         "source_ids": [
           "synthetic-cards"
         ]
@@ -256,7 +256,7 @@
         "packaging": "bundled"
       },
       "provenance": {
-        "dataset_id": "clovervet-minimal",
+        "dataset_id": "clovervet-full-window",
         "source_ids": [
           "synthetic-cards"
         ]
@@ -313,7 +313,7 @@
         "packaging": "not_materialized"
       },
       "provenance": {
-        "dataset_id": "clovervet-minimal",
+        "dataset_id": "clovervet-full-window",
         "source_ids": [
           "synthetic-cards"
         ]
@@ -354,7 +354,7 @@
         "packaging": "bundled"
       },
       "provenance": {
-        "dataset_id": "clovervet-minimal",
+        "dataset_id": "clovervet-full-window",
         "source_ids": [
           "ui-generated"
         ]

@@ -1,8 +1,8 @@
 {
   "schema_version": "pale.dataset.v1",
-  "dataset_id": "clovervet-minimal",
+  "dataset_id": "clovervet-full-window",
   "version": "1.0.0",
-  "description": "Original synthetic veterinary clinics, veterinarians, slots, compliance rules, multi-pet profiles, vaccination/lab ledgers, appointments, clearances, prescriptions and cards.",
+  "description": "Original synthetic veterinary clinics, veterinarians, slots, compliance rules, multi-pet profiles, vaccination/lab ledgers, appointments, clearances, prescriptions and cards spanning 24/24 months (2025-01 through 2026-12).",
   "record_source_ids": [
     "authored"
   ],
@@ -66,7 +66,7 @@
     "Normalized offset-bearing ISO-8601 timestamps (2025-01-01 through 2026-12-31), shared person_ref/account_id bindings, and clinical compliance rules."
   ],
   "expected_counts": {
-    "records": 69,
+    "records": 102,
     "assets": 7
   },
   "quality_policy": {
@@ -77,6 +77,6 @@
   "review": {
     "status": "pending",
     "reviewer": null,
-    "notes": "Smoke seed for fast verification. See contribution/dataset.full-window.json and fixtures/full-window.json for the 24-month 2025-01..2026-12 full-window dataset (reproducible audit via examples/coverage-report.cjs)."
+    "notes": "Shipped 24-month 2025-01..2026-12 household dataset loaded directly by app.json (reproducible coverage audit via examples/coverage-report.cjs)."
   }
 }

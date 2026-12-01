@@ -9,7 +9,7 @@ const view = require('../gui/src/view.js');
 const publisher = require('../src/publisher.cjs');
 
 const root = path.resolve(__dirname, '..');
-const baseSeed = JSON.parse(fs.readFileSync(path.join(root, 'fixtures/minimal.json'), 'utf8'));
+const baseSeed = JSON.parse(fs.readFileSync(path.join(root, 'fixtures/full-window.json'), 'utf8'));
 const baseBinding = JSON.parse(fs.readFileSync(path.join(root, 'fixtures/binding.json'), 'utf8'));
 const baseAssets = JSON.parse(fs.readFileSync(path.join(root, 'contribution/assets.catalog.json'), 'utf8'));
 

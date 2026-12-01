@@ -10,8 +10,26 @@ let state = {
   includeInactive: false,
   selectedId: null,
   selectedPetForSlot: 'pet-mochi',
+  selectedVisitType: '',
+  rescheduleSlotId: '',
+  refillMode: 'clinic_pickup',
+  refillAddress: '142 Maple Terrace, Exampleton, MA 02100',
+  amendMode: 'home_delivery',
+  amendAddress: '142 Maple Terrace, Exampleton, MA 02100',
+  amendNote: '',
+  petEditWeight: '',
+  petEditNotes: '',
+  petEditForId: null,
+  clearanceFilter: 'all',
+  showIssueClearance: false,
+  issuePetId: 'pet-biscuit',
+  issueType: 'boarding_stay',
+  issueStart: '2026-11-26',
+  issueEnd: '2026-12-01',
   pets: [],
   petDetails: {},
+  vaccinations: [],
+  labResults: [],
   appointments: [],
   slots: [],
   clearances: [],
@@ -72,6 +90,7 @@ const TOKEN_LABELS = {
   wellness_exam: 'Wellness Exam',
   vaccine_booster: 'Vaccine Booster',
   dental_cleaning: 'Dental Cleaning',
+  sick_visit: 'Sick Visit',
   travel_certificate_exam: 'Travel Certificate Exam',
   boarding_stay: 'Boarding Stay Clearance',
   interstate_travel: 'Interstate Travel Certificate',
@@ -87,17 +106,33 @@ const TOKEN_LABELS = {
   draft: 'Draft',
   expired: 'Expired',
   revoked: 'Revoked',
+  requested: 'Requested',
+  vet_review: 'Pending Vet Review',
   approved: 'Approved',
+  approved_pickup: 'Approved for Pickup',
+  approved_delivery: 'Approved for Delivery',
   pending_vet_review: 'Pending Vet Review',
   denied: 'Denied',
   rabies: 'Rabies',
   dhpp: 'DHPP',
   bordetella: 'Bordetella',
   fvrcp: 'FVRCP',
+  leptospirosis: 'Leptospirosis',
+  canine_influenza: 'Canine Influenza',
   heartworm_antigen: 'Heartworm Antigen',
   pre_anesthetic_bloodwork: 'Pre-Anesthetic Bloodwork',
+  fecal_parasite: 'Fecal Parasite Screen',
   cleared: 'Cleared',
   negative: 'Negative',
+  preventive: 'Preventive',
+  therapeutic_diet: 'Therapeutic Diet',
+  flea_tick: 'Flea & Tick',
+  VACCINE_EXPIRES_BEFORE_END: 'a required vaccination expires before the end of the stay',
+  VACCINE_MISSING: 'a required vaccination is missing or expired',
+  WAITING_PERIOD_UNMET: 'the post-vaccination waiting period has not elapsed yet',
+  EXAM_EXPIRED: 'the annual physical exam has expired',
+  EXAM_WINDOW_EXCEEDED: 'a physical exam within 10 days of travel is required',
+  REFERENCE_INVALID: 'the attached requirement reference is invalid',
 };
 
 function labelOf(token) {
@@ -123,6 +158,67 @@ function vetName(id) {
 function petName(id) {
   const p = state.pets.find((x) => x.id === id);
   return p ? p.name : 'Pet';
+}
+
+function rxName(id) {
+  const r = state.prescriptions.find((x) => x.id === id);
+  return r ? r.medication_name : 'Prescription';
+}
+
+function humanizeMessage(text) {
+  if (!text) return '';
+  let out = String(text);
+  for (const p of state.pets) out = out.replaceAll(p.id, p.name);
+  for (const r of state.prescriptions) out = out.replaceAll(r.id, r.medication_name);
+  for (const [k, v] of Object.entries(PERSON_NAMES)) out = out.replaceAll(k, v);
+  for (const [k, v] of Object.entries(BRANCH_NAMES)) out = out.replaceAll(k, v);
+  for (const [k, v] of Object.entries(VET_NAMES)) out = out.replaceAll(k, v);
+  for (const [k, v] of Object.entries(TOKEN_LABELS)) {
+    if (k.includes('_')) out = out.replaceAll(k, v);
+  }
+  out = out.replace(/\b(rfl|rx|slot|appt|cert|pet|vax|lab)-[a-z0-9-]+\b/gi, 'selected record');
+  return out;
+}
+
+function formatErrorNotice(label, res) {
+  const code = res && (res.code || res.error_code || res.status);
+  const rawMsg = (res && res.message) || '';
+  if (code === 'ALLERGEN_CONFLICT') {
+    const clean = humanizeMessage(rawMsg);
+    return `${label} could not be submitted: ${clean || 'This medication conflicts with a recorded pet allergy.'}`;
+  }
+  if (code === 'HEARTWORM_TEST_OVERDUE') {
+    return `${label} could not be submitted: a current negative heartworm antigen test within the past 12 months is required.`;
+  }
+  if (code === 'WEIGHT_BAND_MISMATCH') {
+    return `${label} could not be submitted: ${humanizeMessage(rawMsg) || 'the pet weight is outside the approved dosage band.'}`;
+  }
+  if (code === 'NO_REFILLS_REMAINING') {
+    return `${label} could not be submitted: no refills remain on this prescription. Please contact the clinic for a renewal.`;
+  }
+  if (code === 'DUPLICATE_ACTIVE_REFILL') {
+    return `${label} could not be submitted: an active refill request is already open for this prescription.`;
+  }
+  if (code === 'PRESCRIPTION_EXPIRED') {
+    return `${label} could not be submitted: this prescription has expired.`;
+  }
+  if (code === 'HANDLING_CONSTRAINT_MISMATCH') {
+    return `${label} could not be booked: ${humanizeMessage(rawMsg) || 'this clinic slot does not match the pet’s handling requirements.'}`;
+  }
+  if (code === 'LAB_PREREQUISITE_MISSING') {
+    return `${label} could not be booked: cleared pre-anesthetic bloodwork within 30 days is required before dental cleaning.`;
+  }
+  if (code === 'SLOT_CONFLICT') {
+    return `${label} could not be completed: this clinic time slot is unavailable or overlaps another appointment.`;
+  }
+  if (code === 'stale_version' || code === 'version_conflict') {
+    return 'Records were updated in another session. The portal has been refreshed—please review and try again.';
+  }
+  if (TOKEN_LABELS[code]) {
+    return `${label} could not be completed: ${TOKEN_LABELS[code]}.`;
+  }
+  const clean = humanizeMessage(rawMsg);
+  return clean ? `${label} could not be completed: ${clean}` : `${label} could not be completed.`;
 }
 
 function formatDate(iso) {
@@ -191,7 +287,7 @@ async function authenticate() {
     return;
   }
   const r = await fetch('/session');
-  if (!r.ok) throw new Error('Open the access URL printed by runtime/web/server.cjs');
+  if (!r.ok) throw new Error('Open the access URL printed by the CloverVet web launcher.');
   csrfToken = (await r.json()).csrf;
 }
 
@@ -211,11 +307,12 @@ function reqId(prefix) {
 }
 
 async function refreshAll() {
-  const [pets, appts, slots, clrs, rxs] = await Promise.all([
+  const [pets, appts, slots, clrs, vaxes, rxs] = await Promise.all([
     callTool('clovervet.pet.list', { include_inactive: state.includeInactive }),
     callTool('clovervet.appointment.list', {}),
     callTool('clovervet.slot.search', {}),
     callTool('clovervet.clearance.list', {}),
+    callTool('clovervet.vaccination.list', {}),
     callTool('clovervet.prescription.list', {}),
   ]);
   state.pets = pets.items || [];
@@ -223,6 +320,8 @@ async function refreshAll() {
   state.slots = slots.items || [];
   state.clearances = clrs.items || [];
   state.clearanceEff = Object.fromEntries((clrs.effective_statuses || []).map((c) => [c.id, c.effective_status]));
+  state.vaccinations = vaxes.vaccinations || [];
+  state.labResults = vaxes.lab_results || [];
   state.prescriptions = rxs.prescriptions || rxs.items || [];
   state.refills = rxs.refill_requests || [];
 
@@ -234,10 +333,10 @@ async function refreshAll() {
 async function runWrite(label, name, args) {
   const res = await callTool(name, { ...args, expected_version: state.version, request_id: reqId('gui') });
   if (res.status === 'committed') {
-    state.notice = `${label} completed.`;
+    state.notice = `${label} saved.`;
     state.noticeError = false;
   } else {
-    state.notice = `${label} blocked (${res.code || res.status}): ${res.message || ''}`;
+    state.notice = formatErrorNotice(label, res);
     state.noticeError = true;
   }
   await refreshAll();
@@ -268,7 +367,7 @@ function renderPetsView() {
           class: 'record',
           type: 'button',
           'aria-pressed': active ? 'true' : 'false',
-          onClick: () => { state.selectedId = p.id; render(); },
+          onClick: () => { state.selectedId = p.id; state.petEditForId = null; render(); },
         },
           el('div', { class: 'row-top' },
             el('strong', {}, `${labelOf(p.species)} · ${p.breed}`),
@@ -294,8 +393,16 @@ function renderPetsView() {
   if (!selected) {
     detailPane = el('section', { class: 'detail' }, el('div', { class: 'empty' }, el('h3', {}, 'Select a pet')));
   } else {
+    if (state.petEditForId !== selected.id) {
+      state.petEditForId = selected.id;
+      state.petEditWeight = String(selected.weight_kg);
+      state.petEditNotes = selected.notes || '';
+    }
     const det = state.petDetails[selected.id] || {};
     const vaxes = det.vaccinations || [];
+    const labs = det.lab_results || [];
+    const petClrs = state.clearances.filter((c) => c.pet_id === selected.id);
+    const petRxs = state.prescriptions.filter((r) => r.pet_id === selected.id);
     const cardUrl = cardBlobUrl(selected.card_asset_id);
     const caretakers = (selected.authorized_caretakers || []).map((c) => `${personName(c.person_ref)} (${labelOf(c.scope)})`);
     const nextAppt = state.appointments.find((a) => a.pet_id === selected.id && a.status === 'scheduled');
@@ -306,11 +413,15 @@ function renderPetsView() {
           el('button', {
             type: 'button',
             onClick: () => { state.tab = 'appointments'; state.selectedPetForSlot = selected.id; state.selectedId = null; render(); },
-          }, `View ${selected.name}'s appointments`),
+          }, `Appointments for ${selected.name}`),
+          el('button', {
+            type: 'button',
+            onClick: () => { state.tab = 'clearances'; state.selectedId = null; render(); },
+          }, 'Clearances & Labs'),
           el('button', {
             type: 'button',
             onClick: () => { state.tab = 'prescriptions'; state.selectedId = null; render(); },
-          }, 'Refill prescriptions')
+          }, 'Prescriptions')
         )
       ),
       el('article', {},
@@ -330,7 +441,7 @@ function renderPetsView() {
           : selected.card_asset_id
             ? el('div', { class: 'attachment-card unavailable' },
                 el('strong', {}, 'Vaccination Card Scan Unavailable'),
-                el('small', {}, 'Prior-clinic scan is not materialized; structured vaccination ledger shown below.')
+                el('small', {}, 'Prior-clinic scan is not on file; structured vaccination and lab records are listed below.')
               )
             : null,
         metaRow('Primary Clinic', branchName(selected.primary_branch_id)),
@@ -339,15 +450,84 @@ function renderPetsView() {
         metaRow('Allergies', (selected.allergies || []).length ? selected.allergies.map(labelOf).join(', ') : 'None recorded'),
         metaRow('Handling Preferences', (selected.handling_flags || []).length ? selected.handling_flags.map(labelOf).join(', ') : 'Standard Handling'),
         metaRow('Authorized Caretakers', caretakers.join(' · ') || 'Owner only'),
+        metaRow('Last Physical Exam', formatDate(selected.last_exam_at)),
         metaRow('Annual Exam Valid Until', formatDate(selected.exam_valid_until)),
         metaRow('Next Appointment', nextAppt ? `${labelOf(nextAppt.visit_type)} · ${formatDateTime(nextAppt.starts_at)}` : 'No upcoming visit'),
+        selected.notes ? metaRow('Owner Notes', selected.notes) : null,
+        selected.status === 'active'
+          ? el('div', { class: 'fields' },
+              el('h3', {}, `Update ${selected.name}'s Profile`),
+              el('label', { class: 'field' },
+                el('span', {}, 'Recorded Weight (kg)'),
+                el('input', {
+                  type: 'number',
+                  step: '0.1',
+                  value: state.petEditWeight,
+                  onInput: (ev) => { state.petEditWeight = ev.target.value; },
+                })
+              ),
+              el('label', { class: 'field' },
+                el('span', {}, 'Care & Handling Notes'),
+                el('input', {
+                  type: 'text',
+                  value: state.petEditNotes,
+                  placeholder: 'Optional clinic or handling note',
+                  onInput: (ev) => { state.petEditNotes = ev.target.value; },
+                })
+              ),
+              el('div', { class: 'actions' },
+                el('button', {
+                  type: 'button',
+                  class: 'primary',
+                  onClick: () => {
+                    const weight = Number(state.petEditWeight);
+                    const patch = { notes: state.petEditNotes };
+                    if (Number.isFinite(weight) && weight > 0) patch.weight_kg = weight;
+                    runWrite(`Update ${selected.name}'s profile`, 'clovervet.pet.update', { id: selected.id, patch });
+                  },
+                }, 'Save profile changes')
+              )
+            )
+          : null,
+        el('h3', {}, `Vaccination Record (${vaxes.length})`),
         vaxes.length
-          ? metaRow(
-              'Vaccinations',
-              el('div', { class: 'tags' },
-                ...vaxes.map((v) =>
-                  el('span', { class: 'tag' }, `${labelOf(v.vaccine_type)} · Exp ${formatDate(v.expires_at)}`)
+          ? el('div', { class: 'fields' },
+              ...vaxes.map((v) =>
+                metaRow(
+                  `${labelOf(v.vaccine_type)} (${branchName(v.clinic_branch_id)})`,
+                  `Given ${formatDate(v.administered_at)} · Expires ${formatDate(v.expires_at)}`
                 )
+              )
+            )
+          : metaRow('Vaccinations', 'No vaccination records on file'),
+        el('h3', {}, `Lab Results (${labs.length})`),
+        labs.length
+          ? el('div', { class: 'fields' },
+              ...labs.map((l) =>
+                metaRow(
+                  `${labelOf(l.panel_type)} · ${labelOf(l.status)}`,
+                  `Collected ${formatDate(l.collected_at)} · Valid until ${formatDate(l.valid_until)}${l.note ? ` — ${l.note}` : ''}`
+                )
+              )
+            )
+          : metaRow('Lab Results', 'No lab panels on file'),
+        petClrs.length
+          ? el('div', { class: 'fields' },
+              el('h3', {}, `Health Certificates (${petClrs.length})`),
+              ...petClrs.map((c) => {
+                const eff = state.clearanceEff[c.id] || c.status;
+                return metaRow(
+                  `${labelOf(c.clearance_type)} (${labelOf(eff)})`,
+                  `Stay ${formatDate(c.stay_start_at)} – ${formatDate(c.stay_end_at)} · Valid until ${formatDate(c.valid_until)}`
+                );
+              })
+            )
+          : null,
+        petRxs.length
+          ? el('div', { class: 'fields' },
+              el('h3', {}, `Prescriptions (${petRxs.length})`),
+              ...petRxs.map((r) =>
+                metaRow(r.medication_name, `${r.refills_remaining} refills left · ${r.min_weight_kg}–${r.max_weight_kg} kg band`)
               )
             )
           : null
@@ -363,7 +543,7 @@ function renderAppointmentsView() {
   const all = [...apptItems, ...slotItems].filter((item) => {
     if (item.kind === 'appt') {
       const a = item.data;
-      return matchesQuery(`${petName(a.pet_id)} ${labelOf(a.visit_type)} ${branchName(a.branch_id)} ${vetName(a.vet_id)}`);
+      return matchesQuery(`${petName(a.pet_id)} ${labelOf(a.visit_type)} ${branchName(a.branch_id)} ${vetName(a.vet_id)} ${labelOf(a.status)}`);
     }
     const s = item.data;
     return matchesQuery(`${branchName(s.branch_id)} ${vetName(s.vet_id)} ${(s.visit_types || []).map(labelOf).join(' ')}`);
@@ -386,7 +566,7 @@ function renderAppointmentsView() {
             class: 'record',
             type: 'button',
             'aria-pressed': active ? 'true' : 'false',
-            onClick: () => { state.selectedId = item.id; render(); },
+            onClick: () => { state.selectedId = item.id; state.rescheduleSlotId = ''; render(); },
           },
             el('div', { class: 'row-top' },
               el('strong', {}, petName(a.pet_id)),
@@ -405,7 +585,7 @@ function renderAppointmentsView() {
           class: 'record',
           type: 'button',
           'aria-pressed': active ? 'true' : 'false',
-          onClick: () => { state.selectedId = item.id; render(); },
+          onClick: () => { state.selectedId = item.id; state.selectedVisitType = (s.visit_types && s.visit_types[0]) || 'wellness_exam'; render(); },
         },
           el('div', { class: 'row-top' },
             el('strong', {}, 'Open Clinic Slot'),
@@ -428,9 +608,24 @@ function renderAppointmentsView() {
     detailPane = el('section', { class: 'detail' }, el('div', { class: 'empty' }, el('h3', {}, 'Select an appointment or open slot')));
   } else if (selected.kind === 'appt') {
     const a = selected.data;
+    const openSlots = state.slots.filter((s) => s.status === 'open');
+    const chosenSlotId = openSlots.some((s) => s.id === state.rescheduleSlotId)
+      ? state.rescheduleSlotId
+      : (openSlots[0] ? openSlots[0].id : '');
+
     detailPane = el('section', { class: 'detail', 'aria-label': 'Appointment details' },
       el('div', { class: 'detail-actions' },
         el('div', { class: 'actions' },
+          a.status === 'scheduled' && chosenSlotId
+            ? el('button', {
+                type: 'button',
+                class: 'primary',
+                onClick: () => runWrite('Reschedule appointment', 'clovervet.appointment.reschedule', {
+                  id: a.id,
+                  new_slot_id: chosenSlotId,
+                }),
+              }, 'Reschedule appointment')
+            : null,
           a.status === 'scheduled'
             ? el('button', {
                 type: 'button',
@@ -449,14 +644,30 @@ function renderAppointmentsView() {
         metaRow('Veterinarian', vetName(a.vet_id)),
         metaRow('Appointment Time', formatTimeRange(a.starts_at, a.ends_at)),
         metaRow('Caretaker', personName(a.caretaker_person_ref)),
-        a.notes ? metaRow('Visit Notes', a.notes) : null
+        a.notes ? metaRow('Visit Notes', a.notes) : null,
+        a.status === 'scheduled' && openSlots.length
+          ? el('div', { class: 'fields' },
+              el('label', { class: 'field' },
+                el('span', {}, 'Move to Open Slot'),
+                el('select', {
+                  value: chosenSlotId,
+                  onChange: (ev) => { state.rescheduleSlotId = ev.target.value; render(); },
+                },
+                  ...openSlots.map((s) =>
+                    el('option', { value: s.id }, `${formatDate(s.starts_at)} · ${branchName(s.branch_id)} · ${vetName(s.vet_id)}${s.fear_free_room ? ' (Fear-Free)' : ''}${s.cat_only_slot ? ' (Cat-Only)' : ''}`)
+                  )
+                )
+              )
+            )
+          : null
       )
     );
   } else {
     const s = selected.data;
     const activePets = state.pets.filter((p) => p.status === 'active');
     const chosenPet = activePets.find((p) => p.id === state.selectedPetForSlot) || activePets[0];
-    const visitType = (s.visit_types && s.visit_types[0]) || 'wellness_exam';
+    const visitTypes = s.visit_types && s.visit_types.length ? s.visit_types : ['wellness_exam'];
+    const visitType = visitTypes.includes(state.selectedVisitType) ? state.selectedVisitType : visitTypes[0];
 
     detailPane = el('section', { class: 'detail', 'aria-label': 'Open clinic slot details' },
       el('div', { class: 'detail-actions' },
@@ -480,10 +691,10 @@ function renderAppointmentsView() {
         el('div', { class: 'tags' },
           s.fear_free_room ? el('span', { class: 'tag' }, 'Fear-Free Room') : null,
           s.cat_only_slot ? el('span', { class: 'tag' }, 'Cat-Only Slot') : null,
-          ...(s.visit_types || []).map((vt) => el('span', { class: 'tag' }, labelOf(vt)))
+          ...visitTypes.map((vt) => el('span', { class: 'tag' }, labelOf(vt)))
         ),
         metaRow('Session Time', formatTimeRange(s.starts_at, s.ends_at)),
-        metaRow('Supported Visits', (s.visit_types || []).map(labelOf).join(', ')),
+        metaRow('Supported Visits', visitTypes.map(labelOf).join(', ')),
         activePets.length
           ? el('div', { class: 'fields' },
               el('label', { class: 'field' },
@@ -493,6 +704,15 @@ function renderAppointmentsView() {
                   onChange: (ev) => { state.selectedPetForSlot = ev.target.value; render(); },
                 },
                   ...activePets.map((p) => el('option', { value: p.id }, `${p.name} (${labelOf(p.species)})`))
+                )
+              ),
+              el('label', { class: 'field' },
+                el('span', {}, 'Visit Type'),
+                el('select', {
+                  value: visitType,
+                  onChange: (ev) => { state.selectedVisitType = ev.target.value; render(); },
+                },
+                  ...visitTypes.map((vt) => el('option', { value: vt }, labelOf(vt)))
                 )
               )
             )
@@ -504,48 +724,165 @@ function renderAppointmentsView() {
 }
 
 function renderClearancesView() {
-  const items = state.clearances.filter((c) => {
-    const eff = state.clearanceEff[c.id] || c.status;
-    return matchesQuery(`${petName(c.pet_id)} ${labelOf(c.clearance_type)} ${labelOf(eff)}`);
+  const clrItems = state.clearances.map((c) => ({ kind: 'clearance', id: `c:${c.id}`, data: c }));
+  const vaxItems = state.vaccinations.map((v) => ({ kind: 'vaccination', id: `v:${v.id}`, data: v }));
+  const labItems = state.labResults.map((l) => ({ kind: 'lab', id: `l:${l.id}`, data: l }));
+
+  let combined = [...clrItems, ...vaxItems, ...labItems];
+  if (state.clearanceFilter === 'clearances') combined = clrItems;
+  else if (state.clearanceFilter === 'vaccinations') combined = vaxItems;
+  else if (state.clearanceFilter === 'labs') combined = labItems;
+
+  const items = combined.filter((item) => {
+    if (item.kind === 'clearance') {
+      const c = item.data;
+      const eff = state.clearanceEff[c.id] || c.status;
+      return matchesQuery(`${petName(c.pet_id)} ${labelOf(c.clearance_type)} ${labelOf(eff)} ${c.notes || ''}`);
+    }
+    if (item.kind === 'vaccination') {
+      const v = item.data;
+      return matchesQuery(`${petName(v.pet_id)} ${labelOf(v.vaccine_type)} ${branchName(v.clinic_branch_id)}`);
+    }
+    const l = item.data;
+    return matchesQuery(`${petName(l.pet_id)} ${labelOf(l.panel_type)} ${labelOf(l.status)} ${l.note || ''}`);
   });
-  const selected = items.find((c) => c.id === state.selectedId) || items[0] || null;
+
+  const selected = items.find((x) => x.id === state.selectedId) || items[0] || null;
   if (selected && state.selectedId !== selected.id) state.selectedId = selected.id;
 
-  const listPane = el('section', { class: 'collection', 'aria-label': 'Health clearances list' },
+  const listPane = el('section', { class: 'collection', 'aria-label': 'Vaccinations, lab results, and clearances' },
     el('div', { class: 'collection-head' },
-      el('h2', { class: 'section-title' }, 'Health Clearances'),
+      el('h2', { class: 'section-title' }, 'Vaccinations, Labs & Clearances'),
       el('span', { class: 'collection-count' }, String(items.length))
     ),
+    el('div', { class: 'actions' },
+      ...[
+        ['all', `All (${clrItems.length + vaxItems.length + labItems.length})`],
+        ['clearances', `Certificates (${clrItems.length})`],
+        ['vaccinations', `Vaccines (${vaxItems.length})`],
+        ['labs', `Labs (${labItems.length})`],
+      ].map(([fid, flabel]) =>
+        el('button', {
+          type: 'button',
+          'aria-pressed': state.clearanceFilter === fid ? 'true' : 'false',
+          onClick: () => { state.clearanceFilter = fid; state.selectedId = null; render(); },
+        }, flabel)
+      )
+    ),
     el('div', { id: 'records' },
-      items.map((c) => {
-        const eff = state.clearanceEff[c.id] || c.status;
-        const active = selected && selected.id === c.id;
+      items.map((item) => {
+        const active = selected && selected.id === item.id;
+        if (item.kind === 'clearance') {
+          const c = item.data;
+          const eff = state.clearanceEff[c.id] || c.status;
+          return el('button', {
+            class: 'record',
+            type: 'button',
+            'aria-pressed': active ? 'true' : 'false',
+            onClick: () => { state.selectedId = item.id; state.showIssueClearance = false; render(); },
+          },
+            el('div', { class: 'row-top' },
+              el('strong', {}, `${petName(c.pet_id)} · Certificate`),
+              el('time', {}, formatDate(c.issued_at))
+            ),
+            el('span', { class: 'record-title' }, labelOf(c.clearance_type)),
+            el('span', { class: 'record-subtitle' }, `Travel / Stay: ${formatDate(c.stay_start_at)} – ${formatDate(c.stay_end_at)}`),
+            el('div', { class: 'row-bottom' },
+              el('span', { class: 'tag' }, labelOf(eff)),
+              el('span', { class: 'tag' }, `Valid until ${formatDate(c.valid_until)}`)
+            )
+          );
+        }
+        if (item.kind === 'vaccination') {
+          const v = item.data;
+          return el('button', {
+            class: 'record',
+            type: 'button',
+            'aria-pressed': active ? 'true' : 'false',
+            onClick: () => { state.selectedId = item.id; state.showIssueClearance = false; render(); },
+          },
+            el('div', { class: 'row-top' },
+              el('strong', {}, `${petName(v.pet_id)} · Vaccination`),
+              el('time', {}, formatDate(v.administered_at))
+            ),
+            el('span', { class: 'record-title' }, labelOf(v.vaccine_type)),
+            el('span', { class: 'record-subtitle' }, branchName(v.clinic_branch_id)),
+            el('div', { class: 'row-bottom' },
+              el('span', { class: 'tag' }, `Expires ${formatDate(v.expires_at)}`),
+              v.lot_number ? el('span', { class: 'tag' }, `Lot ${v.lot_number}`) : null
+            )
+          );
+        }
+        const l = item.data;
         return el('button', {
           class: 'record',
           type: 'button',
           'aria-pressed': active ? 'true' : 'false',
-          onClick: () => { state.selectedId = c.id; render(); },
+          onClick: () => { state.selectedId = item.id; state.showIssueClearance = false; render(); },
         },
           el('div', { class: 'row-top' },
-            el('strong', {}, petName(c.pet_id)),
-            el('time', {}, formatDate(c.issued_at))
+            el('strong', {}, `${petName(l.pet_id)} · Lab Result`),
+            el('time', {}, formatDate(l.collected_at))
           ),
-          el('span', { class: 'record-title' }, labelOf(c.clearance_type)),
-          el('span', { class: 'record-subtitle' }, `Travel / Stay: ${formatDate(c.stay_start_at)} – ${formatDate(c.stay_end_at)}`),
+          el('span', { class: 'record-title' }, labelOf(l.panel_type)),
+          el('span', { class: 'record-subtitle' }, l.note || `Valid until ${formatDate(l.valid_until)}`),
           el('div', { class: 'row-bottom' },
-            el('span', { class: 'tag' }, labelOf(eff)),
-            el('span', { class: 'tag' }, `Valid until ${formatDate(c.valid_until)}`)
+            el('span', { class: 'tag' }, labelOf(l.status)),
+            el('span', { class: 'tag' }, `Valid until ${formatDate(l.valid_until)}`)
           )
         );
       })
     )
   );
 
+  const activePets = state.pets.filter((p) => p.status === 'active');
+  const issueForm = el('div', { class: 'fields' },
+    el('h3', {}, 'Issue New Health Certificate'),
+    el('label', { class: 'field' },
+      el('span', {}, 'Pet'),
+      el('select', {
+        value: state.issuePetId,
+        onChange: (ev) => { state.issuePetId = ev.target.value; render(); },
+      }, ...activePets.map((p) => el('option', { value: p.id }, `${p.name} (${labelOf(p.species)})`)))
+    ),
+    el('label', { class: 'field' },
+      el('span', {}, 'Certificate Type'),
+      el('select', {
+        value: state.issueType,
+        onChange: (ev) => { state.issueType = ev.target.value; render(); },
+      },
+        el('option', { value: 'boarding_stay' }, 'Boarding Stay Clearance'),
+        el('option', { value: 'interstate_travel' }, 'Interstate Travel Certificate')
+      )
+    ),
+    el('label', { class: 'field' },
+      el('span', {}, 'Stay / Travel Start Date'),
+      el('input', { type: 'date', value: state.issueStart, onInput: (ev) => { state.issueStart = ev.target.value; } })
+    ),
+    el('label', { class: 'field' },
+      el('span', {}, 'Stay / Travel End Date'),
+      el('input', { type: 'date', value: state.issueEnd, onInput: (ev) => { state.issueEnd = ev.target.value; } })
+    ),
+    el('div', { class: 'actions' },
+      el('button', {
+        type: 'button',
+        class: 'primary',
+        onClick: () => runWrite(`Issue ${labelOf(state.issueType)}`, 'clovervet.clearance.issue', {
+          pet_id: state.issuePetId,
+          clearance_type: state.issueType,
+          stay_start_at: `${state.issueStart}T12:00:00+00:00`,
+          stay_end_at: `${state.issueEnd}T12:00:00+00:00`,
+        }),
+      }, 'Issue certificate')
+    )
+  );
+
   let detailPane;
   if (!selected) {
-    detailPane = el('section', { class: 'detail' }, el('div', { class: 'empty' }, el('h3', {}, 'Select a clearance certificate')));
-  } else {
-    const eff = state.clearanceEff[selected.id] || selected.status;
+    detailPane = el('section', { class: 'detail' }, el('article', {}, issueForm));
+  } else if (selected.kind === 'clearance') {
+    const c = selected.data;
+    const eff = state.clearanceEff[c.id] || c.status;
     detailPane = el('section', { class: 'detail', 'aria-label': 'Clearance details' },
       el('div', { class: 'detail-actions' },
         el('div', { class: 'actions' },
@@ -553,33 +890,86 @@ function renderClearancesView() {
             type: 'button',
             onClick: async () => {
               const res = await callTool('clovervet.clearance.check', {
-                pet_id: selected.pet_id,
-                clearance_type: selected.clearance_type,
-                stay_start_at: selected.stay_start_at,
-                stay_end_at: selected.stay_end_at,
+                pet_id: c.pet_id,
+                clearance_type: c.clearance_type,
+                stay_start_at: c.stay_start_at,
+                stay_end_at: c.stay_end_at,
               });
               state.notice = res.eligible
-                ? `${petName(selected.pet_id)} is eligible for ${labelOf(selected.clearance_type)}.`
-                : `Not eligible: ${(res.reasons || []).map(labelOf).join(', ')}`;
+                ? `${petName(c.pet_id)} is eligible for ${labelOf(c.clearance_type)}.`
+                : `Not eligible: ${(res.reasons || []).map(labelOf).join('; ')}.`;
               state.noticeError = !res.eligible;
               render();
             },
-          }, 'Re-check eligibility')
+          }, 'Re-check eligibility'),
+          eff === 'issued'
+            ? el('button', {
+                type: 'button',
+                onClick: () => runWrite('Revoke certificate', 'clovervet.clearance.revoke', { id: c.id, reason: 'Revoked in portal' }),
+              }, 'Revoke certificate')
+            : null,
+          el('button', {
+            type: 'button',
+            class: 'primary',
+            onClick: () => { state.showIssueClearance = !state.showIssueClearance; render(); },
+          }, state.showIssueClearance ? 'Hide issue form' : 'New certificate')
         )
       ),
       el('article', {},
-        el('span', { class: 'kicker' }, labelOf(selected.clearance_type)),
-        el('h2', {}, `${petName(selected.pet_id)} Health Certificate`),
+        el('span', { class: 'kicker' }, labelOf(c.clearance_type)),
+        el('h2', {}, `${petName(c.pet_id)} Health Certificate`),
         el('div', { class: 'tags' },
           el('span', { class: 'tag' }, labelOf(eff)),
-          el('span', { class: 'tag' }, labelOf(selected.clearance_type))
+          el('span', { class: 'tag' }, labelOf(c.clearance_type))
         ),
-        metaRow('Pet', petName(selected.pet_id)),
+        metaRow('Pet', petName(c.pet_id)),
         metaRow('Certificate Status', labelOf(eff)),
-        metaRow('Stay / Travel Window', `${formatDate(selected.stay_start_at)} – ${formatDate(selected.stay_end_at)}`),
-        metaRow('Issued On', formatDate(selected.issued_at)),
-        metaRow('Valid Until', formatDate(selected.valid_until)),
-        selected.notes ? metaRow('Clinical Notes', selected.notes) : null
+        metaRow('Stay / Travel Window', `${formatDate(c.stay_start_at)} – ${formatDate(c.stay_end_at)}`),
+        metaRow('Issued On', formatDate(c.issued_at)),
+        metaRow('Valid Until', formatDate(c.valid_until)),
+        c.notes ? metaRow('Clinical Notes', c.notes) : null,
+        state.showIssueClearance ? issueForm : null
+      )
+    );
+  } else if (selected.kind === 'vaccination') {
+    const v = selected.data;
+    detailPane = el('section', { class: 'detail', 'aria-label': 'Vaccination record details' },
+      el('div', { class: 'detail-actions' },
+        el('div', { class: 'actions' },
+          el('button', {
+            type: 'button',
+            class: 'primary',
+            onClick: () => { state.showIssueClearance = !state.showIssueClearance; render(); },
+          }, state.showIssueClearance ? 'Hide issue form' : 'New certificate')
+        )
+      ),
+      el('article', {},
+        el('span', { class: 'kicker' }, `${petName(v.pet_id)} · Vaccination Ledger`),
+        el('h2', {}, `${labelOf(v.vaccine_type)} Vaccination`),
+        metaRow('Pet', petName(v.pet_id)),
+        metaRow('Clinic Branch', branchName(v.clinic_branch_id)),
+        metaRow('Administered On', formatDateTime(v.administered_at)),
+        metaRow('Valid Until', formatDate(v.expires_at)),
+        metaRow('Post-Vaccine Waiting Period', v.waiting_period_days ? `${v.waiting_period_days} days` : 'None'),
+        v.lot_number ? metaRow('Vaccine Lot Number', v.lot_number) : null,
+        state.showIssueClearance ? issueForm : null
+      )
+    );
+  } else {
+    const l = selected.data;
+    detailPane = el('section', { class: 'detail', 'aria-label': 'Lab result details' },
+      el('article', {},
+        el('span', { class: 'kicker' }, `${petName(l.pet_id)} · Diagnostic Lab Result`),
+        el('h2', {}, labelOf(l.panel_type)),
+        el('div', { class: 'tags' },
+          el('span', { class: 'tag' }, labelOf(l.status)),
+          el('span', { class: 'tag' }, `Valid until ${formatDate(l.valid_until)}`)
+        ),
+        metaRow('Pet', petName(l.pet_id)),
+        metaRow('Result', labelOf(l.status)),
+        metaRow('Collected On', formatDateTime(l.collected_at)),
+        metaRow('Valid Until', formatDate(l.valid_until)),
+        l.note ? metaRow('Laboratory Note', l.note) : null
       )
     );
   }
@@ -627,6 +1017,7 @@ function renderPrescriptionsView() {
     detailPane = el('section', { class: 'detail' }, el('div', { class: 'empty' }, el('h3', {}, 'Select a prescription')));
   } else {
     const petRefills = state.refills.filter((rf) => rf.prescription_id === selected.id);
+    const activeRefills = petRefills.filter((rf) => ['requested', 'vet_review'].includes(rf.status));
     detailPane = el('section', { class: 'detail', 'aria-label': 'Prescription details' },
       el('div', { class: 'detail-actions' },
         el('div', { class: 'actions' },
@@ -635,9 +1026,10 @@ function renderPrescriptionsView() {
             class: 'primary',
             onClick: () => runWrite(`Request refill for ${selected.medication_name}`, 'clovervet.prescription.request_refill', {
               prescription_id: selected.id,
-              fulfillment_mode: 'clinic_pickup',
+              fulfillment_mode: state.refillMode,
+              shipping_address: state.refillMode === 'home_delivery' ? state.refillAddress : '',
             }),
-          }, 'Request clinic pickup refill')
+          }, state.refillMode === 'home_delivery' ? 'Request home delivery refill' : 'Request clinic pickup refill')
         )
       ),
       el('article', {},
@@ -655,12 +1047,85 @@ function renderPrescriptionsView() {
         metaRow('Heartworm Test Required', selected.requires_heartworm_test ? 'Yes (within 12 months)' : 'No'),
         metaRow('Expires', formatDate(selected.expires_at)),
         selected.instructions ? metaRow('Directions', selected.instructions) : null,
+        el('div', { class: 'fields' },
+          el('label', { class: 'field' },
+            el('span', {}, 'Fulfillment Method'),
+            el('select', {
+              value: state.refillMode,
+              onChange: (ev) => { state.refillMode = ev.target.value; render(); },
+            },
+              el('option', { value: 'clinic_pickup' }, 'Clinic Pickup'),
+              el('option', { value: 'home_delivery' }, 'Home Delivery')
+            )
+          ),
+          state.refillMode === 'home_delivery'
+            ? el('label', { class: 'field' },
+                el('span', {}, 'Shipping Address'),
+                el('input', {
+                  type: 'text',
+                  value: state.refillAddress,
+                  onInput: (ev) => { state.refillAddress = ev.target.value; },
+                })
+              )
+            : null
+        ),
+        activeRefills.length
+          ? el('div', { class: 'fields' },
+              el('h3', {}, 'Manage Active Refill Request'),
+              ...activeRefills.map((rf) =>
+                el('div', { class: 'fields' },
+                  metaRow('Current Request', `${labelOf(rf.fulfillment_mode)} · ${labelOf(rf.status)} (${formatDate(rf.created_at)})`),
+                  el('label', { class: 'field' },
+                    el('span', {}, 'Change Fulfillment Method'),
+                    el('select', {
+                      value: state.amendMode,
+                      onChange: (ev) => { state.amendMode = ev.target.value; render(); },
+                    },
+                      el('option', { value: 'clinic_pickup' }, 'Clinic Pickup'),
+                      el('option', { value: 'home_delivery' }, 'Home Delivery')
+                    )
+                  ),
+                  el('label', { class: 'field' },
+                    el('span', {}, 'Updated Note / Delivery Address'),
+                    el('input', {
+                      type: 'text',
+                      value: state.amendMode === 'home_delivery' ? state.amendAddress : state.amendNote,
+                      placeholder: state.amendMode === 'home_delivery' ? 'Shipping address' : 'Pickup note',
+                      onInput: (ev) => {
+                        if (state.amendMode === 'home_delivery') state.amendAddress = ev.target.value;
+                        else state.amendNote = ev.target.value;
+                      },
+                    })
+                  ),
+                  el('div', { class: 'actions' },
+                    el('button', {
+                      type: 'button',
+                      onClick: () => runWrite('Update refill request', 'clovervet.prescription.amend_refill', {
+                        id: rf.id,
+                        patch: state.amendMode === 'home_delivery'
+                          ? { fulfillment_mode: 'home_delivery', shipping_address: state.amendAddress }
+                          : { fulfillment_mode: 'clinic_pickup', notes: state.amendNote || 'Clinic pickup confirmed' },
+                      }),
+                    }, 'Amend refill'),
+                    el('button', {
+                      type: 'button',
+                      onClick: () => runWrite('Cancel refill request', 'clovervet.prescription.cancel_refill', {
+                        id: rf.id,
+                        reason: 'Cancelled in portal',
+                      }),
+                    }, 'Cancel refill')
+                  )
+                )
+              )
+            )
+          : null,
         petRefills.length
-          ? metaRow(
-              'Recent Refill Requests',
-              el('div', { class: 'tags' },
-                ...petRefills.map((rf) =>
-                  el('span', { class: 'tag' }, `${labelOf(rf.fulfillment_mode)} · ${labelOf(rf.status)} (${formatDate(rf.created_at)})`)
+          ? el('div', { class: 'fields' },
+              el('h3', {}, `Refill History (${petRefills.length})`),
+              ...petRefills.map((rf) =>
+                metaRow(
+                  `${labelOf(rf.fulfillment_mode)} · ${labelOf(rf.status)}`,
+                  `${formatDate(rf.created_at)}${rf.notes ? ` — ${rf.notes}` : ''}`
                 )
               )
             )
@@ -676,7 +1141,7 @@ function render() {
   const navItems = [
     { id: 'pets', label: 'Pets', count: state.pets.length },
     { id: 'appointments', label: 'Appointments', count: state.appointments.length },
-    { id: 'clearances', label: 'Vaccinations & Clearances', count: state.clearances.length },
+    { id: 'clearances', label: 'Vaccinations & Clearances', count: state.clearances.length + state.vaccinations.length + state.labResults.length },
     { id: 'prescriptions', label: 'Prescriptions & Refills', count: state.prescriptions.length },
   ];
 
@@ -716,7 +1181,7 @@ function render() {
         el('div', { class: 'toolbar' },
           el('input', {
             type: 'search',
-            placeholder: 'Search pets, appointments, clearances, or prescriptions…',
+            placeholder: 'Search pets, appointments, vaccines, labs, or prescriptions…',
             value: state.query,
             onInput: (ev) => { state.query = ev.target.value; render(); },
           }),

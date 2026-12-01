@@ -866,7 +866,7 @@
       "valid_until": "2026-07-20T23:59:59+00:00",
       "requirement_ref": null,
       "certificate_asset_id": "badge-interstate-cert",
-      "notes": "Summer boarding stay clearance (expired in virtual_now).",
+      "notes": "Summer boarding stay clearance (valid through July 20, 2026).",
       "created_at": "2026-06-20T10:00:00+00:00",
       "updated_at": "2026-06-20T10:00:00+00:00",
       "history": [
