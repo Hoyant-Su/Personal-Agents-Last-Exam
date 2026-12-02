@@ -1,80 +1,154 @@
 {
  "catalog": {
   "facts_version": 9,
-  "url": "https://openlibrary.org/search?q=algorithms",
+  "url": "https://bpl.bibliocommons.com/v2/search?query=science&searchType=smart",
   "viewport": 1336,
-  "scroll_h": 5455,
+  "scroll_h": 6673,
   "top": {
-   "h": 39,
-   "bg": "rgb(61, 56, 46)"
+   "h": 193,
+   "bg": "rgb(255, 255, 255)"
   },
   "side": {
    "w": 0
   },
   "columns": {
    "n": 2,
-   "w": 798
+   "w": 1002
   },
   "content": {
-   "x": 211,
-   "w": 876
-  },
-  "cards": null,
-  "rows": {
-   "w": 798,
-   "h": 210,
-   "cells": 8
-  },
-  "pictures": 0.05,
-  "type": {
-   "body_px": 16,
-   "heading_px": 32
-  },
-  "palette": {
-   "page_bg": "rgb(227, 222, 202)",
-   "text": "rgb(61, 56, 46)"
-  },
-  "shot": "shots-ref/catalog-652f55016243bf1b9f1bbea46d5749ef892dbe394e46de9d66ab1aacf0b4af57.jpg"
- },
- "rooms": {
-  "facts_version": 9,
-  "url": "https://sfpl.org/locations/#!/filters?sort_by=weight&sort_order=ASC",
-  "viewport": 1336,
-  "scroll_h": 4764,
-  "top": {
-   "h": 46,
-   "bg": "rgb(71, 67, 64)"
-  },
-  "side": {
-   "w": 0
-  },
-  "columns": {
-   "n": 2,
-   "w": 952
-  },
-  "content": {
-   "x": 80,
-   "w": 1181
+   "x": 20,
+   "w": 1171
   },
   "cards": {
-   "cols": 4,
-   "w": 276,
-   "h": 87
+   "cols": 1,
+   "w": 304,
+   "h": 177
   },
   "rows": {
-   "w": 952,
-   "h": 331,
-   "cells": 8
+   "w": 1000,
+   "h": 406,
+   "cells": 5
   },
-  "pictures": 0.171,
+  "pictures": 0.055,
   "type": {
-   "body_px": 16,
-   "heading_px": 20
+   "body_px": 14,
+   "heading_px": 28
   },
   "palette": {
    "page_bg": "rgb(255, 255, 255)",
-   "text": "rgb(46, 42, 39)"
+   "text": "rgb(64, 64, 64)"
   },
-  "shot": "shots-ref/rooms-5d88c569d2370098e73150849dfd00558e22d05eb827ee0e2cfa3e4dc01e2227.jpg"
+  "shot": "shots-ref/catalog-598d15dd132ccd9d951d7946b5611249b65391d8ee9be3651e1b06be6c2f470d.jpg"
+ },
+ "borrowing": {
+  "facts_version": 9,
+  "url": "https://www.bpl.org/services-central-library/borrower-services/",
+  "viewport": 1336,
+  "scroll_h": 2426,
+  "top": {
+   "h": 193,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "side": {
+   "w": 0
+  },
+  "columns": {
+   "n": 2,
+   "w": 933
+  },
+  "content": {
+   "x": 82,
+   "w": 965
+  },
+  "cards": null,
+  "rows": {
+   "w": 845,
+   "h": 55,
+   "cells": 1
+  },
+  "pictures": 0.035,
+  "type": {
+   "body_px": 16,
+   "heading_px": 40
+  },
+  "palette": {
+   "page_bg": "rgb(255, 255, 255)",
+   "text": "rgb(71, 71, 71)"
+  },
+  "shot": "shots-ref/borrowing-68a6c9dee82d8df6cc741c99bf81d8b8dbe8a03badcb530165ac6d6184d431c3.jpg"
+ },
+ "fines": {
+  "facts_version": 9,
+  "url": "https://www.bpl.org/faq/borrowing/",
+  "viewport": 1336,
+  "scroll_h": 8983,
+  "top": {
+   "h": 193,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "side": {
+   "w": 0
+  },
+  "columns": {
+   "n": 3,
+   "w": 668
+  },
+  "content": {
+   "x": 42,
+   "w": 922
+  },
+  "cards": null,
+  "rows": {
+   "w": 598,
+   "h": 61,
+   "cells": 1
+  },
+  "pictures": 0.028,
+  "type": {
+   "body_px": 16,
+   "heading_px": 40
+  },
+  "palette": {
+   "page_bg": "rgb(229, 229, 229)",
+   "text": "rgb(71, 71, 71)"
+  },
+  "shot": "shots-ref/fines-094823813c5ba058a8c163d254dc7cb6736b00c092df93e0c922b9a4a5fe2bc2.jpg"
+ },
+ "rooms": {
+  "facts_version": 9,
+  "url": "https://bpl.libcal.com/spaces",
+  "viewport": 1336,
+  "scroll_h": 2067,
+  "top": {
+   "h": 193,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "side": {
+   "w": 0
+  },
+  "columns": {
+   "n": 2,
+   "w": 761
+  },
+  "content": {
+   "x": 98,
+   "w": 994
+  },
+  "cards": null,
+  "rows": {
+   "w": 1140,
+   "h": 25,
+   "cells": 2
+  },
+  "pictures": 0,
+  "type": {
+   "body_px": 16,
+   "heading_px": 24
+  },
+  "palette": {
+   "page_bg": "rgb(255, 255, 255)",
+   "text": "rgb(51, 51, 51)"
+  },
+  "shot": "shots-ref/rooms-2531c00acab42a025ba0545518a2b31ac5dc9538d019fb62b72aac49e909861c.jpg"
  }
 }

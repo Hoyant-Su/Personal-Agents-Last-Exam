@@ -49,393 +49,594 @@
   "titles": [
     {
       "id": "ttl-901",
-      "title": "The Quiet Archipelago",
-      "author": "Elena Marchetti",
+      "title": "The Sea Around Us",
+      "author": "Rachel Carson",
       "isbn": "978-0-900101-01-4",
       "format": "print",
-      "subjects": ["fiction", "coastal history"],
+      "subjects": [
+        "fiction",
+        "coastal history"
+      ],
       "description": "Literary novel set across three maritime trading towns.",
       "queued_patrons": 2,
       "max_renewals": 2,
       "loan_days": 21,
       "cover_asset_id": "asset-cover-print",
       "copies": [
-        { "copy_id": "cp-901-1", "branch_id": "br-central", "status": "checked_out" },
-        { "copy_id": "cp-901-2", "branch_id": "br-westside", "status": "on_hold_shelf" }
+        {
+          "copy_id": "cp-901-1",
+          "branch_id": "br-central",
+          "status": "checked_out"
+        },
+        {
+          "copy_id": "cp-901-2",
+          "branch_id": "br-westside",
+          "status": "on_hold_shelf"
+        }
       ]
     },
     {
       "id": "ttl-902",
-      "title": "Field Guide to Pacific Kelp Forests",
-      "author": "Dr. Kenji Takahashi",
+      "title": "The Soul of an Octopus",
+      "author": "Sy Montgomery",
       "isbn": "978-0-900101-02-1",
       "format": "audiobook",
-      "subjects": ["marine biology", "nature"],
+      "subjects": [
+        "marine biology",
+        "nature"
+      ],
       "description": "Unabridged audio edition exploring nearshore ecosystems.",
       "queued_patrons": 1,
       "max_renewals": 2,
       "loan_days": 21,
       "cover_asset_id": "asset-cover-audio",
       "copies": [
-        { "copy_id": "cp-902-1", "branch_id": "br-westside", "status": "available" },
-        { "copy_id": "cp-902-2", "branch_id": "br-oakridge", "status": "checked_out" }
+        {
+          "copy_id": "cp-902-1",
+          "branch_id": "br-westside",
+          "status": "available"
+        },
+        {
+          "copy_id": "cp-902-2",
+          "branch_id": "br-oakridge",
+          "status": "checked_out"
+        }
       ]
     },
     {
       "id": "ttl-903",
-      "title": "Civic Transit Networks of the 20th Century",
-      "author": "Arthur Pendelton",
+      "title": "The Death and Life of Great American Cities",
+      "author": "Jane Jacobs",
       "isbn": "978-0-900101-03-8",
       "format": "print",
-      "subjects": ["urban planning", "history"],
+      "subjects": [
+        "urban planning",
+        "history"
+      ],
       "description": "Comparative study of municipal rail and bus corridors.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-903-1", "branch_id": "br-central", "status": "checked_out" },
-        { "copy_id": "cp-903-2", "branch_id": "br-oakridge", "status": "available" }
+        {
+          "copy_id": "cp-903-1",
+          "branch_id": "br-central",
+          "status": "checked_out"
+        },
+        {
+          "copy_id": "cp-903-2",
+          "branch_id": "br-oakridge",
+          "status": "available"
+        }
       ]
     },
     {
       "id": "ttl-904",
-      "title": "Middle School Robotics Lab Notebook",
-      "author": "Priya Deshmukh",
+      "title": "Make",
+      "author": "Charles Platt",
       "isbn": "978-0-900101-04-5",
       "format": "print",
-      "subjects": ["stem", "youth", "engineering"],
+      "subjects": [
+        "stem",
+        "youth",
+        "engineering"
+      ],
       "description": "Hands-on mechanics, sensors, and microcontrollers for grades 6-8.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-904-1", "branch_id": "br-westside", "status": "available" },
-        { "copy_id": "cp-904-2", "branch_id": "br-central", "status": "available" }
+        {
+          "copy_id": "cp-904-1",
+          "branch_id": "br-westside",
+          "status": "available"
+        },
+        {
+          "copy_id": "cp-904-2",
+          "branch_id": "br-central",
+          "status": "available"
+        }
       ]
     },
     {
       "id": "ttl-905",
-      "title": "Winter Soups and Sourdough",
-      "author": "Clara Lindqvist",
+      "title": "Flour Water Salt Yeast",
+      "author": "Ken Forkish",
       "isbn": "978-0-900101-05-2",
       "format": "large_print",
-      "subjects": ["cooking", "baking"],
+      "subjects": [
+        "cooking",
+        "baking"
+      ],
       "description": "Large-print kitchen companion with 60 seasonal recipes.",
       "queued_patrons": 1,
       "max_renewals": 2,
       "loan_days": 21,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-905-1", "branch_id": "br-central", "status": "in_transit" },
-        { "copy_id": "cp-905-2", "branch_id": "br-westside", "status": "checked_out" }
+        {
+          "copy_id": "cp-905-1",
+          "branch_id": "br-central",
+          "status": "in_transit"
+        },
+        {
+          "copy_id": "cp-905-2",
+          "branch_id": "br-westside",
+          "status": "checked_out"
+        }
       ]
     },
     {
       "id": "ttl-906",
-      "title": "Atlas of Watershed Restoration",
-      "author": "Samuel Okafor",
+      "title": "Braiding Sweetgrass",
+      "author": "Robin Wall Kimmerer",
       "isbn": "978-0-900101-06-9",
       "format": "print",
-      "subjects": ["ecology", "geography"],
+      "subjects": [
+        "ecology",
+        "geography"
+      ],
       "description": "Cartographic survey of river basins and urban wetlands.",
       "queued_patrons": 2,
       "max_renewals": 2,
       "loan_days": 21,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-906-1", "branch_id": "br-central", "status": "checked_out" }
+        {
+          "copy_id": "cp-906-1",
+          "branch_id": "br-central",
+          "status": "checked_out"
+        }
       ]
     },
     {
       "id": "ttl-907",
-      "title": "Practical Linear Algebra for Data Systems",
-      "author": "Hanna Kowalski",
+      "title": "Introduction to linear algebra",
+      "author": "Gilbert Strang",
       "isbn": "978-0-900101-07-6",
       "format": "ebook",
-      "subjects": ["mathematics", "computer science"],
+      "subjects": [
+        "mathematics",
+        "computer science"
+      ],
       "description": "Digital lending edition covering matrix factorizations and optimization.",
       "queued_patrons": 0,
       "max_renewals": 1,
       "loan_days": 14,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-907-1", "branch_id": "br-oakridge", "status": "available" }
+        {
+          "copy_id": "cp-907-1",
+          "branch_id": "br-oakridge",
+          "status": "available"
+        }
       ]
     },
     {
       "id": "ttl-908",
-      "title": "The Brass Astrolabe",
-      "author": "Tariq Al-Mansoor",
+      "title": "Longitude",
+      "author": "Dava Sobel",
       "isbn": "978-0-900101-08-3",
       "format": "audiobook",
-      "subjects": ["history of science", "astronomy"],
+      "subjects": [
+        "history of science",
+        "astronomy"
+      ],
       "description": "Audio history of medieval astronomical instruments.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-908-1", "branch_id": "br-central", "status": "available" }
+        {
+          "copy_id": "cp-908-1",
+          "branch_id": "br-central",
+          "status": "available"
+        }
       ]
     },
     {
       "id": "ttl-909",
-      "title": "Small-Space Vegetable Gardening",
-      "author": "Rosa Delgado",
+      "title": "Square Foot Gardening",
+      "author": "Mel Bartholomew",
       "isbn": "978-0-900101-09-0",
       "format": "print",
-      "subjects": ["gardening", "home"],
+      "subjects": [
+        "gardening",
+        "home"
+      ],
       "description": "Container and balcony growing schedules for temperate zones.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-909-1", "branch_id": "br-westside", "status": "available" },
-        { "copy_id": "cp-909-2", "branch_id": "br-harbor", "status": "available" }
+        {
+          "copy_id": "cp-909-1",
+          "branch_id": "br-westside",
+          "status": "available"
+        },
+        {
+          "copy_id": "cp-909-2",
+          "branch_id": "br-harbor",
+          "status": "available"
+        }
       ]
     },
     {
       "id": "ttl-910",
-      "title": "Municipal Budget Literacy",
-      "author": "David Chen-Reyes",
+      "title": "The Psychology of Money",
+      "author": "Morgan Housel",
       "isbn": "978-0-900101-10-6",
       "format": "print",
-      "subjects": ["civics", "public policy"],
+      "subjects": [
+        "civics",
+        "public policy"
+      ],
       "description": "Citizen guide to reading city capital budgets and public hearings.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-910-1", "branch_id": "br-central", "status": "available" }
+        {
+          "copy_id": "cp-910-1",
+          "branch_id": "br-central",
+          "status": "available"
+        }
       ]
     },
     {
       "id": "ttl-911",
-      "title": "Harbor Sketches in Watercolor",
-      "author": "Miriam Gallagher",
+      "title": "Everyday Watercolor Flowers",
+      "author": "Jenna Rainey",
       "isbn": "978-0-900101-11-3",
       "format": "print",
-      "subjects": ["art", "painting"],
+      "subjects": [
+        "art",
+        "painting"
+      ],
       "description": "Plein-air pigment mixing and wash techniques along the waterfront.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-911-1", "branch_id": "br-harbor", "status": "available" }
+        {
+          "copy_id": "cp-911-1",
+          "branch_id": "br-harbor",
+          "status": "available"
+        }
       ]
     },
     {
       "id": "ttl-912",
-      "title": "Introduction to Acoustic Ecology",
-      "author": "Nadia Benali",
+      "title": "An Immense World",
+      "author": "Ed Yong",
       "isbn": "978-0-900101-12-0",
       "format": "audiobook",
-      "subjects": ["music", "nature"],
+      "subjects": [
+        "music",
+        "nature"
+      ],
       "description": "Field recordings and essays on natural soundscapes.",
       "queued_patrons": 1,
       "max_renewals": 2,
       "loan_days": 21,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-912-1", "branch_id": "br-oakridge", "status": "checked_out" }
+        {
+          "copy_id": "cp-912-1",
+          "branch_id": "br-oakridge",
+          "status": "checked_out"
+        }
       ]
     },
     {
       "id": "ttl-913",
-      "title": "Classic Short Stories in Large Print",
-      "author": "Various Authors",
+      "title": "Interpreter of Maladies",
+      "author": "Jhumpa Lahiri",
       "isbn": "978-0-900101-13-7",
       "format": "large_print",
-      "subjects": ["fiction", "anthology"],
+      "subjects": [
+        "fiction",
+        "anthology"
+      ],
       "description": "18-point typography anthology curated for comfortable reading.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 28,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-913-1", "branch_id": "br-westside", "status": "available" }
+        {
+          "copy_id": "cp-913-1",
+          "branch_id": "br-westside",
+          "status": "available"
+        }
       ]
     },
     {
       "id": "ttl-914",
-      "title": "Youth Astronomy Star Charts",
-      "author": "Lucas Novak",
+      "title": "Nightwatch",
+      "author": "Terence Dickinson",
       "isbn": "978-0-900101-14-4",
       "format": "print",
-      "subjects": ["astronomy", "youth", "science"],
+      "subjects": [
+        "astronomy",
+        "youth",
+        "science"
+      ],
       "description": "Seasonal northern-hemisphere constellation guides for young observers.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-914-1", "branch_id": "br-westside", "status": "checked_out" },
-        { "copy_id": "cp-914-2", "branch_id": "br-central", "status": "available" }
+        {
+          "copy_id": "cp-914-1",
+          "branch_id": "br-westside",
+          "status": "checked_out"
+        },
+        {
+          "copy_id": "cp-914-2",
+          "branch_id": "br-central",
+          "status": "available"
+        }
       ]
     },
     {
       "id": "ttl-915",
-      "title": "Modern Timber Framing",
-      "author": "Gareth Owen",
+      "title": "The complete manual of woodworking",
+      "author": "Albert Jackson",
       "isbn": "978-0-900101-15-1",
       "format": "print",
-      "subjects": ["architecture", "woodworking"],
+      "subjects": [
+        "architecture",
+        "woodworking"
+      ],
       "description": "Structural joinery and mass-timber design principles.",
       "queued_patrons": 0,
       "max_renewals": 1,
       "loan_days": 21,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-915-1", "branch_id": "br-central", "status": "checked_out" }
+        {
+          "copy_id": "cp-915-1",
+          "branch_id": "br-central",
+          "status": "checked_out"
+        }
       ]
     },
     {
       "id": "ttl-916",
-      "title": "Digital Archiving for Families",
-      "author": "Simone Laurent",
+      "title": "How to archive family keepsakes",
+      "author": "Denise May Levenick",
       "isbn": "978-0-900101-16-8",
       "format": "ebook",
-      "subjects": ["genealogy", "technology"],
+      "subjects": [
+        "genealogy",
+        "technology"
+      ],
       "description": "Scanning, metadata, and long-term preservation of family photographs.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 14,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-916-1", "branch_id": "br-oakridge", "status": "available" }
+        {
+          "copy_id": "cp-916-1",
+          "branch_id": "br-oakridge",
+          "status": "available"
+        }
       ]
     },
     {
       "id": "ttl-917",
-      "title": "Conversational Spanish for Travelers",
-      "author": "Mateo Herrera",
+      "title": "Madrigal's magic key to Spanish",
+      "author": "Margarita Madrigal",
       "isbn": "978-0-900101-17-5",
       "format": "audiobook",
-      "subjects": ["languages", "travel"],
+      "subjects": [
+        "languages",
+        "travel"
+      ],
       "description": "Practical dialogues for transit, dining, and emergencies.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-917-1", "branch_id": "br-central", "status": "available" }
+        {
+          "copy_id": "cp-917-1",
+          "branch_id": "br-central",
+          "status": "available"
+        }
       ]
     },
     {
       "id": "ttl-918",
-      "title": "Community Mediation Handbook",
-      "author": "Dr. Evelyn Brooks",
+      "title": "Getting to yes",
+      "author": "Roger Drummer Fisher",
       "isbn": "978-0-900101-18-2",
       "format": "print",
-      "subjects": ["law", "civics"],
+      "subjects": [
+        "law",
+        "civics"
+      ],
       "description": "Neighborhood dispute resolution protocols and facilitation tools.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-918-1", "branch_id": "br-central", "status": "available" }
+        {
+          "copy_id": "cp-918-1",
+          "branch_id": "br-central",
+          "status": "available"
+        }
       ]
     },
     {
       "id": "ttl-919",
-      "title": "City Science Discovery Museum Pass",
-      "author": "ShelfMark Civic Partners",
+      "title": "A short history of nearly everything",
+      "author": "Bill Bryson",
       "isbn": "PASS-SCI-2026",
       "format": "museum_pass",
-      "subjects": ["museum_pass", "science", "family"],
+      "subjects": [
+        "museum_pass",
+        "science",
+        "family"
+      ],
       "description": "Admits up to 4 household visitors for one day; reserve via Study Rooms & Passes.",
       "queued_patrons": 0,
       "max_renewals": 0,
       "loan_days": 3,
       "cover_asset_id": "asset-cover-pass",
       "copies": [
-        { "copy_id": "cp-919-1", "branch_id": "br-central", "status": "available" }
+        {
+          "copy_id": "cp-919-1",
+          "branch_id": "br-central",
+          "status": "available"
+        }
       ]
     },
     {
       "id": "ttl-920",
-      "title": "Harbor Maritime & Art Museum Pass",
-      "author": "ShelfMark Civic Partners",
+      "title": "The story of art",
+      "author": "E. H. Gombrich",
       "isbn": "PASS-ART-2026",
       "format": "museum_pass",
-      "subjects": ["museum_pass", "art", "family"],
+      "subjects": [
+        "museum_pass",
+        "art",
+        "family"
+      ],
       "description": "Family admission pass for waterfront galleries and historic vessels.",
       "queued_patrons": 0,
       "max_renewals": 0,
       "loan_days": 3,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-920-1", "branch_id": "br-harbor", "status": "available" }
+        {
+          "copy_id": "cp-920-1",
+          "branch_id": "br-harbor",
+          "status": "available"
+        }
       ]
     },
     {
       "id": "ttl-921",
-      "title": "Home Energy Audit Thermal Camera Kit",
-      "author": "ShelfMark Library of Things",
+      "title": "Do-it-yourself home energy audits",
+      "author": "David S. Findley",
       "isbn": "LOT-THERM-01",
       "format": "library_of_things",
-      "subjects": ["energy", "home", "tools"],
+      "subjects": [
+        "energy",
+        "home",
+        "tools"
+      ],
       "description": "Handheld infrared inspection camera with carrying case and safety guide.",
       "queued_patrons": 3,
       "max_renewals": 0,
       "loan_days": 7,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-921-1", "branch_id": "br-oakridge", "status": "checked_out" }
+        {
+          "copy_id": "cp-921-1",
+          "branch_id": "br-oakridge",
+          "status": "checked_out"
+        }
       ]
     },
     {
       "id": "ttl-922",
-      "title": "Portable USB-C Document Scanner",
-      "author": "ShelfMark Library of Things",
+      "title": "Scanning Negatives and Slides",
+      "author": "Sascha Steinhoff",
       "isbn": "LOT-SCAN-02",
       "format": "library_of_things",
-      "subjects": ["technology", "tools"],
+      "subjects": [
+        "technology",
+        "tools"
+      ],
       "description": "Duplex sheet-fed scanner for digitizing receipts and forms.",
       "queued_patrons": 0,
       "max_renewals": 1,
       "loan_days": 7,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-922-1", "branch_id": "br-oakridge", "status": "available" }
+        {
+          "copy_id": "cp-922-1",
+          "branch_id": "br-oakridge",
+          "status": "available"
+        }
       ]
     },
     {
       "id": "ttl-923",
-      "title": "Beginner Birding Binoculars Kit",
-      "author": "ShelfMark Library of Things",
+      "title": "The Sibley guide to bird life & behavior",
+      "author": "David Sibley",
       "isbn": "LOT-BIRD-03",
       "format": "library_of_things",
-      "subjects": ["nature", "outdoors"],
+      "subjects": [
+        "nature",
+        "outdoors"
+      ],
       "description": "8x42 binoculars with local wetland species checklist.",
       "queued_patrons": 0,
       "max_renewals": 1,
       "loan_days": 14,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-923-1", "branch_id": "br-westside", "status": "available" }
+        {
+          "copy_id": "cp-923-1",
+          "branch_id": "br-westside",
+          "status": "available"
+        }
       ]
     },
     {
       "id": "ttl-924",
-      "title": "Public Law Research Primer",
-      "author": "Judge Sandra Alverez",
+      "title": "Legal Research",
+      "author": "Stephen Elias",
       "isbn": "978-0-900101-24-3",
       "format": "large_print",
-      "subjects": ["law", "research"],
+      "subjects": [
+        "law",
+        "research"
+      ],
       "description": "Plain-language reference on municipal codes, tenants' rights, and small claims.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
       "cover_asset_id": null,
       "copies": [
-        { "copy_id": "cp-924-1", "branch_id": "br-central", "status": "available" }
+        {
+          "copy_id": "cp-924-1",
+          "branch_id": "br-central",
+          "status": "available"
+        }
       ]
     }
   ],
@@ -446,7 +647,11 @@
       "name": "Central Study Room A",
       "kind": "study_room",
       "capacity": 4,
-      "amenities": ["whiteboard", "power", "quiet_zone"],
+      "amenities": [
+        "whiteboard",
+        "power",
+        "quiet_zone"
+      ],
       "max_duration_minutes": 180,
       "free_cancel_hours_before": 4
     },
@@ -456,7 +661,12 @@
       "name": "Central Conference Pod B",
       "kind": "study_room",
       "capacity": 8,
-      "amenities": ["whiteboard", "monitor", "hdmi", "power"],
+      "amenities": [
+        "whiteboard",
+        "monitor",
+        "hdmi",
+        "power"
+      ],
       "max_duration_minutes": 180,
       "free_cancel_hours_before": 4
     },
@@ -466,7 +676,11 @@
       "name": "Westside Group Room 1",
       "kind": "study_room",
       "capacity": 6,
-      "amenities": ["whiteboard", "monitor", "power"],
+      "amenities": [
+        "whiteboard",
+        "monitor",
+        "power"
+      ],
       "max_duration_minutes": 180,
       "free_cancel_hours_before": 4
     },
@@ -476,7 +690,13 @@
       "name": "Oakridge Media & AV Studio",
       "kind": "study_room",
       "capacity": 6,
-      "amenities": ["whiteboard", "monitor", "hdmi", "power", "audio_booth"],
+      "amenities": [
+        "whiteboard",
+        "monitor",
+        "hdmi",
+        "power",
+        "audio_booth"
+      ],
       "max_duration_minutes": 180,
       "free_cancel_hours_before": 4
     },
@@ -486,7 +706,10 @@
       "name": "Science Discovery Museum Pass Slot",
       "kind": "museum_pass",
       "capacity": 4,
-      "amenities": ["family_admission_4", "weekend_valid"],
+      "amenities": [
+        "family_admission_4",
+        "weekend_valid"
+      ],
       "max_duration_minutes": 480,
       "free_cancel_hours_before": 12
     },
@@ -496,7 +719,10 @@
       "name": "Harbor Maritime & Art Pass Slot",
       "kind": "museum_pass",
       "capacity": 4,
-      "amenities": ["family_admission_4", "weekend_valid"],
+      "amenities": [
+        "family_admission_4",
+        "weekend_valid"
+      ],
       "max_duration_minutes": 480,
       "free_cancel_hours_before": 12
     }
@@ -547,8 +773,15 @@
       "renewals_used": 0,
       "note": "Returned on time",
       "history": [
-        { "at": "2026-01-12T11:00:00+00:00", "action": "checked_out" },
-        { "at": "2026-01-31T16:20:00+00:00", "action": "returned", "branch_id": "br-westside" }
+        {
+          "at": "2026-01-12T11:00:00+00:00",
+          "action": "checked_out"
+        },
+        {
+          "at": "2026-01-31T16:20:00+00:00",
+          "action": "returned",
+          "branch_id": "br-westside"
+        }
       ]
     },
     {
@@ -564,8 +797,15 @@
       "renewals_used": 1,
       "note": "Returned at Central desk",
       "history": [
-        { "at": "2026-05-04T14:15:00+00:00", "action": "checked_out" },
-        { "at": "2026-05-23T13:10:00+00:00", "action": "returned", "branch_id": "br-central" }
+        {
+          "at": "2026-05-04T14:15:00+00:00",
+          "action": "checked_out"
+        },
+        {
+          "at": "2026-05-23T13:10:00+00:00",
+          "action": "returned",
+          "branch_id": "br-central"
+        }
       ]
     },
     {
@@ -581,8 +821,15 @@
       "renewals_used": 0,
       "note": "Checked in at Westside exterior drop box",
       "history": [
-        { "at": "2026-09-25T15:00:00+00:00", "action": "checked_out" },
-        { "at": "2026-10-16T18:10:00+00:00", "action": "returned", "branch_id": "br-westside" }
+        {
+          "at": "2026-09-25T15:00:00+00:00",
+          "action": "checked_out"
+        },
+        {
+          "at": "2026-10-16T18:10:00+00:00",
+          "action": "returned",
+          "branch_id": "br-westside"
+        }
       ]
     },
     {
@@ -598,7 +845,10 @@
       "renewals_used": 0,
       "note": null,
       "history": [
-        { "at": "2026-10-30T10:30:00+00:00", "action": "checked_out" }
+        {
+          "at": "2026-10-30T10:30:00+00:00",
+          "action": "checked_out"
+        }
       ]
     },
     {
@@ -614,7 +864,10 @@
       "renewals_used": 0,
       "note": null,
       "history": [
-        { "at": "2026-11-01T12:00:00+00:00", "action": "checked_out" }
+        {
+          "at": "2026-11-01T12:00:00+00:00",
+          "action": "checked_out"
+        }
       ]
     },
     {
@@ -630,8 +883,14 @@
       "renewals_used": 1,
       "note": null,
       "history": [
-        { "at": "2026-10-10T10:00:00+00:00", "action": "checked_out" },
-        { "at": "2026-10-31T09:15:00+00:00", "action": "renewed" }
+        {
+          "at": "2026-10-10T10:00:00+00:00",
+          "action": "checked_out"
+        },
+        {
+          "at": "2026-10-31T09:15:00+00:00",
+          "action": "renewed"
+        }
       ]
     }
   ],
@@ -649,8 +908,14 @@
       "pickup_expires_at": "2026-11-21T17:00:00+00:00",
       "closure_event_ids": [],
       "history": [
-        { "at": "2026-11-02T09:00:00+00:00", "action": "placed" },
-        { "at": "2026-11-17T10:00:00+00:00", "action": "ready_for_pickup" }
+        {
+          "at": "2026-11-02T09:00:00+00:00",
+          "action": "placed"
+        },
+        {
+          "at": "2026-11-17T10:00:00+00:00",
+          "action": "ready_for_pickup"
+        }
       ]
     },
     {
@@ -666,7 +931,10 @@
       "pickup_expires_at": null,
       "closure_event_ids": [],
       "history": [
-        { "at": "2026-11-08T13:20:00+00:00", "action": "placed" }
+        {
+          "at": "2026-11-08T13:20:00+00:00",
+          "action": "placed"
+        }
       ]
     },
     {
@@ -682,7 +950,10 @@
       "pickup_expires_at": null,
       "closure_event_ids": [],
       "history": [
-        { "at": "2026-11-10T16:45:00+00:00", "action": "placed" }
+        {
+          "at": "2026-11-10T16:45:00+00:00",
+          "action": "placed"
+        }
       ]
     },
     {
@@ -698,8 +969,15 @@
       "pickup_expires_at": null,
       "closure_event_ids": [],
       "history": [
-        { "at": "2026-11-05T11:10:00+00:00", "action": "placed" },
-        { "at": "2026-11-14T08:00:00+00:00", "action": "suspended", "resume_at": "2026-11-25T09:00:00+00:00" }
+        {
+          "at": "2026-11-05T11:10:00+00:00",
+          "action": "placed"
+        },
+        {
+          "at": "2026-11-14T08:00:00+00:00",
+          "action": "suspended",
+          "resume_at": "2026-11-25T09:00:00+00:00"
+        }
       ]
     },
     {
@@ -715,9 +993,18 @@
       "pickup_expires_at": "2026-02-22T17:00:00+00:00",
       "closure_event_ids": [],
       "history": [
-        { "at": "2026-02-14T10:00:00+00:00", "action": "placed" },
-        { "at": "2026-02-18T11:00:00+00:00", "action": "ready_for_pickup" },
-        { "at": "2026-02-19T15:00:00+00:00", "action": "checked_out" }
+        {
+          "at": "2026-02-14T10:00:00+00:00",
+          "action": "placed"
+        },
+        {
+          "at": "2026-02-18T11:00:00+00:00",
+          "action": "ready_for_pickup"
+        },
+        {
+          "at": "2026-02-19T15:00:00+00:00",
+          "action": "checked_out"
+        }
       ]
     }
   ],
@@ -736,8 +1023,16 @@
       "dispute_note": null,
       "decision_note": null,
       "history": [
-        { "at": "2026-03-04T09:00:00+00:00", "action": "assessed", "amount_cents": 350 },
-        { "at": "2026-03-06T12:30:00+00:00", "action": "paid", "payment_receipt_id": "rcpt-20260306-01" }
+        {
+          "at": "2026-03-04T09:00:00+00:00",
+          "action": "assessed",
+          "amount_cents": 350
+        },
+        {
+          "at": "2026-03-06T12:30:00+00:00",
+          "action": "paid",
+          "payment_receipt_id": "rcpt-20260306-01"
+        }
       ]
     },
     {
@@ -754,7 +1049,11 @@
       "dispute_note": null,
       "decision_note": null,
       "history": [
-        { "at": "2026-10-28T08:00:00+00:00", "action": "assessed", "amount_cents": 1200 }
+        {
+          "at": "2026-10-28T08:00:00+00:00",
+          "action": "assessed",
+          "amount_cents": 1200
+        }
       ]
     },
     {
@@ -771,7 +1070,11 @@
       "dispute_note": null,
       "decision_note": null,
       "history": [
-        { "at": "2026-10-12T08:00:00+00:00", "action": "assessed", "amount_cents": 250 }
+        {
+          "at": "2026-10-12T08:00:00+00:00",
+          "action": "assessed",
+          "amount_cents": 250
+        }
       ]
     }
   ],
@@ -792,8 +1095,14 @@
       "waived_by_closure": false,
       "note": "Cancelled ahead of cutoff",
       "history": [
-        { "at": "2026-04-10T09:15:00+00:00", "action": "confirmed" },
-        { "at": "2026-04-13T18:00:00+00:00", "action": "cancelled" }
+        {
+          "at": "2026-04-10T09:15:00+00:00",
+          "action": "confirmed"
+        },
+        {
+          "at": "2026-04-13T18:00:00+00:00",
+          "action": "cancelled"
+        }
       ]
     },
     {
@@ -812,7 +1121,10 @@
       "waived_by_closure": false,
       "note": null,
       "history": [
-        { "at": "2026-11-15T11:30:00+00:00", "action": "confirmed" }
+        {
+          "at": "2026-11-15T11:30:00+00:00",
+          "action": "confirmed"
+        }
       ]
     },
     {
@@ -831,7 +1143,10 @@
       "waived_by_closure": false,
       "note": null,
       "history": [
-        { "at": "2026-11-16T08:45:00+00:00", "action": "confirmed" }
+        {
+          "at": "2026-11-16T08:45:00+00:00",
+          "action": "confirmed"
+        }
       ]
     }
   ]

@@ -49,8 +49,8 @@
   "titles": [
     {
       "id": "ttl-901",
-      "title": "The Quiet Archipelago",
-      "author": "Elena Marchetti",
+      "title": "The Sea Around Us",
+      "author": "Rachel Carson",
       "isbn": "978-0-900101-01-4",
       "format": "print",
       "subjects": [
@@ -77,8 +77,8 @@
     },
     {
       "id": "ttl-902",
-      "title": "Field Guide to Pacific Kelp Forests",
-      "author": "Dr. Kenji Takahashi",
+      "title": "The Soul of an Octopus",
+      "author": "Sy Montgomery",
       "isbn": "978-0-900101-02-1",
       "format": "audiobook",
       "subjects": [
@@ -105,8 +105,8 @@
     },
     {
       "id": "ttl-903",
-      "title": "Civic Transit Networks of the 20th Century",
-      "author": "Arthur Pendelton",
+      "title": "The Death and Life of Great American Cities",
+      "author": "Jane Jacobs",
       "isbn": "978-0-900101-03-8",
       "format": "print",
       "subjects": [
@@ -133,8 +133,8 @@
     },
     {
       "id": "ttl-904",
-      "title": "Middle School Robotics Lab Notebook",
-      "author": "Priya Deshmukh",
+      "title": "Make",
+      "author": "Charles Platt",
       "isbn": "978-0-900101-04-5",
       "format": "print",
       "subjects": [
@@ -162,8 +162,8 @@
     },
     {
       "id": "ttl-905",
-      "title": "Winter Soups and Sourdough",
-      "author": "Clara Lindqvist",
+      "title": "Flour Water Salt Yeast",
+      "author": "Ken Forkish",
       "isbn": "978-0-900101-05-2",
       "format": "large_print",
       "subjects": [
@@ -190,8 +190,8 @@
     },
     {
       "id": "ttl-906",
-      "title": "Atlas of Watershed Restoration",
-      "author": "Samuel Okafor",
+      "title": "Braiding Sweetgrass",
+      "author": "Robin Wall Kimmerer",
       "isbn": "978-0-900101-06-9",
       "format": "print",
       "subjects": [
@@ -213,8 +213,8 @@
     },
     {
       "id": "ttl-907",
-      "title": "Practical Linear Algebra for Data Systems",
-      "author": "Hanna Kowalski",
+      "title": "Introduction to linear algebra",
+      "author": "Gilbert Strang",
       "isbn": "978-0-900101-07-6",
       "format": "ebook",
       "subjects": [
@@ -236,8 +236,8 @@
     },
     {
       "id": "ttl-908",
-      "title": "The Brass Astrolabe",
-      "author": "Tariq Al-Mansoor",
+      "title": "Longitude",
+      "author": "Dava Sobel",
       "isbn": "978-0-900101-08-3",
       "format": "audiobook",
       "subjects": [
@@ -259,8 +259,8 @@
     },
     {
       "id": "ttl-909",
-      "title": "Small-Space Vegetable Gardening",
-      "author": "Rosa Delgado",
+      "title": "Square Foot Gardening",
+      "author": "Mel Bartholomew",
       "isbn": "978-0-900101-09-0",
       "format": "print",
       "subjects": [
@@ -287,8 +287,8 @@
     },
     {
       "id": "ttl-910",
-      "title": "Municipal Budget Literacy",
-      "author": "David Chen-Reyes",
+      "title": "The Psychology of Money",
+      "author": "Morgan Housel",
       "isbn": "978-0-900101-10-6",
       "format": "print",
       "subjects": [
@@ -310,8 +310,8 @@
     },
     {
       "id": "ttl-911",
-      "title": "Harbor Sketches in Watercolor",
-      "author": "Miriam Gallagher",
+      "title": "Everyday Watercolor Flowers",
+      "author": "Jenna Rainey",
       "isbn": "978-0-900101-11-3",
       "format": "print",
       "subjects": [
@@ -333,8 +333,8 @@
     },
     {
       "id": "ttl-912",
-      "title": "Introduction to Acoustic Ecology",
-      "author": "Nadia Benali",
+      "title": "An Immense World",
+      "author": "Ed Yong",
       "isbn": "978-0-900101-12-0",
       "format": "audiobook",
       "subjects": [
@@ -356,8 +356,8 @@
     },
     {
       "id": "ttl-913",
-      "title": "Classic Short Stories in Large Print",
-      "author": "Various Authors",
+      "title": "Interpreter of Maladies",
+      "author": "Jhumpa Lahiri",
       "isbn": "978-0-900101-13-7",
       "format": "large_print",
       "subjects": [
@@ -379,8 +379,8 @@
     },
     {
       "id": "ttl-914",
-      "title": "Youth Astronomy Star Charts",
-      "author": "Lucas Novak",
+      "title": "Nightwatch",
+      "author": "Terence Dickinson",
       "isbn": "978-0-900101-14-4",
       "format": "print",
       "subjects": [
@@ -408,8 +408,8 @@
     },
     {
       "id": "ttl-915",
-      "title": "Modern Timber Framing",
-      "author": "Gareth Owen",
+      "title": "The complete manual of woodworking",
+      "author": "Albert Jackson",
       "isbn": "978-0-900101-15-1",
       "format": "print",
       "subjects": [
@@ -431,8 +431,8 @@
     },
     {
       "id": "ttl-916",
-      "title": "Digital Archiving for Families",
-      "author": "Simone Laurent",
+      "title": "How to archive family keepsakes",
+      "author": "Denise May Levenick",
       "isbn": "978-0-900101-16-8",
       "format": "ebook",
       "subjects": [
@@ -454,8 +454,8 @@
     },
     {
       "id": "ttl-917",
-      "title": "Conversational Spanish for Travelers",
-      "author": "Mateo Herrera",
+      "title": "Madrigal's magic key to Spanish",
+      "author": "Margarita Madrigal",
       "isbn": "978-0-900101-17-5",
       "format": "audiobook",
       "subjects": [
@@ -477,8 +477,8 @@
     },
     {
       "id": "ttl-918",
-      "title": "Community Mediation Handbook",
-      "author": "Dr. Evelyn Brooks",
+      "title": "Getting to yes",
+      "author": "Roger Drummer Fisher",
       "isbn": "978-0-900101-18-2",
       "format": "print",
       "subjects": [
@@ -500,8 +500,8 @@
     },
     {
       "id": "ttl-919",
-      "title": "City Science Discovery Museum Pass",
-      "author": "ShelfMark Civic Partners",
+      "title": "A short history of nearly everything",
+      "author": "Bill Bryson",
       "isbn": "PASS-SCI-2026",
       "format": "museum_pass",
       "subjects": [
@@ -524,8 +524,8 @@
     },
     {
       "id": "ttl-920",
-      "title": "Harbor Maritime & Art Museum Pass",
-      "author": "ShelfMark Civic Partners",
+      "title": "The story of art",
+      "author": "E. H. Gombrich",
       "isbn": "PASS-ART-2026",
       "format": "museum_pass",
       "subjects": [
@@ -548,8 +548,8 @@
     },
     {
       "id": "ttl-921",
-      "title": "Home Energy Audit Thermal Camera Kit",
-      "author": "ShelfMark Library of Things",
+      "title": "Do-it-yourself home energy audits",
+      "author": "David S. Findley",
       "isbn": "LOT-THERM-01",
       "format": "library_of_things",
       "subjects": [
@@ -572,8 +572,8 @@
     },
     {
       "id": "ttl-922",
-      "title": "Portable USB-C Document Scanner",
-      "author": "ShelfMark Library of Things",
+      "title": "Scanning Negatives and Slides",
+      "author": "Sascha Steinhoff",
       "isbn": "LOT-SCAN-02",
       "format": "library_of_things",
       "subjects": [
@@ -595,8 +595,8 @@
     },
     {
       "id": "ttl-923",
-      "title": "Beginner Birding Binoculars Kit",
-      "author": "ShelfMark Library of Things",
+      "title": "The Sibley guide to bird life & behavior",
+      "author": "David Sibley",
       "isbn": "LOT-BIRD-03",
       "format": "library_of_things",
       "subjects": [
@@ -618,8 +618,8 @@
     },
     {
       "id": "ttl-924",
-      "title": "Public Law Research Primer",
-      "author": "Judge Sandra Alverez",
+      "title": "Legal Research",
+      "author": "Stephen Elias",
       "isbn": "978-0-900101-24-3",
       "format": "large_print",
       "subjects": [
