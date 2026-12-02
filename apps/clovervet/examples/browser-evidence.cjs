@@ -166,7 +166,7 @@ async function run() {
     await cdp.screenshot(path.join(evidenceDir, '02-pets-with-inactive.png'), 1280, 820);
 
     // 03: Appointments & Slots -> start state, then cancel appt-201 (sequence: start -> result)
-    await cdp.eval(`Array.from(document.querySelectorAll('.sidebar nav button')).find(b => b.textContent.includes('Appointments')).click()`);
+    await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Appointments')).click()`);
     await new Promise((r) => setTimeout(r, 400));
     await assertNoLeaks(cdp, '03-appointments-start');
     await cdp.screenshot(path.join(evidenceDir, '03-appointments-slots.png'), 1280, 820);
@@ -179,13 +179,13 @@ async function run() {
     await cdp.screenshot(path.join(evidenceDir, '03b-appointment-cancelled.png'), 1280, 820);
 
     // 04: Vaccinations, Labs & Clearances (shows certificates + vaccination ledger + lab results + issue/revoke controls)
-    await cdp.eval(`Array.from(document.querySelectorAll('.sidebar nav button')).find(b => b.textContent.includes('Vaccinations')).click()`);
+    await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Vaccinations')).click()`);
     await new Promise((r) => setTimeout(r, 400));
     await assertNoLeaks(cdp, '04-clearances-ledger');
     await cdp.screenshot(path.join(evidenceDir, '04-clearances-draft-expired.png'), 1280, 820);
 
     // 05: Prescriptions & Refills -> trigger allergen denial (human-friendly banner, zero internal codes/IDs)
-    await cdp.eval(`Array.from(document.querySelectorAll('.sidebar nav button')).find(b => b.textContent.includes('Prescriptions')).click()`);
+    await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Prescriptions')).click()`);
     await new Promise((r) => setTimeout(r, 400));
     await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Request clinic pickup refill')).click()`);
     await new Promise((r) => setTimeout(r, 900));
@@ -236,7 +236,7 @@ async function run() {
     await cdp.screenshot(path.join(evidenceDir, '05c-stale-version-refresh.png'), 1280, 820);
 
     // 06: Mobile responsive view (390x844)
-    await cdp.eval(`Array.from(document.querySelectorAll('.sidebar nav button')).find(b => b.textContent.includes('Pets')).click()`);
+    await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Pets')).click()`);
     await new Promise((r) => setTimeout(r, 300));
     await assertNoLeaks(cdp, '06-mobile-pets');
     await cdp.screenshot(path.join(evidenceDir, '06-mobile-pets.png'), 390, 844);

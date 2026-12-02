@@ -1,6 +1,506 @@
-// CloverVet 4-view interactive Pet-Owner Web GUI backed exclusively by Agent MCP tools via /api/call.
-// Built on PALE's shared Host stylesheet classes (.app-shell, .sidebar, .toolbar, .workspace, .collection,
-// .record, .detail, .tag, .metadata-line, .media-preview) with zero inline styles/scripts and zero Infra controls.
+// CloverVet 4-view interactive Pet-Owner & Pet-Travel Web GUI backed exclusively by Agent MCP tools via /api/call.
+// Uses constructable CSSStyleSheet (adoptedStyleSheets, CSP style-src 'self' compliant) with zero inline styles/scripts.
+
+function installCloverVetStyles() {
+  if (typeof CSSStyleSheet === 'undefined' || !('adoptedStyleSheets' in document)) return;
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(`
+    :root {
+      --cv-bg: #ffffff;
+      --cv-surface: #f7f9f8;
+      --cv-bar: #f3f3f3;
+      --cv-border: #d8e0dc;
+      --cv-ink: #171717;
+      --cv-muted: #52605a;
+      --cv-primary: #1b5e3c;
+      --cv-primary-dark: #13442b;
+      --cv-accent-bg: #e9f4ee;
+      --cv-danger: #9b1c1c;
+      --cv-danger-bg: #fde8e8;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--cv-bg);
+      color: var(--cv-ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .app-shell {
+      display: block;
+      min-height: 100vh;
+      background: var(--cv-bg);
+    }
+    .cv-header {
+      width: 100%;
+      background: var(--cv-bar);
+      border-bottom: 1px solid var(--cv-border);
+    }
+    .cv-utility {
+      background: #eceeed;
+      border-bottom: 1px solid var(--cv-border);
+      height: 32px;
+      display: flex;
+      align-items: center;
+      font-size: 13px;
+      color: var(--cv-muted);
+    }
+    .cv-utility-inner,
+    .cv-brand-inner,
+    .cv-nav-inner,
+    .cv-main,
+    .cv-footer-inner {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding-left: 16px;
+      padding-right: 16px;
+      box-sizing: border-box;
+    }
+    .cv-utility-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cv-brand-band {
+      background: #ffffff;
+      min-height: 104px;
+      display: flex;
+      align-items: center;
+    }
+    .cv-brand-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-top: 14px;
+      padding-bottom: 14px;
+    }
+    .cv-brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cv-brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--cv-primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+    .cv-brand-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--cv-primary-dark);
+      line-height: 1.2;
+    }
+    .cv-brand-sub {
+      font-size: 13px;
+      color: var(--cv-muted);
+    }
+    .cv-search-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .cv-search-controls input[type="search"] {
+      width: 260px;
+      max-width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #b8c5be;
+      border-radius: 6px;
+      font-size: 14px;
+      color: var(--cv-ink);
+      background: #ffffff;
+    }
+    .cv-nav-band {
+      background: var(--cv-bar);
+      border-top: 1px solid var(--cv-border);
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+    }
+    .cv-nav-inner {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+    .cv-nav-inner button {
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: 3px solid transparent;
+      border-radius: 4px 4px 0 0;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--cv-ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cv-nav-inner button[aria-current="page"] {
+      color: var(--cv-primary-dark);
+      border-bottom-color: var(--cv-primary);
+      background: #ffffff;
+    }
+    .cv-nav-inner button small {
+      background: var(--cv-accent-bg);
+      color: var(--cv-primary-dark);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .cv-main {
+      padding-top: 24px;
+      padding-bottom: 48px;
+    }
+    .cv-page-head {
+      margin-bottom: 18px;
+    }
+    .cv-page-head h1 {
+      margin: 0 0 8px 0;
+      font-size: 36px;
+      line-height: 1.18;
+      font-weight: 700;
+      color: var(--cv-ink);
+    }
+    .cv-page-head p {
+      margin: 0;
+      color: var(--cv-muted);
+      font-size: 16px;
+    }
+    #status {
+      margin: 0 0 18px 0;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: var(--cv-accent-bg);
+      color: var(--cv-primary-dark);
+      border: 1px solid #c5dfd0;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    #status[data-error="true"] {
+      background: var(--cv-danger-bg);
+      color: var(--cv-danger);
+      border-color: #f3b8b8;
+    }
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid #b8c5be;
+      background: #ffffff;
+      color: var(--cv-ink);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--cv-primary);
+      color: #ffffff;
+      border-color: var(--cv-primary);
+      font-weight: 600;
+    }
+    button.primary:hover {
+      background: var(--cv-primary-dark);
+    }
+    button[aria-pressed="true"] {
+      border-color: var(--cv-primary);
+      background: var(--cv-accent-bg);
+      color: var(--cv-primary-dark);
+      font-weight: 600;
+    }
+    .cv-hero-visual {
+      width: 100%;
+      margin: 0 0 20px 0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--cv-border);
+      background: #eef6f1;
+    }
+    .cv-hero-visual svg {
+      display: block;
+      width: 100%;
+      height: 140px;
+    }
+    .cv-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cv-card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .cv-card {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      padding: 0;
+      border: 1px solid var(--cv-border);
+      border-radius: 8px;
+      background: #ffffff;
+      overflow: hidden;
+      min-height: 360px;
+    }
+    .cv-card[aria-pressed="true"] {
+      border: 2px solid var(--cv-primary);
+      background: #ffffff;
+      color: var(--cv-ink);
+    }
+    .cv-card-art {
+      width: 100%;
+      height: 132px;
+      display: block;
+      border-bottom: 1px solid var(--cv-border);
+      background: #e9f4ee;
+    }
+    .cv-card-body {
+      padding: 14px 16px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1 1 auto;
+    }
+    .cv-card-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--cv-primary);
+    }
+    .cv-card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--cv-ink);
+      line-height: 1.3;
+    }
+    .cv-card-sub {
+      font-size: 14px;
+      color: var(--cv-muted);
+      flex: 1 1 auto;
+    }
+    .cv-pet-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .cv-pet-pill {
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 15px;
+    }
+    .cv-profile-card,
+    .detail {
+      border: 1px solid var(--cv-border);
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    .cv-profile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .media-preview {
+      margin: 8px 0 12px 0;
+    }
+    .media-preview img {
+      display: block;
+      width: 240px;
+      height: 156px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--cv-border);
+    }
+    .tags, .row-bottom {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 8px 0;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--cv-accent-bg);
+      color: var(--cv-primary-dark);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .kicker {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cv-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .cv-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 24px;
+      margin: 14px 0;
+    }
+    .metadata-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      border-bottom: 1px solid #edf2ef;
+      font-size: 14px;
+    }
+    .metadata-line strong {
+      color: var(--cv-muted);
+      font-weight: 600;
+    }
+    .cv-ledger-section {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--cv-border);
+    }
+    .cv-ledger-section h3,
+    .fields h3 {
+      margin: 0 0 10px 0;
+      font-size: 18px;
+      color: var(--cv-ink);
+    }
+    .fields {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--cv-muted);
+    }
+    .field input,
+    .field select {
+      padding: 8px 10px;
+      border: 1px solid #b8c5be;
+      border-radius: 6px;
+      font-size: 14px;
+      color: var(--cv-ink);
+      background: #ffffff;
+      max-width: 420px;
+    }
+    .cv-split-view {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .collection {
+      border: 1px solid var(--cv-border);
+      border-radius: 8px;
+      background: var(--cv-surface);
+      padding: 12px;
+    }
+    .collection-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+    }
+    .record {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 8px;
+      padding: 10px 12px;
+      border-radius: 6px;
+    }
+    .row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--cv-muted);
+      margin-bottom: 4px;
+    }
+    .record-title {
+      display: block;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--cv-ink);
+    }
+    .record-subtitle {
+      display: block;
+      font-size: 13px;
+      color: var(--cv-muted);
+      margin-top: 2px;
+    }
+    .detail-actions {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--cv-border);
+    }
+    .cv-footer {
+      background: var(--cv-bar);
+      border-top: 1px solid var(--cv-border);
+      padding: 20px 0;
+      font-size: 13px;
+      color: var(--cv-muted);
+    }
+    @media (max-width: 820px) {
+      .cv-brand-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .cv-card-grid {
+        grid-template-columns: 1fr;
+      }
+      .cv-meta-grid,
+      .cv-split-view {
+        grid-template-columns: 1fr;
+      }
+      .cv-page-head h1 {
+        font-size: 26px;
+      }
+    }
+  `);
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+}
+
+installCloverVetStyles();
 
 let csrfToken = '';
 let state = {
@@ -347,6 +847,57 @@ function matchesQuery(text) {
   return !q || String(text).toLowerCase().includes(q);
 }
 
+function makeSvgGraphic(kind, titleText, subText) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', kind === 'hero' ? '0 0 928 140' : '0 0 310 132');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', titleText);
+  if (kind !== 'hero') svg.setAttribute('class', 'cv-card-art');
+
+  const bg = document.createElementNS(ns, 'rect');
+  bg.setAttribute('width', kind === 'hero' ? '928' : '310');
+  bg.setAttribute('height', kind === 'hero' ? '140' : '132');
+  bg.setAttribute('fill', kind === 'hero' ? '#e7f3ec' : kind === 'clearance' ? '#e4f2eb' : kind === 'vaccination' ? '#eaf0f8' : '#f4efe6');
+  svg.appendChild(bg);
+
+  const stripe = document.createElementNS(ns, 'rect');
+  stripe.setAttribute('x', '0');
+  stripe.setAttribute('y', '0');
+  stripe.setAttribute('width', kind === 'hero' ? '10' : '310');
+  stripe.setAttribute('height', kind === 'hero' ? '140' : '8');
+  stripe.setAttribute('fill', kind === 'clearance' || kind === 'hero' ? '#1b5e3c' : kind === 'vaccination' ? '#1e4f8a' : '#8a5a1e');
+  svg.appendChild(stripe);
+
+  const badge = document.createElementNS(ns, 'circle');
+  badge.setAttribute('cx', kind === 'hero' ? '72' : '44');
+  badge.setAttribute('cy', kind === 'hero' ? '70' : '58');
+  badge.setAttribute('r', kind === 'hero' ? '34' : '22');
+  badge.setAttribute('fill', '#ffffff');
+  badge.setAttribute('stroke', '#1b5e3c');
+  badge.setAttribute('stroke-width', '2.5');
+  svg.appendChild(badge);
+
+  const t1 = document.createElementNS(ns, 'text');
+  t1.setAttribute('x', kind === 'hero' ? '128' : '80');
+  t1.setAttribute('y', kind === 'hero' ? '64' : '54');
+  t1.setAttribute('fill', '#13442b');
+  t1.setAttribute('font-size', kind === 'hero' ? '22' : '15');
+  t1.setAttribute('font-weight', '700');
+  t1.textContent = titleText;
+  svg.appendChild(t1);
+
+  const t2 = document.createElementNS(ns, 'text');
+  t2.setAttribute('x', kind === 'hero' ? '128' : '80');
+  t2.setAttribute('y', kind === 'hero' ? '92' : '78');
+  t2.setAttribute('fill', '#42524b');
+  t2.setAttribute('font-size', kind === 'hero' ? '14' : '12');
+  t2.textContent = subText;
+  svg.appendChild(t2);
+
+  return svg;
+}
+
 function renderPetsView() {
   const items = state.pets.filter((p) =>
     matchesQuery(`${p.name} ${p.breed} ${labelOf(p.species)} ${labelOf(p.status)}`)
@@ -354,44 +905,26 @@ function renderPetsView() {
   const selected = items.find((p) => p.id === state.selectedId) || items[0] || null;
   if (selected && state.selectedId !== selected.id) state.selectedId = selected.id;
 
-  const listPane = el('section', { class: 'collection', 'aria-label': 'Pets list' },
-    el('div', { class: 'collection-head' },
-      el('h2', { class: 'section-title' }, 'My Pets'),
-      el('span', { class: 'collection-count' }, String(items.length))
-    ),
-    el('div', { id: 'records' },
-      items.map((p) => {
-        const active = selected && selected.id === p.id;
-        const nextAppt = state.appointments.find((a) => a.pet_id === p.id && a.status === 'scheduled');
-        return el('button', {
-          class: 'record',
-          type: 'button',
-          'aria-pressed': active ? 'true' : 'false',
-          onClick: () => { state.selectedId = p.id; state.petEditForId = null; render(); },
-        },
-          el('div', { class: 'row-top' },
-            el('strong', {}, `${labelOf(p.species)} · ${p.breed}`),
-            el('time', {}, `${p.weight_kg} kg`)
-          ),
-          el('span', { class: 'record-title' }, p.name),
-          el('span', { class: 'record-subtitle' },
-            nextAppt
-              ? `Next visit: ${labelOf(nextAppt.visit_type)} on ${formatDate(nextAppt.starts_at)}`
-              : `Annual exam valid until ${formatDate(p.exam_valid_until)}`
-          ),
-          el('div', { class: 'row-bottom' },
-            el('span', { class: 'tag' }, labelOf(p.status)),
-            ...(p.handling_flags || []).map((h) => el('span', { class: 'tag' }, labelOf(h))),
-            (p.allergies || []).length ? el('span', { class: 'tag' }, `Allergy: ${p.allergies.map(labelOf).join(', ')}`) : null
-          )
-        );
-      })
-    )
+  const pageHead = el('div', { class: 'cv-page-head' },
+    el('h1', {}, 'Pet Health Chart & Travel Readiness'),
+    el('p', {}, 'Review each pet’s clinical chart, vaccination card, lab validity, and authorized caretakers before travel or boarding.')
+  );
+
+  const petPills = el('div', { class: 'cv-pet-pills', id: 'records', role: 'tablist', 'aria-label': 'Household pets' },
+    ...items.map((p) => {
+      const active = selected && selected.id === p.id;
+      return el('button', {
+        class: 'cv-pet-pill',
+        type: 'button',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: () => { state.selectedId = p.id; state.petEditForId = null; render(); },
+      }, `${p.name} · ${labelOf(p.species)} (${labelOf(p.status)})`);
+    })
   );
 
   let detailPane;
   if (!selected) {
-    detailPane = el('section', { class: 'detail' }, el('div', { class: 'empty' }, el('h3', {}, 'Select a pet')));
+    detailPane = el('section', { class: 'cv-profile-card' }, el('div', { class: 'empty' }, el('h3', {}, 'Select a pet')));
   } else {
     if (state.petEditForId !== selected.id) {
       state.petEditForId = selected.id;
@@ -407,32 +940,32 @@ function renderPetsView() {
     const caretakers = (selected.authorized_caretakers || []).map((c) => `${personName(c.person_ref)} (${labelOf(c.scope)})`);
     const nextAppt = state.appointments.find((a) => a.pet_id === selected.id && a.status === 'scheduled');
 
-    detailPane = el('section', { class: 'detail', 'aria-label': 'Pet profile details' },
-      el('div', { class: 'detail-actions' },
-        el('div', { class: 'actions' },
-          el('button', {
-            type: 'button',
-            onClick: () => { state.tab = 'appointments'; state.selectedPetForSlot = selected.id; state.selectedId = null; render(); },
-          }, `Appointments for ${selected.name}`),
-          el('button', {
-            type: 'button',
-            onClick: () => { state.tab = 'clearances'; state.selectedId = null; render(); },
-          }, 'Clearances & Labs'),
-          el('button', {
-            type: 'button',
-            onClick: () => { state.tab = 'prescriptions'; state.selectedId = null; render(); },
-          }, 'Prescriptions')
-        )
-      ),
-      el('article', {},
-        el('span', { class: 'kicker' }, `${labelOf(selected.species)} · ${selected.breed}`),
-        el('h2', {}, selected.name),
-        el('div', { class: 'tags' },
-          el('span', { class: 'tag' }, labelOf(selected.status)),
-          el('span', { class: 'tag' }, `${selected.weight_kg} kg`),
-          ...(selected.handling_flags || []).length
-            ? selected.handling_flags.map((h) => el('span', { class: 'tag' }, labelOf(h)))
-            : [el('span', { class: 'tag' }, 'Standard Handling')]
+    detailPane = el('section', { class: 'cv-profile-card', 'aria-label': 'Pet profile details' },
+      el('div', { class: 'cv-profile-top' },
+        el('div', {},
+          el('span', { class: 'kicker' }, `${labelOf(selected.species)} · ${selected.breed}`),
+          el('h2', {}, selected.name),
+          el('div', { class: 'tags' },
+            el('span', { class: 'tag' }, labelOf(selected.status)),
+            el('span', { class: 'tag' }, `${selected.weight_kg} kg`),
+            ...(selected.handling_flags || []).length
+              ? selected.handling_flags.map((h) => el('span', { class: 'tag' }, labelOf(h)))
+              : [el('span', { class: 'tag' }, 'Standard Handling')]
+          ),
+          el('div', { class: 'actions' },
+            el('button', {
+              type: 'button',
+              onClick: () => { state.tab = 'appointments'; state.selectedPetForSlot = selected.id; state.selectedId = null; render(); },
+            }, `Appointments for ${selected.name}`),
+            el('button', {
+              type: 'button',
+              onClick: () => { state.tab = 'clearances'; state.selectedId = null; render(); },
+            }, 'Clearances & Labs'),
+            el('button', {
+              type: 'button',
+              onClick: () => { state.tab = 'prescriptions'; state.selectedId = null; render(); },
+            }, 'Prescriptions')
+          )
         ),
         cardUrl
           ? el('div', { class: 'media-preview' },
@@ -443,7 +976,9 @@ function renderPetsView() {
                 el('strong', {}, 'Vaccination Card Scan Unavailable'),
                 el('small', {}, 'Prior-clinic scan is not on file; structured vaccination and lab records are listed below.')
               )
-            : null,
+            : null
+      ),
+      el('div', { class: 'cv-meta-grid' },
         metaRow('Primary Clinic', branchName(selected.primary_branch_id)),
         metaRow('Primary Veterinarian', vetName(selected.primary_vet_id)),
         metaRow('Microchip Number', selected.microchip_id || 'None on file'),
@@ -453,10 +988,12 @@ function renderPetsView() {
         metaRow('Last Physical Exam', formatDate(selected.last_exam_at)),
         metaRow('Annual Exam Valid Until', formatDate(selected.exam_valid_until)),
         metaRow('Next Appointment', nextAppt ? `${labelOf(nextAppt.visit_type)} · ${formatDateTime(nextAppt.starts_at)}` : 'No upcoming visit'),
-        selected.notes ? metaRow('Owner Notes', selected.notes) : null,
-        selected.status === 'active'
-          ? el('div', { class: 'fields' },
-              el('h3', {}, `Update ${selected.name}'s Profile`),
+        selected.notes ? metaRow('Owner Notes', selected.notes) : null
+      ),
+      selected.status === 'active'
+        ? el('div', { class: 'cv-ledger-section' },
+            el('h3', {}, `Update ${selected.name}'s Profile`),
+            el('div', { class: 'fields' },
               el('label', { class: 'field' },
                 el('span', {}, 'Recorded Weight (kg)'),
                 el('input', {
@@ -488,10 +1025,12 @@ function renderPetsView() {
                 }, 'Save profile changes')
               )
             )
-          : null,
+          )
+        : null,
+      el('div', { class: 'cv-ledger-section' },
         el('h3', {}, `Vaccination Record (${vaxes.length})`),
         vaxes.length
-          ? el('div', { class: 'fields' },
+          ? el('div', { class: 'cv-meta-grid' },
               ...vaxes.map((v) =>
                 metaRow(
                   `${labelOf(v.vaccine_type)} (${branchName(v.clinic_branch_id)})`,
@@ -499,10 +1038,12 @@ function renderPetsView() {
                 )
               )
             )
-          : metaRow('Vaccinations', 'No vaccination records on file'),
+          : metaRow('Vaccinations', 'No vaccination records on file')
+      ),
+      el('div', { class: 'cv-ledger-section' },
         el('h3', {}, `Lab Results (${labs.length})`),
         labs.length
-          ? el('div', { class: 'fields' },
+          ? el('div', { class: 'cv-meta-grid' },
               ...labs.map((l) =>
                 metaRow(
                   `${labelOf(l.panel_type)} · ${labelOf(l.status)}`,
@@ -510,10 +1051,12 @@ function renderPetsView() {
                 )
               )
             )
-          : metaRow('Lab Results', 'No lab panels on file'),
-        petClrs.length
-          ? el('div', { class: 'fields' },
-              el('h3', {}, `Health Certificates (${petClrs.length})`),
+          : metaRow('Lab Results', 'No lab panels on file')
+      ),
+      petClrs.length
+        ? el('div', { class: 'cv-ledger-section' },
+            el('h3', {}, `Health Certificates (${petClrs.length})`),
+            el('div', { class: 'cv-meta-grid' },
               ...petClrs.map((c) => {
                 const eff = state.clearanceEff[c.id] || c.status;
                 return metaRow(
@@ -522,19 +1065,21 @@ function renderPetsView() {
                 );
               })
             )
-          : null,
-        petRxs.length
-          ? el('div', { class: 'fields' },
-              el('h3', {}, `Prescriptions (${petRxs.length})`),
+          )
+        : null,
+      petRxs.length
+        ? el('div', { class: 'cv-ledger-section' },
+            el('h3', {}, `Prescriptions (${petRxs.length})`),
+            el('div', { class: 'cv-meta-grid' },
               ...petRxs.map((r) =>
                 metaRow(r.medication_name, `${r.refills_remaining} refills left · ${r.min_weight_kg}–${r.max_weight_kg} kg band`)
               )
             )
-          : null
-      )
+          )
+        : null
     );
   }
-  return el('div', { class: 'workspace' }, listPane, detailPane);
+  return el('div', {}, pageHead, petPills, detailPane);
 }
 
 function renderAppointmentsView() {
@@ -720,7 +1265,7 @@ function renderAppointmentsView() {
       )
     );
   }
-  return el('div', { class: 'workspace' }, listPane, detailPane);
+  return el('div', { class: 'cv-split-view' }, listPane, detailPane);
 }
 
 function renderClearancesView() {
@@ -750,11 +1295,16 @@ function renderClearancesView() {
   const selected = items.find((x) => x.id === state.selectedId) || items[0] || null;
   if (selected && state.selectedId !== selected.id) state.selectedId = selected.id;
 
-  const listPane = el('section', { class: 'collection', 'aria-label': 'Vaccinations, lab results, and clearances' },
-    el('div', { class: 'collection-head' },
-      el('h2', { class: 'section-title' }, 'Vaccinations, Labs & Clearances'),
-      el('span', { class: 'collection-count' }, String(items.length))
-    ),
+  const pageHead = el('div', { class: 'cv-page-head' },
+    el('h1', {}, 'Pet Travel Clearances, Vaccinations & Labs'),
+    el('p', {}, 'Verify domestic travel and boarding health certificates, immunization dates, and laboratory screening results.')
+  );
+
+  const heroBanner = el('div', { class: 'cv-hero-visual' },
+    makeSvgGraphic('hero', 'Domestic Pet Travel & Boarding Clearance Center', 'Accredited veterinary certificates, rabies & core vaccine verification, and heartworm lab validity')
+  );
+
+  const filterBar = el('div', { class: 'cv-filter-bar' },
     el('div', { class: 'actions' },
       ...[
         ['all', `All (${clrItems.length + vaxItems.length + labItems.length})`],
@@ -769,70 +1319,76 @@ function renderClearancesView() {
         }, flabel)
       )
     ),
-    el('div', { id: 'records' },
-      items.map((item) => {
-        const active = selected && selected.id === item.id;
-        if (item.kind === 'clearance') {
-          const c = item.data;
-          const eff = state.clearanceEff[c.id] || c.status;
-          return el('button', {
-            class: 'record',
-            type: 'button',
-            'aria-pressed': active ? 'true' : 'false',
-            onClick: () => { state.selectedId = item.id; state.showIssueClearance = false; render(); },
-          },
-            el('div', { class: 'row-top' },
-              el('strong', {}, `${petName(c.pet_id)} · Certificate`),
-              el('time', {}, formatDate(c.issued_at))
-            ),
-            el('span', { class: 'record-title' }, labelOf(c.clearance_type)),
-            el('span', { class: 'record-subtitle' }, `Travel / Stay: ${formatDate(c.stay_start_at)} – ${formatDate(c.stay_end_at)}`),
-            el('div', { class: 'row-bottom' },
-              el('span', { class: 'tag' }, labelOf(eff)),
-              el('span', { class: 'tag' }, `Valid until ${formatDate(c.valid_until)}`)
-            )
-          );
-        }
-        if (item.kind === 'vaccination') {
-          const v = item.data;
-          return el('button', {
-            class: 'record',
-            type: 'button',
-            'aria-pressed': active ? 'true' : 'false',
-            onClick: () => { state.selectedId = item.id; state.showIssueClearance = false; render(); },
-          },
-            el('div', { class: 'row-top' },
-              el('strong', {}, `${petName(v.pet_id)} · Vaccination`),
-              el('time', {}, formatDate(v.administered_at))
-            ),
-            el('span', { class: 'record-title' }, labelOf(v.vaccine_type)),
-            el('span', { class: 'record-subtitle' }, branchName(v.clinic_branch_id)),
-            el('div', { class: 'row-bottom' },
-              el('span', { class: 'tag' }, `Expires ${formatDate(v.expires_at)}`),
-              v.lot_number ? el('span', { class: 'tag' }, `Lot ${v.lot_number}`) : null
-            )
-          );
-        }
-        const l = item.data;
+    el('button', {
+      type: 'button',
+      class: 'primary',
+      onClick: () => { state.showIssueClearance = !state.showIssueClearance; render(); },
+    }, state.showIssueClearance ? 'Hide issue form' : 'New certificate')
+  );
+
+  const cardGrid = el('section', { class: 'cv-card-grid', id: 'records', 'aria-label': 'Vaccinations, lab results, and clearances' },
+    ...items.map((item) => {
+      const active = selected && selected.id === item.id;
+      if (item.kind === 'clearance') {
+        const c = item.data;
+        const eff = state.clearanceEff[c.id] || c.status;
         return el('button', {
-          class: 'record',
+          class: 'cv-card',
           type: 'button',
           'aria-pressed': active ? 'true' : 'false',
           onClick: () => { state.selectedId = item.id; state.showIssueClearance = false; render(); },
         },
-          el('div', { class: 'row-top' },
-            el('strong', {}, `${petName(l.pet_id)} · Lab Result`),
-            el('time', {}, formatDate(l.collected_at))
-          ),
-          el('span', { class: 'record-title' }, labelOf(l.panel_type)),
-          el('span', { class: 'record-subtitle' }, l.note || `Valid until ${formatDate(l.valid_until)}`),
+          makeSvgGraphic('clearance', `${petName(c.pet_id)} Certificate`, labelOf(eff)),
+          el('div', { class: 'cv-card-body' },
+            el('span', { class: 'cv-card-kicker' }, `${petName(c.pet_id)} · Certificate`),
+            el('span', { class: 'cv-card-title' }, labelOf(c.clearance_type)),
+            el('span', { class: 'cv-card-sub' }, `Stay / Travel: ${formatDate(c.stay_start_at)} – ${formatDate(c.stay_end_at)}`),
+            el('div', { class: 'row-bottom' },
+              el('span', { class: 'tag' }, labelOf(eff)),
+              el('span', { class: 'tag' }, `Valid until ${formatDate(c.valid_until)}`)
+            )
+          )
+        );
+      }
+      if (item.kind === 'vaccination') {
+        const v = item.data;
+        return el('button', {
+          class: 'cv-card',
+          type: 'button',
+          'aria-pressed': active ? 'true' : 'false',
+          onClick: () => { state.selectedId = item.id; state.showIssueClearance = false; render(); },
+        },
+          makeSvgGraphic('vaccination', `${petName(v.pet_id)} Vaccine`, labelOf(v.vaccine_type)),
+          el('div', { class: 'cv-card-body' },
+            el('span', { class: 'cv-card-kicker' }, `${petName(v.pet_id)} · Vaccination`),
+            el('span', { class: 'cv-card-title' }, labelOf(v.vaccine_type)),
+            el('span', { class: 'cv-card-sub' }, `${branchName(v.clinic_branch_id)} · Given ${formatDate(v.administered_at)}`),
+            el('div', { class: 'row-bottom' },
+              el('span', { class: 'tag' }, `Expires ${formatDate(v.expires_at)}`),
+              v.lot_number ? el('span', { class: 'tag' }, `Lot ${v.lot_number}`) : null
+            )
+          )
+        );
+      }
+      const l = item.data;
+      return el('button', {
+        class: 'cv-card',
+        type: 'button',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: () => { state.selectedId = item.id; state.showIssueClearance = false; render(); },
+      },
+        makeSvgGraphic('lab', `${petName(l.pet_id)} Lab Panel`, labelOf(l.status)),
+        el('div', { class: 'cv-card-body' },
+          el('span', { class: 'cv-card-kicker' }, `${petName(l.pet_id)} · Lab Result`),
+          el('span', { class: 'cv-card-title' }, labelOf(l.panel_type)),
+          el('span', { class: 'cv-card-sub' }, l.note || `Collected ${formatDate(l.collected_at)}`),
           el('div', { class: 'row-bottom' },
             el('span', { class: 'tag' }, labelOf(l.status)),
             el('span', { class: 'tag' }, `Valid until ${formatDate(l.valid_until)}`)
           )
-        );
-      })
-    )
+        )
+      );
+    })
   );
 
   const activePets = state.pets.filter((p) => p.status === 'active');
@@ -973,7 +1529,7 @@ function renderClearancesView() {
       )
     );
   }
-  return el('div', { class: 'workspace' }, listPane, detailPane);
+  return el('div', {}, pageHead, heroBanner, filterBar, cardGrid, detailPane);
 }
 
 function renderPrescriptionsView() {
@@ -1133,7 +1689,7 @@ function renderPrescriptionsView() {
       )
     );
   }
-  return el('div', { class: 'workspace' }, listPane, detailPane);
+  return el('div', { class: 'cv-split-view' }, listPane, detailPane);
 }
 
 function render() {
@@ -1147,46 +1703,53 @@ function render() {
 
   root.replaceChildren(
     el('div', { class: 'app-shell' },
-      el('aside', { class: 'sidebar' },
-        el('div', { class: 'brand' },
-          el('span', { class: 'brand-mark', 'aria-hidden': 'true' }, 'C'),
-          el('h1', {}, 'CloverVet')
+      el('header', { class: 'cv-header' },
+        el('div', { class: 'cv-utility' },
+          el('div', { class: 'cv-utility-inner' },
+            el('span', {}, 'CloverVet Veterinary Care & Pet Travel Portal · Oakwood & Harbor Clinics'),
+            el('span', {}, 'Account: Hannah Brooks')
+          )
         ),
-        el('nav', { 'aria-label': 'CloverVet views' },
-          ...navItems.map((n) =>
-            el('button', {
-              type: 'button',
-              'aria-current': state.tab === n.id ? 'page' : null,
-              onClick: () => { state.tab = n.id; state.selectedId = null; render(); },
-            },
-              el('span', {}, n.label),
-              el('small', {}, String(n.count))
+        el('div', { class: 'cv-brand-band' },
+          el('div', { class: 'cv-brand-inner' },
+            el('div', { class: 'cv-brand-left' },
+              el('span', { class: 'cv-brand-mark', 'aria-hidden': 'true' }, 'C'),
+              el('div', {},
+                el('div', { class: 'cv-brand-title' }, 'CloverVet'),
+                el('div', { class: 'cv-brand-sub' }, 'Pet Health Records, Clinic Visits & Travel Clearances')
+              )
+            ),
+            el('div', { class: 'cv-search-controls' },
+              el('input', {
+                type: 'search',
+                placeholder: 'Search pets, vaccines, labs, or refills…',
+                value: state.query,
+                onInput: (ev) => { state.query = ev.target.value; render(); },
+              }),
+              el('button', {
+                type: 'button',
+                onClick: () => { state.includeInactive = !state.includeInactive; refreshAll(); },
+              }, state.includeInactive ? 'Hide inactive pets' : 'Show inactive pets'),
+              el('button', { type: 'button', onClick: refreshAll }, 'Refresh')
             )
           )
         ),
-        el('div', { class: 'actions' },
-          el('button', {
-            type: 'button',
-            onClick: () => { state.includeInactive = !state.includeInactive; refreshAll(); },
-          }, state.includeInactive ? 'Hide inactive pets' : 'Show inactive pets')
-        ),
-        el('div', { class: 'sidebar-foot' },
-          el('div', {},
-            el('strong', {}, 'Hannah Brooks'),
-            el('small', {}, 'CloverVet Pet Portal')
+        el('div', { class: 'cv-nav-band' },
+          el('nav', { class: 'cv-nav-inner', 'aria-label': 'CloverVet views' },
+            ...navItems.map((n) =>
+              el('button', {
+                type: 'button',
+                'aria-current': state.tab === n.id ? 'page' : null,
+                onClick: () => { state.tab = n.id; state.selectedId = null; render(); },
+              },
+                el('span', {}, n.label),
+                el('small', {}, String(n.count))
+              )
+            )
           )
         )
       ),
-      el('div', { class: 'app-main' },
-        el('div', { class: 'toolbar' },
-          el('input', {
-            type: 'search',
-            placeholder: 'Search pets, appointments, vaccines, labs, or prescriptions…',
-            value: state.query,
-            onInput: (ev) => { state.query = ev.target.value; render(); },
-          }),
-          el('button', { type: 'button', onClick: refreshAll }, 'Refresh')
-        ),
+      el('main', { class: 'cv-main' },
         el('div', { id: 'status', role: 'status', 'data-error': state.noticeError ? 'true' : 'false' },
           state.notice || `${state.pets.length} pets loaded · ${state.appointments.filter((a) => a.status === 'scheduled').length} upcoming appointments`
         ),
@@ -1194,6 +1757,11 @@ function render() {
           : state.tab === 'appointments' ? renderAppointmentsView()
           : state.tab === 'clearances' ? renderClearancesView()
           : renderPrescriptionsView()
+      ),
+      el('footer', { class: 'cv-footer' },
+        el('div', { class: 'cv-footer-inner' },
+          'CloverVet Oakwood Clinic · CloverVet Harbor Feline & General · Accredited Veterinary Health Certificates & Pet Care Portal'
+        )
       )
     )
   );

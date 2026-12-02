@@ -3,12 +3,15 @@
 - **Offline walkthrough**: `CHROME_PATH=/path/to/chrome node apps/clovervet/examples/browser-evidence.cjs` (`HeadlessChrome/153.0.8010.12` against PALE's shared Web Host `runtime/web/server.cjs`, default 24-month seed `fixtures/full-window.json`, clock `2026-11-18T12:00:00+00:00` UTC, `0` page/runtime errors, zero external network requests).
 - **Live public reference capture**: `CHROME_PATH=/path/to/chrome node apps/clovervet/examples/capture-references.cjs` (captured 2026-12-01 UTC at `1280×820`).
 
-## 1. Public Reference Captures (USDA APHIS Pet Travel)
+## 1. Public Reference Captures & Layout Comparison (USDA APHIS Pet Travel)
 
-| Workflow | Public Reference Capture | CloverVet Implemented View | Notes |
-|---|---|---|---|
-| **Pet Travel & Health Certificate Requirements** | ![USDA APHIS Pet Travel](ref-01-aphis-pet-travel.png)<br>*Source: `https://www.aphis.usda.gov/pet-travel` (2026-12-01 UTC)* | ![CloverVet Vaccinations, Labs & Clearances](04-clearances-draft-expired.png)<br>*1280×820 desktop via PALE Web Host* | Shows health certificates (`Expired`, `Issued`, `Draft`), vaccination ledger, lab results, `Re-check eligibility`, `Revoke certificate`, and `New certificate` issue form. |
-| **Interstate State-to-State Travel Guidance** | ![USDA APHIS State-to-State Pet Travel](ref-02-aphis-state-to-state.png)<br>*Source: `https://www.aphis.usda.gov/pet-travel/state-to-state` (2026-12-01 UTC)* | ![CloverVet Pet Profile & Clinical Ledger](01-pets-profile-card.png)<br>*1280×820 desktop via PALE Web Host* | Pet-centric chart showing vaccination card image, inline profile editor (`pet.update`), structured vaccination record, lab results (including heartworm antigen validity), health certificates, and prescriptions beside each pet. |
+Quantitative layout comparison (`pale-env:gui-layout-compare`, `1336×950`, facts v9): **[layout 0.71 -> pass](layout/report/index.html)** (open `apps/clovervet/evidence/layout/report/index.html` from a local checkout; full commands and facts in [`layout/README.md`](layout/README.md) and [`layout/layout-compare.txt`](layout/layout-compare.txt)).
+
+| Workflow | Public Reference Capture | CloverVet Implemented View | Layout | Notes |
+|---|---|---|---|---|
+| **Pet Travel & Health Certificate Requirements** | ![USDA APHIS Pet Travel](ref-01-aphis-pet-travel.png)<br>*Source: `https://www.aphis.usda.gov/pet-travel` (2026-12-01 UTC)* | ![CloverVet Vaccinations, Labs & Clearances](04-clearances-draft-expired.png)<br>*1280×820 desktop via PALE Web Host* | **0.89** | Top bar `197 vs 197` (100%), 3-across card grid (`3×297×360` vs `3×332×416`), content width `845 vs 927` (91%). Higher picture share (`27%` vs `14%`) is intentional so each certificate/vaccine/lab card displays a status header graphic. |
+| **Interstate State-to-State Travel Guidance** | ![USDA APHIS State-to-State Pet Travel](ref-02-aphis-state-to-state.png)<br>*Source: `https://www.aphis.usda.gov/pet-travel/state-to-state` (2026-12-01 UTC)* | ![CloverVet Pet Profile & Clinical Ledger](01-pets-profile-card.png)<br>*1280×820 desktop via PALE Web Host* | **0.52** | Top bar `197 vs 197` (100%), content width `884 vs 895` (99%), picture share `2% vs 4%` (71%). Worst row (`list row width 878`, `height 224`, `cells 4`) reflects 4 intentional stacked clinical ledger sections (Vaccinations, Labs, Certificates, Prescriptions). |
+| **Authenticated Clinic Portal (Appointments & Refills)** | *N/A — behind private myVCA clinic login* | `03-appointments-slots.png`, `05-prescriptions-allergen-denied.png` | **N/A** | Private myVCA pet-owner views require an authenticated VCA clinic client account that we do not hold. |
 
 *Note on myVCA:* Private myVCA pet-owner views require an authenticated VCA clinic client account that we do not hold, and we do not fabricate or scrape private patient accounts. `01-pets-profile-card.png` through `05c-stale-version-refresh.png` implement the pet-centric chart, appointment management, and refill workflows over PALE's shared Host layout.
 
