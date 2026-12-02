@@ -1,0 +1,80 @@
+{
+ "catalog": {
+  "facts_version": 9,
+  "url": "https://openlibrary.org/search?q=algorithms",
+  "viewport": 1336,
+  "scroll_h": 5455,
+  "top": {
+   "h": 39,
+   "bg": "rgb(61, 56, 46)"
+  },
+  "side": {
+   "w": 0
+  },
+  "columns": {
+   "n": 2,
+   "w": 798
+  },
+  "content": {
+   "x": 211,
+   "w": 876
+  },
+  "cards": null,
+  "rows": {
+   "w": 798,
+   "h": 210,
+   "cells": 8
+  },
+  "pictures": 0.05,
+  "type": {
+   "body_px": 16,
+   "heading_px": 32
+  },
+  "palette": {
+   "page_bg": "rgb(227, 222, 202)",
+   "text": "rgb(61, 56, 46)"
+  },
+  "shot": "shots-ref/catalog-652f55016243bf1b9f1bbea46d5749ef892dbe394e46de9d66ab1aacf0b4af57.jpg"
+ },
+ "rooms": {
+  "facts_version": 9,
+  "url": "https://sfpl.org/locations/#!/filters?sort_by=weight&sort_order=ASC",
+  "viewport": 1336,
+  "scroll_h": 4764,
+  "top": {
+   "h": 46,
+   "bg": "rgb(71, 67, 64)"
+  },
+  "side": {
+   "w": 0
+  },
+  "columns": {
+   "n": 2,
+   "w": 952
+  },
+  "content": {
+   "x": 80,
+   "w": 1181
+  },
+  "cards": {
+   "cols": 4,
+   "w": 276,
+   "h": 87
+  },
+  "rows": {
+   "w": 952,
+   "h": 331,
+   "cells": 8
+  },
+  "pictures": 0.171,
+  "type": {
+   "body_px": 16,
+   "heading_px": 20
+  },
+  "palette": {
+   "page_bg": "rgb(255, 255, 255)",
+   "text": "rgb(46, 42, 39)"
+  },
+  "shot": "shots-ref/rooms-5d88c569d2370098e73150849dfd00558e22d05eb827ee0e2cfa3e4dc01e2227.jpg"
+ }
+}

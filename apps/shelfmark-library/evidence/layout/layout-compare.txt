@@ -1,0 +1,33 @@
+
+catalog   0.81  (similarity 0.788, ceiling 0.97)
+   fact                 candidate  reference  agree
+   top bar height              44         39    89%  ##################
+   columns                      2          2   100%  ####################
+   widest column              760        798    95%  ###################
+   content starts at          224        211    94%  ###################
+   content width              949        876    92%  ##################
+   list row width             722        798    90%  ##################
+   list row height            142        210    68%  ##############
+   cells per row                2          8    25%  #####
+   picture share               1%         5%    56%  ###########
+   on neither page (not compared): side rail width, cards across, card width, card height
+   style, not scored: top bar colour #3d382e / #3d382e; page colour #f6f4ee / #e3deca; text colour #2e2a27 / #3d382e; body text size 16 / 16; heading size 20 / 32
+
+rooms   0.74  (similarity 0.716, ceiling 0.97)
+   fact                 candidate  reference  agree
+   top bar height              44         46    96%  ###################
+   columns                      2          2   100%  ####################
+   widest column              760        952    80%  ################
+   content starts at          128         80    62%  ############
+   content width             1032       1181    87%  #################
+   cards across                 4          4   100%  ####################
+   card width                 277        276   100%  ####################
+   card height                150         87    58%  ############
+   list row width             722        952    76%  ###############
+   list row height             85        331    26%  #####
+   cells per row                6          8    75%  ###############
+   picture share                -        17%     0%  
+   on neither page (not compared): side rail width
+   style, not scored: top bar colour #3d382e / #474340; page colour #f6f4ee / #ffffff; text colour #2e2a27 / #2e2a27; body text size 16 / 16; heading size 20 / 20
+
+average 0.78 over 2 page(s), pass mark 0.50  ->  pass

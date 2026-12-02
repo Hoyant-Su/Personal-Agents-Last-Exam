@@ -1,6 +1,421 @@
 // ShelfMark Public Library interactive Web GUI (BiblioCommons & LibCal structural parity).
-// Uses PALE's shared Host stylesheet classes (.app-shell, .sidebar, .toolbar, .workspace, .collection,
-// .record, .detail, .tag, .metadata-line, .fields, dialog) with zero inline styles/scripts and zero Infra controls.
+// Uses constructable CSSStyleSheet (document.adoptedStyleSheets, CSP style-src 'self' compliant) and hash routing
+// (#/catalog, #/borrowing, #/fines, #/rooms) with zero inline styles/scripts and zero Infra controls.
+
+function installShelfMarkStyles() {
+  if (typeof CSSStyleSheet === 'undefined' || !('adoptedStyleSheets' in document)) return;
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(`
+    :root {
+      --sm-bg: #f6f4ee;
+      --sm-card: #ffffff;
+      --sm-bar: #3d382e;
+      --sm-border: #dcd6c8;
+      --sm-ink: #2e2a27;
+      --sm-muted: #615b52;
+      --sm-primary: #1d4e78;
+      --sm-primary-dark: #143857;
+      --sm-accent: #e9f1f7;
+      --sm-danger: #9b1c1c;
+      --sm-danger-bg: #fde8e8;
+      --sm-ok: #1b5e3c;
+      --sm-ok-bg: #e9f5ee;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--sm-bg);
+      color: var(--sm-ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .app-shell {
+      display: block;
+      min-height: 100vh;
+      background: var(--sm-bg);
+    }
+    .sm-header {
+      width: 100%;
+      height: 44px;
+      background: var(--sm-bar);
+      color: #f6f4ee;
+      display: flex;
+      align-items: center;
+    }
+    .sm-header-inner,
+    .sm-main,
+    .sm-footer-inner {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding-left: 16px;
+      padding-right: 16px;
+      box-sizing: border-box;
+    }
+    .sm-header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .sm-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 16px;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    .sm-brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: #dfba69;
+      color: #2e2a27;
+      font-weight: 800;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sm-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sm-nav button {
+      background: transparent;
+      border: none;
+      color: #e8e3d8;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 4px;
+    }
+    .sm-nav button[aria-current="page"] {
+      background: rgba(255,255,255,0.16);
+      color: #ffffff;
+    }
+    .sm-nav button small {
+      background: rgba(223, 186, 105, 0.25);
+      color: #f9e6b3;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 11px;
+    }
+    .sm-main {
+      padding-top: 20px;
+      padding-bottom: 44px;
+    }
+    .sm-search-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 14px 16px;
+      background: var(--sm-card);
+      border: 1px solid var(--sm-border);
+      border-radius: 8px;
+    }
+    .sm-search-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 420px;
+    }
+    .sm-search-left input[type="search"] {
+      flex: 1 1 auto;
+      padding: 9px 12px;
+      border: 1px solid #bfb7a6;
+      border-radius: 6px;
+      font-size: 15px;
+      color: var(--sm-ink);
+      background: #ffffff;
+    }
+    .sm-search-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sm-search-right select {
+      padding: 8px 10px;
+      border: 1px solid #bfb7a6;
+      border-radius: 6px;
+      font-size: 14px;
+      background: #ffffff;
+      color: var(--sm-ink);
+    }
+    #status {
+      margin: 0 0 16px 0;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: var(--sm-ok-bg);
+      color: var(--sm-ok);
+      border: 1px solid #bddfcf;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    #status[data-error="true"] {
+      background: var(--sm-danger-bg);
+      color: var(--sm-danger);
+      border-color: #f1b5b5;
+    }
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 8px 13px;
+      border-radius: 6px;
+      border: 1px solid #bfb7a6;
+      background: #ffffff;
+      color: var(--sm-ink);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--sm-primary);
+      color: #ffffff;
+      border-color: var(--sm-primary-dark);
+      font-weight: 600;
+    }
+    button.primary:hover {
+      background: var(--sm-primary-dark);
+    }
+    .sm-branch-cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .sm-branch-card {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      padding: 0;
+      border: 1px solid var(--sm-border);
+      border-radius: 8px;
+      background: var(--sm-card);
+      overflow: hidden;
+      min-height: 150px;
+    }
+    .sm-branch-card svg {
+      display: block;
+      width: 100%;
+      height: 82px;
+      border-bottom: 1px solid var(--sm-border);
+    }
+    .sm-branch-card-body {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .sm-branch-card-body strong {
+      font-size: 14px;
+      color: var(--sm-primary-dark);
+    }
+    .sm-branch-card-body small {
+      font-size: 12px;
+      color: var(--sm-muted);
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 760px) minmax(300px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .collection, .detail {
+      background: var(--sm-card);
+      border: 1px solid var(--sm-border);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .collection-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--sm-border);
+    }
+    .section-title {
+      margin: 0;
+      font-size: 20px;
+      color: var(--sm-ink);
+    }
+    .collection-count {
+      background: var(--sm-accent);
+      color: var(--sm-primary-dark);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .record {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border: 1px solid #e6e0d4;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+    .record[aria-pressed="true"] {
+      border-color: var(--sm-primary);
+      background: #f2f7fb;
+    }
+    .record img {
+      width: 84px;
+      height: 116px;
+      object-fit: cover;
+      border-radius: 4px;
+      flex: 0 0 auto;
+      border: 1px solid var(--sm-border);
+    }
+    .record-body {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .row-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--sm-muted);
+      margin-bottom: 4px;
+    }
+    .record-title {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--sm-ink);
+      margin-bottom: 3px;
+    }
+    .record-subtitle {
+      display: block;
+      font-size: 13px;
+      color: var(--sm-muted);
+      margin-bottom: 6px;
+    }
+    .tags, .row-bottom, .actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--sm-accent);
+      color: var(--sm-primary-dark);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .detail-actions {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--sm-border);
+    }
+    .kicker {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--sm-primary);
+      margin-bottom: 4px;
+    }
+    .metadata-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      border-bottom: 1px solid #efece4;
+      font-size: 14px;
+    }
+    .metadata-line span {
+      color: var(--sm-muted);
+    }
+    .fields {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+      margin-bottom: 12px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sm-muted);
+    }
+    .field input, .field select {
+      padding: 7px 10px;
+      border: 1px solid #bfb7a6;
+      border-radius: 6px;
+      font-size: 14px;
+      color: var(--sm-ink);
+      background: #ffffff;
+    }
+    dialog.active-modal {
+      border: 1px solid var(--sm-border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      max-width: 460px;
+      width: 90%;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+    }
+    .sm-footer {
+      background: #ebe6db;
+      border-top: 1px solid var(--sm-border);
+      padding: 18px 0;
+      font-size: 13px;
+      color: var(--sm-muted);
+    }
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sm-branch-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  `);
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+}
+
+installShelfMarkStyles();
+
+const VALID_TABS = ['catalog', 'borrowing', 'fines', 'rooms'];
+function tabFromHash() {
+  const h = (location.hash || '').replace(/^#\/?/, '').split(/[?&/]/)[0].toLowerCase();
+  return VALID_TABS.includes(h) ? h : null;
+}
+function navigateTab(tab) {
+  if (!VALID_TABS.includes(tab)) return;
+  state.tab = tab;
+  state.selectedId = null;
+  const targetHash = `#/${tab}`;
+  if (location.hash !== targetHash) location.hash = targetHash;
+  render();
+}
+window.addEventListener('hashchange', () => {
+  const t = tabFromHash();
+  if (t && t !== state.tab) {
+    state.tab = t;
+    state.selectedId = null;
+    render();
+  }
+});
 
 let csrfToken = '';
 const pendingWrites = new Map(); // preserves request_id & expected_version across lost-response retries
@@ -1177,7 +1592,57 @@ function renderRoomsView() {
       )
     );
   }
-  return el('div', { class: 'workspace' }, listPane, detailPane);
+  const makeBranchArt = (name, code) => {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 280 82');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', name);
+    const bg = document.createElementNS(ns, 'rect');
+    bg.setAttribute('width', '280'); bg.setAttribute('height', '82'); bg.setAttribute('fill', '#e9f1f7');
+    svg.appendChild(bg);
+    const roof = document.createElementNS(ns, 'polygon');
+    roof.setAttribute('points', '18,34 46,16 74,34'); roof.setAttribute('fill', '#1d4e78');
+    svg.appendChild(roof);
+    const bldg = document.createElementNS(ns, 'rect');
+    bldg.setAttribute('x', '24'); bldg.setAttribute('y', '34'); bldg.setAttribute('width', '44'); bldg.setAttribute('height', '34');
+    bldg.setAttribute('fill', '#ffffff'); bldg.setAttribute('stroke', '#1d4e78'); bldg.setAttribute('stroke-width', '2');
+    svg.appendChild(bldg);
+    const t = document.createElementNS(ns, 'text');
+    t.setAttribute('x', '88'); t.setAttribute('y', '42'); t.setAttribute('fill', '#143857');
+    t.setAttribute('font-size', '13'); t.setAttribute('font-weight', '700');
+    t.textContent = code;
+    svg.appendChild(t);
+    const s = document.createElementNS(ns, 'text');
+    s.setAttribute('x', '88'); s.setAttribute('y', '60'); s.setAttribute('fill', '#52606c');
+    s.setAttribute('font-size', '11');
+    s.textContent = 'Study & Meeting Rooms';
+    svg.appendChild(s);
+    return svg;
+  };
+
+  const branchCards = el('section', { class: 'sm-branch-cards', 'aria-label': 'Library branch locations' },
+    ...Object.entries(BRANCH_NAMES).map(([bid, bname]) =>
+      el('button', {
+        class: 'sm-branch-card',
+        type: 'button',
+        'aria-pressed': state.roomBranchFilter === bid ? 'true' : 'false',
+        onClick: () => {
+          state.roomBranchFilter = state.roomBranchFilter === bid ? '' : bid;
+          state.selectedId = null;
+          render();
+        },
+      },
+        makeBranchArt(bname, bname.split(' ').slice(0, 2).join(' ')),
+        el('div', { class: 'sm-branch-card-body' },
+          el('strong', {}, bname),
+          el('small', {}, `${state.rooms.filter((r) => r.branch_id === bid).length} bookable rooms`)
+        )
+      )
+    )
+  );
+
+  return el('div', {}, branchCards, el('div', { class: 'workspace' }, listPane, detailPane));
 }
 
 function render() {
@@ -1195,63 +1660,59 @@ function render() {
 
   root.replaceChildren(
     el('div', { class: 'app-shell' },
-      el('aside', { class: 'sidebar' },
-        el('div', { class: 'brand' },
-          el('span', { class: 'brand-mark', 'aria-hidden': 'true' }, 'S'),
-          el('h1', {}, 'ShelfMark')
-        ),
-        el('nav', { 'aria-label': 'ShelfMark views' },
-          ...navItems.map((n) =>
-            el('button', {
-              type: 'button',
-              'data-tab': n.id,
-              'aria-current': state.tab === n.id ? 'page' : null,
-              onClick: () => { state.tab = n.id; state.selectedId = null; render(); },
-            },
-              el('span', {}, n.label),
-              el('small', {}, String(n.count))
+      el('header', { class: 'sm-header' },
+        el('div', { class: 'sm-header-inner' },
+          el('div', { class: 'sm-brand' },
+            el('span', { class: 'sm-brand-mark', 'aria-hidden': 'true' }, 'S'),
+            el('span', {}, 'ShelfMark Public Library')
+          ),
+          el('nav', { class: 'sm-nav', 'aria-label': 'ShelfMark views' },
+            ...navItems.map((n) =>
+              el('button', {
+                type: 'button',
+                'data-tab': n.id,
+                'aria-current': state.tab === n.id ? 'page' : null,
+                onClick: () => navigateTab(n.id),
+              },
+                el('span', {}, n.label),
+                el('small', {}, String(n.count))
+              )
             )
           )
-        ),
-        el('div', { class: 'fields' },
-          el('label', { class: 'field' },
-            el('span', {}, 'Cardholder'),
+        )
+      ),
+      el('main', { class: 'sm-main' },
+        el('div', { class: 'sm-search-strip' },
+          el('div', { class: 'sm-search-left' },
+            el('input', {
+              type: 'search',
+              id: 'catalog-search-input',
+              placeholder: 'Search books, authors, ISBN, or subjects…',
+              value: state.query,
+              onInput: (e) => { state.query = e.target.value; },
+              onKeydown: (e) => { if (e.key === 'Enter') { navigateTab('catalog'); refreshAll(); } },
+            }),
+            el('button', {
+              type: 'button',
+              class: 'primary',
+              id: 'catalog-search-btn',
+              onClick: () => { navigateTab('catalog'); refreshAll(); },
+            }, 'Search')
+          ),
+          el('div', { class: 'sm-search-right' },
             el('select', {
               id: 'cardholder-filter',
               'aria-label': 'Filter by family cardholder',
               value: state.cardFilter,
               onChange: (e) => { state.cardFilter = e.target.value; state.selectedId = null; render(); },
             },
-              el('option', { value: '' }, 'All Family Cards'),
+              el('option', { value: '' }, 'All Family Cards (Lin Household)'),
               ...state.cards.map((c) =>
                 el('option', { value: c.id }, `${c.holder_name}${c.card_status === 'blocked_fines' ? ' (Blocked)' : ''}`)
               )
-            )
+            ),
+            el('button', { type: 'button', id: 'refresh-btn', onClick: refreshAll }, 'Refresh')
           )
-        ),
-        el('div', { class: 'sidebar-foot' },
-          el('div', {},
-            el('strong', {}, 'Lin Household'),
-            el('small', {}, `${state.cards.length} library cards`)
-          )
-        )
-      ),
-      el('div', { class: 'app-main' },
-        el('div', { class: 'toolbar' },
-          el('input', {
-            type: 'search',
-            id: 'catalog-search-input',
-            placeholder: 'Search books, authors, ISBN, or subjects…',
-            value: state.query,
-            onInput: (e) => { state.query = e.target.value; },
-            onKeydown: (e) => { if (e.key === 'Enter') { state.tab = 'catalog'; refreshAll(); } },
-          }),
-          el('button', {
-            type: 'button',
-            id: 'catalog-search-btn',
-            onClick: () => { state.tab = 'catalog'; refreshAll(); },
-          }, 'Search'),
-          el('button', { type: 'button', id: 'refresh-btn', onClick: refreshAll }, 'Refresh')
         ),
         el('div', { id: 'status', role: state.noticeError ? 'alert' : 'status', 'data-error': state.noticeError ? 'true' : 'false' },
           state.notice || `${activeLoansCount} checked out · ${activeHoldsCount} active holds · ${openFinesCount} open fines`
@@ -1260,11 +1721,23 @@ function render() {
           : state.tab === 'borrowing' ? renderBorrowingView()
           : state.tab === 'fines' ? renderFinesView()
           : renderRoomsView()
+      ),
+      el('footer', { class: 'sm-footer' },
+        el('div', { class: 'sm-footer-inner' },
+          'ShelfMark Public Library · Central Downtown · Westside · Oakridge Tech & Study Annex · Harborview Reading Room'
+        )
       )
     )
   );
 }
 
-authenticate().then(refreshAll).catch((e) => {
+const initialTab = tabFromHash();
+if (initialTab) state.tab = initialTab;
+authenticate().then(() => {
+  const afterAuthTab = tabFromHash();
+  if (afterAuthTab) state.tab = afterAuthTab;
+  else if (!location.hash) history.replaceState(null, '', '#/catalog');
+  return refreshAll();
+}).catch((e) => {
   document.getElementById('app').textContent = e.message;
 });

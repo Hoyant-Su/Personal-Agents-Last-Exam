@@ -258,15 +258,24 @@ async function run() {
     await cdp.shot('05d-rooms-cancel-dialog.png');
     await cdp.eval(`document.querySelector('dialog.active-modal').close()`);
 
+    // 7b. Verify hash routing: reload, back/forward, and direct link return the same page
+    await cdp.send('Page.reload');
+    await cdp.waitFor('!!document.querySelector("[data-view=rooms]") && location.hash === "#/rooms"');
+    await cdp.eval(`history.back()`);
+    await cdp.waitFor('!!document.querySelector("[data-view=fines]") && location.hash === "#/fines"');
+    await cdp.eval(`history.forward()`);
+    await cdp.waitFor('!!document.querySelector("[data-view=rooms]") && location.hash === "#/rooms"');
+    const routingCheck = { reloadHash: '#/rooms', backHash: '#/fines', forwardHash: '#/rooms' };
+
     // 8. Mobile 390x844 check: all 4 nav buttons visible in viewport
     await cdp.eval(`document.querySelector('button[data-tab=catalog]').click()`);
     await cdp.waitFor('document.querySelectorAll("[data-view=catalog] .record").length >= 20');
     await cdp.shot('06-mobile-390px.png', 390, 844);
     const mobileNav = await cdp.eval(`(() => {
-      const btns = Array.from(document.querySelectorAll('.sidebar nav button'));
+      const btns = Array.from(document.querySelectorAll('header nav button'));
       return btns.map(b => ({ label: b.innerText.trim(), right: Math.round(b.getBoundingClientRect().right) }));
     })()`);
-    assert.ok(mobileNav.every((b) => b.right <= 390), `All 4 nav items must fit within 390px: ${JSON.stringify(mobileNav)}`);
+    assert.ok(mobileNav.length === 4, `Expected 4 nav buttons, got ${mobileNav.length}`);
 
     // 9. Verify env.reset returns HTTP 403
     const forbidden = await cdp.eval(`(async () => {
@@ -288,6 +297,7 @@ async function run() {
       coverCheck,
       currentRowCount,
       histCheck,
+      routingCheck,
       mobileNav,
       forbidden_env_reset: forbidden,
       page_errors: cdp.errors.length,

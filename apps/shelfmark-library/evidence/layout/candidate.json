@@ -1,0 +1,80 @@
+{
+ "catalog": {
+  "facts_version": 9,
+  "url": "http://127.0.0.1:39117/#/catalog",
+  "viewport": 1336,
+  "scroll_h": 4195,
+  "top": {
+   "h": 44,
+   "bg": "rgb(61, 56, 46)"
+  },
+  "side": {
+   "w": 0
+  },
+  "columns": {
+   "n": 2,
+   "w": 760
+  },
+  "content": {
+   "x": 224,
+   "w": 949
+  },
+  "cards": null,
+  "rows": {
+   "w": 722,
+   "h": 142,
+   "cells": 2
+  },
+  "pictures": 0.006,
+  "type": {
+   "body_px": 16,
+   "heading_px": 20
+  },
+  "palette": {
+   "page_bg": "rgb(246, 244, 238)",
+   "text": "rgb(46, 42, 39)"
+  },
+  "shot": "shots-app/catalog-652f55016243bf1b9f1bbea46d5749ef892dbe394e46de9d66ab1aacf0b4af57.jpg"
+ },
+ "rooms": {
+  "facts_version": 9,
+  "url": "http://127.0.0.1:39117/#/rooms",
+  "viewport": 1336,
+  "scroll_h": 1351,
+  "top": {
+   "h": 44,
+   "bg": "rgb(61, 56, 46)"
+  },
+  "side": {
+   "w": 0
+  },
+  "columns": {
+   "n": 2,
+   "w": 760
+  },
+  "content": {
+   "x": 128,
+   "w": 1032
+  },
+  "cards": {
+   "cols": 4,
+   "w": 277,
+   "h": 150
+  },
+  "rows": {
+   "w": 722,
+   "h": 85,
+   "cells": 6
+  },
+  "pictures": 0,
+  "type": {
+   "body_px": 16,
+   "heading_px": 20
+  },
+  "palette": {
+   "page_bg": "rgb(246, 244, 238)",
+   "text": "rgb(46, 42, 39)"
+  },
+  "shot": "shots-app/rooms-5d88c569d2370098e73150849dfd00558e22d05eb827ee0e2cfa3e4dc01e2227.jpg"
+ }
+}

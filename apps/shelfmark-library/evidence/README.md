@@ -2,14 +2,17 @@
 
 Captured completely offline via `npm run test:browser` (`node apps/shelfmark-library/examples/browser-evidence.cjs`) using real Chromium (`HeadlessChrome/153.0.8010.12`, `0` page errors, `env.reset` HTTP `403`) on the **delivered full-window dataset** (`fixtures/full-window.json`, 238 records loaded via Infra `env.load_seed`, default fixture clock `2026-11-18T09:00:00+00:00` UTC).
 
-## 1. Side-by-Side Reference vs. Implemented Views
+## 1. Side-by-Side Reference Comparison & Quantitative Layout Score
 
-| Workflow | Real Public Reference | ShelfMark Implemented (Full-Window Dataset, `1280×900`) |
-|---|---|---|
-| **Catalog Search, Covers, Facets & Hold Placement** | ![BiblioCommons SFPL Reference](screenshots/01-ref-bibliocommons.png)<br>*Source: `https://sfpl.bibliocommons.com/v2/search?query=ocean&searchType=smart` (captured 2026-11-28 UTC)* | ![ShelfMark Catalog Full Window](screenshots/01-catalog-full-window.png)<br>*Per-title typographic cover thumbnails, format/year/call number, row-level Place Hold, format facets with counts, Available Now toggle, cardholder filter* |
-| **Room & Pass Time-Slot Availability Grid** | ![LibCal Reference](screenshots/02-ref-libcal.png)<br>*Source: `https://libcal.library.arizona.edu/reserve` (captured 2026-11-28 UTC)* | ![ShelfMark LibCal Slot Grid](screenshots/05-rooms-slot-grid.png)<br>*Date selector, clickable daily time-slot availability buttons per room, and separate My Bookings tab* |
+Measured via `pale-env:gui-layout-compare` (`1336×950`, Chromium `153.0.8010.12`, facts v9): **[layout 0.78 -> pass](layout/report/index.html)** (open `apps/shelfmark-library/evidence/layout/report/index.html` from a local checkout; full commands and facts in [`layout/README.md`](layout/README.md) and [`layout/layout-compare.txt`](layout/layout-compare.txt)).
 
-*Note on authenticated reference pages:* BiblioCommons patron borrowing accounts and interactive hold confirmation modals sit behind library-card sign-in; `02-hold-place-dialog.png` and `03-borrowing-current-full-window.png` model standard post-login layouts without scraping private accounts.
+| Workflow | Real Public Reference | ShelfMark Implemented (Full-Window Dataset, `1280×900`) | Layout |
+|---|---|---|---:|
+| **Catalog Search, Covers, Facets & Hold Placement (`#/catalog`)** | Live `https://openlibrary.org/search?q=algorithms` (2026-12-02) & ![BiblioCommons SFPL Reference](screenshots/01-ref-bibliocommons.png) | ![ShelfMark Catalog Full Window](screenshots/01-catalog-full-window.png)<br>*Per-title typographic cover thumbnails, format/year/call number, row-level Place Hold, format facets with counts, Available Now toggle, cardholder filter* | **0.81** |
+| **Branch Locations & Room Time-Slot Availability Grid (`#/rooms`)** | Live `https://sfpl.org/locations` (2026-12-02) & ![LibCal Reference](screenshots/02-ref-libcal.png) | ![ShelfMark LibCal Slot Grid](screenshots/05-rooms-slot-grid.png)<br>*4-across branch cards with illustrations, date selector, clickable daily time-slot availability buttons per room, and separate My Bookings tab* | **0.74** |
+| **Patron Borrowing & Fines (`#/borrowing`, `#/fines`)** | *N/A — behind patron library-card sign-in* | `03-borrowing-current-full-window.png`, `04c-fines-paid-receipt.png` | **N/A** |
+
+*Navigation & persistence checks:* Direct hash routes (`#/catalog`, `#/borrowing`, `#/fines`, `#/rooms`), full page reload (`Page.reload()`), and browser Back/Forward (`history.back()` / `history.forward()`) are verified automatically in `examples/browser-evidence.cjs` with `0` console/page errors.
 
 ## 2. Ordered Write-Workflow Sequences (Start → Action → Result)
 
