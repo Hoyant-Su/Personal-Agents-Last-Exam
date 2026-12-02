@@ -14,17 +14,20 @@ This index documents the real Chromium GUI workflow sequence, reference-product 
   ```
 - **Observed browser checks:** `0` uncaught `pageerror`s, full `Page.reload()` persistence confirmed, independent Infra `claim.decision` event reflected on `Refresh`, direct browser `POST /api/call` to `env.reset` denied with HTTP `403`.
 
-## 2. Reference Product Comparison
+## 2. Reference Product Comparison & Quantitative Layout Score
 
-| Reference | Source URL | Capture Date (UTC) | Workflow Illustrated | Intentional Differences in RecallWatch |
-| :--- | :--- | :--- | :--- | :--- |
-| U.S. CPSC Recalls & Product Safety Warnings | https://www.cpsc.gov/Recalls | 2026-11-27 | Public product-safety recall search & filtering by keyword, hazard, category, and date ([`01-ref-cpsc-recalls.png`](screenshots/01-ref-cpsc-recalls.png)) | RecallWatch is an independently branded synthetic portal with no live agency scraping. It adds household lot-level inventory matching (`Household Inventory`), personal alert rules (`Watchlists`), and a stateful remedy-claim lifecycle (`Remedy Claims`) backed by PALE Core optimistic concurrency and virtual time. |
+Measured via `pale-env:gui-layout-compare` (`1336×950`, Chromium `153.0.8010.12`, facts v9): **[layout 0.97 -> pass](layout/report/index.html)** (open `apps/recallwatch/evidence/layout/report/index.html` from a local checkout; full commands and facts in [`layout/README.md`](layout/README.md) and [`layout/layout-compare.txt`](layout/layout-compare.txt)).
+
+| Reference | Source URL | Capture Date (UTC) | Workflow Illustrated | Layout | Intentional Differences in RecallWatch |
+| :--- | :--- | :--- | :--- | ---: | :--- |
+| U.S. CPSC Recalls & Product Safety Warnings | https://www.cpsc.gov/Recalls | 2026-12-02 | Public product-safety recall landing & search (`recalls-search`: [`01-ref-cpsc-recalls.png`](screenshots/01-ref-cpsc-recalls.png) vs [`02-recalls-view.png`](screenshots/02-recalls-view.png)) | **0.97** | Top bar `209 vs 211` (99%), content width `1137 vs 1185` (96%), 6-across category filter cards (`6×187×102` vs `6×206×103`), picture share `7% vs 8%` (99%). Search button sits directly beside `#recall-search`; recall cards display original licensed vector product illustrations and high-contrast severity/hazard callouts. |
+| Household Inventory, Watchlists & Remedy Claims | *N/A — app-specific authenticated states* | 2026-12-02 | Household lot exposure matching (`03-inventory-view.png`), watchlists (`04-watchlists-view.png`), and remedy claim lifecycle (`05`–`07`) | **N/A** | No public unauthenticated CPSC counterpart; verified separately as functional evidence below (including reload persistence and MCP snapshot readback). |
 
 ![CPSC Recalls reference](screenshots/01-ref-cpsc-recalls.png)
 
 ## 3. Ordered Chromium GUI Sequence (4 Delivered Views + Proof-Required Claim Flow)
 
-1. **View 1 — Safety Recalls (`02-recalls-view.png`):** Initial load via `host.accessUrl` -> `/session` handshake -> `recallwatch.recall.search`. Uses PALE's shared Host stylesheet classes (`.app-shell`, `.sidebar`, `.toolbar`, `.workspace`, `.collection`, `.record`, `.detail`, `.tag`, `.metadata-line`) with prominent `Start Remedy Claim` CTA, top search bar, readable severity/hazard labels (`Class I (High Risk)`, `Undeclared Peanut`), and human-readable dates (`Dec 2, 2026`).
+1. **View 1 — Safety Recalls (`02-recalls-view.png`):** Initial load via `host.accessUrl` -> `/session` handshake -> `recallwatch.recall.search`. Uses constructable `CSSStyleSheet` (`document.adoptedStyleSheets`, CSP `style-src 'self'` compliant) with a 209 px top utility/brand/navigation header, inline search input with adjacent `Search` button, 6-across category/severity filter cards, 2-column recall result cards with original vector product imagery and bold `HAZARD:` callouts, and selected recall detail panel.
    ![Recalls view](screenshots/02-recalls-view.png)
 2. **View 1 — Empty Search State (`02b-recalls-empty-state.png`):** Searching a non-matching term renders the clean empty-state panel (`No matching recalls found`).
    ![Recalls empty state](screenshots/02b-recalls-empty-state.png)

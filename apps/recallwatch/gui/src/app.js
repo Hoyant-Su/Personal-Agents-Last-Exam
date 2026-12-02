@@ -1,8 +1,508 @@
 import { el } from '/shared/client.js';
 
-// RecallWatch 4-view interactive Web GUI backed exclusively by Agent MCP tools via /api/call.
-// Built on PALE's shared Host stylesheet classes (.app-shell, .sidebar, .toolbar, .workspace, .collection,
-// .record, .detail, .tag, .metadata-line, .fields) with zero inline styles/scripts and zero Infra controls.
+// RecallWatch 4-view interactive Consumer Product Safety & Recalls Portal backed exclusively by Agent MCP tools via /api/call.
+// Uses constructable CSSStyleSheet (document.adoptedStyleSheets, CSP style-src 'self' compliant) with zero inline styles/scripts.
+
+function installRecallWatchStyles() {
+  if (typeof CSSStyleSheet === 'undefined' || !('adoptedStyleSheets' in document)) return;
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(`
+    :root {
+      --rw-bg: #ffffff;
+      --rw-bar: #f0f0f0;
+      --rw-surface: #f7f8fa;
+      --rw-border: #d5dce2;
+      --rw-ink: #1b1b1b;
+      --rw-muted: #525d68;
+      --rw-blue: #005ea2;
+      --rw-blue-dark: #1a4480;
+      --rw-red: #b50909;
+      --rw-red-bg: #fdf1f1;
+      --rw-amber: #8a5300;
+      --rw-amber-bg: #fff6e5;
+      --rw-ok: #1b5e3c;
+      --rw-ok-bg: #e9f5ee;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--rw-bg);
+      color: var(--rw-ink);
+      font-family: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .app-shell {
+      display: block;
+      min-height: 100vh;
+      background: var(--rw-bg);
+    }
+    .rw-header {
+      width: 100%;
+      background: var(--rw-bar);
+      border-bottom: 1px solid var(--rw-border);
+    }
+    .rw-utility {
+      background: #e6e8eb;
+      border-bottom: 1px solid var(--rw-border);
+      height: 32px;
+      display: flex;
+      align-items: center;
+      font-size: 13px;
+      color: var(--rw-muted);
+    }
+    .rw-utility-inner,
+    .rw-brand-inner,
+    .rw-nav-inner,
+    .rw-main,
+    .rw-footer-inner {
+      width: 100%;
+      max-width: 1206px;
+      margin: 0 auto;
+      padding-left: 12px;
+      padding-right: 12px;
+      box-sizing: border-box;
+    }
+    .rw-utility-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .rw-brand-band {
+      background: #ffffff;
+      min-height: 118px;
+      display: flex;
+      align-items: center;
+    }
+    .rw-brand-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding-top: 14px;
+      padding-bottom: 14px;
+    }
+    .rw-brand-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .rw-brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: var(--rw-blue-dark);
+      color: #ffffff;
+      font-size: 24px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+    .rw-brand-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--rw-blue-dark);
+      line-height: 1.15;
+    }
+    .rw-brand-sub {
+      font-size: 14px;
+      color: var(--rw-muted);
+    }
+    .rw-brand-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .rw-nav-band {
+      background: var(--rw-bar);
+      border-top: 1px solid var(--rw-border);
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+    }
+    .rw-nav-inner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rw-nav-inner button {
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: 3px solid transparent;
+      border-radius: 4px 4px 0 0;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--rw-ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rw-nav-inner button[aria-current="page"] {
+      color: var(--rw-blue-dark);
+      border-bottom-color: var(--rw-blue);
+      background: #ffffff;
+    }
+    .rw-nav-inner button small {
+      background: #dce8f5;
+      color: var(--rw-blue-dark);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .rw-main {
+      padding-top: 24px;
+      padding-bottom: 48px;
+    }
+    .rw-page-head {
+      margin-bottom: 16px;
+    }
+    .rw-page-head h1 {
+      margin: 0 0 6px 0;
+      font-size: 32px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: var(--rw-ink);
+    }
+    .rw-page-head p {
+      margin: 0;
+      color: var(--rw-muted);
+      font-size: 16px;
+    }
+    .rw-search-bar {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      margin: 16px 0 18px 0;
+      flex-wrap: wrap;
+    }
+    .rw-search-group {
+      display: flex;
+      flex: 1 1 460px;
+      max-width: 720px;
+    }
+    .rw-search-group input[type="search"] {
+      flex: 1 1 auto;
+      padding: 10px 14px;
+      border: 2px solid var(--rw-blue-dark);
+      border-right: none;
+      border-radius: 6px 0 0 6px;
+      font-size: 15px;
+      color: var(--rw-ink);
+      background: #ffffff;
+    }
+    .rw-search-group button {
+      border-radius: 0 6px 6px 0;
+      padding: 10px 20px;
+      background: var(--rw-blue);
+      color: #ffffff;
+      border: 2px solid var(--rw-blue-dark);
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .rw-search-group button:hover {
+      background: var(--rw-blue-dark);
+    }
+    #status {
+      margin: 0 0 18px 0;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: var(--rw-ok-bg);
+      color: var(--rw-ok);
+      border: 1px solid #bddfcf;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    #status[data-error="true"] {
+      background: var(--rw-red-bg);
+      color: var(--rw-red);
+      border-color: #f1b5b5;
+    }
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--rw-border);
+      background: #ffffff;
+      color: var(--rw-ink);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--rw-blue);
+      color: #ffffff;
+      border-color: var(--rw-blue-dark);
+      font-weight: 700;
+    }
+    button.primary:hover {
+      background: var(--rw-blue-dark);
+    }
+    .rw-cat-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .rw-cat-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      text-align: left;
+      padding: 14px 14px;
+      min-height: 102px;
+      border: 1px solid var(--rw-border);
+      border-top: 4px solid var(--rw-blue);
+      border-radius: 6px;
+      background: var(--rw-surface);
+      gap: 4px;
+    }
+    .rw-cat-card[aria-pressed="true"] {
+      background: #ebf3fa;
+      border-color: var(--rw-blue);
+      border-top-color: var(--rw-red);
+    }
+    .rw-cat-card strong {
+      font-size: 14px;
+      color: var(--rw-blue-dark);
+      line-height: 1.25;
+    }
+    .rw-cat-card small {
+      font-size: 12px;
+      color: var(--rw-muted);
+    }
+    .rw-recall-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .rw-recall-card {
+      display: grid;
+      grid-template-columns: 124px minmax(0, 1fr);
+      gap: 14px;
+      text-align: left;
+      padding: 14px;
+      border: 1px solid var(--rw-border);
+      border-radius: 8px;
+      background: #ffffff;
+      align-items: start;
+    }
+    .rw-recall-card[aria-pressed="true"] {
+      border: 2px solid var(--rw-blue);
+      background: #f5f9fd;
+    }
+    .rw-product-art {
+      display: block;
+      width: 124px;
+      height: 102px;
+      border-radius: 6px;
+      border: 1px solid var(--rw-border);
+      background: #f4f6f8;
+    }
+    .rw-recall-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .rw-recall-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--rw-muted);
+      font-weight: 600;
+    }
+    .rw-recall-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--rw-ink);
+      line-height: 1.3;
+    }
+    .rw-hazard-box {
+      padding: 6px 10px;
+      border-left: 4px solid var(--rw-red);
+      background: var(--rw-red-bg);
+      color: #7d0a0a;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 0 4px 4px 0;
+    }
+    .rw-hazard-box[data-severity="class_ii"] {
+      border-left-color: var(--rw-amber);
+      background: var(--rw-amber-bg);
+      color: var(--rw-amber);
+    }
+    .rw-hazard-box[data-severity="class_iii"] {
+      border-left-color: var(--rw-blue);
+      background: #eef5fc;
+      color: var(--rw-blue-dark);
+    }
+    .tags, .row-bottom {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #eef3f7;
+      color: var(--rw-blue-dark);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .tag-danger {
+      background: var(--rw-red-bg);
+      color: var(--rw-red);
+      border: 1px solid #f0b8b8;
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: 380px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .collection, .detail {
+      border: 1px solid var(--rw-border);
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+    .collection-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rw-border);
+    }
+    .section-title {
+      margin: 0;
+      font-size: 18px;
+    }
+    .collection-count {
+      background: #dce8f5;
+      color: var(--rw-blue-dark);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .record {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+    }
+    .record[aria-pressed="true"] {
+      border-color: var(--rw-blue);
+      background: #f0f6fc;
+    }
+    .row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--rw-muted);
+      margin-bottom: 3px;
+    }
+    .record-title {
+      display: block;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--rw-ink);
+    }
+    .record-subtitle {
+      display: block;
+      font-size: 13px;
+      color: var(--rw-muted);
+    }
+    .detail-actions {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--rw-border);
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .kicker {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--rw-blue);
+      margin-bottom: 4px;
+    }
+    .metadata-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid #edf1f4;
+      font-size: 14px;
+    }
+    .metadata-line span {
+      color: var(--rw-muted);
+    }
+    .fields {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--rw-muted);
+    }
+    .field input, .field select, .field textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--rw-border);
+      border-radius: 6px;
+      font-size: 14px;
+      color: var(--rw-ink);
+      background: #ffffff;
+      max-width: 480px;
+    }
+    .rw-footer {
+      background: var(--rw-bar);
+      border-top: 1px solid var(--rw-border);
+      padding: 20px 0;
+      font-size: 13px;
+      color: var(--rw-muted);
+    }
+    @media (max-width: 960px) {
+      .rw-cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .rw-recall-grid, .workspace { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .rw-cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rw-recall-card { grid-template-columns: 1fr; }
+    }
+  `);
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+}
+
+installRecallWatchStyles();
 
 const root = document.getElementById('app');
 let csrfToken = '';
@@ -106,6 +606,7 @@ const state = {
   tab: 'recalls',
   version: null,
   query: '',
+  categoryFilter: 'all',
   selectedId: null,
   showNewClaimForm: false,
   recalls: [],
@@ -240,36 +741,159 @@ async function submitProofClaimFlow() {
   }
 }
 
-function renderRecallsView() {
-  const items = state.recalls;
+function makeProductSvg(recall) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 124 102');
+  svg.setAttribute('class', 'rw-product-art');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', `${recall.brand} ${recall.product_name} illustration`);
+
+  const sev = String(recall.severity || '').toLowerCase();
+  const accent = sev === 'class_i' ? '#b50909' : sev === 'class_ii' ? '#9a5b00' : '#005ea2';
+  const bgFill = sev === 'class_i' ? '#fdf2f2' : sev === 'class_ii' ? '#fff8ec' : '#eef5fc';
+
+  const bg = document.createElementNS(ns, 'rect');
+  bg.setAttribute('width', '124');
+  bg.setAttribute('height', '102');
+  bg.setAttribute('fill', bgFill);
+  svg.appendChild(bg);
+
+  const topBar = document.createElementNS(ns, 'rect');
+  topBar.setAttribute('width', '124');
+  topBar.setAttribute('height', '18');
+  topBar.setAttribute('fill', accent);
+  svg.appendChild(topBar);
+
+  const sevText = document.createElementNS(ns, 'text');
+  sevText.setAttribute('x', '8');
+  sevText.setAttribute('y', '13');
+  sevText.setAttribute('fill', '#ffffff');
+  sevText.setAttribute('font-size', '10');
+  sevText.setAttribute('font-weight', '700');
+  sevText.textContent = sev === 'class_i' ? 'CLASS I ALERT' : sev === 'class_ii' ? 'CLASS II' : 'CLASS III';
+  svg.appendChild(sevText);
+
+  const textHint = `${recall.category || ''} ${recall.product_name || ''}`.toLowerCase();
+  if (/food|oat|milk|snack|grocery|formula|beverage|tea|spice/.test(textHint)) {
+    const box = document.createElementNS(ns, 'rect');
+    box.setAttribute('x', '38'); box.setAttribute('y', '28'); box.setAttribute('width', '48'); box.setAttribute('height', '58');
+    box.setAttribute('rx', '5'); box.setAttribute('fill', '#ffffff'); box.setAttribute('stroke', accent); box.setAttribute('stroke-width', '2');
+    svg.appendChild(box);
+    const band = document.createElementNS(ns, 'rect');
+    band.setAttribute('x', '38'); band.setAttribute('y', '46'); band.setAttribute('width', '48'); band.setAttribute('height', '16');
+    band.setAttribute('fill', accent); band.setAttribute('opacity', '0.18');
+    svg.appendChild(band);
+  } else if (/battery|charger|power|electronics|lamp|heater|kettle|appliance|fryer|blender/.test(textHint)) {
+    const body = document.createElementNS(ns, 'rect');
+    body.setAttribute('x', '32'); body.setAttribute('y', '30'); body.setAttribute('width', '60'); body.setAttribute('height', '52');
+    body.setAttribute('rx', '8'); body.setAttribute('fill', '#ffffff'); body.setAttribute('stroke', '#1a4480'); body.setAttribute('stroke-width', '2');
+    svg.appendChild(body);
+    const dial = document.createElementNS(ns, 'circle');
+    dial.setAttribute('cx', '62'); dial.setAttribute('cy', '56'); dial.setAttribute('r', '14');
+    dial.setAttribute('fill', bgFill); dial.setAttribute('stroke', accent); dial.setAttribute('stroke-width', '2');
+    svg.appendChild(dial);
+  } else {
+    const shield = document.createElementNS(ns, 'rect');
+    shield.setAttribute('x', '36'); shield.setAttribute('y', '30'); shield.setAttribute('width', '52'); shield.setAttribute('height', '54');
+    shield.setAttribute('rx', '10'); shield.setAttribute('fill', '#ffffff'); shield.setAttribute('stroke', accent); shield.setAttribute('stroke-width', '2');
+    svg.appendChild(shield);
+    const dot = document.createElementNS(ns, 'circle');
+    dot.setAttribute('cx', '62'); dot.setAttribute('cy', '57'); dot.setAttribute('r', '10');
+    dot.setAttribute('fill', accent); dot.setAttribute('opacity', '0.25');
+    svg.appendChild(dot);
+  }
+
+  const label = document.createElementNS(ns, 'text');
+  label.setAttribute('x', '62');
+  label.setAttribute('y', '95');
+  label.setAttribute('text-anchor', 'middle');
+  label.setAttribute('fill', '#3b4652');
+  label.setAttribute('font-size', '9');
+  label.setAttribute('font-weight', '600');
+  label.textContent = String(recall.brand || 'Product').slice(0, 16);
+  svg.appendChild(label);
+  return svg;
+}
+
+function renderRecallsView(searchBarNode) {
+  const matchedRecallIds = new Set();
+  for (const e of state.exposures || []) {
+    if (e.exposure_status === 'matched_active') {
+      for (const rid of e.matched_recall_ids || []) matchedRecallIds.add(rid);
+    }
+  }
+
+  const allItems = state.recalls;
+  const categories = [
+    { id: 'all', title: 'All Recalls', sub: `${allItems.length} advisories`, match: () => true },
+    { id: 'class_i', title: 'Class I High Risk', sub: 'Urgent safety alerts', match: (r) => r.severity === 'class_i' },
+    { id: 'matched', title: 'Household Matched', sub: `${matchedRecallIds.size} active matches`, match: (r) => matchedRecallIds.has(r.id) },
+    { id: 'food', title: 'Food & Grocery', sub: 'Allergens & pantry', match: (r) => /food|grocery|oat|milk|snack|pantry|beverage/i.test(`${r.category || ''} ${r.product_name}`) },
+    { id: 'appliances', title: 'Home & Appliances', sub: 'Kitchen & electronics', match: (r) => /appliance|kitchen|electronics|battery|heater|kettle|charger|fryer|blender/i.test(`${r.category || ''} ${r.product_name}`) },
+    { id: 'nursery', title: 'Baby & Nursery', sub: 'Child & family gear', match: (r) => /baby|child|nursery|toy|stroller|crib/i.test(`${r.category || ''} ${r.product_name}`) },
+  ];
+  const activeCat = categories.find((c) => c.id === state.categoryFilter) || categories[0];
+  const items = allItems.filter((r) => activeCat.match(r));
   const selected = items.find((r) => r.id === state.selectedId) || items[0] || null;
   if (selected && state.selectedId !== selected.id) state.selectedId = selected.id;
 
-  const listPane = el('section', { class: 'collection', 'data-view': 'recalls', 'aria-label': 'Product safety recalls' },
+  const pageHead = el('div', { class: 'rw-page-head' },
+    el('h1', {}, 'Recalls & Product Safety Warnings'),
+    el('p', {}, 'Search official product recalls, inspect hazard severity, check household exposure matches, and file remedy claims.')
+  );
+
+  const catGrid = el('section', { class: 'rw-cat-grid', 'aria-label': 'Recall categories' },
+    ...categories.map((c) => {
+      const btn = el('button', {
+        class: 'rw-cat-card',
+        type: 'button',
+        'aria-pressed': activeCat.id === c.id ? 'true' : 'false',
+      },
+        el('strong', {}, c.title),
+        el('small', {}, c.sub)
+      );
+      btn.addEventListener('click', () => {
+        state.categoryFilter = c.id;
+        state.selectedId = null;
+        render();
+      });
+      return btn;
+    })
+  );
+
+  const resultsSection = el('section', { 'data-view': 'recalls', 'aria-label': 'Product safety recalls' },
     el('div', { class: 'collection-head' },
-      el('h2', { class: 'section-title' }, 'Safety Recalls'),
+      el('h2', { class: 'section-title' }, `${activeCat.title} (${items.length})`),
       el('span', { class: 'collection-count' }, String(items.length))
     ),
-    el('div', { id: 'records' },
+    el('div', { id: 'records', class: items.length ? 'rw-recall-grid' : '' },
       items.length
         ? items.map((r) => {
             const active = selected && selected.id === r.id;
+            const isMatched = matchedRecallIds.has(r.id);
             const btn = el('button', {
-              class: 'record',
+              class: 'record rw-recall-card',
               type: 'button',
               'data-record-id': r.id,
               'aria-pressed': active ? 'true' : 'false',
             },
-              el('div', { class: 'row-top' },
-                el('strong', {}, r.brand),
-                el('time', {}, `Deadline ${formatDate(r.remedy_deadline_at)}`)
-              ),
-              el('span', { class: 'record-title' }, r.product_name),
-              el('span', { class: 'record-subtitle' }, `Hazard: ${labelOf(r.hazard)}`),
-              el('div', { class: 'row-bottom' },
-                el('span', { class: 'tag' }, labelOf(r.severity)),
-                el('span', { class: 'tag' }, labelOf(r.status)),
-                r.proof_required ? el('span', { class: 'tag' }, 'Proof Required') : null
+              makeProductSvg(r),
+              el('div', { class: 'rw-recall-body' },
+                el('div', { class: 'rw-recall-meta' },
+                  el('span', {}, `${r.brand} · ${r.id}`),
+                  el('time', {}, `Remedy by ${formatDate(r.remedy_deadline_at)}`)
+                ),
+                el('span', { class: 'rw-recall-title' }, r.product_name),
+                el('div', { class: 'rw-hazard-box', 'data-severity': String(r.severity || '').toLowerCase() },
+                  `HAZARD: ${labelOf(r.hazard)}`
+                ),
+                el('div', { class: 'row-bottom' },
+                  el('span', { class: r.severity === 'class_i' ? 'tag tag-danger' : 'tag' }, labelOf(r.severity)),
+                  el('span', { class: 'tag' }, labelOf(r.status)),
+                  isMatched ? el('span', { class: 'tag tag-danger' }, 'Household Matched') : null,
+                  r.proof_required ? el('span', { class: 'tag' }, 'Proof Required') : null
+                )
               )
             );
             btn.addEventListener('click', () => { state.selectedId = r.id; render(); });
@@ -303,8 +927,11 @@ function renderRecallsView() {
       el('article', {},
         el('span', { class: 'kicker' }, `${rNoticeKicker(selected)}`),
         el('h2', {}, `${selected.brand} — ${selected.product_name}`),
+        el('div', { class: 'rw-hazard-box', 'data-severity': String(selected.severity || '').toLowerCase() },
+          `HAZARD: ${labelOf(selected.hazard)}`
+        ),
         el('div', { class: 'tags' },
-          el('span', { class: 'tag' }, labelOf(selected.severity)),
+          el('span', { class: selected.severity === 'class_i' ? 'tag tag-danger' : 'tag' }, labelOf(selected.severity)),
           el('span', { class: 'tag' }, labelOf(selected.status)),
           el('span', { class: 'tag' }, selected.proof_required ? 'Proof of Purchase Required' : 'No Proof Required')
         ),
@@ -317,7 +944,7 @@ function renderRecallsView() {
       )
     );
   }
-  return el('div', { class: 'workspace' }, listPane, detailPane);
+  return el('div', {}, pageHead, searchBarNode, catGrid, resultsSection, detailPane);
 }
 
 function rNoticeKicker(r) {
@@ -642,47 +1269,66 @@ function render() {
     'data-error': state.isError ? 'true' : 'false',
   }, state.statusMessage || defaultStatus);
 
+  const searchBarNode = el('div', { class: 'rw-search-bar' },
+    el('div', { class: 'rw-search-group' }, searchInput, searchBtn),
+    refreshBtn
+  );
+
   let workspace;
-  if (state.tab === 'recalls') workspace = renderRecallsView();
+  if (state.tab === 'recalls') workspace = renderRecallsView(searchBarNode);
   else if (state.tab === 'inventory') workspace = renderInventoryView();
   else if (state.tab === 'watchlists') workspace = renderWatchlistsView();
   else workspace = renderClaimsView();
 
   root.appendChild(
     el('div', { class: 'app-shell' },
-      el('aside', { class: 'sidebar' },
-        el('div', { class: 'brand' },
-          el('span', { class: 'brand-mark', 'aria-hidden': 'true' }, 'R'),
-          el('h1', {}, 'RecallWatch')
+      el('header', { class: 'rw-header' },
+        el('div', { class: 'rw-utility' },
+          el('div', { class: 'rw-utility-inner' },
+            el('span', {}, 'RecallWatch Consumer Product Safety & Recall Portal'),
+            el('span', {}, 'Household Account: Priya Nair (Nair Household)')
+          )
         ),
-        el('div', { class: 'actions' }, startClaimQuickBtn),
-        el('nav', { 'aria-label': 'RecallWatch views' },
-          ...navItems.map((n) => {
-            const btn = el('button', {
-              type: 'button',
-              'data-tab': n.id,
-              'aria-current': state.tab === n.id ? 'page' : null,
-            }, el('span', {}, n.label), el('small', {}, String(n.count)));
-            btn.addEventListener('click', () => {
-              state.tab = n.id;
-              state.showNewClaimForm = false;
-              state.selectedId = null;
-              render();
-            });
-            return btn;
-          })
+        el('div', { class: 'rw-brand-band' },
+          el('div', { class: 'rw-brand-inner' },
+            el('div', { class: 'rw-brand-left' },
+              el('span', { class: 'rw-brand-mark', 'aria-hidden': 'true' }, 'R'),
+              el('div', {},
+                el('div', { class: 'rw-brand-title' }, 'RecallWatch'),
+                el('div', { class: 'rw-brand-sub' }, 'Product Safety Advisories, Household Exposure Matching & Remedy Claims')
+              )
+            ),
+            el('div', { class: 'rw-brand-right' }, startClaimQuickBtn)
+          )
         ),
-        el('div', { class: 'sidebar-foot' },
-          el('div', {},
-            el('strong', {}, 'Priya Nair'),
-            el('small', {}, 'Nair Household')
+        el('div', { class: 'rw-nav-band' },
+          el('nav', { class: 'rw-nav-inner', 'aria-label': 'RecallWatch views' },
+            ...navItems.map((n) => {
+              const btn = el('button', {
+                type: 'button',
+                'data-tab': n.id,
+                'aria-current': state.tab === n.id ? 'page' : null,
+              }, el('span', {}, n.label), el('small', {}, String(n.count)));
+              btn.addEventListener('click', () => {
+                state.tab = n.id;
+                state.showNewClaimForm = false;
+                state.selectedId = null;
+                render();
+              });
+              return btn;
+            })
           )
         )
       ),
-      el('div', { class: 'app-main' },
-        el('div', { class: 'toolbar' }, searchInput, searchBtn, refreshBtn),
+      el('main', { class: 'rw-main' },
+        state.tab !== 'recalls' ? searchBarNode : null,
         statusNode,
         workspace
+      ),
+      el('footer', { class: 'rw-footer' },
+        el('div', { class: 'rw-footer-inner' },
+          'RecallWatch Product Safety Portal · Household Inventory Exposure Matching · Remedy Claims & Watchlist Alerts'
+        )
       )
     )
   );
