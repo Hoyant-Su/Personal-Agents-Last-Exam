@@ -154,7 +154,7 @@ async function run() {
     await cdp.screenshot(path.join(evidenceDir, '01-programs-catalog.png'), 1280, 820);
 
     // 2. Household & Passes: verify household.update_member UI works
-    await cdp.eval(`Array.from(document.querySelectorAll('.sidebar nav button')).find(b => b.textContent.includes('Household')).click()`);
+    await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Household')).click()`);
     await new Promise((r) => setTimeout(r, 400));
     await assertNoLeaks(cdp, '02-household');
     await cdp.screenshot(path.join(evidenceDir, '02-household-passes.png'), 1280, 820);
@@ -165,7 +165,7 @@ async function run() {
     assert.ok(memberUpdateStatus.includes('completed'), `Expected member update completed, got: ${memberUpdateStatus}`);
 
     // 3. Enrollments & Waitlist Offer -> start -> accept offer -> verify human-friendly refusal on duplicate transfer
-    await cdp.eval(`Array.from(document.querySelectorAll('.sidebar nav button')).find(b => b.textContent.includes('Enrollments')).click()`);
+    await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Enrollments')).click()`);
     await new Promise((r) => setTimeout(r, 400));
     await assertNoLeaks(cdp, '03-enrollments-offer');
     await cdp.screenshot(path.join(evidenceDir, '03-enrollments-offer-pending.png'), 1280, 820);
@@ -178,7 +178,7 @@ async function run() {
     await cdp.screenshot(path.join(evidenceDir, '04-enrollments-accepted-transfer.png'), 1280, 820);
 
     // 4. Courts & Bookings: verify past 2025 reservation does NOT offer Cancel, and local time formatting (no "UTC")
-    await cdp.eval(`Array.from(document.querySelectorAll('.sidebar nav button')).find(b => b.textContent.includes('Courts')).click()`);
+    await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Courts')).click()`);
     await new Promise((r) => setTimeout(r, 400));
     const hasUtc = await cdp.eval(`document.body.innerText.includes(' UTC')`);
     assert.equal(hasUtc, false, 'Court times should use local time format matching schedules, not UTC');
@@ -194,7 +194,7 @@ async function run() {
     assert.equal(pastHasCancel, false, '2025 historical reservation must not offer Cancel booking');
 
     // 5. Mobile responsive check (390x844)
-    await cdp.eval(`Array.from(document.querySelectorAll('.sidebar nav button')).find(b => b.textContent.includes('Programs')).click()`);
+    await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Programs')).click()`);
     await new Promise((r) => setTimeout(r, 300));
     await assertNoLeaks(cdp, '06-mobile-programs');
     await cdp.screenshot(path.join(evidenceDir, '06-mobile-programs.png'), 390, 844);

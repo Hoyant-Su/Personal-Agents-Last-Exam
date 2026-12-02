@@ -6,10 +6,11 @@ node apps/trailhead-rec/examples/browser-evidence.cjs --chrome /path/to/chrome
 ```
 (`HeadlessChrome/153.0.8010.12` against PALE's shared Web Host `runtime/web/server.cjs`, default 24-month seed `fixtures/full-window.json`, clock `2026-11-18T12:00:00+00:00`, `0` page/runtime errors, zero external network requests).
 
-## Styling & Product Architecture
-- Uses `CSSStyleSheet.replaceSync` + `document.adoptedStyleSheets` in `gui/src/app.js` (zero inline `<style>` or `style=` attributes, compliant with `style-src 'self'`) to render a forest-green municipal parks & recreation portal with clean program cards, availability pills, status badges, and responsive mobile stacking.
+## Styling, Layout Comparison & Product Architecture
+- Quantitative layout comparison (`pale-env:gui-layout-compare`, `1336×950`, facts v9) against live municipal Portland Parks & Recreation pages (`https://www.portland.gov/parks/register` and `https://www.portland.gov/parks/sports`): **[layout 0.61 -> pass](layout/report/index.html)** (`programs-register`: **0.68**, `courts-sports`: **0.53**; open `apps/trailhead-rec/evidence/layout/report/index.html` from a local checkout; full facts and explanations in [`layout/README.md`](layout/README.md) and [`layout/layout-compare.txt`](layout/layout-compare.txt)).
+- Uses `CSSStyleSheet.replaceSync` + `document.adoptedStyleSheets` in `gui/src/app.js` (zero inline `<style>` or `style=` attributes, compliant with `style-src 'self'`) to render a forest-green municipal parks & recreation portal with a top utility/brand/navigation header, 2-column seasonal program registration view, 3-across court & reservation cards, availability pills, status badges, and responsive mobile stacking.
 - Facility names are read dynamically from the seed via tool payloads (`facility_name` / `facilities`), eliminating hard-coded name mismatches.
-- *Note on live reference portals:* Municipal registration portals (CivicRec / ActiveNet) keep authenticated household, checkout, and court-reservation workflows behind resident sign-in; we do not hold a private resident account or fabricate third-party portal captures.
+- *Note on authenticated resident portals (`N/A`):* Household member editing, credit checkout, and private court-booking management sit behind resident sign-in on CivicRec / ActiveNet portals; those authenticated states are recorded as `N/A`.
 
 ## Ordered Workflow Walkthrough
 1. **Seasonal Programs (`01-programs-catalog.png`)** — Displays 24-month catalog with real seed facility names (`Riverbend Aquatics Center`, `Pinecrest Outdoor Courts`, `Cedar Ridge Indoor Fieldhouse`, `Meadowbrook Community Gym`), open-seat badges, age bands, refund cutoffs, and credit/pass payment selection.
