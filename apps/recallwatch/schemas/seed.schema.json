@@ -32,7 +32,7 @@
           },
           "upc": {
             "type": "string",
-            "pattern": "^[0-9]{8,14}$"
+            "pattern": "^(?:[0-9]{8,14})?$"
           },
           "category": {
             "enum": [
@@ -151,6 +151,48 @@
               "additionalProperties": false
             },
             "maxItems": 200
+          },
+          "data_source": {
+            "enum": [
+              "cpsc_official_api",
+              "synthetic"
+            ]
+          },
+          "announcement_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_credit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [

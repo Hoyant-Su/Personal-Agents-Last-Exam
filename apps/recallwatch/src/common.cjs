@@ -41,6 +41,12 @@ function isDeadlineExpired(recall, virtualNow) {
   return parseMs(virtualNow) > parseMs(recall.remedy_deadline_at);
 }
 
+// A recall is visible only once virtualNow reaches its published_at timestamp (no future leakage).
+function isRecallVisibleAt(recall, virtualNow) {
+  if (!recall || !recall.published_at) return true;
+  return parseMs(recall.published_at) <= parseMs(virtualNow);
+}
+
 function evaluateRecallForLot(recall, lotCode, virtualNow) {
   if (!isLotAffected(recall, lotCode)) return 'unaffected';
   if (recall.status === 'closed' || isDeadlineExpired(recall, virtualNow)) {
@@ -65,7 +71,8 @@ function evaluateItemExposure(data, item, virtualNow) {
   let hasActive = false;
   let hasExpired = false;
   for (const r of data.recalls) {
-    if (r.upc !== item.upc) continue;
+    if (!isRecallVisibleAt(r, virtualNow)) continue;
+    if (!r.upc || r.upc !== item.upc) continue;
     if (!isLotAffected(r, item.lot_code)) continue;
     matched.push(r.id);
     const expired = r.status === 'closed' || isDeadlineExpired(r, virtualNow);
@@ -209,6 +216,7 @@ module.exports = {
   parseMs,
   isLotAffected,
   isDeadlineExpired,
+  isRecallVisibleAt,
   evaluateRecallForLot,
   evaluateItemExposure,
   effectiveWatchlistStatus,

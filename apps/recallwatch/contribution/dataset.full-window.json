@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "description": "Full-window (2025-01-01 through 2026-12-31) synthetic evaluation corpus for RecallWatch (fixtures/full-window.json; 446 records across 318 distinct UTC dates and all 24 months; reproducible report in examples/coverage-report.cjs). Distinct from the 44-record smoke fixture (fixtures/minimal.json). Not an as-of snapshot at fixtures/clock.json (2026-11-18T12:00:00+00:00): includes 18 recall publications and 4 inventory creations dated after that clock instant; Tasks using this corpus for pre-session history must load a strict pre-session subset or stage later records via Infra events.",
   "record_source_ids": [
-    "authored"
+    "authored",
+    "cpsc-official-api"
   ],
   "sources": [
     {
@@ -65,14 +66,27 @@
           "height": 64
         }
       }
+    },
+    {
+      "source_id": "cpsc-official-api",
+      "kind": "collected",
+      "description": "Real 2025-2026 public consumer product recall notices and product photographs collected from the official U.S. Consumer Product Safety Commission (CPSC) Recalls REST API (Public Domain, 17 U.S.C. 105).",
+      "uri": "https://www.saferproducts.gov/RestWebServices/Recall",
+      "license": "Public Domain (U.S. Federal Government work, 17 U.S.C. 105)",
+      "usage": "permitted",
+      "collection": {
+        "method": "Official CPSC Recalls REST API (format=json)",
+        "collected_at": "2026-12-03T16:18:00+00:00"
+      },
+      "generation": null
     }
   ],
   "transformations": [
     "Normalized offset-bearing ISO-8601 timestamps across 2025-01-01..2026-12-31 (UTC), lot codes, and shared account/person IDs; verified via examples/coverage-report.cjs (live env.load_seed + MCP queries)."
   ],
   "expected_counts": {
-    "records": 446,
-    "assets": 8
+    "records": 481,
+    "assets": 20
   },
   "quality_policy": {
     "duplicate_records": "reject",

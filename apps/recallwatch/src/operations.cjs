@@ -37,6 +37,7 @@ function handleTool(ctx, data, name, args) {
   if (name === 'recallwatch.recall.search') {
     const q = (args.query || '').trim().toLowerCase();
     const items = data.recalls.filter((r) => {
+      if (!c.isRecallVisibleAt(r, now)) return false;
       if (args.upc && r.upc !== args.upc) return false;
       if (args.brand && r.brand.toLowerCase() !== args.brand.toLowerCase()) return false;
       if (args.category && r.category !== args.category) return false;
@@ -45,7 +46,7 @@ function handleTool(ctx, data, name, args) {
       if (args.status && r.status !== args.status) return false;
       if (args.lot_code && !c.isLotAffected(r, args.lot_code)) return false;
       if (q) {
-        const hay = `${r.id} ${r.brand} ${r.product_name} ${r.upc} ${r.hazard} ${r.summary}`.toLowerCase();
+        const hay = `${r.id} ${r.announcement_id || ''} ${r.brand} ${r.product_name} ${r.upc} ${r.hazard} ${r.summary}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -55,6 +56,9 @@ function handleTool(ctx, data, name, args) {
 
   if (name === 'recallwatch.recall.get') {
     const item = findById(data.recalls, args.id, 'Recall notice');
+    if (!c.isRecallVisibleAt(item, now)) {
+      c.fail('not_found', `Recall notice not found: ${args.id}`);
+    }
     const lot_check = args.lot_code
       ? { lot_code: args.lot_code, exposure_status: c.evaluateRecallForLot(item, args.lot_code, now) }
       : null;

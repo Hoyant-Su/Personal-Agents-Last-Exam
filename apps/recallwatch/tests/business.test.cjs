@@ -251,3 +251,26 @@ test('reviewer renderer escapes untrusted HTML content', () => {
   assert.ok(!html.includes('<script>'));
   assert.ok(html.includes('&lt;script&gt;'));
 });
+
+test('future recalls published after virtual_now are hidden at scenario start and appear once time advances', () => {
+  const start = fresh('2026-11-18T12:00:00+00:00');
+  const atStart = plugin.handleTool(start.ctx, start.data, 'recallwatch.recall.search', {}).result.items;
+  const futureIds = ['CPSC-27104', 'CPSC-27103'];
+  for (const id of futureIds) {
+    assert.ok(!atStart.some((r) => r.id === id), `Future recall ${id} must not be visible at scenario start`);
+    assert.throws(
+      () => plugin.handleTool(start.ctx, start.data, 'recallwatch.recall.get', { id }),
+      (err) => err.code === 'not_found'
+    );
+  }
+  assert.equal(atStart.filter((r) => r.data_source === 'cpsc_official_api').length, 12);
+
+  const later = fresh('2026-11-26T00:00:00+00:00');
+  const afterAdvance = plugin.handleTool(later.ctx, later.data, 'recallwatch.recall.search', {}).result.items;
+  for (const id of futureIds) {
+    assert.ok(afterAdvance.some((r) => r.id === id), `Recall ${id} should be visible after published_at`);
+    const fetched = plugin.handleTool(later.ctx, later.data, 'recallwatch.recall.get', { id }).result.item;
+    assert.equal(fetched.data_source, 'cpsc_official_api');
+    assert.ok(fetched.source_url && /^https:\/\/(www\.)?cpsc\.gov\//.test(fetched.source_url));
+  }
+});

@@ -176,12 +176,26 @@ async function run() {
     // Open real Web Host accessUrl in Chromium
     await cdp.send('Page.navigate', { url: host.accessUrl });
     await cdp.waitFor('document.querySelectorAll("[data-view=recalls] .record").length >= 10');
-    const leakCheck = await cdp.evalJs(`({
-      hasShell: Boolean(document.querySelector('.app-shell')),
-      hasDevText: /State version:|person-priya|matched_active|receipt_ref:/.test(document.body.innerText)
-    })`);
-    assert.equal(leakCheck.hasShell, true);
-    assert.equal(leakCheck.hasDevText, false);
+    await new Promise((r) => setTimeout(r, 300));
+    const initialChecks = await cdp.evalJs(`(() => {
+      const imgs = [...document.querySelectorAll('.rw-recall-card img.rw-product-art')];
+      const loadedImgs = imgs.filter((i) => i.complete && i.naturalWidth > 0).length;
+      const searchBtn = document.querySelector('#recall-search-btn');
+      const btnRect = searchBtn ? searchBtn.getBoundingClientRect() : null;
+      return {
+        hasShell: Boolean(document.querySelector('.app-shell')),
+        hasDevText: /State version:|person-priya|matched_active|receipt_ref:/.test(document.body.innerText),
+        cpscPhotoCount: imgs.length,
+        loadedCpscPhotos: loadedImgs,
+        searchBtnHeight: btnRect ? Math.round(btnRect.height) : 0,
+        hasFutureLeak: Boolean(document.querySelector('[data-record-id="CPSC-27104"]')),
+      };
+    })()`);
+    assert.equal(initialChecks.hasShell, true);
+    assert.equal(initialChecks.hasDevText, false);
+    assert.ok(initialChecks.cpscPhotoCount >= 12 && initialChecks.loadedCpscPhotos === initialChecks.cpscPhotoCount, `Expected 12 loaded CPSC photos, got ${JSON.stringify(initialChecks)}`);
+    assert.ok(initialChecks.searchBtnHeight > 0 && initialChecks.searchBtnHeight <= 52, `Search button wrapped: height=${initialChecks.searchBtnHeight}`);
+    assert.equal(initialChecks.hasFutureLeak, false, 'Future recall CPSC-27104 must not be visible at scenario start');
     await cdp.screenshot('02-recalls-view.png');
     captured.push('02-recalls-view.png');
 
@@ -217,25 +231,48 @@ async function run() {
     await cdp.screenshot('04-watchlists-view.png');
     captured.push('04-watchlists-view.png');
 
-    // View 4: Click Start Remedy Claim -> Test invalid proof-required submission (omitting proof_ref)
+    // View 4 (Desktop Claim Flow): start claim -> proof required (inline error, no write) -> cancel (no write) -> submit -> receipt persists across reload & MCP readback
     await cdp.evalJs('document.querySelector("#sidebar-new-claim-btn").click()');
     await cdp.waitFor('!!document.querySelector("#claim-create-submit-btn")');
+    const claimFormCheck = await cdp.evalJs(`({
+      hasGlobalSearch: Boolean(document.querySelector('#recall-search')),
+      hasRemedySelect: Boolean(document.querySelector('#claim-remedy-type')),
+      hasCancelBtn: Boolean(document.querySelector('#claim-cancel-btn')),
+    })`);
+    assert.equal(claimFormCheck.hasGlobalSearch, false, 'Global recall search must be hidden on Claims view');
+    assert.equal(claimFormCheck.hasRemedySelect, true);
+    assert.equal(claimFormCheck.hasCancelBtn, true);
+    await cdp.screenshot('05a-claims-start-form.png');
+    captured.push('05a-claims-start-form.png');
+
     const claimsBefore = (await infra.call('env.snapshot', {})).snapshot.data.claims.length;
 
+    // Submit with missing proof -> inline error next to proof input, zero writes
     await cdp.evalJs('document.querySelector("#claim-create-submit-btn").click()');
-    await cdp.waitFor('!!document.querySelector("[role=alert]") && document.querySelector("[role=alert]").innerText.includes("PROOF_REQUIRED")');
+    await cdp.waitFor('!!document.querySelector("#claim-proof-error")');
     assert.equal((await infra.call('env.snapshot', {})).snapshot.data.claims.length, claimsBefore, 'Rejected proof-required claim must not persist');
+    await cdp.evalJs('document.querySelector("#claim-proof-error").scrollIntoView({ behavior: "instant", block: "center" })');
+    await new Promise((r) => setTimeout(r, 150));
     await cdp.screenshot('05-claims-proof-rejected.png');
     captured.push('05-claims-proof-rejected.png');
 
-    // Fill structured proof_ref id and click Submit Remedy Claim
+    // Cancel -> returns cleanly to Claims list with zero writes
+    await cdp.evalJs('document.querySelector("#claim-cancel-btn").click()');
+    await cdp.waitFor('!document.querySelector("#new-claim-panel") && !!document.querySelector("#open-new-claim-btn")');
+    assert.equal((await infra.call('env.snapshot', {})).snapshot.data.claims.length, claimsBefore, 'Cancelled claim must not persist');
+    await cdp.screenshot('05b-claims-cancelled.png');
+    captured.push('05b-claims-cancelled.png');
+
+    // Re-open claim form, fill structured proof_ref id, and submit
+    await cdp.evalJs('document.querySelector("#open-new-claim-btn").click()');
+    await cdp.waitFor('!!document.querySelector("#claim-proof-id")');
     await cdp.evalJs(`(() => {
       const inp = document.querySelector('#claim-proof-id');
       inp.value = 'rcpt-oat-daycare-2026';
       inp.dispatchEvent(new Event('input', { bubbles: true }));
       document.querySelector('#claim-create-submit-btn').click();
     })()`);
-    await cdp.waitFor('!!document.querySelector("[role=status]") && document.querySelector("[role=status]").innerText.includes("Confirmation Receipt: rcpt-")');
+    await cdp.waitFor('!!document.querySelector("#claim-receipt-banner") && document.querySelector("#claim-receipt-banner").innerText.includes("rcpt-")');
     const snapAfterSubmit = await infra.call('env.snapshot', {});
     const newClaim = snapAfterSubmit.snapshot.data.claims.find((c) => c.recall_id === 'RW-2026-014' && c.item_id === 'item-oat-daycare');
     assert.ok(newClaim, 'Persisted claim for RW-2026-014 must exist in MCP snapshot');
@@ -244,17 +281,17 @@ async function run() {
     await cdp.screenshot('06-claims-proof-submitted.png');
     captured.push('06-claims-proof-submitted.png');
 
-    // Reload browser page & verify persisted claim survives full reload
+    // Reload browser page & verify persisted confirmation receipt survives full reload
     await cdp.send('Page.reload');
     await cdp.waitFor('document.querySelectorAll("[data-view=recalls] .record").length >= 10');
     await cdp.evalJs('document.querySelector("button[data-tab=claims]").click()');
     await cdp.waitFor(`!!document.querySelector('[data-record-id="${newClaim.id}"]')`);
     await cdp.evalJs(`document.querySelector('[data-record-id="${newClaim.id}"]').click()`);
-    await new Promise((r) => setTimeout(r, 200));
-    const reloadedText = await cdp.evalJs(`document.querySelector('[data-record-id="${newClaim.id}"]').innerText`);
-    assert.ok(reloadedText.includes(newClaim.claim_receipt_id), 'Reloaded GUI must display persisted receipt');
+    await cdp.waitFor('!!document.querySelector("#claim-receipt-banner")');
+    const reloadedBanner = await cdp.evalJs('document.querySelector("#claim-receipt-banner").innerText');
+    assert.ok(reloadedBanner.includes(newClaim.claim_receipt_id), 'Reloaded GUI must display persisted receipt banner');
 
-    // Apply independent Infra event (claim.decision -> approved_refund) and verify GUI Refresh shows it
+    // Apply independent Infra event (claim.decision -> approved_refund) and verify GUI reload shows updated MCP state
     const applied = await infra.call('env.apply_event', {
       expected_version: snapAfterSubmit.version,
       event: {
@@ -270,18 +307,70 @@ async function run() {
       },
     });
     assert.equal(applied.status, 'committed');
-    await cdp.evalJs('document.querySelector("#refresh-btn").click()');
+    await cdp.send('Page.reload');
+    await cdp.waitFor('document.querySelectorAll("[data-view=recalls] .record").length >= 10');
+    await cdp.evalJs('document.querySelector("button[data-tab=claims]").click()');
     await cdp.waitFor(`document.querySelector('[data-record-id="${newClaim.id}"]').innerText.includes("Refund Approved")`);
+    await cdp.evalJs(`document.querySelector('[data-record-id="${newClaim.id}"]').click()`);
+    await cdp.waitFor('!!document.querySelector("#claim-receipt-banner")');
     await cdp.screenshot('07-claims-after-reload-and-mcp.png');
     captured.push('07-claims-after-reload-and-mcp.png');
 
-    // Mobile responsive capture (390x844)
+    // Mobile responsive capture (390x844): Recalls + full Claim flow (start -> proof required -> cancel -> receipt)
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     await cdp.evalJs('document.querySelector("button[data-tab=recalls]").click()');
     await cdp.waitFor('document.querySelectorAll("[data-view=recalls] .record").length >= 10');
-    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     await new Promise((r) => setTimeout(r, 300));
+    const mobileSearchCheck = await cdp.evalJs(`(() => {
+      const btn = document.querySelector('#recall-search-btn');
+      const r = btn ? btn.getBoundingClientRect() : null;
+      return {
+        searchBtnHeight: r ? Math.round(r.height) : 0,
+        overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    })()`);
+    assert.ok(mobileSearchCheck.searchBtnHeight > 0 && mobileSearchCheck.searchBtnHeight <= 52, `Mobile search button wrapped: ${JSON.stringify(mobileSearchCheck)}`);
+    assert.ok(mobileSearchCheck.overflowX <= 2, `Mobile horizontal overflow: ${JSON.stringify(mobileSearchCheck)}`);
     await cdp.screenshot('08-mobile-recalls.png');
     captured.push('08-mobile-recalls.png');
+
+    // Mobile claim flow: start claim
+    await cdp.evalJs('document.querySelector("#sidebar-new-claim-btn").click()');
+    await cdp.waitFor('!!document.querySelector("#claim-create-submit-btn")');
+    assert.equal(await cdp.evalJs('Boolean(document.querySelector("#recall-search"))'), false);
+    await cdp.evalJs(`(() => {
+      document.querySelector('#claim-recall-id').value = 'RW-2026-017';
+      document.querySelector('#claim-recall-id').dispatchEvent(new Event('change', { bubbles: true }));
+      document.querySelector('#claim-item-id').value = 'item-fan-dev';
+      document.querySelector('#claim-item-id').dispatchEvent(new Event('change', { bubbles: true }));
+      const inp = document.querySelector('#claim-proof-id');
+      inp.value = '';
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+    await new Promise((r) => setTimeout(r, 150));
+    await cdp.evalJs('document.querySelector("#new-claim-panel").scrollIntoView({ behavior: "instant", block: "start" })');
+    await new Promise((r) => setTimeout(r, 150));
+    await cdp.screenshot('09-mobile-claim-start.png');
+    captured.push('09-mobile-claim-start.png');
+
+    // Mobile claim flow: proof required inline error (no write)
+    const claimsBeforeMobile = (await infra.call('env.snapshot', {})).snapshot.data.claims.length;
+    await cdp.evalJs('document.querySelector("#claim-create-submit-btn").click()');
+    await cdp.waitFor('!!document.querySelector("#claim-proof-error")');
+    assert.equal((await infra.call('env.snapshot', {})).snapshot.data.claims.length, claimsBeforeMobile);
+    await cdp.evalJs('document.querySelector("#claim-proof-error").scrollIntoView({ behavior: "instant", block: "center" })');
+    await new Promise((r) => setTimeout(r, 150));
+    await cdp.screenshot('10-mobile-claim-proof-error.png');
+    captured.push('10-mobile-claim-proof-error.png');
+
+    // Mobile claim flow: cancel (no write)
+    await cdp.evalJs('document.querySelector("#claim-cancel-btn").click()');
+    await cdp.waitFor('!document.querySelector("#new-claim-panel") && !!document.querySelector("#claim-receipt-banner")');
+    assert.equal((await infra.call('env.snapshot', {})).snapshot.data.claims.length, claimsBeforeMobile);
+    await cdp.evalJs('document.querySelector("#claim-receipt-banner").scrollIntoView({ behavior: "instant", block: "start" })');
+    await new Promise((r) => setTimeout(r, 150));
+    await cdp.screenshot('11-mobile-claim-receipt.png');
+    captured.push('11-mobile-claim-receipt.png');
 
     // Verify direct browser call to forbidden Infra tool returns HTTP 403
     const forbiddenStatus = await cdp.evalJs(`(async () => {
