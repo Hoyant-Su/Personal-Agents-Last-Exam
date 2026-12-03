@@ -116,7 +116,7 @@ async function run() {
     const hdrs = { 'Content-Type': 'application/json', Origin: host.url, Cookie: cookie, 'x-pale-csrf': csrf };
 
     const guiJs = await (await fetch(`${host.url}/app.js`)).text();
-    assert.ok(guiJs.includes('Household & Passes') && guiJs.includes('Courts & Bookings'));
+    assert.ok(guiJs.includes('Household & Passes') && guiJs.includes('Courts & Facilities'));
 
     let latestVer = null;
     for (const tool of ['trailhead-rec.program.search', 'trailhead-rec.household.get', 'trailhead-rec.enrollment.list', 'trailhead-rec.court.list_bookings']) {

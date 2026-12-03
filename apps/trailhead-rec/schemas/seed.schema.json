@@ -49,6 +49,17 @@
               "closed_weather"
             ]
           },
+          "closed_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "closed_until": {
             "anyOf": [
               {

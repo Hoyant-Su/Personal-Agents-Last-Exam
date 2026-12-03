@@ -225,7 +225,7 @@
       "non_resident_fee_cents": 8500,
       "capacity": 16,
       "enrolled_count": 16,
-      "card_asset_id": null,
+      "card_asset_id": "photo-pickleball",
       "created_at": "2026-11-10T10:00:00+00:00",
       "updated_at": "2026-11-10T10:00:00+00:00",
       "history": [
@@ -283,7 +283,7 @@
       "non_resident_fee_cents": 10500,
       "capacity": 8,
       "enrolled_count": 5,
-      "card_asset_id": null,
+      "card_asset_id": "photo-tennis",
       "created_at": "2026-11-10T10:00:00+00:00",
       "updated_at": "2026-11-10T10:00:00+00:00",
       "history": [
@@ -312,7 +312,7 @@
       "non_resident_fee_cents": 11000,
       "capacity": 14,
       "enrolled_count": 12,
-      "card_asset_id": null,
+      "card_asset_id": "photo-youth-sports",
       "created_at": "2026-11-10T10:00:00+00:00",
       "updated_at": "2026-11-10T10:00:00+00:00",
       "history": [
@@ -399,7 +399,7 @@
       "non_resident_fee_cents": 7500,
       "capacity": 18,
       "enrolled_count": 14,
-      "card_asset_id": null,
+      "card_asset_id": "photo-fitness",
       "created_at": "2026-11-10T10:00:00+00:00",
       "updated_at": "2026-11-10T10:00:00+00:00",
       "history": [
@@ -515,7 +515,7 @@
       "non_resident_fee_cents": 6000,
       "capacity": 12,
       "enrolled_count": 7,
-      "card_asset_id": null,
+      "card_asset_id": "photo-outdoor",
       "created_at": "2026-11-10T10:00:00+00:00",
       "updated_at": "2026-11-10T10:00:00+00:00",
       "history": [

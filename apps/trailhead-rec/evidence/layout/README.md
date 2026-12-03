@@ -1,50 +1,20 @@
-# Trailhead Parks & Rec — GUI Layout Comparison Evidence
+# Trailhead Parks & Recreation — Layout Comparison & Visual Provenance
 
-Measured using `pale-env:gui-layout-compare` (`skills/env/skills/gui-layout-compare/scripts/layout_facts.py` and `layout_compare.py`, facts version 9).
+## 1. Reference Capture Metadata
 
-## Environment & Measurement Parameters
-- **Host**: PALE shared Web Host (`runtime/web/server.cjs`, Node `v22.23.3`, profile `sandbox`)
-- **Synthetic run**: `th-layout-run` (default 24-month seed `fixtures/full-window.json`, virtual clock `2026-11-18T12:00:00+00:00` UTC)
-- **Browser**: Chromium `153.0.8010.12` via Playwright `1.56.0` (`--browser chromium`)
-- **Viewport**: `1336×950` (CSS px, `device_scale_factor: 1`)
-- **Settle time**: `1200 ms` (default `--settle-ms 1200`)
-- **Reference capture date**: `2026-12-02` UTC
+All three reference screens were captured live on **2026-12-03** at **`1440×900`** (full-page screenshots in `apps/trailhead-rec/evidence/ref-01..03*.png`) from the public unauthenticated **Seattle Parks and Recreation ActiveNet** business product (no login required, zero private/personal data masked):
 
-## Measured Pairs
+| View | Trailhead Route | Live Reference URL | Full-Page Height | `gui-layout-compare` Score | Status |
+| --- | --- | --- | ---: | ---: | --- |
+| `activity-search` | `#/programs` | `https://anc.apm.activecommunities.com/seattle/activity/search?viewMode=list` | 4,484 px | **0.65** (`similarity 0.630`) | **pass** |
+| `activity-detail` | `#/programs/prg-swim-l3-sat` | `https://anc.apm.activecommunities.com/seattle/activity/search/detail/95298?onlineSiteId=0&from_original_cui=true` | 1,945 px | **0.53** (`similarity 0.510`) | **pass** |
+| `facility-search` | `#/courts` | `https://anc.apm.activecommunities.com/seattle/reservation/search?resourceType=0&equipmentQty=0` | 4,457 px | **0.52** (`similarity 0.505`) | **pass** |
+| `enrollments` | `#/enrollments` | **N/A** (sign-in-only household state) | — | N/A | Verified via offline E2E screenshots (`03`, `04`) |
+| `household` | `#/household` | **N/A** (sign-in-only household roster & passes) | — | N/A | Verified via offline E2E screenshot (`02`) |
 
-| Pair | Reference URL (Live) | Candidate View | Score | Notes |
-| --- | --- | --- | ---: | --- |
-| `programs-register` | `https://www.portland.gov/parks/register` | Trailhead — `Programs` seasonal activity registration view | **0.68** | Columns `2 vs 2` (100%), widest column `740 vs 760` (97%), content width `978 vs 976` (100%), list row width `698 vs 728` (96%). Worst rows: top bar (`36 vs 288`, because the stacked utility/brand/nav header exceeds the single-band 220 px heuristic) and richer 3-cell program rows (`120 px`, showing category, fee, schedule, seats, and age band). |
-| `courts-sports` | `https://www.portland.gov/parks/sports` | Trailhead — `Courts & Bookings` 3-across court & reservation cards | **0.53** | Cards `3 vs 3` (100%), card width `351 vs 380` (92%), card height `250 vs 239` (96%), content starts at `139 vs 114` (82%). Worst rows: top bar (`36 vs 288`) and no secondary list below the card grid (`list row - vs 1140`, intentionally replaced by an interactive selected-booking detail & reschedule panel). |
-| **Average** | 2/2 scored pairs | Pass mark `0.50` | **0.61 -> pass** | Report: [`report/index.html`](report/index.html) (open from a local checkout). |
+- **Overall `gui-layout-compare` result**: **`average 0.57 over 3 page(s), pass mark 0.50 -> pass`** (full output in [`layout-compare.txt`](./layout-compare.txt) and [`report/index.html`](./report/index.html)).
+- **Captured against**: `apps/trailhead-rec` (branch `env/trailhead-rec`, commit following `bca49882` with ActiveNet-aligned GUI, hash routing, and real Wikimedia Commons facility & activity photographs).
 
-*Unmeasured private reference note (`N/A`)*: Authenticated municipal resident account views (household member editing, credit balance checkout, waitlist offer acceptance, and private booking cancellation) sit behind resident login on CivicRec/ActiveNet portals and are recorded as `N/A`.
+## 2. Real Facility & Activity Photography Provenance
 
-## Commands
-```sh
-# 1. Measure live public municipal parks & recreation reference pages
-python3 skills/env/skills/gui-layout-compare/scripts/layout_facts.py \
-  apps/trailhead-rec/evidence/layout/reference.json \
-  --width 1336 --height 950 --browser chromium \
-  --shots apps/trailhead-rec/evidence/layout/shots-ref \
-  programs-register=https://www.portland.gov/parks/register \
-  courts-sports=https://www.portland.gov/parks/sports
-
-# 2. Measure Trailhead served by PALE's shared Web Host (run th-layout-run, sandbox profile)
-python3 skills/env/skills/gui-layout-compare/scripts/layout_facts.py \
-  apps/trailhead-rec/evidence/layout/candidate.json \
-  --width 1336 --height 950 --browser chromium \
-  --shots apps/trailhead-rec/evidence/layout/shots-app \
-  --first "$ACCESS_URL" \
-  --click "courts-sports=Courts" \
-  programs-register="$BASE_URL" \
-  courts-sports="$BASE_URL"
-
-# 3. Compare and generate side-by-side HTML report
-python3 skills/env/skills/gui-layout-compare/scripts/layout_compare.py \
-  apps/trailhead-rec/evidence/layout/reference.json \
-  apps/trailhead-rec/evidence/layout/candidate.json \
-  --title "Trailhead Parks & Rec vs Portland Parks & Recreation" \
-  --report apps/trailhead-rec/evidence/layout/report \
-  > apps/trailhead-rec/evidence/layout/layout-compare.txt
-```
+All 6 placeholder synthetic `map-*.png` / `badge-*.png` files were deleted and replaced with **11 real Creative Commons / Public Domain photographs** collected from the official Wikimedia Commons API (`apps/trailhead-rec/assets/photos/*.jpg`, 273 KB total ready bundle, unique SHA-256 per asset, full titles/licenses/URLs recorded in `contribution/assets.catalog.json` and `contribution/dataset.json` under `kind: "collected"`). Every program card, activity detail hero, and facility card renders a real photograph via CSP-compliant `blob:` URLs.

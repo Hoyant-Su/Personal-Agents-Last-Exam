@@ -68,7 +68,7 @@ function handleTool(ctx, data, name, args) {
     const items = data.programs.filter((p) => {
       if (args.category && p.category !== args.category) return false;
       if (args.facility_id && p.facility_id !== args.facility_id) return false;
-      if (args.open_only && p.enrolled_count >= p.capacity) return false;
+      if (args.open_only && (p.enrolled_count >= p.capacity || c.isProgramClosed(p, now))) return false;
       if (q) {
         const hay = `${p.id} ${p.title} ${p.category} ${p.schedule_text} ${p.season}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -467,13 +467,31 @@ function handleTool(ctx, data, name, args) {
     if (bkg.status !== 'confirmed') {
       c.fail('invalid_state_transition', `Cannot cancel booking in status: ${bkg.status}`);
     }
-    const refunded_cents = c.parseMs(now) <= c.parseMs(bkg.free_cancel_cutoff_at) ? bkg.fee_paid_cents : 0;
+    const withinFreeWindow = c.parseMs(now) <= c.parseMs(bkg.free_cancel_cutoff_at);
+    const refunded_cents = withinFreeWindow ? bkg.fee_paid_cents : 0;
     data.household_credit_cents += refunded_cents;
+    let passRestoreNote = '';
+    if (withinFreeWindow) {
+      const passMatch = (bkg.history || [])
+        .map((h) => h.note && h.note.match(/^Paid with pass ([A-Za-z0-9_.:-]+)$/))
+        .find(Boolean);
+      if (passMatch) {
+        const pass = data.passes.find((x) => x.id === passMatch[1]);
+        if (pass) {
+          pass.remaining_visits += 1;
+          if (pass.status === 'depleted' && c.parseMs(now) <= c.parseMs(pass.expires_at)) {
+            pass.status = 'active';
+          }
+          passRestoreNote = `Restored 1 visit to pass ${pass.id}`;
+        }
+      }
+    }
     const slot = data.court_slots.find((s) => s.id === bkg.slot_id);
     if (slot && slot.status === 'booked') slot.status = 'open';
     bkg.status = 'cancelled';
     bkg.refunded_cents = refunded_cents;
-    c.stamp(bkg, now, 'cancelled', args.reason || `Refunded ${refunded_cents} cents`);
+    const note = args.reason || passRestoreNote || `Refunded ${refunded_cents} cents`;
+    c.stamp(bkg, now, 'cancelled', note);
     return { data, result: { id: bkg.id, refunded_cents } };
   }
 

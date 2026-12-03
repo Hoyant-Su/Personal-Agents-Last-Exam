@@ -226,3 +226,55 @@ test('facility names come from seed, pass-paid court reschedule charges 0, and p
   const wd = plugin.handleTool(ctx, data, 'trailhead-rec.enrollment.withdraw', { id: xfer.id }).result;
   assert.equal(wd.refunded_cents, Math.floor(dstPrg.resident_fee_cents / 2));
 });
+
+test('weather closure bounds past reservations, past-season enroll is blocked, and free-window pass cancel restores visit', () => {
+  const { ctx, data } = fresh('2026-11-18T12:00:00+00:00');
+
+  // 1) Weather closure dated 2026-11-18 on fac-pinecourts must NOT credit or close historical past bookings/slots
+  const creditBefore = data.household_credit_cents;
+  const pastPineBookings = data.court_bookings.filter(
+    (b) => b.facility_id === 'fac-pinecourts' && Date.parse(b.starts_at) < Date.parse('2026-11-18T12:00:00+00:00')
+  );
+  assert.ok(pastPineBookings.length > 0, 'Expected historical fac-pinecourts bookings in full-window dataset');
+  plugin.applyEvent(ctx, data, {
+    event_id: 'evt-wx-bound-check',
+    at: '2026-11-18T12:00:00+00:00',
+    operation: 'facility.weather_closure',
+    payload: {
+      facility_id: 'fac-pinecourts',
+      closed_until: '2026-11-21T12:00:00+00:00',
+      reason: 'High winds',
+    },
+  });
+  for (const pb of pastPineBookings) {
+    assert.notEqual(pb.status, 'credited_closure', `Past booking ${pb.id} (${pb.starts_at}) must not be credited by a 2026-11-18 closure`);
+  }
+  // Only in-window confirmed booking bkg-301 ($18) should be credited
+  assert.equal(data.household_credit_cents - creditBefore, 1800);
+
+  // 2) Enrolling in a past-season program (prg-2025-spring-tennis) at 2026-11-18 is refused
+  const creditBeforeEnroll = data.household_credit_cents;
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'trailhead-rec.enrollment.enroll', {
+      program_id: 'prg-2025-spring-tennis',
+      person_ref: 'person-elena',
+    }),
+    (e) => e.code === 'program_closed'
+  );
+  assert.equal(data.household_credit_cents, creditBeforeEnroll);
+
+  // 3) Free-window cancel of a pass-paid court booking restores the pass visit and reactivates depleted pass
+  const passBefore = data.passes.find((p) => p.id === 'pass-marcus-court').remaining_visits;
+  const booked = plugin.handleTool(ctx, data, 'trailhead-rec.court.book', {
+    id: 'bkg-pass-cancel-test',
+    slot_id: 'crt-fh-01',
+    person_ref: 'person-marcus',
+    use_pass_id: 'pass-marcus-court',
+  }).result;
+  assert.equal(data.passes.find((p) => p.id === 'pass-marcus-court').remaining_visits, passBefore - 1);
+  assert.equal(data.passes.find((p) => p.id === 'pass-marcus-court').status, 'depleted');
+  const cancelled = plugin.handleTool(ctx, data, 'trailhead-rec.court.cancel', { id: booked.id }).result;
+  assert.equal(cancelled.refunded_cents, 0);
+  assert.equal(data.passes.find((p) => p.id === 'pass-marcus-court').remaining_visits, passBefore);
+  assert.equal(data.passes.find((p) => p.id === 'pass-marcus-court').status, 'active');
+});

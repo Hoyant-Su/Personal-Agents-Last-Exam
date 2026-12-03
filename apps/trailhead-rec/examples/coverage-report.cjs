@@ -20,9 +20,12 @@ function auditFixture(relPath) {
   plugin.validateSeed({ binding, virtual_now: clock.initial_time }, data);
 
   const months = {};
+  const monthCollections = {};
   for (let y = 2025; y <= 2026; y++) {
     for (let m = 1; m <= 12; m++) {
-      months[`${y}-${String(m).padStart(2, '0')}`] = 0;
+      const ym = `${y}-${String(m).padStart(2, '0')}`;
+      months[ym] = 0;
+      monthCollections[ym] = new Set();
     }
   }
   const byCategory = {
@@ -52,6 +55,7 @@ function auditFixture(relPath) {
       return;
     }
     months[ym] += 1;
+    monthCollections[ym].add(category);
     byCategory[category] += 1;
     distinctDates.add(isoDate);
   }
@@ -73,6 +77,9 @@ function auditFixture(relPath) {
   }
 
   const coveredMonths = Object.entries(months).filter(([, n]) => n > 0).length;
+  const courtOnlyMonths = Object.entries(monthCollections)
+    .filter(([, cols]) => cols.size > 0 && [...cols].every((c) => c === 'court_slots' || c === 'court_bookings'))
+    .map(([ym]) => ym);
   return {
     fixture: relPath,
     file_sha256: sha256,
@@ -86,9 +93,7 @@ function auditFixture(relPath) {
       court_bookings: 'starts_at',
       passes: 'expires_at',
     },
-    single_court_series_months: relPath.includes('full-window')
-      ? ['2025-11', '2025-12', '2026-02', '2026-05', '2026-10']
-      : [],
+    court_only_months: courtOnlyMonths,
     total_records: plugin.records(data).length,
     source_counts: { authored: plugin.records(data).length },
     covered_months: coveredMonths,

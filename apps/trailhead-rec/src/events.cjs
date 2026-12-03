@@ -24,21 +24,40 @@ function applyEvent(ctx, data, event) {
   if (op === 'facility.weather_closure') {
     const fac = data.facilities.find((x) => x.id === p.facility_id);
     if (!fac) c.fail('invalid_event', `Unknown facility_id: ${p.facility_id}`);
+    const fromIso = p.closed_from || at;
+    const fromMs = c.parseMs(fromIso);
+    const untilMs = c.parseMs(p.closed_until);
     fac.status = 'closed_weather';
+    fac.closed_from = fromIso;
     fac.closed_until = p.closed_until;
     fac.closure_reason = p.reason;
-    const untilMs = c.parseMs(p.closed_until);
     for (const s of data.court_slots) {
-      if (s.facility_id === fac.id && c.parseMs(s.starts_at) <= untilMs) {
+      const startMs = c.parseMs(s.starts_at);
+      if (s.facility_id === fac.id && startMs >= fromMs && startMs <= untilMs) {
         s.status = 'closed_weather';
       }
     }
     for (const b of data.court_bookings) {
-      if (b.facility_id === fac.id && b.status === 'confirmed' && c.parseMs(b.starts_at) <= untilMs) {
+      const startMs = c.parseMs(b.starts_at);
+      if (b.facility_id === fac.id && b.status === 'confirmed' && startMs >= fromMs && startMs <= untilMs) {
         b.status = 'credited_closure';
         b.refunded_cents = b.fee_paid_cents;
         data.household_credit_cents += b.fee_paid_cents;
-        c.stamp(b, at, 'credited_closure', p.reason);
+        const passMatch = (b.history || [])
+          .map((h) => h.note && h.note.match(/^Paid with pass ([A-Za-z0-9_.:-]+)$/))
+          .find(Boolean);
+        let note = p.reason;
+        if (passMatch) {
+          const pass = data.passes.find((x) => x.id === passMatch[1]);
+          if (pass) {
+            pass.remaining_visits += 1;
+            if (pass.status === 'depleted' && c.parseMs(at) <= c.parseMs(pass.expires_at)) {
+              pass.status = 'active';
+            }
+            note = `${p.reason} (restored 1 visit to pass ${pass.id})`;
+          }
+        }
+        c.stamp(b, at, 'credited_closure', note);
       }
     }
     return data;

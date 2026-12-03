@@ -141,49 +141,82 @@ async function run() {
     await cdp.send('Page.navigate', { url: host.accessUrl });
     await new Promise((r) => setTimeout(r, 1200));
 
-    // 1. Programs view: verify adoptedStyleSheets + real seed facility name ("Riverbend Aquatics Center")
-    const layoutCheck = await cdp.eval(`(() => ({
-      hasShell: Boolean(document.querySelector('.app-shell')),
-      adoptedSheets: document.adoptedStyleSheets.length,
-      hasRiverbend: document.body.innerText.includes('Riverbend Aquatics Center'),
-    }))()`);
+    // 1. Programs view (#/programs): verify adoptedStyleSheets + real seed facility name + real Wikimedia Commons photos loaded
+    const layoutCheck = await cdp.eval(`(() => {
+      const imgs = Array.from(document.querySelectorAll('.th-activity-row img.th-row-thumb'));
+      const loaded = imgs.filter((i) => i.complete && i.naturalWidth > 0).length;
+      return {
+        hasShell: Boolean(document.querySelector('.app-shell')),
+        adoptedSheets: document.adoptedStyleSheets.length,
+        hasRiverbend: document.body.innerText.includes('Riverbend Aquatics Center'),
+        photoCount: imgs.length,
+        loadedPhotos: loaded,
+        hash: window.location.hash,
+      };
+    })()`);
     assert.equal(layoutCheck.hasShell, true);
     assert.ok(layoutCheck.adoptedSheets >= 1, 'Expected adoptedStyleSheets styling');
     assert.equal(layoutCheck.hasRiverbend, true, 'Expected real seed facility name Riverbend Aquatics Center');
+    assert.ok(layoutCheck.photoCount >= 10 && layoutCheck.loadedPhotos === layoutCheck.photoCount, `Expected real loaded program photos, got ${JSON.stringify(layoutCheck)}`);
     await assertNoLeaks(cdp, '01-programs');
-    await cdp.screenshot(path.join(evidenceDir, '01-programs-catalog.png'), 1280, 820);
+    await cdp.screenshot(path.join(evidenceDir, '01-programs-catalog.png'), 1280, 860);
 
-    // 2. Household & Passes: verify household.update_member UI works
+    // 1b. Activity Detail route (#/programs/prg-swim-l3-sat)
+    await cdp.eval(`window.location.hash = '#/programs/prg-swim-l3-sat'`);
+    await new Promise((r) => setTimeout(r, 400));
+    const detailCheck = await cdp.eval(`(() => ({
+      hash: window.location.hash,
+      hasHero: Boolean(document.querySelector('.th-detail-hero') && document.querySelector('.th-detail-hero').naturalWidth > 0),
+    }))()`);
+    assert.equal(detailCheck.hash, '#/programs/prg-swim-l3-sat');
+    assert.equal(detailCheck.hasHero, true, 'Expected loaded hero photo on Activity Detail page');
+    await assertNoLeaks(cdp, '01b-program-detail');
+    await cdp.screenshot(path.join(evidenceDir, '01b-program-detail.png'), 1280, 860);
+
+    // 2. Household & Passes (#/household): verify household.update_member UI works
     await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Household')).click()`);
     await new Promise((r) => setTimeout(r, 400));
     await assertNoLeaks(cdp, '02-household');
-    await cdp.screenshot(path.join(evidenceDir, '02-household-passes.png'), 1280, 820);
+    await cdp.screenshot(path.join(evidenceDir, '02-household-passes.png'), 1280, 860);
 
     await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Save member changes').click()`);
     await new Promise((r) => setTimeout(r, 600));
     const memberUpdateStatus = await cdp.eval(`document.getElementById('status').textContent`);
     assert.ok(memberUpdateStatus.includes('completed'), `Expected member update completed, got: ${memberUpdateStatus}`);
 
-    // 3. Enrollments & Waitlist Offer -> start -> accept offer -> verify human-friendly refusal on duplicate transfer
+    // 3. Enrollments & Waitlist Offer (#/enrollments) -> accept offer
     await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Enrollments')).click()`);
     await new Promise((r) => setTimeout(r, 400));
     await assertNoLeaks(cdp, '03-enrollments-offer');
-    await cdp.screenshot(path.join(evidenceDir, '03-enrollments-offer-pending.png'), 1280, 820);
+    await cdp.screenshot(path.join(evidenceDir, '03-enrollments-offer-pending.png'), 1280, 860);
 
     await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Accept waitlist offer').click()`);
     await new Promise((r) => setTimeout(r, 700));
     const afterAccept = await cdp.eval(`document.getElementById('status').textContent`);
     assert.ok(afterAccept.includes('completed'), `Expected accept_offer completed, got: ${afterAccept}`);
     await assertNoLeaks(cdp, '04-enrollments-accepted');
-    await cdp.screenshot(path.join(evidenceDir, '04-enrollments-accepted-transfer.png'), 1280, 820);
+    await cdp.screenshot(path.join(evidenceDir, '04-enrollments-accepted-transfer.png'), 1280, 860);
 
-    // 4. Courts & Bookings: verify past 2025 reservation does NOT offer Cancel, and local time formatting (no "UTC")
+    // 4. Courts & Facilities (#/courts): verify facility photos, Eastern Time (no UTC), route persists across reload, and 2025 reservation has no Cancel
     await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Courts')).click()`);
     await new Promise((r) => setTimeout(r, 400));
-    const hasUtc = await cdp.eval(`document.body.innerText.includes(' UTC')`);
-    assert.equal(hasUtc, false, 'Court times should use local time format matching schedules, not UTC');
+    await cdp.send('Page.reload');
+    await new Promise((r) => setTimeout(r, 900));
+    const courtsCheck = await cdp.eval(`(() => {
+      const facImgs = Array.from(document.querySelectorAll('.th-facility-card img'));
+      return {
+        hashAfterReload: window.location.hash,
+        hasUtc: document.body.innerText.includes(' UTC'),
+        hasEt: document.body.innerText.includes(' ET'),
+        loadedFacPhotos: facImgs.filter((i) => i.complete && i.naturalWidth > 0).length,
+      };
+    })()`);
+    assert.equal(courtsCheck.hashAfterReload, '#/courts', 'Reloading #/courts must stay on #/courts');
+    assert.equal(courtsCheck.hasUtc, false, 'Court times should use Eastern Time (ET), not UTC');
+    assert.equal(courtsCheck.hasEt, true, 'Expected Eastern Time (ET) labels on court slots');
+    assert.equal(courtsCheck.loadedFacPhotos, 4, 'Expected all 4 facility photos loaded');
     await assertNoLeaks(cdp, '05-courts');
-    await cdp.screenshot(path.join(evidenceDir, '05-courts-bookings.png'), 1280, 820);
+    await cdp.screenshot(path.join(evidenceDir, '05-courts-bookings.png'), 1280, 860);
 
     // Click a 2025 historical reservation and confirm no Cancel button is rendered
     const pastHasCancel = await cdp.eval(`(() => {

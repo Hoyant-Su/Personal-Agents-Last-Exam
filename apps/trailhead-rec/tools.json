@@ -763,6 +763,17 @@
                     "type": "null"
                   }
                 ]
+              },
+              "closed_from": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [

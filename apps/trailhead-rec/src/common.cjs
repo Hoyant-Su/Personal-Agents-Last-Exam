@@ -44,7 +44,15 @@ function effectivePassStatus(pass, virtualNow) {
 }
 
 function isFacilityClosedAt(fac, ts) {
-  return Boolean(fac && fac.closed_until && parseMs(ts) <= parseMs(fac.closed_until));
+  if (!fac || !fac.closed_until) return false;
+  const tMs = parseMs(ts);
+  if (fac.closed_from && tMs < parseMs(fac.closed_from)) return false;
+  return tMs <= parseMs(fac.closed_until);
+}
+
+function isProgramClosed(program, virtualNow) {
+  if (!program || !program.partial_refund_cutoff_at) return false;
+  return parseMs(virtualNow) > parseMs(program.partial_refund_cutoff_at);
 }
 
 function effectiveEnrollmentStatus(enr, virtualNow) {
@@ -78,6 +86,9 @@ function hasSignedWaiver(member, waiverType) {
 
 function evaluateEnrollment(data, { program, member, virtualNow, forOfferAcceptance = false }) {
   const reasons = [];
+  if (isProgramClosed(program, virtualNow)) {
+    reasons.push('PROGRAM_CLOSED');
+  }
   if (member.age < program.min_age || member.age > program.max_age) {
     reasons.push('ELIGIBILITY_FAILED');
   }
@@ -141,6 +152,7 @@ module.exports = {
   nextId,
   effectivePassStatus,
   isFacilityClosedAt,
+  isProgramClosed,
   effectiveEnrollmentStatus,
   syncVirtualExpirations,
   hasSignedWaiver,
