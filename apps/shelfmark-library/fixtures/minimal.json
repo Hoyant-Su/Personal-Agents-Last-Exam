@@ -14,7 +14,7 @@
       "name": "Central Downtown Library",
       "address": "210 Civic Plaza, Downtown",
       "hours": "Mon-Sat 09:00-20:00, Sun 11:00-17:00",
-      "asset_id": "asset-map-central",
+      "asset_id": null,
       "closed_until": null,
       "closure_reason": null
     },
@@ -23,7 +23,7 @@
       "name": "Westside Neighborhood Branch",
       "address": "845 Cedar Ave, Westside",
       "hours": "Mon-Sat 09:00-18:00, Sun Closed",
-      "asset_id": "asset-map-westside",
+      "asset_id": null,
       "closed_until": null,
       "closure_reason": null
     },
@@ -32,7 +32,7 @@
       "name": "Oakridge Tech & Study Annex",
       "address": "1420 Oakridge Blvd, North District",
       "hours": "Mon-Fri 08:30-21:00, Sat-Sun 10:00-18:00",
-      "asset_id": "asset-map-oakridge",
+      "asset_id": null,
       "closed_until": null,
       "closure_reason": null
     },
@@ -51,17 +51,18 @@
       "id": "ttl-901",
       "title": "The Sea Around Us",
       "author": "Rachel Carson",
-      "isbn": "978-0-900101-01-4",
+      "isbn": "9781453214787",
       "format": "print",
       "subjects": [
-        "fiction",
-        "coastal history"
+        "Oceanography",
+        "Ocean",
+        "Juvenile literature"
       ],
-      "description": "Literary novel set across three maritime trading towns.",
+      "description": "Published in 1951, The Sea Around Us is one of the most remarkably successful books ever written about the natural world. Rachel Carson's rare ability to combine scientific insight with moving, poetic prose catapulted her book to first...",
       "queued_patrons": 2,
       "max_renewals": 2,
       "loan_days": 21,
-      "cover_asset_id": "asset-cover-print",
+      "cover_asset_id": "asset-cover-ttl-901",
       "copies": [
         {
           "copy_id": "cp-901-1",
@@ -79,17 +80,18 @@
       "id": "ttl-902",
       "title": "The Soul of an Octopus",
       "author": "Sy Montgomery",
-      "isbn": "978-0-900101-02-1",
+      "isbn": "9781471149382",
       "format": "audiobook",
       "subjects": [
-        "marine biology",
-        "nature"
+        "Octopus",
+        "Octopuses",
+        "Behavior"
       ],
-      "description": "Unabridged audio edition exploring nearshore ecosystems.",
+      "description": "This awe striking, almost alien trip, draws us into the otherworldly watery realm of cephalopods --- except they aren't alien. Octopuses (not octopi, as the author informs) may arguably be as intelligent, as highly curious, and...",
       "queued_patrons": 1,
       "max_renewals": 2,
       "loan_days": 21,
-      "cover_asset_id": "asset-cover-audio",
+      "cover_asset_id": "asset-cover-ttl-902",
       "copies": [
         {
           "copy_id": "cp-902-1",
@@ -107,17 +109,18 @@
       "id": "ttl-903",
       "title": "The Death and Life of Great American Cities",
       "author": "Jane Jacobs",
-      "isbn": "978-0-900101-03-8",
+      "isbn": "9783764363567",
       "format": "print",
       "subjects": [
-        "urban planning",
-        "history"
+        "City planning",
+        "Urban renewal",
+        "Urban policy"
       ],
-      "description": "Comparative study of municipal rail and bus corridors.",
+      "description": "The Death and Life of Great American Cities was described by The New York Times as “perhaps the most influential single work in the history of town planning. . . . [It] can also be seen in a much larger context. It is first of all a...",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-903",
       "copies": [
         {
           "copy_id": "cp-903-1",
@@ -133,20 +136,20 @@
     },
     {
       "id": "ttl-904",
-      "title": "Make",
+      "title": "Make: Electronics",
       "author": "Charles Platt",
-      "isbn": "978-0-900101-04-5",
+      "isbn": "9786058192638",
       "format": "print",
       "subjects": [
-        "stem",
-        "youth",
-        "engineering"
+        "Electronics",
+        "Amateurs' manuals",
+        "Design and construction"
       ],
-      "description": "Hands-on mechanics, sensors, and microcontrollers for grades 6-8.",
+      "description": "Overview: The first edition of Make: Electronics established a new benchmark for introductory texts. This second edition enhances that learning experience. Here you will find unique, photographically precise diagrams of bread boarded...",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-904",
       "copies": [
         {
           "copy_id": "cp-904-1",
@@ -164,17 +167,18 @@
       "id": "ttl-905",
       "title": "Flour Water Salt Yeast",
       "author": "Ken Forkish",
-      "isbn": "978-0-900101-05-2",
+      "isbn": "9798897227860",
       "format": "large_print",
       "subjects": [
-        "cooking",
-        "baking"
+        "Bread",
+        "Pizza",
+        "Cooking"
       ],
-      "description": "Large-print kitchen companion with 60 seasonal recipes.",
+      "description": "A critically acclaimed book on the fundamentals of artisan bread making.",
       "queued_patrons": 1,
       "max_renewals": 2,
       "loan_days": 21,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-905",
       "copies": [
         {
           "copy_id": "cp-905-1",
@@ -192,17 +196,18 @@
       "id": "ttl-906",
       "title": "Braiding Sweetgrass",
       "author": "Robin Wall Kimmerer",
-      "isbn": "978-0-900101-06-9",
+      "isbn": "9781515905905",
       "format": "print",
       "subjects": [
-        "ecology",
-        "geography"
+        "Botany",
+        "Ecology",
+        "Potawatomi Indians"
       ],
-      "description": "Cartographic survey of river basins and urban wetlands.",
+      "description": "As a botanist, Robin Wall Kimmerer has been trained to ask questions of nature with the tools of science. As a member of the Citizen Potawatomi Nation, she embraces the notion that plants and animals are our oldest teachers. In...",
       "queued_patrons": 2,
       "max_renewals": 2,
       "loan_days": 21,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-906",
       "copies": [
         {
           "copy_id": "cp-906-1",
@@ -215,17 +220,18 @@
       "id": "ttl-907",
       "title": "Introduction to linear algebra",
       "author": "Gilbert Strang",
-      "isbn": "978-0-900101-07-6",
+      "isbn": "9780961408893",
       "format": "ebook",
       "subjects": [
-        "mathematics",
-        "computer science"
+        "Linear Algebras",
+        "Mathematics",
+        "Algebra"
       ],
-      "description": "Digital lending edition covering matrix factorizations and optimization.",
+      "description": "Gilbert Strang's textbooks have changed the entire approach to learning linear algebra -- away from abstract vector spaces to specific examples of the four fundamental subspaces: the column space and nullspace of A and A'. Introduction...",
       "queued_patrons": 0,
       "max_renewals": 1,
       "loan_days": 14,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-907",
       "copies": [
         {
           "copy_id": "cp-907-1",
@@ -238,17 +244,18 @@
       "id": "ttl-908",
       "title": "Longitude",
       "author": "Dava Sobel",
-      "isbn": "978-0-900101-08-3",
+      "isbn": "9781857025026",
       "format": "audiobook",
       "subjects": [
-        "history of science",
-        "astronomy"
+        "Royal Society",
+        "Harrison timekeepers",
+        "Kendall timekeepers"
       ],
-      "description": "Audio history of medieval astronomical instruments.",
+      "description": "The dramatic human story of an epic scientific quest and of one man's forty-year obsession to find a solution to the thorniest scientific dilemma of the day--\"the longitude problem.\" Anyone alive in the eighteenth century would have...",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-908",
       "copies": [
         {
           "copy_id": "cp-908-1",
@@ -261,17 +268,18 @@
       "id": "ttl-909",
       "title": "Square Foot Gardening",
       "author": "Mel Bartholomew",
-      "isbn": "978-0-900101-09-0",
+      "isbn": "9781591862024",
       "format": "print",
       "subjects": [
-        "gardening",
-        "home"
+        "Square foot gardening",
+        "Vegetable gardening",
+        "Gardening"
       ],
-      "description": "Container and balcony growing schedules for temperate zones.",
+      "description": "A New Way to Garden in Less Space with Less Work ---------------------------------------- <h3>What is square foot gardening?</h3> It's a new system of laying out, planting, and maintaining a productive, attractive garden in any amount...",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-909",
       "copies": [
         {
           "copy_id": "cp-909-1",
@@ -289,17 +297,18 @@
       "id": "ttl-910",
       "title": "The Psychology of Money",
       "author": "Morgan Housel",
-      "isbn": "978-0-900101-10-6",
+      "isbn": "9781804090114",
       "format": "print",
       "subjects": [
-        "civics",
-        "public policy"
+        "Money",
+        "Consumption (Economics)",
+        "Quality of life"
       ],
-      "description": "Citizen guide to reading city capital budgets and public hearings.",
+      "description": "Timeless lessons on wealth, greed, and happiness doing well with money isn’t necessarily about what you know. It’s about how you behave. And behavior is hard to teach, even to really smart people. How to manage money, invest it, and...",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-910",
       "copies": [
         {
           "copy_id": "cp-910-1",
@@ -312,17 +321,17 @@
       "id": "ttl-911",
       "title": "Everyday Watercolor Flowers",
       "author": "Jenna Rainey",
-      "isbn": "978-0-900101-11-3",
+      "isbn": "9780399582219",
       "format": "print",
       "subjects": [
-        "art",
-        "painting"
+        "Flowers in art",
+        "Watercolor painting, technique"
       ],
-      "description": "Plein-air pigment mixing and wash techniques along the waterfront.",
+      "description": "Everyday Watercolor Flowers by Jenna Rainey, exploring flowers in art, watercolor painting, technique.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-911",
       "copies": [
         {
           "copy_id": "cp-911-1",
@@ -335,17 +344,18 @@
       "id": "ttl-912",
       "title": "An Immense World",
       "author": "Ed Yong",
-      "isbn": "978-0-900101-12-0",
+      "isbn": "9781529112115",
       "format": "audiobook",
       "subjects": [
-        "music",
-        "nature"
+        "Senses and sensation",
+        "Animal behavior",
+        "Physiology"
       ],
-      "description": "Field recordings and essays on natural soundscapes.",
+      "description": "An Immense World by Ed Yong, exploring senses and sensation, animal behavior, physiology.",
       "queued_patrons": 1,
       "max_renewals": 2,
       "loan_days": 21,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-912",
       "copies": [
         {
           "copy_id": "cp-912-1",
@@ -356,19 +366,20 @@
     },
     {
       "id": "ttl-913",
-      "title": "Interpreter of Maladies",
-      "author": "Jhumpa Lahiri",
-      "isbn": "978-0-900101-13-7",
+      "title": "Exhalation",
+      "author": "Ted Chiang",
+      "isbn": "9781101947883",
       "format": "large_print",
       "subjects": [
-        "fiction",
-        "anthology"
+        "Short stories",
+        "Science fiction",
+        "Philosophy"
       ],
-      "description": "18-point typography anthology curated for comfortable reading.",
+      "description": "NATIONAL BESTSELLER • ONE OF THE NEW YORK TIMES BEST BOOKS OF THE YEAR • Nine stunningly original, provocative, and poignant stories—two published for the very first time—all from the mind of the incomparable author of Stories of Your ",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 28,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-913",
       "copies": [
         {
           "copy_id": "cp-913-1",
@@ -381,18 +392,18 @@
       "id": "ttl-914",
       "title": "Nightwatch",
       "author": "Terence Dickinson",
-      "isbn": "978-0-900101-14-4",
+      "isbn": "9780788164071",
       "format": "print",
       "subjects": [
-        "astronomy",
-        "youth",
-        "science"
+        "Amateurs' manuals",
+        "Astronomy",
+        "Observers' manuals"
       ],
-      "description": "Seasonal northern-hemisphere constellation guides for young observers.",
+      "description": "Nightwatch by Terence Dickinson, exploring amateurs' manuals, astronomy, observers' manuals.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-914",
       "copies": [
         {
           "copy_id": "cp-914-1",
@@ -410,17 +421,18 @@
       "id": "ttl-915",
       "title": "The complete manual of woodworking",
       "author": "Albert Jackson",
-      "isbn": "978-0-900101-15-1",
+      "isbn": "9780394564883",
       "format": "print",
       "subjects": [
-        "architecture",
-        "woodworking"
+        "Handbooks, manuals",
+        "Woodwork",
+        "Technique"
       ],
-      "description": "Structural joinery and mass-timber design principles.",
+      "description": "The complete manual of woodworking by Albert Jackson, exploring handbooks, manuals, woodwork, technique.",
       "queued_patrons": 0,
       "max_renewals": 1,
       "loan_days": 21,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-915",
       "copies": [
         {
           "copy_id": "cp-915-1",
@@ -433,17 +445,18 @@
       "id": "ttl-916",
       "title": "How to archive family keepsakes",
       "author": "Denise May Levenick",
-      "isbn": "978-0-900101-16-8",
+      "isbn": "9781440322235",
       "format": "ebook",
       "subjects": [
-        "genealogy",
-        "technology"
+        "Family archives",
+        "Personal archives",
+        "Handbooks, manuals"
       ],
-      "description": "Scanning, metadata, and long-term preservation of family photographs.",
+      "description": "How to archive family keepsakes by Denise May Levenick, exploring family archives, personal archives, handbooks, manuals.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 14,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-916",
       "copies": [
         {
           "copy_id": "cp-916-1",
@@ -456,17 +469,18 @@
       "id": "ttl-917",
       "title": "Madrigal's magic key to Spanish",
       "author": "Margarita Madrigal",
-      "isbn": "978-0-900101-17-5",
+      "isbn": "9780385051200",
       "format": "audiobook",
       "subjects": [
-        "languages",
-        "travel"
+        "Spanish language",
+        "Textbooks for foreign speakers",
+        "Grammar"
       ],
-      "description": "Practical dialogues for transit, dining, and emergencies.",
+      "description": "Madrigal's magic key to Spanish by Margarita Madrigal, exploring spanish language, textbooks for foreign speakers, grammar.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-917",
       "copies": [
         {
           "copy_id": "cp-917-1",
@@ -479,17 +493,18 @@
       "id": "ttl-918",
       "title": "Getting to yes",
       "author": "Roger Drummer Fisher",
-      "isbn": "978-0-900101-18-2",
+      "isbn": "9781440671227",
       "format": "print",
       "subjects": [
-        "law",
-        "civics"
+        "Negotiation",
+        "Interpersonal Relations",
+        "Applied Psychology"
       ],
-      "description": "Neighborhood dispute resolution protocols and facilitation tools.",
+      "description": "Getting to Yes offers a concise, step-by-step, proven strategy for coming to mutually acceptable agreements in every sort of conflict—whether it involves parents and children, neighbors, bosses and employees, customers or corporations,...",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-918",
       "copies": [
         {
           "copy_id": "cp-918-1",
@@ -500,20 +515,19 @@
     },
     {
       "id": "ttl-919",
-      "title": "A short history of nearly everything",
-      "author": "Bill Bryson",
-      "isbn": "PASS-SCI-2026",
+      "title": "Museum of Science Pass",
+      "author": "Boston Museum of Science",
+      "isbn": "PASS-MOS-01",
       "format": "museum_pass",
       "subjects": [
-        "museum_pass",
-        "science",
-        "family"
+        "Museum Pass",
+        "Science Museums"
       ],
-      "description": "Admits up to 4 household visitors for one day; reserve via Study Rooms & Passes.",
+      "description": "Complimentary admission pass for up to four visitors to the Museum of Science, including exhibit halls and live demonstrations.",
       "queued_patrons": 0,
       "max_renewals": 0,
       "loan_days": 3,
-      "cover_asset_id": "asset-cover-pass",
+      "cover_asset_id": "asset-cover-ttl-919",
       "copies": [
         {
           "copy_id": "cp-919-1",
@@ -524,20 +538,19 @@
     },
     {
       "id": "ttl-920",
-      "title": "The story of art",
-      "author": "E. H. Gombrich",
-      "isbn": "PASS-ART-2026",
+      "title": "Museum of Fine Arts Pass",
+      "author": "Boston Civic Museum Partners",
+      "isbn": "PASS-MFA-02",
       "format": "museum_pass",
       "subjects": [
-        "museum_pass",
-        "art",
-        "family"
+        "Museum Pass",
+        "Art Museums"
       ],
-      "description": "Family admission pass for waterfront galleries and historic vessels.",
+      "description": "Library-sponsored admission pass granting discounted entry for two adults and youth to permanent art galleries.",
       "queued_patrons": 0,
       "max_renewals": 0,
       "loan_days": 3,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-920",
       "copies": [
         {
           "copy_id": "cp-920-1",
@@ -548,20 +561,19 @@
     },
     {
       "id": "ttl-921",
-      "title": "Do-it-yourself home energy audits",
-      "author": "David S. Findley",
-      "isbn": "LOT-THERM-01",
+      "title": "Kill A Watt Home Energy Monitor Kit",
+      "author": "ShelfMark Library of Things",
+      "isbn": "LOT-KAW-01",
       "format": "library_of_things",
       "subjects": [
-        "energy",
-        "home",
-        "tools"
+        "Library of Things",
+        "Home Energy"
       ],
-      "description": "Handheld infrared inspection camera with carrying case and safety guide.",
+      "description": "Plug-in electricity usage monitor with instruction guide for measuring household appliance wattage and standby power draw.",
       "queued_patrons": 3,
       "max_renewals": 0,
       "loan_days": 7,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-921",
       "copies": [
         {
           "copy_id": "cp-921-1",
@@ -572,19 +584,19 @@
     },
     {
       "id": "ttl-922",
-      "title": "Scanning Negatives and Slides",
-      "author": "Sascha Steinhoff",
-      "isbn": "LOT-SCAN-02",
+      "title": "Portable USB-C Document Scanner",
+      "author": "ShelfMark Library of Things",
+      "isbn": "LOT-SCN-02",
       "format": "library_of_things",
       "subjects": [
-        "technology",
-        "tools"
+        "Library of Things",
+        "Digital Archiving"
       ],
-      "description": "Duplex sheet-fed scanner for digitizing receipts and forms.",
+      "description": "Compact sheet-fed USB-C document and photo scanner for digitizing family records, receipts, and photographs at up to 600 dpi.",
       "queued_patrons": 0,
       "max_renewals": 1,
       "loan_days": 7,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-922",
       "copies": [
         {
           "copy_id": "cp-922-1",
@@ -595,19 +607,19 @@
     },
     {
       "id": "ttl-923",
-      "title": "The Sibley guide to bird life & behavior",
-      "author": "David Sibley",
-      "isbn": "LOT-BIRD-03",
+      "title": "Birding Binoculars Field Kit (8x42)",
+      "author": "ShelfMark Library of Things",
+      "isbn": "LOT-BIN-03",
       "format": "library_of_things",
       "subjects": [
-        "nature",
-        "outdoors"
+        "Library of Things",
+        "Birdwatching"
       ],
-      "description": "8x42 binoculars with local wetland species checklist.",
+      "description": "Waterproof 8x42 roof-prism binoculars with neck strap, lens caps, and quick-reference local birding guide.",
       "queued_patrons": 0,
       "max_renewals": 1,
       "loan_days": 14,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-923",
       "copies": [
         {
           "copy_id": "cp-923-1",
@@ -620,17 +632,18 @@
       "id": "ttl-924",
       "title": "Legal Research",
       "author": "Stephen Elias",
-      "isbn": "978-0-900101-24-3",
+      "isbn": "9780873375252",
       "format": "large_print",
       "subjects": [
-        "law",
-        "research"
+        "Reference",
+        "Legal research",
+        "Nonfiction"
       ],
-      "description": "Plain-language reference on municipal codes, tenants' rights, and small claims.",
+      "description": "Legal Research by Stephen Elias, exploring reference, legal research, nonfiction.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
-      "cover_asset_id": null,
+      "cover_asset_id": "asset-cover-ttl-924",
       "copies": [
         {
           "copy_id": "cp-924-1",

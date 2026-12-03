@@ -24,25 +24,6 @@
       }
     },
     {
-      "source_id": "synthetic-graphics",
-      "kind": "synthetic",
-      "description": "Programmatically generated synthetic PNG branch maps and format cover cards (320x180 RGB).",
-      "uri": null,
-      "license": "MIT",
-      "usage": "permitted",
-      "collection": null,
-      "generation": {
-        "method": "scripted",
-        "tool": "ShelfMark PNG generator",
-        "tool_version": "1.0.0",
-        "seed": null,
-        "parameters": {
-          "width": 320,
-          "height": 180
-        }
-      }
-    },
-    {
       "source_id": "ui-generated",
       "kind": "synthetic",
       "description": "Original synthetic 64x64 ShelfMark emblem PNG.",
@@ -60,6 +41,32 @@
           "height": 64
         }
       }
+    },
+    {
+      "source_id": "openlibrary-covers",
+      "kind": "collected",
+      "description": "Real bibliographic records and book cover JPEG thumbnails collected from Open Library (openlibrary.org / covers.openlibrary.org).",
+      "uri": "https://openlibrary.org",
+      "license": "CC0-1.0 / Open Library public catalog metadata",
+      "usage": "permitted",
+      "collection": {
+        "method": "Open Library Search & Covers API",
+        "collected_at": "2026-12-03T02:15:00+00:00"
+      },
+      "generation": null
+    },
+    {
+      "source_id": "wikimedia-commons",
+      "kind": "collected",
+      "description": "Real public-domain / CC-licensed JPEG photographs from Wikimedia Commons for 2 museum passes and 3 Library of Things kits.",
+      "uri": "https://commons.wikimedia.org",
+      "license": "CC-BY-SA / Public Domain (Wikimedia Commons)",
+      "usage": "permitted",
+      "collection": {
+        "method": "Wikimedia Commons MediaWiki API",
+        "collected_at": "2026-12-03T02:15:00+00:00"
+      },
+      "generation": null
     }
   ],
   "transformations": [
@@ -67,7 +74,7 @@
   ],
   "expected_counts": {
     "records": 54,
-    "assets": 8
+    "assets": 26
   },
   "quality_policy": {
     "duplicate_records": "reject",
