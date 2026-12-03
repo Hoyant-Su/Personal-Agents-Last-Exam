@@ -22,19 +22,19 @@
           "object_id": "pet-mochi"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/card-mochi-vax.png",
+        "path": "assets/photos/pet-mochi.jpg",
         "packaging": "bundled"
       },
       "provenance": {
         "dataset_id": "clovervet-full-window",
         "source_ids": [
-          "synthetic-cards"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -45,19 +45,19 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Synthetic color-coded placeholder card: Mochi vaccination card diagram"
+        "alt_text": "Mochi (Shiba Inu) portrait (Photo: File:Shiba Inu Dog Portrait (cc) (4115686100).jpg, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Shiba_Inu_Dog_Portrait_(cc)_(4115686100).jpg)"
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 360,
+          "height": 298
         },
-        "captured_at": "2026-11-18T08:00:00+00:00"
+        "captured_at": "2026-12-03T22:13:00+00:00"
       },
       "extensions": [],
       "integrity": {
-        "bytes": 533,
-        "sha256": "33a14d68b8ee6cc7a4bfd15332ac081fffcfed0bd7d11e78342e81c288019d6e"
+        "bytes": 12188,
+        "sha256": "40fd5c903dd099fa8726e9d09ee1b57a034de58b70e738273d0b86cc204fb358"
       }
     },
     {
@@ -78,19 +78,19 @@
           "object_id": "pet-biscuit"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/card-biscuit-vax.png",
+        "path": "assets/photos/pet-biscuit.jpg",
         "packaging": "bundled"
       },
       "provenance": {
         "dataset_id": "clovervet-full-window",
         "source_ids": [
-          "synthetic-cards"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -101,19 +101,131 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Synthetic color-coded placeholder card: Biscuit vaccination card diagram"
+        "alt_text": "Biscuit (Golden Retriever) portrait (Photo: File:A Portrait - Watson the Golden - Sit - Flickr - pmarkham.jpg, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:A_Portrait_-_Watson_the_Golden_-_Sit_-_Flickr_-_pmarkham.jpg)"
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 360,
+          "height": 457
         },
-        "captured_at": "2026-11-18T08:00:00+00:00"
+        "captured_at": "2026-12-03T22:13:00+00:00"
       },
       "extensions": [],
       "integrity": {
-        "bytes": 532,
-        "sha256": "8a537ea42c14400e4a1b2415d91f75d160aebfa2b2d3854536c48eed22af2de8"
+        "bytes": 20269,
+        "sha256": "42feaf0eb7d6e0712456bc39b16a1e6fa90efc1f2238b131991bd46dfeb1df8b"
+      }
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "photo-pepper",
+      "scope": {
+        "level": "package",
+        "app_id": "clovervet"
+      },
+      "roles": [
+        "content.inline"
+      ],
+      "subjects": [
+        {
+          "app_id": "clovervet",
+          "account_id": "acct-hannah",
+          "object_type": "clinic_record",
+          "object_id": "pet-pepper"
+        }
+      ],
+      "mime_type": "image/jpeg",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/photos/pet-pepper.jpg",
+        "packaging": "bundled"
+      },
+      "provenance": {
+        "dataset_id": "clovervet-full-window",
+        "source_ids": [
+          "wikimedia-commons-photos"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "presentation": {
+        "alt_text": "Pepper (Domestic Shorthair cat) portrait (Photo: File:A domestic shorthair tortoiseshell cat.png, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:A_domestic_shorthair_tortoiseshell_cat.png)"
+      },
+      "media": {
+        "image": {
+          "width": 360,
+          "height": 451
+        },
+        "captured_at": "2026-12-03T22:13:00+00:00"
+      },
+      "extensions": [],
+      "integrity": {
+        "bytes": 19736,
+        "sha256": "e42c7ab9a824745a66506cbeb348d2510239c0d0fb4aa18effe9f638f473a4fc"
+      }
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "photo-oliver",
+      "scope": {
+        "level": "package",
+        "app_id": "clovervet"
+      },
+      "roles": [
+        "content.inline"
+      ],
+      "subjects": [
+        {
+          "app_id": "clovervet",
+          "account_id": "acct-hannah",
+          "object_type": "clinic_record",
+          "object_id": "pet-oliver"
+        }
+      ],
+      "mime_type": "image/jpeg",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/photos/pet-oliver.jpg",
+        "packaging": "bundled"
+      },
+      "provenance": {
+        "dataset_id": "clovervet-full-window",
+        "source_ids": [
+          "wikimedia-commons-photos"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "presentation": {
+        "alt_text": "Oliver (Beagle) portrait (Photo: File:Beagle portrait Camry.jpg, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Beagle_portrait_Camry.jpg)"
+      },
+      "media": {
+        "image": {
+          "width": 360,
+          "height": 240
+        },
+        "captured_at": "2026-12-03T22:13:00+00:00"
+      },
+      "extensions": [],
+      "integrity": {
+        "bytes": 12001,
+        "sha256": "bee7b73bf75482e1e202eb48ebec39b468099206bd802287ee9fcec35ad03906"
       }
     },
     {
@@ -134,19 +246,19 @@
           "object_id": "br-oakwood"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/map-oakwood-clinic.png",
+        "path": "assets/photos/br-oakwood.jpg",
         "packaging": "bundled"
       },
       "provenance": {
         "dataset_id": "clovervet-full-window",
         "source_ids": [
-          "synthetic-cards"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -157,19 +269,19 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Synthetic color-coded placeholder card: Oakwood Clinic Fear-Free wing floorplan"
+        "alt_text": "Oakwood Animal Hospital exterior (Photo: File:Kis\u00e1llat k\u00f3rh\u00e1z \u00e9s klinika t\u00e1bla, \u00c1TE 2016 Erzs\u00e9betv\u00e1ros.jpg, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Kis%C3%A1llat_k%C3%B3rh%C3%A1z_%C3%A9s_klinika_t%C3%A1bla,_%C3%81TE_2016_Erzs%C3%A9betv%C3%A1ros.jpg)"
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 360,
+          "height": 270
         },
-        "captured_at": "2026-11-18T08:00:00+00:00"
+        "captured_at": "2026-12-03T22:13:00+00:00"
       },
       "extensions": [],
       "integrity": {
-        "bytes": 533,
-        "sha256": "f0b041542c487cfe89d14fb9a7732e4c37c0c91d6a756656270562dd132b4375"
+        "bytes": 25006,
+        "sha256": "d48be758a7c371dc70b3a725ccdc4e4b9b312bb044dcd57452ad1a09cc0bb23a"
       }
     },
     {
@@ -190,19 +302,19 @@
           "object_id": "br-harbor"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/map-harbor-clinic.png",
+        "path": "assets/photos/br-harbor.jpg",
         "packaging": "bundled"
       },
       "provenance": {
         "dataset_id": "clovervet-full-window",
         "source_ids": [
-          "synthetic-cards"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -213,19 +325,19 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Synthetic color-coded placeholder card: Harbor Clinic Cat-Only entrance diagram"
+        "alt_text": "Harbor Veterinary Clinic exam (Photo: File:Defense.gov photo essay 110605-N-NY820-401.jpg, Public domain, https://commons.wikimedia.org/wiki/File:Defense.gov_photo_essay_110605-N-NY820-401.jpg)"
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 360,
+          "height": 504
         },
-        "captured_at": "2026-11-18T08:00:00+00:00"
+        "captured_at": "2026-12-03T22:13:00+00:00"
       },
       "extensions": [],
       "integrity": {
-        "bytes": 530,
-        "sha256": "5e8a98bfbb59f4a53011144b084266aec7a41574bff6e62d0e380319a9d97012"
+        "bytes": 33335,
+        "sha256": "8a85c46f50afbd84b89fbfb3046b9b93afd84057c0d0adb7320b3a79f1fa84a9"
       }
     },
     {
@@ -246,19 +358,19 @@
           "object_id": "cert-mochi-board-01"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/badge-interstate-cert.png",
+        "path": "assets/photos/pet-cleopatra.jpg",
         "packaging": "bundled"
       },
       "provenance": {
         "dataset_id": "clovervet-full-window",
         "source_ids": [
-          "synthetic-cards"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -269,19 +381,19 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Synthetic color-coded placeholder card: CloverVet health clearance certificate layout"
+        "alt_text": "Cleopatra (Domestic Shorthair cat) portrait (Photo: File:AmericanShorthairCat.JPG, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:AmericanShorthairCat.JPG)"
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 360,
+          "height": 240
         },
-        "captured_at": "2026-11-18T08:00:00+00:00"
+        "captured_at": "2026-12-03T22:13:00+00:00"
       },
       "extensions": [],
       "integrity": {
-        "bytes": 534,
-        "sha256": "83460a1383410eebe1880fe3cc817da6041a446b5e8fed50134f30a6633e011b"
+        "bytes": 17405,
+        "sha256": "4aa383427a88fb3ec5b77052f5b77b6e19927810be16d8af6faef45b2357d2f7"
       }
     },
     {
@@ -315,7 +427,7 @@
       "provenance": {
         "dataset_id": "clovervet-full-window",
         "source_ids": [
-          "synthetic-cards"
+          "authored"
         ]
       },
       "publication": "public",

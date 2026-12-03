@@ -1,50 +1,26 @@
-# CloverVet — GUI Layout Comparison Evidence
+# CloverVet — Layout Comparison Status (`N/A` Sign-In-Only Portal) & Visual Evidence
 
-Measured using `pale-env:gui-layout-compare` (`skills/env/skills/gui-layout-compare/scripts/layout_facts.py` and `layout_compare.py`, facts version 9).
+## 1. Per-Workflow `gui-layout-compare` Disposition
 
-## Environment & Measurement Parameters
-- **Host**: PALE shared Web Host (`runtime/web/server.cjs`, Node `v22.23.3`, profile `sandbox`)
-- **Synthetic run**: `cv-layout-run` (default 24-month seed `fixtures/full-window.json`, virtual clock `2026-11-18T12:00:00+00:00` UTC)
-- **Browser**: Chromium `153.0.8010.12` via Playwright `1.56.0` (`--browser chromium`)
-- **Viewport**: `1336×950` (CSS px, `device_scale_factor: 1`)
-- **Settle time**: `1200 ms` (default `--settle-ms 1200`)
-- **Reference capture date**: `2026-12-02` UTC
+CloverVet models an authenticated veterinary client portal (e.g., **myVCA**). Earlier government guidance captures (`aphis.usda.gov/pet-travel`) were removed because official regulatory guidance pages are not the business product and must not stand in for client-portal views in `gui-layout-compare`.
 
-## Measured Pairs
+Because all four myVCA pet-owner workflows require an active authenticated veterinary client account with real pet medical records, no unauthenticated public business page is scriptable without private credentials. Per `docs/gui-standard.md` §3, all four owner-portal workflows are explicitly recorded as **`N/A` (sign-in-only owner portal)** and verified directly via offline Chromium E2E screenshots (`examples/browser-evidence.cjs`, `0` console/page errors) across normal, inactive/empty, refused, stale-conflict, and confirmation states at desktop (`1280×860`) and mobile (`390×844`) widths:
 
-| Pair | Reference URL (Live) | Candidate View | Score | Notes |
-| --- | --- | --- | ---: | --- |
-| `pet-travel` | `https://www.aphis.usda.gov/pet-travel` | CloverVet — `Vaccinations & Clearances` tab | **0.89** | Top bar `197 vs 197` (100%), 3-across card grid (`3×297×360` vs `3×332×416`), content width `845 vs 927` (91%). Picture share (`27%` vs `14%`) is higher because each certificate/vaccine/lab card carries a status header graphic. |
-| `state-to-state` | `https://www.aphis.usda.gov/pet-travel/state-to-state` | CloverVet — `Pets` clinical chart & travel readiness view | **0.52** | Top bar `197 vs 197` (100%), content width `884 vs 895` (99%), picture share `2% vs 4%` (71%). Intentional difference: the structured clinical ledger renders 4 full-width section containers (`cv-ledger-section`, detected as `list row width 878`, `height 224`) to keep vaccination, lab, certificate, and prescription records grouped per pet. |
-| **Average** | 2/2 scored pairs | Pass mark `0.50` | **0.71 -> pass** | Report: [`report/index.html`](report/index.html) (open from a local checkout). |
+| Workflow | Hash Route | `gui-layout-compare` | Justification & Verification Evidence |
+| --- | --- | --- | --- |
+| **Pets & Medical Charts** | `#/pets`, `#/pets/<id>` | **N/A** | Sign-in-only myVCA pet profile, visit timeline, vaccinations & lab charts. Verified via `01-pets-profile-card.png`, `02-pets-with-inactive.png`, `06-mobile-pets.png`. |
+| **Appointments & Clinic Slots** | `#/appointments` | **N/A** | Sign-in-only veterinary appointment booking, rescheduling & visit history. Verified via `03-appointments-slots.png`, `03b-appointment-cancelled.png`. |
+| **Vaccinations, Labs & Health Certificates** | `#/clearances` | **N/A** | Sign-in-only vaccination records & accredited veterinary health certificate issuance/revocation. Verified via `04-clearances-draft-expired.png`. |
+| **Prescriptions & Refills** | `#/prescriptions` | **N/A** | Sign-in-only clinic pharmacy refills, allergen/weight-band refusals & fulfillment amendments. Verified via `05-prescriptions-allergen-denied.png`, `05b-refill-cancelled.png`, `05c-stale-version-refresh.png` (and `#/prescriptions` reload persistence). |
 
-*Unmeasured private reference note (`N/A`)*: Authenticated myVCA pet-owner account screens (appointments, prescription refills, private clinic charts) require an active VCA clinic client account and are recorded as `N/A` rather than substituted with unrelated public pages.
+## 2. Real Pet Breed & Clinic Photography Provenance
 
-## Commands
-```sh
-# 1. Measure live public reference pages
-python3 skills/env/skills/gui-layout-compare/scripts/layout_facts.py \
-  apps/clovervet/evidence/layout/reference.json \
-  --width 1336 --height 950 --browser chromium \
-  --shots apps/clovervet/evidence/layout/shots-ref \
-  pet-travel=https://www.aphis.usda.gov/pet-travel \
-  state-to-state=https://www.aphis.usda.gov/pet-travel/state-to-state
+All 5 placeholder synthetic PNGs were deleted and replaced with **7 distinct Creative Commons / Public Domain photographs** collected from the official Wikimedia Commons API (`apps/clovervet/assets/photos/*.jpg`, 140 KB total, unique SHA-256 per asset, `kind: "collected"` in `contribution/dataset.json` with per-asset titles, licenses, and URLs in `contribution/assets.catalog.json`):
 
-# 2. Measure CloverVet served by PALE's shared Web Host (run cv-layout-run, sandbox profile)
-python3 skills/env/skills/gui-layout-compare/scripts/layout_facts.py \
-  apps/clovervet/evidence/layout/candidate.json \
-  --width 1336 --height 950 --browser chromium \
-  --shots apps/clovervet/evidence/layout/shots-app \
-  --first "$ACCESS_URL" \
-  --click "pet-travel=Vaccinations" \
-  pet-travel="$BASE_URL" \
-  state-to-state="$BASE_URL"
-
-# 3. Compare and generate side-by-side HTML report
-python3 skills/env/skills/gui-layout-compare/scripts/layout_compare.py \
-  apps/clovervet/evidence/layout/reference.json \
-  apps/clovervet/evidence/layout/candidate.json \
-  --title "CloverVet vs USDA APHIS Pet Travel" \
-  --report apps/clovervet/evidence/layout/report \
-  > apps/clovervet/evidence/layout/layout-compare.txt
-```
+- `pet-mochi.jpg`: Shiba Inu portrait (`CC BY 2.0`)
+- `pet-biscuit.jpg`: Golden Retriever portrait (`CC BY-SA 2.0`)
+- `pet-cleopatra.jpg`: Domestic Shorthair tabby cat portrait (`CC BY-SA 3.0`)
+- `pet-pepper.jpg`: Domestic Shorthair tortoiseshell cat portrait (`CC BY-SA 4.0`)
+- `pet-oliver.jpg`: Beagle portrait (`CC BY 2.0`)
+- `br-oakwood.jpg`: Animal hospital exterior (`CC BY-SA 3.0`)
+- `br-harbor.jpg`: Veterinary clinic examination (`Public domain`)

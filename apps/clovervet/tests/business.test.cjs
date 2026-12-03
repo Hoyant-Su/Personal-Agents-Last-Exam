@@ -178,3 +178,20 @@ test('ctx.assets.read() warns only on unavailable (never false-positiving on rea
   const allClrs = plugin.handleTool(ctx, data, 'clovervet.clearance.list', {}).result.items;
   assert.ok(allClrs.some((c) => c.status === 'draft'));
 });
+
+test('all refill requests post-date their prescription creation and 2025-09 has multiple records', () => {
+  const { data } = fresh();
+  const rxById = new Map(data.prescriptions.map((r) => [r.id, r]));
+  for (const rf of data.refill_requests) {
+    const rx = rxById.get(rf.prescription_id);
+    assert.ok(rx, `Refill ${rf.id} references unknown prescription ${rf.prescription_id}`);
+    assert.ok(
+      Date.parse(rf.created_at) >= Date.parse(rx.created_at),
+      `Refill ${rf.id} (${rf.created_at}) precedes prescription ${rx.id} (${rx.created_at})`
+    );
+  }
+  const sep2025 = plugin.records(data).filter((rec) =>
+    ['created_at', 'starts_at', 'collected_at', 'administered_at'].some((k) => String(rec[k] || '').startsWith('2025-09'))
+  );
+  assert.ok(sep2025.length >= 2, `Expected >=2 records in 2025-09, found ${sep2025.length}`);
+});
