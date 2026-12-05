@@ -144,6 +144,11 @@ function installShelfMarkStyles() {
       padding-top: 18px;
       padding-bottom: 44px;
     }
+    .sm-main.sm-main-catalog {
+      max-width: 1320px;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
     .sm-search-strip {
       display: flex;
       align-items: center;
@@ -192,15 +197,15 @@ function installShelfMarkStyles() {
     }
     .sm-catalog-layout {
       display: grid;
-      grid-template-columns: 268px minmax(0, 1fr);
-      gap: 24px;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 20px;
       align-items: start;
     }
     .sm-filters {
       background: #fafafa;
       border: 1px solid var(--sm-border);
       border-radius: 4px;
-      padding: 16px;
+      padding: 12px;
     }
     .sm-filters h3 {
       margin: 0 0 12px;
@@ -211,7 +216,12 @@ function installShelfMarkStyles() {
       border-bottom: 1px solid var(--sm-border);
     }
     .sm-filter-group {
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+      min-height: 116px;
+      padding: 10px 10px 12px;
+      background: #ffffff;
+      border: 1px solid #e6e6e6;
+      border-radius: 4px;
     }
     .sm-filter-group h4 {
       margin: 0 0 8px;
@@ -248,18 +258,18 @@ function installShelfMarkStyles() {
     }
     .sm-bpl-row {
       display: grid;
-      grid-template-columns: 104px minmax(0, 1fr) 170px;
-      gap: 18px;
+      grid-template-columns: 132px minmax(0, 1fr) 176px;
+      gap: 20px;
       align-items: start;
-      padding: 18px;
+      padding: 20px;
       border: 1px solid var(--sm-border);
       border-radius: 4px;
       background: #ffffff;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
-    .sm-bpl-row img {
-      width: 104px;
-      height: 152px;
+    .record.sm-bpl-row img {
+      width: 132px;
+      height: 192px;
       object-fit: cover;
       border: 1px solid #e0e0e0;
       border-radius: 2px;
@@ -289,6 +299,7 @@ function installShelfMarkStyles() {
     @media (max-width: 900px) {
       .sm-catalog-layout { grid-template-columns: 1fr; }
       .sm-bpl-row { grid-template-columns: 76px minmax(0, 1fr); }
+      .record.sm-bpl-row img { width: 76px; height: 112px; }
       .sm-bpl-row-actions { grid-column: 1 / -1; flex-direction: row; }
     }
     .sm-search-right select {
@@ -1099,6 +1110,12 @@ function renderCatalogView() {
         el('button', {
           type: 'button',
           class: 'sm-filter-btn',
+          'aria-pressed': !state.availableOnly ? 'true' : 'false',
+          onClick: () => { state.availableOnly = false; refreshAll(); },
+        }, el('span', {}, 'All Catalog Items'), el('small', {}, String(state.allTitlesUnfiltered.length))),
+        el('button', {
+          type: 'button',
+          class: 'sm-filter-btn',
           id: 'available-only-btn',
           'aria-pressed': state.availableOnly ? 'true' : 'false',
           onClick: () => { state.availableOnly = !state.availableOnly; refreshAll(); },
@@ -1163,7 +1180,7 @@ function renderCatalogView() {
               'aria-pressed': active ? 'true' : 'false',
               onClick: () => { state.selectedId = t.id; render(); },
             },
-              el('img', { src: titleCoverUrl(t), alt: `${t.title} cover`, width: '104', height: '152' }),
+              el('img', { src: titleCoverUrl(t), alt: `${t.title} cover`, width: '132', height: '192' }),
               el('div', { class: 'sm-bpl-row-meta' },
                 el('span', { class: 'record-title' }, t.title),
                 el('span', { class: 'record-subtitle' }, `${t.author} · ${labelOf(t.format)}, ${pubYearOf(t)} · ${t.isbn}`),
@@ -1763,7 +1780,7 @@ function render() {
           )
         )
       ),
-      el('main', { class: 'sm-main' },
+      el('main', { class: state.tab === 'catalog' ? 'sm-main sm-main-catalog' : 'sm-main' },
         el('div', { id: 'status', role: state.noticeError ? 'alert' : 'status', 'data-error': state.noticeError ? 'true' : 'false' },
           state.notice || `${activeLoansCount} checked out · ${activeHoldsCount} active holds · ${openFinesCount} open fines`
         ),

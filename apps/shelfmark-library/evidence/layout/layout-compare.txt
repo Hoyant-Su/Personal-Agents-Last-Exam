@@ -1,19 +1,18 @@
 
-catalog   0.54  (similarity 0.526, ceiling 0.97)
-   more alike the reference page rooms (0.73): check that this pair shows the same page
+catalog   0.86  (similarity 0.831, ceiling 0.97)
    fact                 candidate  reference  agree
    top bar height             167        193    87%  #################
    columns                      2          2   100%  ####################
-   widest column              920       1002    92%  ##################
-   content starts at           90         20    30%  ######
-   content width             1136       1171    97%  ###################
-   cards across                 -          1     0%  
-   card width                   -        304     0%  
-   card height                  -        177     0%  
-   list row width             882       1000    88%  ##################
+   widest column              968       1002    97%  ###################
+   content starts at           59         20    61%  ############
+   content width             1205       1171    97%  ###################
+   cards across                 1          1   100%  ####################
+   card width                 274        304    90%  ##################
+   card height                245        177    72%  ##############
+   list row width             930       1000    93%  ###################
    list row height            219        406    54%  ###########
    cells per row                6          5    83%  #################
-   picture share                -         6%     0%  
+   picture share               9%         6%    63%  #############
    on neither page (not compared): side rail width
    style, not scored: top bar colour #ffffff / #ffffff; page colour #ffffff / #ffffff; text colour #333333 / #404040; body text size 16 / 14; heading size 20 / 28
 
@@ -30,4 +29,4 @@ rooms   0.77  (similarity 0.742, ceiling 0.97)
    on neither page (not compared): side rail width, cards across, card width, card height, picture share
    style, not scored: top bar colour #ffffff / #ffffff; page colour #ffffff / #ffffff; text colour #333333 / #333333; body text size 16 / 16; heading size 20 / 24
 
-average 0.65 over 2 page(s), pass mark 0.50  ->  pass
+average 0.81 over 2 page(s), pass mark 0.50  ->  pass
