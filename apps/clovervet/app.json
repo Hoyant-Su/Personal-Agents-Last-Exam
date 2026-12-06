@@ -33,7 +33,7 @@
       "synthetic"
     ],
     "resources": true,
-    "ui": "reviewer renderer",
+    "ui": "interactive web portal",
     "real_delivery": false
   },
   "limitations": [

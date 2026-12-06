@@ -14,8 +14,23 @@
   },
   "routes": [
     {
-      "route_id": "main",
-      "path": "/",
+      "route_id": "pets",
+      "path": "/#/pets",
+      "asset_bindings": []
+    },
+    {
+      "route_id": "appointments",
+      "path": "/#/appointments",
+      "asset_bindings": []
+    },
+    {
+      "route_id": "clearances",
+      "path": "/#/clearances",
+      "asset_bindings": []
+    },
+    {
+      "route_id": "prescriptions",
+      "path": "/#/prescriptions",
       "asset_bindings": []
     }
   ],

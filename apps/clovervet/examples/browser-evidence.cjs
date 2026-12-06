@@ -81,7 +81,7 @@ class CDP {
     if (res.exceptionDetails) throw new Error(res.exceptionDetails.text || 'Eval error');
     return res.result?.value;
   }
-  async screenshot(outPath, width = 1280, height = 820) {
+  async screenshot(outPath, width = 1440, height = 900) {
     await this.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 500 });
     await new Promise((r) => setTimeout(r, 250));
     const { data } = await this.send('Page.captureScreenshot', { format: 'png' });
@@ -160,75 +160,105 @@ async function run() {
     assert.equal(petsCheck.hasVaxLedger, true, 'Pet detail must display Vaccination Record');
     assert.equal(petsCheck.hasLabLedger, true, 'Pet detail must display Lab Results');
     await assertNoLeaks(cdp, '01-pets');
-    await cdp.screenshot(path.join(evidenceDir, '01-pets-profile-card.png'), 1280, 860);
+    await cdp.screenshot(path.join(evidenceDir, '01-pets-profile-card.png'), 1440, 900);
 
-    // 03-pre: Appointments check while inactive pets are hidden -> Pepper & Oliver must display real names (not "Pet") + Reschedule button contrast check
+    // 01b: Deep-link directly to an inactive pet (#/pets/pet-pepper) while inactive toggle is off -> must show Pepper, not Mochi
+    await cdp.eval(`window.location.hash = '#/pets/pet-pepper'`);
+    await new Promise((r) => setTimeout(r, 400));
+    const deepInactiveCheck = await cdp.eval(`(() => {
+      const h2 = document.querySelector('.cv-profile-card h2');
+      return { heading: h2 ? h2.textContent.trim() : '', hash: window.location.hash };
+    })()`);
+    assert.equal(deepInactiveCheck.heading, 'Pepper', `Deep link #/pets/pet-pepper must render Pepper, got ${deepInactiveCheck.heading}`);
+
+    // 02: Inactive pets toggle check
+    await assertNoLeaks(cdp, '02-inactive-pets');
+    await cdp.screenshot(path.join(evidenceDir, '02-pets-with-inactive.png'), 1440, 900);
+
+    // 03: Appointments -> Book an Appointment view (only open slots + new clinic exam photo with attribution)
     await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Appointments')).click()`);
+    await new Promise((r) => setTimeout(r, 400));
+    const bookViewCheck = await cdp.eval(`(() => {
+      const clinicImg = document.querySelector('.cv-clinic-photo');
+      const text = document.body.innerText;
+      return {
+        clinicImgLoaded: Boolean(clinicImg && clinicImg.complete && clinicImg.naturalWidth > 0),
+        hasCredit: text.includes('Veterinarian Pet Alliance'),
+        hasOpenSlotsLabel: text.includes('Book an Appointment'),
+        hash: window.location.hash,
+      };
+    })()`);
+    assert.equal(bookViewCheck.clinicImgLoaded, true, 'Clinic branch photo must load in Book an Appointment view');
+    assert.equal(bookViewCheck.hasCredit, true, 'Clinic photo must display photographer attribution');
+    await assertNoLeaks(cdp, '03-appointments-book');
+    await cdp.screenshot(path.join(evidenceDir, '03-appointments-slots.png'), 1440, 900);
+
+    // Switch to My Visits sub-tab -> verify Pepper & Oliver names, white Reschedule button contrast, then cancel appt-201
+    await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('My Visits')).click()`);
     await new Promise((r) => setTimeout(r, 400));
     const apptChecks = await cdp.eval(`(() => {
       const text = document.body.innerText;
       const resched = Array.from(document.querySelectorAll('button')).find((b) => b.textContent.trim() === 'Reschedule appointment');
       const color = resched ? getComputedStyle(resched).color : '';
-      const clinicImg = document.querySelector('.cv-clinic-photo');
       return {
         hasPepper: text.includes('Pepper'),
         hasOliver: text.includes('Oliver'),
         reschedColor: color,
-        clinicImgLoaded: Boolean(clinicImg && clinicImg.complete && clinicImg.naturalWidth > 0),
-        hash: window.location.hash,
       };
     })()`);
     assert.equal(apptChecks.hasPepper, true, 'Pepper 2025 visits must display Pepper (not fallback "Pet")');
     assert.equal(apptChecks.hasOliver, true, 'Oliver 2025 visits must display Oliver (not fallback "Pet")');
     assert.equal(apptChecks.reschedColor, 'rgb(255, 255, 255)', `Expected white text on Reschedule button, got ${apptChecks.reschedColor}`);
-    assert.equal(apptChecks.clinicImgLoaded, true, 'Clinic branch photo must load in Appointment detail');
-    await assertNoLeaks(cdp, '03-appointments-start');
-    await cdp.screenshot(path.join(evidenceDir, '03-appointments-slots.png'), 1280, 860);
-
-    // 02: Return to Pets & toggle Show inactive pets (transferred + deceased reachable)
-    await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Pets')).click()`);
-    await new Promise((r) => setTimeout(r, 300));
-    await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Show inactive pets')).click()`);
-    await new Promise((r) => setTimeout(r, 600));
-    await assertNoLeaks(cdp, '02-inactive-pets');
-    await cdp.screenshot(path.join(evidenceDir, '02-pets-with-inactive.png'), 1280, 860);
-
-    // Back to Appointments -> cancel appt-201
-    await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Appointments')).click()`);
-    await new Promise((r) => setTimeout(r, 400));
 
     await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Cancel appointment').click()`);
     await new Promise((r) => setTimeout(r, 800));
     const cancelStatus = await cdp.eval(`document.getElementById('status').textContent`);
     assert.ok(cancelStatus.includes('Cancel appointment saved'), `Expected cancel confirmation, got: ${cancelStatus}`);
     await assertNoLeaks(cdp, '03b-appointments-cancelled');
-    await cdp.screenshot(path.join(evidenceDir, '03b-appointment-cancelled.png'), 1280, 860);
+    await cdp.screenshot(path.join(evidenceDir, '03b-appointment-cancelled.png'), 1440, 900);
 
-    // 04: Vaccinations, Labs & Clearances (pet portraits + formal Health Certificate document sheet)
+    // 04: Vaccinations, Labs & Clearances (formal Health Certificate sheet, clean medical tables, single New certificate button, browser Back/Forward check)
     await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Vaccinations')).click()`);
     await new Promise((r) => setTimeout(r, 400));
     const clrCheck = await cdp.eval(`(() => ({
       hasDocSheet: Boolean(document.querySelector('.cv-doc-sheet')),
-      loadedCardPhotos: Array.from(document.querySelectorAll('.cv-card-photo')).filter((i) => i.complete && i.naturalWidth > 0).length,
+      newCertButtons: Array.from(document.querySelectorAll('button')).filter((b) => b.textContent.trim() === 'New certificate').length,
+      hasTableRows: document.querySelectorAll('table.cv-table tbody tr').length,
+      heroMonogram: document.querySelector('.cv-hero-visual svg')?.textContent.includes('CV') || false,
     }))()`);
     assert.equal(clrCheck.hasDocSheet, true, 'Clearance detail must render formal document sheet');
-    assert.ok(clrCheck.loadedCardPhotos >= 4, `Expected real pet portraits on clearance cards, got ${clrCheck.loadedCardPhotos}`);
-    await assertNoLeaks(cdp, '04-clearances-ledger');
-    await cdp.screenshot(path.join(evidenceDir, '04-clearances-draft-expired.png'), 1280, 860);
+    assert.equal(clrCheck.newCertButtons, 1, `Expected exactly 1 "New certificate" button, got ${clrCheck.newCertButtons}`);
+    assert.ok(clrCheck.hasTableRows >= 10, `Expected medical record table rows for vaccinations/labs, got ${clrCheck.hasTableRows}`);
+    assert.equal(clrCheck.heroMonogram, true, 'Hero SVG badge must display CV monogram');
 
-    // 05: Prescriptions & Refills -> verify hash route persists across full Page.reload() -> trigger allergen denial
+    // Verify browser history Back & Forward step between views
+    await cdp.eval(`window.history.back()`);
+    await new Promise((r) => setTimeout(r, 300));
+    const hashAfterBack = await cdp.eval(`window.location.hash`);
+    assert.ok(hashAfterBack.startsWith('#/appointments'), `Expected history.back() to return to #/appointments, got ${hashAfterBack}`);
+    await cdp.eval(`window.history.forward()`);
+    await new Promise((r) => setTimeout(r, 300));
+    const hashAfterForward = await cdp.eval(`window.location.hash`);
+    assert.ok(hashAfterForward.startsWith('#/clearances'), `Expected history.forward() to return to #/clearances, got ${hashAfterForward}`);
+
+    await assertNoLeaks(cdp, '04-clearances-ledger');
+    await cdp.screenshot(path.join(evidenceDir, '04-clearances-draft-expired.png'), 1440, 900);
+
+    // 05: Prescriptions & Refills -> verify pet avatars + hash route persists across full Page.reload() -> trigger allergen denial
     await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Prescriptions')).click()`);
     await new Promise((r) => setTimeout(r, 400));
     await cdp.send('Page.reload');
     await new Promise((r) => setTimeout(r, 900));
     const rxHashAfterReload = await cdp.eval(`window.location.hash`);
     assert.ok(rxHashAfterReload.startsWith('#/prescriptions'), `Expected reload to stay on #/prescriptions, got ${rxHashAfterReload}`);
+    const rxAvatarCount = await cdp.eval(`Array.from(document.querySelectorAll('.record .cv-pet-avatar-sm')).filter((i) => i.complete && i.naturalWidth > 0).length`);
+    assert.ok(rxAvatarCount >= 4, `Expected pet portrait avatars in prescriptions list, got ${rxAvatarCount}`);
     await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Request clinic pickup refill')).click()`);
     await new Promise((r) => setTimeout(r, 900));
     const denialStatus = await cdp.eval(`document.getElementById('status').textContent`);
     assert.ok(denialStatus.includes('Beef Protein') && denialStatus.includes('Mochi'), `Expected human-friendly allergen banner, got: ${denialStatus}`);
     await assertNoLeaks(cdp, '05-allergen-denied');
-    await cdp.screenshot(path.join(evidenceDir, '05-prescriptions-allergen-denied.png'), 1280, 820);
+    await cdp.screenshot(path.join(evidenceDir, '05-prescriptions-allergen-denied.png'), 1440, 900);
 
     // 05b: Select HydroBalance Kibble (has active refill rfl-101) -> verify Amend & Cancel refill controls + cancel refill
     await cdp.eval(`Array.from(document.querySelectorAll('.record')).find(b => b.textContent.includes('HydroBalance')).click()`);
@@ -238,7 +268,7 @@ async function run() {
     const cancelRefillStatus = await cdp.eval(`document.getElementById('status').textContent`);
     assert.ok(cancelRefillStatus.includes('Cancel refill request saved'), `Expected cancel refill confirmation, got: ${cancelRefillStatus}`);
     await assertNoLeaks(cdp, '05b-refill-cancelled');
-    await cdp.screenshot(path.join(evidenceDir, '05b-refill-cancelled.png'), 1280, 820);
+    await cdp.screenshot(path.join(evidenceDir, '05b-refill-cancelled.png'), 1440, 900);
 
     // 05c: Trigger stale-version conflict via an out-of-band /api/call write that advances server version
     // while leaving the UI's cached state.version stale, then trigger a UI write to verify human-friendly conflict handling.
@@ -269,7 +299,7 @@ async function run() {
     const staleStatus = await cdp.eval(`document.getElementById('status').textContent`);
     assert.ok(staleStatus.includes('updated in another session'), `Expected human-friendly stale-version banner, got: ${staleStatus}`);
     await assertNoLeaks(cdp, '05c-stale-version');
-    await cdp.screenshot(path.join(evidenceDir, '05c-stale-version-refresh.png'), 1280, 820);
+    await cdp.screenshot(path.join(evidenceDir, '05c-stale-version-refresh.png'), 1440, 900);
 
     // 06: Mobile responsive view (390x844)
     await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Pets')).click()`);

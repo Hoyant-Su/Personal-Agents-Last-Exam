@@ -45,7 +45,7 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Mochi (Shiba Inu) portrait (Photo: File:Shiba Inu Dog Portrait (cc) (4115686100).jpg, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Shiba_Inu_Dog_Portrait_(cc)_(4115686100).jpg)"
+        "alt_text": "Mochi (Shiba Inu) portrait \u2014 Photo by Jason Hargrove, CC BY 2.0, Wikimedia Commons (File:Shiba Inu Dog Portrait (cc) (4115686100).jpg, https://commons.wikimedia.org/wiki/File:Shiba_Inu_Dog_Portrait_(cc)_(4115686100).jpg)"
       },
       "media": {
         "image": {
@@ -101,7 +101,7 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Biscuit (Golden Retriever) portrait (Photo: File:A Portrait - Watson the Golden - Sit - Flickr - pmarkham.jpg, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:A_Portrait_-_Watson_the_Golden_-_Sit_-_Flickr_-_pmarkham.jpg)"
+        "alt_text": "Biscuit (Golden Retriever) portrait \u2014 Photo by Pete Markham, CC BY-SA 2.0, Wikimedia Commons (File:A Portrait - Watson the Golden - Sit - Flickr - pmarkham.jpg, https://commons.wikimedia.org/wiki/File:A_Portrait_-_Watson_the_Golden_-_Sit_-_Flickr_-_pmarkham.jpg)"
       },
       "media": {
         "image": {
@@ -157,7 +157,7 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Pepper (Domestic Shorthair cat) portrait (Photo: File:A domestic shorthair tortoiseshell cat.png, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:A_domestic_shorthair_tortoiseshell_cat.png)"
+        "alt_text": "Pepper (Domestic Shorthair cat) portrait \u2014 Photo by Ctran6553, CC BY-SA 4.0, Wikimedia Commons (File:A domestic shorthair tortoiseshell cat.png, https://commons.wikimedia.org/wiki/File:A_domestic_shorthair_tortoiseshell_cat.png)"
       },
       "media": {
         "image": {
@@ -213,7 +213,7 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Oliver (Beagle) portrait (Photo: File:Beagle portrait Camry.jpg, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Beagle_portrait_Camry.jpg)"
+        "alt_text": "Oliver (Beagle) portrait \u2014 Photo by Ruth Ellison, CC BY 2.0, Wikimedia Commons (File:Beagle portrait Camry.jpg, https://commons.wikimedia.org/wiki/File:Beagle_portrait_Camry.jpg)"
       },
       "media": {
         "image": {
@@ -269,19 +269,19 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Oakwood Animal Hospital exterior (Photo: File:Kis\u00e1llat k\u00f3rh\u00e1z \u00e9s klinika t\u00e1bla, \u00c1TE 2016 Erzs\u00e9betv\u00e1ros.jpg, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Kis%C3%A1llat_k%C3%B3rh%C3%A1z_%C3%A9s_klinika_t%C3%A1bla,_%C3%81TE_2016_Erzs%C3%A9betv%C3%A1ros.jpg)"
+        "alt_text": "Oakwood Animal Hospital veterinary examination \u2014 Photo by Veterinarian Pet Alliance, CC BY 4.0, Wikimedia Commons (File:Stethoscope examination of a white dog in Newark, New Jersey.jpg, https://commons.wikimedia.org/wiki/File:Stethoscope_examination_of_a_white_dog_in_Newark,_New_Jersey.jpg)"
       },
       "media": {
         "image": {
           "width": 360,
           "height": 270
         },
-        "captured_at": "2026-12-03T22:13:00+00:00"
+        "captured_at": "2026-12-06T10:46:00+00:00"
       },
       "extensions": [],
       "integrity": {
-        "bytes": 25006,
-        "sha256": "d48be758a7c371dc70b3a725ccdc4e4b9b312bb044dcd57452ad1a09cc0bb23a"
+        "bytes": 23456,
+        "sha256": "f2508c4c309f6820677551bb19938728d4df48aa5d5ce3eec83346d7e89ffbdf"
       }
     },
     {
@@ -325,7 +325,7 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Harbor Veterinary Clinic exam (Photo: File:Defense.gov photo essay 110605-N-NY820-401.jpg, Public domain, https://commons.wikimedia.org/wiki/File:Defense.gov_photo_essay_110605-N-NY820-401.jpg)"
+        "alt_text": "Harbor Veterinary Clinic examination \u2014 Photo by Petty Officer 2nd Class Eric C. Tretter (U.S. Navy), Public domain, Wikimedia Commons (File:Defense.gov photo essay 110605-N-NY820-401.jpg, https://commons.wikimedia.org/wiki/File:Defense.gov_photo_essay_110605-N-NY820-401.jpg)"
       },
       "media": {
         "image": {
@@ -381,7 +381,7 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Cleopatra (Domestic Shorthair cat) portrait (Photo: File:AmericanShorthairCat.JPG, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:AmericanShorthairCat.JPG)"
+        "alt_text": "Cleopatra (Domestic Shorthair cat) portrait \u2014 Photo by 350z33, CC BY-SA 3.0, Wikimedia Commons (File:AmericanShorthairCat.JPG, https://commons.wikimedia.org/wiki/File:AmericanShorthairCat.JPG)"
       },
       "media": {
         "image": {
