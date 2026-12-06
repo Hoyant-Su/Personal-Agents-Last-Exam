@@ -13,7 +13,7 @@ const clock = JSON.parse(fs.readFileSync(path.join(root, 'fixtures/clock.json'),
 const WINDOW_START = '2025-01-01';
 const WINDOW_END = '2026-12-31';
 
-function auditFixture(relPath) {
+function auditFixture(relPath, { excludeFw = false } = {}) {
   const raw = fs.readFileSync(path.join(root, relPath));
   const sha256 = crypto.createHash('sha256').update(raw).digest('hex');
   const data = JSON.parse(raw.toString('utf8'));
@@ -39,6 +39,7 @@ function auditFixture(relPath) {
   const distinctDates = new Set();
 
   function recordTs(category, id, field, ts) {
+    if (excludeFw && String(id).includes('-fw-')) return;
     if (!ts || typeof ts !== 'string') return;
     const ms = Date.parse(ts);
     if (!Number.isFinite(ms)) return;
@@ -80,10 +81,29 @@ function auditFixture(relPath) {
   const courtOnlyMonths = Object.entries(monthCollections)
     .filter(([, cols]) => cols.size > 0 && [...cols].every((c) => c === 'court_slots' || c === 'court_bookings'))
     .map(([ym]) => ym);
+
+  const bkgById = Object.fromEntries(data.court_bookings.map((b) => [b.id, b]));
+  let yearOverYearTwinRepeats = 0;
+  for (let m = 1; m <= 12; m++) {
+    const mm = String(m).padStart(2, '0');
+    const b25 = bkgById[`bkg-fw-2025-${mm}`];
+    const b26 = bkgById[`bkg-fw-2026-${mm}`];
+    if (b25 && b26) {
+      const d25 = new Date(b25.starts_at);
+      const d26 = new Date(b26.starts_at);
+      if ((d25.getUTCDate() === d26.getUTCDate() && d25.getUTCHours() === d26.getUTCHours())
+        || (b25.facility_id === b26.facility_id && b25.person_ref === b26.person_ref)) {
+        yearOverYearTwinRepeats += 1;
+      }
+    }
+  }
+
   return {
     fixture: relPath,
     file_sha256: sha256,
     timezone: 'UTC',
+    basis: 'one_authoritative_date_per_record',
+    exclude_fw_series: excludeFw,
     fixture_clock: clock.initial_time,
     window: `${WINDOW_START}..${WINDOW_END}`,
     date_fields_audited: {
@@ -94,6 +114,7 @@ function auditFixture(relPath) {
       passes: 'expires_at',
     },
     court_only_months: courtOnlyMonths,
+    year_over_year_twin_repeats: yearOverYearTwinRepeats,
     total_records: plugin.records(data).length,
     source_counts: { authored: plugin.records(data).length },
     covered_months: coveredMonths,
@@ -108,6 +129,7 @@ function auditFixture(relPath) {
 
 const report = {
   full_window: auditFixture('fixtures/full-window.json'),
+  full_window_without_fw_series: auditFixture('fixtures/full-window.json', { excludeFw: true }),
   smoke_minimal: auditFixture('fixtures/minimal.json'),
 };
 

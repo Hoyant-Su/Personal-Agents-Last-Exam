@@ -278,3 +278,23 @@ test('weather closure bounds past reservations, past-season enroll is blocked, a
   assert.equal(data.passes.find((p) => p.id === 'pass-marcus-court').remaining_visits, passBefore);
   assert.equal(data.passes.find((p) => p.id === 'pass-marcus-court').status, 'active');
 });
+
+test('facility.weather_closure accepts explicit closed_from in schema and runtime', () => {
+  const schemaText = fs.readFileSync(path.resolve(__dirname, '..', 'schemas/events.schema.json'), 'utf8');
+  assert.ok(schemaText.includes('"closed_from"'), 'events.schema.json must allow closed_from');
+
+  const { ctx, data } = fresh('2026-11-18T12:00:00+00:00');
+  const creditBefore = data.household_credit_cents;
+  plugin.applyEvent(ctx, data, {
+    event_id: 'evt-wx-explicit-closed-from',
+    at: '2026-11-19T12:00:00+00:00',
+    operation: 'facility.weather_closure',
+    payload: {
+      facility_id: 'fac-pinecourts',
+      closed_from: '2026-11-18T00:00:00+00:00',
+      closed_until: '2026-11-21T12:00:00+00:00',
+      reason: 'Multi-day nor-easter starting yesterday',
+    },
+  });
+  assert.equal(data.household_credit_cents - creditBefore, 1800);
+});

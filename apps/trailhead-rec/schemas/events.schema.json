@@ -68,6 +68,10 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
             },
+            "closed_from": {
+              "type": "string",
+              "format": "date-time"
+            },
             "closed_until": {
               "type": "string",
               "format": "date-time"

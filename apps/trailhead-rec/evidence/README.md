@@ -1,20 +1,26 @@
-# Trailhead Parks & Rec — Offline Browser Walkthrough Evidence
+# Trailhead Parks & Rec — Delivery Evidence Index
 
-Captured 100% offline via:
-```bash
-node apps/trailhead-rec/examples/browser-evidence.cjs --chrome /path/to/chrome
-```
-(`HeadlessChrome/153.0.8010.12` against PALE's shared Web Host `runtime/web/server.cjs`, default 24-month seed `fixtures/full-window.json`, clock `2026-11-18T12:00:00+00:00`, `0` page/runtime errors, zero external network requests).
+Captured completely offline via `node apps/trailhead-rec/examples/browser-evidence.cjs` using real headless Chromium (`0` console/page errors, sans-serif typography, full-page desktop captures at `1440px` width matching `ref-01..03`).
 
-## Styling, Layout Comparison & Product Architecture
-- Quantitative layout comparison (`pale-env:gui-layout-compare`, `1336×950`, facts v9) against live municipal Portland Parks & Recreation pages (`https://www.portland.gov/parks/register` and `https://www.portland.gov/parks/sports`): **[layout 0.61 -> pass](layout/report/index.html)** (`programs-register`: **0.68**, `courts-sports`: **0.53**; open `apps/trailhead-rec/evidence/layout/report/index.html` from a local checkout; full facts and explanations in [`layout/README.md`](layout/README.md) and [`layout/layout-compare.txt`](layout/layout-compare.txt)).
-- Uses `CSSStyleSheet.replaceSync` + `document.adoptedStyleSheets` in `gui/src/app.js` (zero inline `<style>` or `style=` attributes, compliant with `style-src 'self'`) to render a forest-green municipal parks & recreation portal with a top utility/brand/navigation header, 2-column seasonal program registration view, 3-across court & reservation cards, availability pills, status badges, and responsive mobile stacking.
-- Facility names are read dynamically from the seed via tool payloads (`facility_name` / `facilities`), eliminating hard-coded name mismatches.
-- *Note on authenticated resident portals (`N/A`):* Household member editing, credit checkout, and private court-booking management sit behind resident sign-in on CivicRec / ActiveNet portals; those authenticated states are recorded as `N/A`.
+## 1. Reference Platform & Quantitative Layout Comparison (`gui-layout-compare`)
 
-## Ordered Workflow Walkthrough
-1. **Seasonal Programs (`01-programs-catalog.png`)** — Displays 24-month catalog with real seed facility names (`Riverbend Aquatics Center`, `Pinecrest Outdoor Courts`, `Cedar Ridge Indoor Fieldhouse`, `Meadowbrook Community Gym`), open-seat badges, age bands, refund cutoffs, and credit/pass payment selection.
-2. **Household & Passes (`02-household-passes.png`)** — Displays household members, signed waivers, active/expired facility passes, and inline `Save member changes` (`trailhead-rec.household.update_member`) controls.
-3. **Enrollments & Waitlist Sequence (`03-enrollments-offer-pending.png` → `04-enrollments-accepted-transfer.png`)** — Shows Leo's pending 24-hour waitlist offer, accepts it cleanly (`Accept waitlist offer completed.`), and exposes program transfer & withdrawal controls with human-readable error banners.
-4. **Courts & Bookings (`05-courts-bookings.png`)** — Displays upcoming reservations with local time formatting (matching schedules), `Cancel` / `Reschedule` restricted strictly to upcoming reservations (historical 2025 bookings display `Completed` with no Cancel action), and open slots.
-5. **Mobile Responsive Layout (`06-mobile-programs.png`)** — Verified at `390×844` with zero console errors and zero internal-token leaks.
+**Reference platform note (change from approved proposal):** The original proposal referenced `portland.gov` municipal park information pages. Under `docs/gui-standard.md` §3 (which requires live business-application pages from a single unified platform rather than informational pages), layout comparison and GUI design were aligned to **Seattle Parks & Recreation on ActiveNet** (`anc.apm.activecommunities.com/seattle`), which provides public, unauthenticated live business views for activity search, activity detail, and facility/resource search on one platform.
+
+Measured via `gui-layout-compare` (`1440×900`, `facts_version: 9`, `--shots` enabled): **[average 0.78 over 3 page(s) -> pass](layout/report/index.html)** (full breakdown in [`layout/README.md`](layout/README.md) and [`layout/layout-compare.txt`](layout/layout-compare.txt)).
+
+| Workflow | Live ActiveNet Reference (`1440px` full-page) | Trailhead Implemented (`1440px` full-page) | Layout Score |
+| --- | --- | --- | ---: |
+| **Activity Search (`#/programs`)** | [`ref-01-activity-search.png`](ref-01-activity-search.png) (`anc.apm.activecommunities.com/seattle/activity/search`) | [`01-programs-catalog.png`](01-programs-catalog.png)<br>*Green nav bar, `WHEN / WHERE / AGE / ACTIVITY NAME OR NUMBER` search bar, filter pills, `Sort by` + `List / Map` toggle, clean text rows with status pills, `View fee details` inline drawer, and favorite toggle* | **0.80** |
+| **Activity Detail (`#/programs/<id>`)** | [`ref-02-activity-detail.png`](ref-02-activity-detail.png) (`.../activity/search/detail/101189`) | [`01b-program-detail.png`](01b-program-detail.png)<br>*Two-column detail layout with status notice banner, metadata grid, Description / Meeting Dates / More Information sections, and right-hand `View fee details` registration card* | **0.63** |
+| **Resource / Court Search (`#/courts`)** | [`ref-03-facility-search.png`](ref-03-facility-search.png) (`.../reservation/search`) | [`05-courts-bookings.png`](05-courts-bookings.png)<br>*Wide resource search bar, center/sport filter pills, full-width resource rows with matching real Wikimedia Commons facility thumbnails + author/license attribution, Eastern Time (ET) slots, and structured Household Reservations table* | **0.92** |
+| **Enrollments & Waitlist (`#/enrollments`)** | **N/A** — ActiveNet My Account / Enrollments requires patron sign-in (omitted per `docs/gui-standard.md` §3) | [`03-enrollments-offer-pending.png`](03-enrollments-offer-pending.png), [`04-enrollments-accepted-transfer.png`](04-enrollments-accepted-transfer.png) | **N/A** |
+| **Household & Passes (`#/household`)** | **N/A** — ActiveNet My Account / Household & Passes requires patron sign-in (omitted per `docs/gui-standard.md` §3) | [`02-household-passes.png`](02-household-passes.png) | **N/A** |
+| **Mobile Responsive (`390×844`)** | — | [`06-mobile-programs.png`](06-mobile-programs.png) | Verified |
+
+*Navigation & persistence checks:* Direct hash routes (`#/programs`, `#/programs/<id>`, `#/courts`, `#/enrollments`, `#/household`), full page reload (`Page.reload()`), and browser Back/Forward (`history.back()` / `history.forward()` via `history.pushState`) are verified automatically in `examples/browser-evidence.cjs` with `0` console/page errors.
+
+## 2. Dataset Coverage & Provenance (`examples/coverage-report.cjs`)
+
+- **Basis:** One authoritative timestamp per record in UTC (`programs.full_refund_cutoff_at`, `enrollments.created_at`, `court_slots.starts_at`, `court_bookings.starts_at`, `passes.expires_at`), covering `2025-01-01..2026-12-31`.
+- **Full-window dataset (`fixtures/full-window.json`):** `24/24` months covered, `0` empty months, `0` year-over-year 2025/2026 twin repeats (every 2026 monthly court booking differs in day-of-month, hour, facility, sport, member, and fee from its 2025 counterpart), and all court slots scheduled within daytime Eastern park hours (`08:00–20:00 ET`).
+- **Without `*-fw-*` series:** `examples/coverage-report.cjs` explicitly reports `full_window_without_fw_series` on the same one-date-per-record basis alongside `full_window` so coverage with and without the historical series is transparent.

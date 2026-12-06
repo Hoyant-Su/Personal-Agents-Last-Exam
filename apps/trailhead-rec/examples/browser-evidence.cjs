@@ -82,10 +82,17 @@ class CDP {
     if (res.exceptionDetails) throw new Error(res.exceptionDetails.text || 'Eval error');
     return res.result?.value;
   }
-  async screenshot(outPath, width = 1280, height = 820) {
+  async screenshot(outPath, width = 1440, height = 900, fullPage = true) {
     await this.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 500 });
     await new Promise((r) => setTimeout(r, 250));
-    const { data } = await this.send('Page.captureScreenshot', { format: 'png' });
+    const params = { format: 'png' };
+    if (fullPage) {
+      const metrics = await this.send('Page.getLayoutMetrics');
+      const contentH = Math.max(height, Math.ceil(metrics.contentSize?.height || height));
+      params.captureBeyondViewport = true;
+      params.clip = { x: 0, y: 0, width, height: contentH, scale: 1 };
+    }
+    const { data } = await this.send('Page.captureScreenshot', params);
     fs.writeFileSync(outPath, Buffer.from(data, 'base64'));
   }
   close() {
@@ -141,45 +148,46 @@ async function run() {
     await cdp.send('Page.navigate', { url: host.accessUrl });
     await new Promise((r) => setTimeout(r, 1200));
 
-    // 1. Programs view (#/programs): verify adoptedStyleSheets + real seed facility name + real Wikimedia Commons photos loaded
+    // 1. Programs view (#/programs): ActiveNet text rows, View fee details, sort & List/Map toggle
     const layoutCheck = await cdp.eval(`(() => {
-      const imgs = Array.from(document.querySelectorAll('.th-activity-row img.th-row-thumb'));
-      const loaded = imgs.filter((i) => i.complete && i.naturalWidth > 0).length;
+      const rows = Array.from(document.querySelectorAll('.th-activenet-row'));
       return {
         hasShell: Boolean(document.querySelector('.app-shell')),
         adoptedSheets: document.adoptedStyleSheets.length,
         hasRiverbend: document.body.innerText.includes('Riverbend Aquatics Center'),
-        photoCount: imgs.length,
-        loadedPhotos: loaded,
+        rowCount: rows.length,
+        hasFeeLink: document.body.innerText.includes('View fee details'),
         hash: window.location.hash,
       };
     })()`);
     assert.equal(layoutCheck.hasShell, true);
     assert.ok(layoutCheck.adoptedSheets >= 1, 'Expected adoptedStyleSheets styling');
     assert.equal(layoutCheck.hasRiverbend, true, 'Expected real seed facility name Riverbend Aquatics Center');
-    assert.ok(layoutCheck.photoCount >= 10 && layoutCheck.loadedPhotos === layoutCheck.photoCount, `Expected real loaded program photos, got ${JSON.stringify(layoutCheck)}`);
+    assert.ok(layoutCheck.rowCount >= 10 && layoutCheck.hasFeeLink, `Expected ActiveNet activity rows, got ${JSON.stringify(layoutCheck)}`);
     await assertNoLeaks(cdp, '01-programs');
-    await cdp.screenshot(path.join(evidenceDir, '01-programs-catalog.png'), 1280, 860);
+    await cdp.screenshot(path.join(evidenceDir, '01-programs-catalog.png'), 1440, 900, true);
 
-    // 1b. Activity Detail route (#/programs/prg-swim-l3-sat)
-    await cdp.eval(`window.location.hash = '#/programs/prg-swim-l3-sat'`);
+    // 1b. Activity Detail route (#/programs/prg-swim-l3-sat) via title click (tests pushState)
+    await cdp.eval(`document.querySelector('[data-program-id="prg-swim-l3-sat"] .th-row-title').click()`);
     await new Promise((r) => setTimeout(r, 400));
     const detailCheck = await cdp.eval(`(() => ({
       hash: window.location.hash,
-      hasHero: Boolean(document.querySelector('.th-detail-hero') && document.querySelector('.th-detail-hero').naturalWidth > 0),
+      hasFeeHeading: document.body.innerText.includes('View fee details'),
     }))()`);
     assert.equal(detailCheck.hash, '#/programs/prg-swim-l3-sat');
-    assert.equal(detailCheck.hasHero, true, 'Expected loaded hero photo on Activity Detail page');
+    assert.equal(detailCheck.hasFeeHeading, true, 'Expected ActiveNet fee card on Activity Detail page');
     await assertNoLeaks(cdp, '01b-program-detail');
-    await cdp.screenshot(path.join(evidenceDir, '01b-program-detail.png'), 1280, 860);
+    await cdp.screenshot(path.join(evidenceDir, '01b-program-detail.png'), 1440, 900, true);
 
     // 2. Household & Passes (#/household): verify household.update_member UI works
     await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Household')).click()`);
     await new Promise((r) => setTimeout(r, 400));
     await assertNoLeaks(cdp, '02-household');
-    await cdp.screenshot(path.join(evidenceDir, '02-household-passes.png'), 1280, 860);
+    await cdp.screenshot(path.join(evidenceDir, '02-household-passes.png'), 1440, 900, true);
 
-    await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Save member changes').click()`);
+    await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Edit contact & facility').click()`);
+    await new Promise((r) => setTimeout(r, 250));
+    await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Save changes').click()`);
     await new Promise((r) => setTimeout(r, 600));
     const memberUpdateStatus = await cdp.eval(`document.getElementById('status').textContent`);
     assert.ok(memberUpdateStatus.includes('completed'), `Expected member update completed, got: ${memberUpdateStatus}`);
@@ -188,41 +196,51 @@ async function run() {
     await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Enrollments')).click()`);
     await new Promise((r) => setTimeout(r, 400));
     await assertNoLeaks(cdp, '03-enrollments-offer');
-    await cdp.screenshot(path.join(evidenceDir, '03-enrollments-offer-pending.png'), 1280, 860);
+    await cdp.screenshot(path.join(evidenceDir, '03-enrollments-offer-pending.png'), 1440, 900, true);
 
     await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Accept waitlist offer').click()`);
     await new Promise((r) => setTimeout(r, 700));
     const afterAccept = await cdp.eval(`document.getElementById('status').textContent`);
     assert.ok(afterAccept.includes('completed'), `Expected accept_offer completed, got: ${afterAccept}`);
     await assertNoLeaks(cdp, '04-enrollments-accepted');
-    await cdp.screenshot(path.join(evidenceDir, '04-enrollments-accepted-transfer.png'), 1280, 860);
+    await cdp.screenshot(path.join(evidenceDir, '04-enrollments-accepted-transfer.png'), 1440, 900, true);
 
-    // 4. Courts & Facilities (#/courts): verify facility photos, Eastern Time (no UTC), route persists across reload, and 2025 reservation has no Cancel
+    // 4. Courts & Facilities (#/courts): verify facility photos with attribution, Eastern Time, reload persistence, Back/Forward
     await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Courts')).click()`);
     await new Promise((r) => setTimeout(r, 400));
+    await cdp.eval(`history.back()`);
+    await new Promise((r) => setTimeout(r, 350));
+    const backHash = await cdp.eval(`window.location.hash`);
+    assert.equal(backHash, '#/enrollments', `history.back() from #/courts should return to #/enrollments (got ${backHash})`);
+    await cdp.eval(`history.forward()`);
+    await new Promise((r) => setTimeout(r, 350));
+    const fwdHash = await cdp.eval(`window.location.hash`);
+    assert.equal(fwdHash, '#/courts', `history.forward() should return to #/courts (got ${fwdHash})`);
+
     await cdp.send('Page.reload');
     await new Promise((r) => setTimeout(r, 900));
     const courtsCheck = await cdp.eval(`(() => {
-      const facImgs = Array.from(document.querySelectorAll('.th-facility-card img'));
+      const facImgs = Array.from(document.querySelectorAll('.th-fac-thumb'));
       return {
         hashAfterReload: window.location.hash,
         hasUtc: document.body.innerText.includes(' UTC'),
         hasEt: document.body.innerText.includes(' ET'),
         loadedFacPhotos: facImgs.filter((i) => i.complete && i.naturalWidth > 0).length,
+        hasAuthorCredit: document.body.innerText.includes('John Phelan'),
       };
     })()`);
     assert.equal(courtsCheck.hashAfterReload, '#/courts', 'Reloading #/courts must stay on #/courts');
     assert.equal(courtsCheck.hasUtc, false, 'Court times should use Eastern Time (ET), not UTC');
     assert.equal(courtsCheck.hasEt, true, 'Expected Eastern Time (ET) labels on court slots');
-    assert.equal(courtsCheck.loadedFacPhotos, 4, 'Expected all 4 facility photos loaded');
+    assert.ok(courtsCheck.loadedFacPhotos >= 4, `Expected loaded facility thumbnails, got ${JSON.stringify(courtsCheck)}`);
+    assert.equal(courtsCheck.hasAuthorCredit, true, 'Expected CC BY author attribution on facility photos');
     await assertNoLeaks(cdp, '05-courts');
-    await cdp.screenshot(path.join(evidenceDir, '05-courts-bookings.png'), 1280, 860);
+    await cdp.screenshot(path.join(evidenceDir, '05-courts-bookings.png'), 1440, 900, true);
 
-    // Click a 2025 historical reservation and confirm no Cancel button is rendered
+    // 2025 historical reservations in table must not render Cancel booking
     const pastHasCancel = await cdp.eval(`(() => {
-      const pastRec = Array.from(document.querySelectorAll('.record')).find(b => b.textContent.includes('2025'));
-      if (pastRec) pastRec.click();
-      return Boolean(Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Cancel booking'));
+      const rows = Array.from(document.querySelectorAll('.th-res-table tbody tr'));
+      return rows.some(r => r.textContent.includes('2025') && r.textContent.includes('Cancel booking'));
     })()`);
     assert.equal(pastHasCancel, false, '2025 historical reservation must not offer Cancel booking');
 
@@ -230,7 +248,7 @@ async function run() {
     await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Programs')).click()`);
     await new Promise((r) => setTimeout(r, 300));
     await assertNoLeaks(cdp, '06-mobile-programs');
-    await cdp.screenshot(path.join(evidenceDir, '06-mobile-programs.png'), 390, 844);
+    await cdp.screenshot(path.join(evidenceDir, '06-mobile-programs.png'), 390, 844, false);
 
     assert.equal(cdp.errors.length, 0, `Browser runtime errors: ${cdp.errors.join('; ')}`);
     console.log(JSON.stringify({

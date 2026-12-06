@@ -26,7 +26,7 @@ html, body {
   padding: 0;
   background: var(--th-bg);
   color: var(--th-ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "DejaVu Sans", "Liberation Sans", "Helvetica Neue", Arial, sans-serif;
   font-size: 14px;
   line-height: 1.5;
 }
@@ -178,7 +178,237 @@ html, body {
   box-sizing: border-box;
 }
 .th-main.th-main-wide {
-  max-width: 1320px;
+  max-width: 1396px;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+.th-activenet-row {
+  border: 1px solid var(--th-border);
+  border-radius: 6px;
+  background: #ffffff;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.th-activenet-row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.th-activenet-row-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.th-fee-link {
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  color: var(--th-navy);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.th-fee-link:hover {
+  text-decoration: underline;
+}
+.th-fee-drawer {
+  margin-top: 6px;
+  padding: 12px 14px;
+  background: var(--th-surface);
+  border: 1px solid var(--th-border);
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.th-fav-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 8px;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--th-muted);
+  cursor: pointer;
+}
+.th-fav-btn[aria-pressed="true"] {
+  color: #c62828;
+}
+.th-view-toggle {
+  display: inline-flex;
+  border: 1px solid var(--th-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.th-view-toggle button {
+  border: none;
+  border-radius: 0;
+  padding: 5px 12px;
+  font-size: 13px;
+  background: #ffffff;
+  color: var(--th-ink);
+}
+.th-view-toggle button[aria-pressed="true"] {
+  background: #eef3f8;
+  color: var(--th-navy);
+  font-weight: 700;
+}
+.th-map-panel {
+  border: 1px solid var(--th-border);
+  border-radius: 8px;
+  background: var(--th-surface);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.th-map-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.th-map-pin {
+  background: #ffffff;
+  border: 1px solid var(--th-border);
+  border-radius: 6px;
+  padding: 12px 14px;
+}
+.th-detail-banner {
+  background: #fdf6dc;
+  border: 1px solid #ead79c;
+  color: #6b4e00;
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin: 0 0 16px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.th-detail-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 20px;
+  margin: 14px 0 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--th-border);
+  font-size: 13px;
+}
+.th-info-box {
+  border: 1px solid var(--th-border);
+  border-radius: 6px;
+  background: #ffffff;
+  padding: 14px 16px;
+  margin-top: 14px;
+}
+.th-info-box h3 {
+  margin: 0 0 10px 0;
+  font-size: 16px;
+  color: #1c2430;
+}
+.th-fac-row {
+  border: 1px solid var(--th-border);
+  border-radius: 6px;
+  background: #ffffff;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+}
+.th-fac-thumb {
+  width: 88px;
+  height: 62px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--th-border);
+}
+.th-photo-credit-inline {
+  font-size: 11px;
+  color: var(--th-muted);
+  margin: 2px 0 0 0;
+}
+.th-acct-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.th-kpi-card {
+  border: 1px solid var(--th-border);
+  border-radius: 8px;
+  background: var(--th-surface);
+  padding: 14px 18px;
+}
+.th-kpi-card strong {
+  display: block;
+  font-size: 24px;
+  color: #1c2430;
+  margin-top: 4px;
+}
+.th-acct-card {
+  border: 1px solid var(--th-border);
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 16px 20px;
+  margin-bottom: 14px;
+}
+.th-acct-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.th-member-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.th-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--th-navy);
+  color: #ffffff;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.th-pass-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+.th-res-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border: 1px solid var(--th-border);
+  border-radius: 6px;
+  overflow: hidden;
+  font-size: 13px;
+}
+.th-res-table th,
+.th-res-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--th-border);
+  text-align: left;
+}
+.th-res-table th {
+  background: var(--th-surface);
+  color: var(--th-muted);
+  font-weight: 700;
 }
 .th-breadcrumb {
   font-size: 12px;
@@ -722,6 +952,12 @@ const state = {
   programDetailId: null,
   version: null,
   query: '',
+  whenFilter: 'all',
+  ageFilter: 'all',
+  sortBy: 'name',
+  viewMode: 'list',
+  expandedFees: {},
+  favorites: {},
   categoryFilter: 'all',
   facilityFilter: 'all',
   sportFilter: 'all',
@@ -776,12 +1012,16 @@ function navigateTo(tab, detailId = null) {
   state.selectedId = detailId || null;
   const targetHash = detailId ? `#/${tab}/${encodeURIComponent(detailId)}` : `#/${tab}`;
   if (window.location.hash !== targetHash) {
-    history.replaceState(null, '', targetHash);
+    history.pushState(null, '', targetHash);
   }
   render();
 }
 
 window.addEventListener('hashchange', () => {
+  parseRoute();
+  render();
+});
+window.addEventListener('popstate', () => {
   parseRoute();
   render();
 });
@@ -1036,41 +1276,73 @@ function matchesQuery(text) {
   return String(text || '').toLowerCase().includes(q);
 }
 
+const FACILITY_PHOTO_CREDITS = {
+  'fac-aquatics': 'Photo: Wikimedia Commons (Public domain)',
+  'fac-pinecourts': 'Photo: John Phelan, CC BY 4.0 (Wikimedia Commons)',
+  'fac-fieldhouse': 'Photo: Staff Sgt. Barbara Pendl, U.S. Army (Public domain)',
+  'fac-civicgym': 'Photo: User:STB-1, CC BY-SA 3.0 (Wikimedia Commons)',
+};
+
 function renderProgramDetail(p) {
   const seatsOpen = Math.max(0, p.capacity - p.enrolled_count);
   const past = isProgramPast(p);
   const chosenMember = state.members.find((m) => m.person_ref === state.selectedMember) || state.members[0];
   const eligiblePasses = chosenMember ? activePassesFor(chosenMember.person_ref, p.facility_id) : [];
-  const photoUrl = getPhotoUrl(photoKeyForProgram(p));
   const fac = state.facilities.find((f) => f.id === p.facility_id);
+  const isFav = Boolean(state.favorites[p.id]);
 
   const leftCol = el('section', { class: 'th-detail-card', 'aria-label': 'Activity overview' },
-    photoUrl
-      ? el('img', { class: 'th-detail-hero', src: photoUrl, alt: `${p.title} at ${facilityName(p.facility_id)}` })
-      : null,
-    el('p', { class: 'th-photo-credit' }, 'Photograph: Wikimedia Commons (CC / Public Domain)'),
-    el('span', { class: 'kicker' }, `${p.season} · ${labelOf(p.category)}`),
-    el('h2', { style: '' }, p.title),
-    el('div', { class: 'tags' },
-      el('span', { class: past ? 'th-badge th-badge-closed' : seatsOpen > 0 ? 'th-badge th-badge-open' : 'th-badge th-badge-full' },
-        past ? 'Season Ended' : seatsOpen > 0 ? `${seatsOpen} of ${p.capacity} spots open` : `Waitlist (${p.enrolled_count}/${p.capacity})`
-      ),
-      el('span', { class: 'th-badge' }, `Ages ${p.min_age}–${p.max_age}`),
-      p.prerequisite_skill ? el('span', { class: 'th-badge' }, `Prerequisite: ${labelOf(p.prerequisite_skill)}`) : null,
-      p.required_waiver ? el('span', { class: 'th-badge' }, `Waiver: ${labelOf(p.required_waiver)}`) : null
+    past
+      ? el('div', { class: 'th-detail-banner' }, `Registration for ${p.season} has ended.`)
+      : seatsOpen === 0
+        ? el('div', { class: 'th-detail-banner' }, "We're sorry, but this Activity is full. Waiting List registration is open.")
+        : null,
+    el('div', { class: 'th-activenet-row-top' },
+      el('h1', { class: 'th-page-title' }, p.title),
+      el('button', {
+        type: 'button',
+        class: 'th-fav-btn',
+        'aria-label': isFav ? 'Remove from favorites' : 'Add to favorites',
+        'aria-pressed': isFav ? 'true' : 'false',
+        onClick: () => { state.favorites[p.id] = !isFav; render(); },
+      }, isFav ? '♥' : '♡')
     ),
-    metaRow('Facility', facilityName(p.facility_id, p.facility_name)),
-    fac ? metaRow('Address', fac.address) : null,
-    metaRow('Schedule', p.schedule_text),
-    metaRow('Resident Fee', `${money(p.resident_fee_cents)} (Non-resident ${money(p.non_resident_fee_cents)})`),
-    metaRow('Full Refund Cutoff', formatDate(p.full_refund_cutoff_at)),
-    metaRow('50% Refund Cutoff', formatDate(p.partial_refund_cutoff_at))
+    el('div', { class: 'tags' },
+      el('span', { class: 'th-badge th-badge-open' }, 'Activity'),
+      el('span', { class: 'th-badge' }, `${p.season} · #${p.id}`),
+      el('span', { class: past ? 'th-badge th-badge-closed' : seatsOpen > 0 ? 'th-badge th-badge-open' : 'th-badge th-badge-full' },
+        past ? 'Season Ended' : seatsOpen > 0 ? `${seatsOpen} of ${p.capacity} openings` : `Full (${p.enrolled_count}/${p.capacity})`
+      )
+    ),
+    el('div', { class: 'th-detail-meta-grid' },
+      el('div', {}, el('strong', {}, 'Schedule: '), p.schedule_text),
+      el('div', {}, el('strong', {}, 'Location: '), facilityName(p.facility_id, p.facility_name)),
+      el('div', {}, el('strong', {}, 'Age Range: '), `Ages ${p.min_age}–${p.max_age}`),
+      el('div', {}, el('strong', {}, 'Category: '), labelOf(p.category)),
+      fac ? el('div', {}, el('strong', {}, 'Address: '), fac.address) : null,
+      p.prerequisite_skill ? el('div', {}, el('strong', {}, 'Prerequisite: '), labelOf(p.prerequisite_skill)) : null
+    ),
+    el('section', { class: 'th-desc-block th-info-box' },
+      el('h3', {}, 'Description'),
+      el('p', { style: '' }, `${p.title} is offered by Exampleton Parks & Recreation during ${p.season} at ${facilityName(p.facility_id, p.facility_name)}. Sessions run ${p.schedule_text} for participants aged ${p.min_age} to ${p.max_age}.${p.prerequisite_skill ? ` Requires ${labelOf(p.prerequisite_skill)}.` : ''}${p.required_waiver ? ` Signed ${labelOf(p.required_waiver)} waiver required before participation.` : ''}`)
+    ),
+    el('div', { class: 'th-dates-box th-info-box' },
+      el('h3', {}, 'Activity meeting dates & refund deadlines'),
+      el('p', {}, `Meeting schedule: ${p.schedule_text}`),
+      el('p', {}, `100% refund cutoff: ${formatDate(p.full_refund_cutoff_at)} · 50% refund cutoff: ${formatDate(p.partial_refund_cutoff_at)}`)
+    ),
+    el('aside', { class: 'th-more-box th-info-box' },
+      el('h3', {}, 'More Information'),
+      el('p', {}, `Enrollment capacity: ${p.enrolled_count} enrolled of ${p.capacity} maximum seats.`),
+      el('p', {}, `Fees: Resident ${money(p.resident_fee_cents)} · Non-resident ${money(p.non_resident_fee_cents)}.`)
+    )
   );
 
   const rightCol = el('aside', { class: 'th-enroll-box', 'aria-label': 'Registration checkout' },
-    el('span', { class: 'kicker' }, 'Registration'),
+    el('h3', { style: '' }, 'View fee details'),
     el('div', { class: 'th-price' }, money(p.resident_fee_cents)),
-    el('div', { class: 'th-price-sub' }, `Resident fee · Household credit ${money(state.credit)}`),
+    el('div', { class: 'th-price-sub' }, `Resident · Non-resident ${money(p.non_resident_fee_cents)}`),
+    el('div', { class: 'th-price-sub' }, past ? 'Season ended' : seatsOpen > 0 ? `${seatsOpen} spot(s) open` : 'Full — Waiting List registration is open.'),
     el('div', { class: 'fields' },
       el('label', { class: 'field' },
         el('span', {}, 'Participant'),
@@ -1095,7 +1367,7 @@ function renderProgramDetail(p) {
             )
           )
         : null,
-      chosenMember
+      chosenMember && !past
         ? el('button', {
             type: 'button',
             class: 'primary',
@@ -1108,19 +1380,19 @@ function renderProgramDetail(p) {
                 ...(state.selectedPass && eligiblePasses.some((ps) => ps.id === state.selectedPass) ? { use_pass_id: state.selectedPass } : {}),
               }
             ),
-          }, past ? `Registration Closed (${p.season})` : seatsOpen > 0 ? `Enroll ${chosenMember.name}` : `Join waitlist for ${chosenMember.name}`)
-        : null
+          }, seatsOpen > 0 ? `Enroll ${chosenMember.name}` : `+ Waiting List (${chosenMember.name})`)
+        : el('div', { class: 'th-price-sub' }, `Season Ended (${p.season})`)
     )
   );
 
   return el('div', {},
     el('div', { class: 'th-breadcrumb' },
+      el('button', { type: 'button', onClick: () => navigateTo('programs') }, 'Home'),
+      el('span', {}, '>'),
       el('button', { type: 'button', onClick: () => navigateTo('programs') }, 'Activity search'),
       el('span', {}, '>'),
-      el('span', {}, p.title)
+      el('span', {}, 'Activity detail')
     ),
-    el('h1', { class: 'th-page-title' }, p.title),
-    el('p', { class: 'th-page-intro' }, `${facilityName(p.facility_id, p.facility_name)} · ${p.schedule_text}`),
     el('div', { class: 'th-detail-grid' }, leftCol, rightCol)
   );
 }
@@ -1131,32 +1403,39 @@ function renderProgramsView() {
     if (found) return renderProgramDetail(found);
   }
 
-  const items = state.programs.filter((p) => {
-    if (state.hidePastSeasons && isProgramPast(p)) return false;
+  const seasons = Array.from(new Set(state.programs.map((p) => p.season)));
+  let items = state.programs.filter((p) => {
+    if (state.whenFilter === 'all' && state.hidePastSeasons && isProgramPast(p)) return false;
+    if (state.whenFilter !== 'all' && p.season !== state.whenFilter) return false;
     if (state.categoryFilter !== 'all' && p.category !== state.categoryFilter) return false;
     if (state.facilityFilter !== 'all' && p.facility_id !== state.facilityFilter) return false;
+    if (state.ageFilter === 'youth' && p.min_age >= 18) return false;
+    if (state.ageFilter === 'adult' && p.max_age < 18) return false;
+    if (state.ageFilter === 'senior' && p.max_age < 60) return false;
     if (state.openOnly && (p.enrolled_count >= p.capacity || isProgramPast(p))) return false;
-    return matchesQuery(`${p.title} ${labelOf(p.category)} ${facilityName(p.facility_id)} ${p.schedule_text} ${p.season}`);
+    return matchesQuery(`${p.id} ${p.title} ${labelOf(p.category)} ${facilityName(p.facility_id)} ${p.schedule_text} ${p.season}`);
+  });
+
+  items = items.slice().sort((a, b) => {
+    if (state.sortBy === 'fee') return a.resident_fee_cents - b.resident_fee_cents;
+    if (state.sortBy === 'openings') return (b.capacity - b.enrolled_count) - (a.capacity - a.enrolled_count);
+    return a.title.localeCompare(b.title);
   });
 
   const searchBar = el('div', { class: 'th-search-bar', role: 'search' },
     el('div', { class: 'th-search-field' },
-      el('label', { for: 'th-cat-select' }, 'Category'),
+      el('label', { for: 'th-when-select' }, 'WHEN'),
       el('select', {
-        id: 'th-cat-select',
-        value: state.categoryFilter,
-        onChange: (ev) => { state.categoryFilter = ev.target.value; render(); },
+        id: 'th-when-select',
+        value: state.whenFilter,
+        onChange: (ev) => { state.whenFilter = ev.target.value; render(); },
       },
-        el('option', { value: 'all' }, 'All activities'),
-        el('option', { value: 'aquatics' }, 'Aquatics'),
-        el('option', { value: 'racquet_sports' }, 'Racquet Sports'),
-        el('option', { value: 'youth_sports' }, 'Youth Sports'),
-        el('option', { value: 'fitness' }, 'Fitness & Wellness'),
-        el('option', { value: 'outdoor' }, 'Outdoor & Trails')
+        el('option', { value: 'all' }, 'Any time'),
+        ...seasons.map((s) => el('option', { value: s }, s))
       )
     ),
     el('div', { class: 'th-search-field' },
-      el('label', { for: 'th-fac-select' }, 'Where'),
+      el('label', { for: 'th-fac-select' }, 'WHERE'),
       el('select', {
         id: 'th-fac-select',
         value: state.facilityFilter,
@@ -1167,11 +1446,24 @@ function renderProgramsView() {
       )
     ),
     el('div', { class: 'th-search-field' },
-      el('label', { for: 'th-kw-input' }, 'Activity Name or Keyword'),
+      el('label', { for: 'th-age-select' }, 'AGE'),
+      el('select', {
+        id: 'th-age-select',
+        value: state.ageFilter,
+        onChange: (ev) => { state.ageFilter = ev.target.value; render(); },
+      },
+        el('option', { value: 'all' }, 'Any age'),
+        el('option', { value: 'youth' }, 'Youth (Under 18)'),
+        el('option', { value: 'adult' }, 'Adult (18+)'),
+        el('option', { value: 'senior' }, 'Senior (60+)')
+      )
+    ),
+    el('div', { class: 'th-search-field' },
+      el('label', { for: 'th-kw-input' }, 'ACTIVITY NAME OR NUMBER'),
       el('input', {
         id: 'th-kw-input',
         type: 'search',
-        placeholder: 'Search by keywords (e.g. swim, tennis, yoga)',
+        placeholder: 'Search by keywords or ID',
         value: state.query,
         onInput: (ev) => { state.query = ev.target.value; render(); },
       })
@@ -1184,8 +1476,8 @@ function renderProgramsView() {
     el('button', {
       type: 'button',
       class: 'th-pill',
-      'aria-pressed': !state.openOnly ? 'true' : 'false',
-      onClick: () => { state.openOnly = false; render(); },
+      'aria-pressed': !state.openOnly && state.categoryFilter === 'all' ? 'true' : 'false',
+      onClick: () => { state.openOnly = false; state.categoryFilter = 'all'; render(); },
     }, 'All registrations'),
     el('button', {
       type: 'button',
@@ -1193,78 +1485,152 @@ function renderProgramsView() {
       'aria-pressed': state.openOnly ? 'true' : 'false',
       onClick: () => { state.openOnly = !state.openOnly; render(); },
     }, 'Open spots only'),
+    ...['aquatics', 'racquet_sports', 'youth_sports', 'fitness', 'outdoor'].map((cat) =>
+      el('button', {
+        type: 'button',
+        class: 'th-pill',
+        'aria-pressed': state.categoryFilter === cat ? 'true' : 'false',
+        onClick: () => { state.categoryFilter = state.categoryFilter === cat ? 'all' : cat; render(); },
+      }, labelOf(cat))
+    ),
     el('button', {
       type: 'button',
       class: 'th-pill',
       'aria-pressed': !state.hidePastSeasons ? 'true' : 'false',
       onClick: () => { state.hidePastSeasons = !state.hidePastSeasons; render(); },
-    }, state.hidePastSeasons ? 'Show past seasons' : 'Showing past seasons')
+    }, state.hidePastSeasons ? 'Include past seasons' : 'Showing past seasons')
   );
 
   const chosenMember = state.members.find((m) => m.person_ref === state.selectedMember) || state.members[0];
+
+  const mapPanel = state.viewMode === 'map'
+    ? el('section', { class: 'th-map-panel', 'aria-label': 'Facility locations map view' },
+        el('strong', {}, 'Facility Directory & Activity Counts'),
+        el('div', { class: 'th-map-grid' },
+          ...state.facilities.map((f) => {
+            const count = items.filter((p) => p.facility_id === f.id).length;
+            return el('div', { class: 'th-map-pin' },
+              el('strong', {}, f.name),
+              el('div', { class: 'th-row-meta' }, el('span', {}, f.address)),
+              el('div', { class: 'th-row-meta' },
+                el('span', {}, `${count} matching activit${count === 1 ? 'y' : 'ies'}`),
+                el('button', {
+                  type: 'button',
+                  class: 'th-fee-link',
+                  onClick: () => { state.facilityFilter = state.facilityFilter === f.id ? 'all' : f.id; render(); },
+                }, state.facilityFilter === f.id ? 'Clear filter' : 'Filter to facility')
+              )
+            );
+          })
+        )
+      )
+    : null;
 
   const rows = items.length
     ? items.map((p) => {
         const seatsOpen = Math.max(0, p.capacity - p.enrolled_count);
         const past = isProgramPast(p);
-        const photoUrl = getPhotoUrl(photoKeyForProgram(p));
-        return el('article', { class: 'th-activity-row', 'data-program-id': p.id },
-          photoUrl
-            ? el('img', { class: 'th-row-thumb', src: photoUrl, alt: `${p.title} photo` })
-            : null,
-          el('div', { class: 'th-row-info' },
-            el('div', { class: 'th-row-badges' },
-              el('span', { class: past ? 'th-badge th-badge-closed' : seatsOpen > 0 ? 'th-badge th-badge-open' : 'th-badge th-badge-full' },
-                past ? 'Season Ended' : seatsOpen > 0 ? `${seatsOpen} ${seatsOpen === 1 ? 'open' : 'open'}` : 'Full / Waitlist'
+        const feeOpen = Boolean(state.expandedFees[p.id]);
+        const isFav = Boolean(state.favorites[p.id]);
+        return el('article', { class: 'th-activenet-row', 'data-program-id': p.id },
+          el('div', { class: 'th-activenet-row-top' },
+            el('div', {},
+              el('div', { class: 'th-row-badges' },
+                el('span', { class: past ? 'th-badge th-badge-closed' : seatsOpen > 0 ? 'th-badge th-badge-open' : 'th-badge th-badge-full' },
+                  past ? 'Season Ended' : seatsOpen > 0 ? 'Open' : 'Full'
+                ),
+                el('span', { class: 'th-badge' }, labelOf(p.category)),
+                el('span', { class: 'th-badge' }, p.season)
               ),
-              el('span', { class: 'th-badge' }, labelOf(p.category)),
-              el('span', { class: 'th-badge' }, p.season)
+              el('button', {
+                type: 'button',
+                class: 'th-row-title',
+                onClick: () => navigateTo('programs', p.id),
+              }, p.title)
             ),
             el('button', {
               type: 'button',
-              class: 'th-row-title',
-              onClick: () => navigateTo('programs', p.id),
-            }, p.title),
+              class: 'th-fee-link',
+              'aria-expanded': feeOpen ? 'true' : 'false',
+              onClick: () => { state.expandedFees[p.id] = !feeOpen; render(); },
+            }, feeOpen ? 'Hide fee details' : 'View fee details')
+          ),
+          el('div', { class: 'th-row-meta' },
+            el('span', {}, `#${p.id} / Ages ${p.min_age}–${p.max_age} / Openings ${seatsOpen}`)
+          ),
+          el('div', { class: 'th-activenet-row-bottom' },
             el('div', { class: 'th-row-meta' },
               el('span', {}, facilityName(p.facility_id, p.facility_name)),
-              el('span', {}, p.schedule_text),
-              el('span', {}, `Ages ${p.min_age}–${p.max_age}`)
-            )
+              el('span', {}, p.schedule_text)
+            ),
+            el('button', {
+              type: 'button',
+              class: 'th-fav-btn',
+              'aria-label': isFav ? `Unfavorite ${p.title}` : `Favorite ${p.title}`,
+              'aria-pressed': isFav ? 'true' : 'false',
+              onClick: () => { state.favorites[p.id] = !isFav; render(); },
+            }, isFav ? '♥' : '♡')
           ),
-          el('div', { class: 'th-row-right' },
-            el('div', { class: 'th-price' }, money(p.resident_fee_cents)),
-            el('div', { class: 'th-card-actions actions' },
-              el('button', {
-                type: 'button',
-                onClick: () => navigateTo('programs', p.id),
-              }, 'View details'),
-              !past && chosenMember
-                ? el('button', {
-                    type: 'button',
-                    class: 'primary',
-                    onClick: () => runWrite(
-                      `Enroll ${chosenMember.name} in ${p.title}`,
-                      'trailhead-rec.enrollment.enroll',
-                      { program_id: p.id, person_ref: chosenMember.person_ref }
-                    ),
-                  }, seatsOpen > 0 ? 'Enroll' : 'Waitlist')
-                : null
-            )
-          )
+          feeOpen
+            ? el('div', { class: 'th-fee-drawer' },
+                el('div', {},
+                  el('strong', {}, `Resident ${money(p.resident_fee_cents)}`),
+                  el('span', {}, ` · Non-resident ${money(p.non_resident_fee_cents)} · 100% refund until ${formatDate(p.full_refund_cutoff_at)}`)
+                ),
+                el('div', { class: 'actions' },
+                  el('button', { type: 'button', onClick: () => navigateTo('programs', p.id) }, 'Activity detail'),
+                  !past && chosenMember
+                    ? el('button', {
+                        type: 'button',
+                        class: 'primary',
+                        onClick: () => runWrite(
+                          `Enroll ${chosenMember.name} in ${p.title}`,
+                          'trailhead-rec.enrollment.enroll',
+                          { program_id: p.id, person_ref: chosenMember.person_ref }
+                        ),
+                      }, seatsOpen > 0 ? `Enroll ${chosenMember.name}` : 'Join Waitlist')
+                    : null
+                )
+              )
+            : null
         );
       })
-    : [el('div', { class: 'detail' }, el('h3', {}, 'No matching activities'), el('p', {}, 'Clear your search or adjust filters to browse available programs.'))];
+    : [el('div', { class: 'th-info-box' }, el('h3', {}, 'No matching activities'), el('p', {}, 'Clear your search or adjust filters to browse available programs.'))];
 
   return el('div', {},
     el('div', { class: 'th-breadcrumb' }, el('span', {}, 'Home > Activity search')),
     el('h1', { class: 'th-page-title' }, 'Activity search'),
-    el('p', { class: 'th-page-intro' }, 'Browse seasonal classes, youth sports, aquatics, fitness, and outdoor programs across Exampleton Parks & Recreation.'),
+    el('p', { class: 'th-page-intro' }, 'Browse seasonal classes, youth sports, aquatics, fitness, and outdoor programs across Exampleton Parks & Recreation. Select any title for full schedule and registration details.'),
     searchBar,
     filterPills,
     el('div', { class: 'th-results-bar' },
       el('span', {}, `Found ${items.length} matching result(s)`),
-      el('span', {}, chosenMember ? `Registering as: ${chosenMember.name}` : '')
+      el('div', { class: 'actions' },
+        el('label', { for: 'th-sort-select' }, 'Sort by:'),
+        el('select', {
+          id: 'th-sort-select',
+          value: state.sortBy,
+          onChange: (ev) => { state.sortBy = ev.target.value; render(); },
+        },
+          el('option', { value: 'name' }, 'Name'),
+          el('option', { value: 'fee' }, 'Fee: Low to High'),
+          el('option', { value: 'openings' }, 'Most Openings')
+        ),
+        el('div', { class: 'th-view-toggle', role: 'group', 'aria-label': 'Results display mode' },
+          el('button', {
+            type: 'button',
+            'aria-pressed': state.viewMode === 'list' ? 'true' : 'false',
+            onClick: () => { state.viewMode = 'list'; render(); },
+          }, 'List'),
+          el('button', {
+            type: 'button',
+            'aria-pressed': state.viewMode === 'map' ? 'true' : 'false',
+            onClick: () => { state.viewMode = 'map'; render(); },
+          }, 'Map')
+        )
+      )
     ),
+    mapPanel,
     el('div', { id: 'records', class: 'th-results-list' }, ...rows)
   );
 }
@@ -1282,32 +1648,18 @@ function renderCourtsView() {
 
   const searchBar = el('div', { class: 'th-search-bar', role: 'search' },
     el('div', { class: 'th-search-field' },
-      el('label', { for: 'th-court-fac' }, 'Facility'),
+      el('label', { for: 'th-court-fac' }, 'CENTER / FACILITY'),
       el('select', {
         id: 'th-court-fac',
         value: state.facilityFilter,
         onChange: (ev) => { state.facilityFilter = ev.target.value; render(); },
       },
-        el('option', { value: 'all' }, 'All facilities'),
+        el('option', { value: 'all' }, 'Any center'),
         ...state.facilities.map((f) => el('option', { value: f.id }, f.name))
       )
     ),
     el('div', { class: 'th-search-field' },
-      el('label', { for: 'th-court-sport' }, 'Sport'),
-      el('select', {
-        id: 'th-court-sport',
-        value: state.sportFilter,
-        onChange: (ev) => { state.sportFilter = ev.target.value; render(); },
-      },
-        el('option', { value: 'all' }, 'All sports'),
-        el('option', { value: 'tennis' }, 'Tennis'),
-        el('option', { value: 'pickleball' }, 'Pickleball'),
-        el('option', { value: 'basketball' }, 'Basketball'),
-        el('option', { value: 'badminton' }, 'Badminton')
-      )
-    ),
-    el('div', { class: 'th-search-field' },
-      el('label', { for: 'th-court-kw' }, 'Search by Keywords'),
+      el('label', { for: 'th-court-kw' }, 'SEARCH BY KEYWORDS'),
       el('input', {
         id: 'th-court-kw',
         type: 'search',
@@ -1319,24 +1671,30 @@ function renderCourtsView() {
     el('button', { type: 'button', class: 'th-search-submit', onClick: () => render() }, 'Search')
   );
 
-  const facilityStrip = el('section', { class: 'th-facility-strip', 'aria-label': 'Parks & Recreation facilities' },
-    ...state.facilities.map((f) => {
-      const photoUrl = getPhotoUrl(photoKeyForFacility(f.id));
-      const active = state.facilityFilter === f.id;
-      return el('button', {
+  const filterPills = el('div', { class: 'th-filter-pills' },
+    el('span', { class: 'th-filter-label' }, 'Facilities & Sports'),
+    el('button', {
+      type: 'button',
+      class: 'th-pill',
+      'aria-pressed': state.facilityFilter === 'all' && state.sportFilter === 'all' ? 'true' : 'false',
+      onClick: () => { state.facilityFilter = 'all'; state.sportFilter = 'all'; render(); },
+    }, 'All resources'),
+    ...state.facilities.map((f) =>
+      el('button', {
         type: 'button',
-        class: 'th-facility-card',
-        'aria-pressed': active ? 'true' : 'false',
-        onClick: () => { state.facilityFilter = active ? 'all' : f.id; render(); },
-      },
-        photoUrl ? el('img', { src: photoUrl, alt: f.name }) : null,
-        el('div', { class: 'th-facility-card-body' },
-          el('strong', {}, f.name),
-          el('small', {}, `${f.indoor ? 'Indoor' : 'Outdoor'} · ${f.status === 'closed_weather' ? 'Weather Closure' : 'Open'}`),
-          el('small', {}, f.address)
-        )
-      );
-    })
+        class: 'th-pill',
+        'aria-pressed': state.facilityFilter === f.id ? 'true' : 'false',
+        onClick: () => { state.facilityFilter = state.facilityFilter === f.id ? 'all' : f.id; render(); },
+      }, f.name)
+    ),
+    ...['tennis', 'pickleball', 'basketball', 'badminton'].map((sp) =>
+      el('button', {
+        type: 'button',
+        class: 'th-pill',
+        'aria-pressed': state.sportFilter === sp ? 'true' : 'false',
+        onClick: () => { state.sportFilter = state.sportFilter === sp ? 'all' : sp; render(); },
+      }, labelOf(sp))
+    )
   );
 
   const chosenMember = state.members.find((m) => m.person_ref === state.selectedMember) || state.members[0];
@@ -1344,19 +1702,21 @@ function renderCourtsView() {
   const slotRows = openSlots.map((s) => {
     const eligiblePasses = chosenMember ? activePassesFor(chosenMember.person_ref, s.facility_id) : [];
     const photoUrl = getPhotoUrl(photoKeyForFacility(s.facility_id));
-    return el('article', { class: 'th-activity-row', 'data-slot-id': s.id },
-      photoUrl ? el('img', { class: 'th-row-thumb', src: photoUrl, alt: facilityName(s.facility_id, s.facility_name) }) : null,
+    const creditLine = FACILITY_PHOTO_CREDITS[s.facility_id] || 'Photo: Wikimedia Commons';
+    return el('article', { class: 'th-fac-row', 'data-slot-id': s.id },
+      photoUrl ? el('img', { class: 'th-fac-thumb', src: photoUrl, alt: facilityName(s.facility_id, s.facility_name) }) : el('div', {}),
       el('div', { class: 'th-row-info' },
         el('div', { class: 'th-row-badges' },
-          el('span', { class: 'th-badge th-badge-open' }, 'Available'),
+          el('span', { class: 'th-badge th-badge-open' }, 'Facility'),
           el('span', { class: 'th-badge' }, labelOf(s.sport)),
           el('span', { class: 'th-badge' }, s.indoor ? 'Indoor' : 'Outdoor')
         ),
-        el('strong', { style: '' }, facilityName(s.facility_id, s.facility_name)),
+        el('strong', { style: '' }, `${facilityName(s.facility_id, s.facility_name)} — ${s.court_name || labelOf(s.sport)}`),
         el('div', { class: 'th-row-meta' },
           el('span', {}, formatTimeRange(s.starts_at, s.ends_at)),
           el('span', {}, `Free cancel until ${formatDateTime(s.free_cancel_cutoff_at)}`)
-        )
+        ),
+        el('p', { class: 'th-photo-credit-inline' }, creditLine)
       ),
       el('div', { class: 'th-row-right' },
         el('div', { class: 'th-price' }, money(s.resident_fee_cents)),
@@ -1386,79 +1746,60 @@ function renderCourtsView() {
     );
   });
 
-  const selectedBooking = bookings.find((b) => b.id === state.selectedId) || bookings[0] || null;
-  if (selectedBooking && state.selectedId !== selectedBooking.id) state.selectedId = selectedBooking.id;
-
-  const bookingsSection = el('div', { class: 'workspace' },
-    el('section', { class: 'collection', 'aria-label': 'Household court reservations' },
-      el('div', { class: 'collection-head' },
-        el('h2', { class: 'section-title' }, 'Your Court Reservations'),
-        el('span', { class: 'collection-count' }, String(bookings.length))
-      ),
-      el('div', {},
-        bookings.map((b) => {
-          const isPast = Date.parse(b.starts_at) < VIRTUAL_NOW_MS;
-          const displayStatus = isPast && b.status === 'confirmed' ? 'Completed' : labelOf(b.status);
-          const active = selectedBooking && selectedBooking.id === b.id;
-          return el('button', {
-            class: 'record',
-            type: 'button',
-            'aria-pressed': active ? 'true' : 'false',
-            onClick: () => { state.selectedId = b.id; render(); },
-          },
-            el('div', { class: 'row-top' },
-              el('strong', {}, `${memberName(b.person_ref)} · ${labelOf(b.sport)}`),
-              el('time', {}, displayStatus)
-            ),
-            el('span', { class: 'record-title' }, facilityName(b.facility_id, b.facility_name)),
-            el('span', { class: 'record-subtitle' }, formatTimeRange(b.starts_at, b.ends_at))
-          );
-        })
-      )
-    ),
-    selectedBooking
-      ? (() => {
-          const isPast = Date.parse(selectedBooking.starts_at) < VIRTUAL_NOW_MS;
-          const displayStatus = isPast && selectedBooking.status === 'confirmed' ? 'Completed' : labelOf(selectedBooking.status);
-          const canCancel = !isPast && selectedBooking.status === 'confirmed';
-          return el('section', { class: 'detail', 'aria-label': 'Reservation details' },
-            canCancel
-              ? el('div', { class: 'detail-actions' },
-                  el('div', { class: 'actions' },
-                    el('button', {
+  const reservationsTable = bookings.length
+    ? el('table', { class: 'th-res-table', 'aria-label': 'Household court reservations' },
+        el('thead', {},
+          el('tr', {},
+            el('th', {}, 'Confirmation'),
+            el('th', {}, 'Facility & Sport'),
+            el('th', {}, 'Participant'),
+            el('th', {}, 'Time (ET)'),
+            el('th', {}, 'Fee'),
+            el('th', {}, 'Status'),
+            el('th', {}, 'Action')
+          )
+        ),
+        el('tbody', {},
+          ...bookings.map((b) => {
+            const isPast = Date.parse(b.starts_at) < VIRTUAL_NOW_MS;
+            const displayStatus = isPast && b.status === 'confirmed' ? 'Completed' : labelOf(b.status);
+            const canCancel = !isPast && b.status === 'confirmed';
+            return el('tr', {},
+              el('td', {}, b.confirmation_code),
+              el('td', {}, `${facilityName(b.facility_id, b.facility_name)} · ${labelOf(b.sport)}`),
+              el('td', {}, memberName(b.person_ref)),
+              el('td', {}, formatTimeRange(b.starts_at, b.ends_at)),
+              el('td', {}, money(b.fee_paid_cents)),
+              el('td', {}, el('span', { class: canCancel ? 'th-badge th-badge-open' : 'th-badge' }, displayStatus)),
+              el('td', {},
+                canCancel
+                  ? el('button', {
                       type: 'button',
-                      onClick: () => runWrite('Cancel court booking', 'trailhead-rec.court.cancel', { id: selectedBooking.id, reason: 'Cancelled in portal' }),
+                      onClick: () => runWrite('Cancel court booking', 'trailhead-rec.court.cancel', { id: b.id, reason: 'Cancelled in portal' }),
                     }, 'Cancel booking')
-                  )
-                )
-              : null,
-            el('article', {},
-              el('span', { class: 'kicker' }, `Confirmation ${selectedBooking.confirmation_code}`),
-              el('h2', {}, `${facilityName(selectedBooking.facility_id, selectedBooking.facility_name)} — ${labelOf(selectedBooking.sport)}`),
-              metaRow('Status', displayStatus),
-              metaRow('Participant', memberName(selectedBooking.person_ref)),
-              metaRow('Time', formatTimeRange(selectedBooking.starts_at, selectedBooking.ends_at)),
-              metaRow('Fee Paid', money(selectedBooking.fee_paid_cents)),
-              metaRow('Free Cancel Cutoff', formatDateTime(selectedBooking.free_cancel_cutoff_at))
-            )
-          );
-        })()
-      : el('section', { class: 'detail' }, el('p', {}, 'Select a reservation to inspect details.'))
-  );
+                  : el('span', { class: 'th-photo-credit-inline' }, '—')
+              )
+            );
+          })
+        )
+      )
+    : el('div', { class: 'th-info-box' }, el('p', {}, 'No court reservations match your current filter.'));
 
   return el('div', {},
-    el('div', { class: 'th-breadcrumb' }, el('span', {}, 'Home > Reservations & Availability')),
+    el('div', { class: 'th-breadcrumb' }, el('span', {}, 'Home > Reservations & Availability > Resource search')),
     el('h1', { class: 'th-page-title' }, 'Resource search'),
     el('p', { class: 'th-page-intro' }, 'Reserve athletic courts and community facilities across Exampleton Parks & Recreation. All times shown in Eastern Time (ET).'),
     searchBar,
-    facilityStrip,
+    filterPills,
     el('div', { class: 'th-results-bar' },
-      el('span', {}, `Found ${openSlots.length} available court slot(s)`),
-      el('span', {}, 'Click any facility photo above to filter')
+      el('span', {}, `Found ${openSlots.length} matching result(s)`),
+      el('span', {}, chosenMember ? `Booking as: ${chosenMember.name}` : '')
     ),
     el('div', { id: 'records', class: 'th-results-list' }, ...slotRows),
-    el('div', { style: '' }, el('h2', { class: 'section-title' }, 'Household Reservations & History')),
-    bookingsSection
+    el('div', { class: 'th-info-box' },
+      el('h3', {}, `Household Court Reservations & History (${bookings.length})`),
+      reservationsTable
+    )
   );
 }
 
@@ -1467,245 +1808,196 @@ function renderEnrollmentsView() {
     const eff = state.enrEff[e.id] || e.status;
     return matchesQuery(`${programTitle(e.program_id)} ${memberName(e.person_ref)} ${labelOf(eff)} ${e.confirmation_code}`);
   });
-  const selected = items.find((e) => e.id === state.selectedId) || items[0] || null;
-  if (selected && state.selectedId !== selected.id) {
-    state.selectedId = selected.id;
-    state.transferTarget = '';
-  }
+  const activeCount = items.filter((e) => ['enrolled', 'offer_pending', 'waitlisted'].includes(state.enrEff[e.id] || e.status)).length;
+  const offerCount = items.filter((e) => (state.enrEff[e.id] || e.status) === 'offer_pending').length;
+  const transferCandidates = state.programs.filter((p) => !isProgramPast(p) && p.enrolled_count < p.capacity);
 
-  const listPane = el('section', { class: 'collection', 'aria-label': 'Enrollments list' },
-    el('div', { class: 'collection-head' },
-      el('h2', { class: 'section-title' }, 'Enrollments & Waitlist'),
-      el('span', { class: 'collection-count' }, String(items.length))
-    ),
-    el('div', { id: 'records' },
-      items.map((e) => {
+  const kpis = el('div', { class: 'th-acct-kpis' },
+    el('div', { class: 'th-kpi-card' }, el('span', {}, 'Active & Waitlisted'), el('strong', {}, String(activeCount))),
+    el('div', { class: 'th-kpi-card' }, el('span', {}, 'Pending Offers'), el('strong', {}, String(offerCount))),
+    el('div', { class: 'th-kpi-card' }, el('span', {}, 'Household Credit'), el('strong', {}, money(state.credit)))
+  );
+
+  const cards = items.length
+    ? items.map((e) => {
         const eff = state.enrEff[e.id] || e.status;
-        const active = selected && selected.id === e.id;
-        return el('button', {
-          class: 'record',
-          type: 'button',
-          'aria-pressed': active ? 'true' : 'false',
-          onClick: () => { state.selectedId = e.id; state.transferTarget = ''; render(); },
-        },
-          el('div', { class: 'row-top' },
-            el('strong', {}, memberName(e.person_ref)),
-            el('time', {}, formatDate(e.created_at))
+        const targets = transferCandidates.filter((p) => p.id !== e.program_id);
+        const chosenTarget = (state.selectedId === e.id && state.transferTarget) || (targets[0] ? targets[0].id : '');
+        return el('article', { class: 'th-acct-card', 'data-enrollment-id': e.id },
+          el('div', { class: 'th-acct-card-head' },
+            el('div', {},
+              el('div', { class: 'th-row-badges' },
+                el('span', { class: eff === 'enrolled' ? 'th-badge th-badge-open' : eff === 'offer_pending' ? 'th-badge th-badge-full' : 'th-badge' }, labelOf(eff)),
+                el('span', { class: 'th-badge' }, memberName(e.person_ref)),
+                el('span', { class: 'th-badge' }, `Conf #${e.confirmation_code}`)
+              ),
+              el('button', {
+                type: 'button',
+                class: 'th-row-title',
+                onClick: () => navigateTo('programs', e.program_id),
+              }, programTitle(e.program_id))
+            ),
+            el('div', { class: 'th-row-right' },
+              el('div', { class: 'th-price' }, money(e.fee_paid_cents)),
+              el('div', { class: 'th-price-sub' }, `Enrolled ${formatDate(e.created_at)}${e.refunded_cents ? ` · Refunded ${money(e.refunded_cents)}` : ''}`)
+            )
           ),
-          el('span', { class: 'record-title' }, programTitle(e.program_id)),
-          el('span', { class: 'record-subtitle' }, `Confirmation ${e.confirmation_code} · Paid ${money(e.fee_paid_cents)}`),
-          el('div', { class: 'row-bottom' },
-            el('span', { class: 'tag' }, labelOf(eff)),
-            e.offer_expires_at && eff === 'offer_pending'
-              ? el('span', { class: 'tag' }, `Respond by ${formatDateTime(e.offer_expires_at)}`)
+          e.offer_expires_at && eff === 'offer_pending'
+            ? el('div', { class: 'th-detail-banner' }, `Waitlist offer expires ${formatDateTime(e.offer_expires_at)} — respond to claim this seat.`)
+            : null,
+          el('div', { class: 'actions' },
+            eff === 'offer_pending'
+              ? el('button', {
+                  type: 'button',
+                  class: 'primary',
+                  onClick: () => runWrite('Accept waitlist offer', 'trailhead-rec.enrollment.accept_offer', { id: e.id }),
+                }, 'Accept waitlist offer')
+              : null,
+            eff === 'offer_pending'
+              ? el('button', {
+                  type: 'button',
+                  onClick: () => runWrite('Decline offer', 'trailhead-rec.enrollment.decline_offer', { id: e.id, reason: 'Declined in portal' }),
+                }, 'Decline offer')
+              : null,
+            ['enrolled', 'waitlisted'].includes(eff)
+              ? el('button', {
+                  type: 'button',
+                  onClick: () => runWrite('Withdraw enrollment', 'trailhead-rec.enrollment.withdraw', { id: e.id, reason: 'Withdrawn in portal' }),
+                }, 'Withdraw')
+              : null,
+            eff === 'enrolled' && targets.length
+              ? el('select', {
+                  'aria-label': `Transfer target for ${programTitle(e.program_id)}`,
+                  value: chosenTarget,
+                  onChange: (ev) => { state.selectedId = e.id; state.transferTarget = ev.target.value; },
+                }, ...targets.map((p) => el('option', { value: p.id }, `Transfer to: ${p.title} (${money(p.resident_fee_cents)})`)))
+              : null,
+            eff === 'enrolled' && targets.length
+              ? el('button', {
+                  type: 'button',
+                  class: 'primary',
+                  onClick: () => runWrite('Transfer enrollment', 'trailhead-rec.enrollment.transfer', {
+                    id: e.id,
+                    target_program_id: (state.selectedId === e.id && state.transferTarget) ? state.transferTarget : targets[0].id,
+                  }),
+                }, 'Transfer')
               : null
           )
         );
       })
-    )
-  );
-
-  let detailPane;
-  if (!selected) {
-    detailPane = el('section', { class: 'detail' }, el('p', {}, 'Select an enrollment to manage.'));
-  } else {
-    const eff = state.enrEff[selected.id] || selected.status;
-    const transferCandidates = state.programs.filter((p) => p.id !== selected.program_id && !isProgramPast(p) && p.enrolled_count < p.capacity);
-    const chosenTarget = state.transferTarget || (transferCandidates[0] ? transferCandidates[0].id : '');
-
-    detailPane = el('section', { class: 'detail', 'aria-label': 'Enrollment details' },
-      el('div', { class: 'detail-actions' },
-        el('div', { class: 'actions' },
-          eff === 'offer_pending'
-            ? [
-                el('button', {
-                  type: 'button',
-                  class: 'primary',
-                  onClick: () => runWrite('Accept waitlist offer', 'trailhead-rec.enrollment.accept_offer', { id: selected.id }),
-                }, 'Accept waitlist offer'),
-                el('button', {
-                  type: 'button',
-                  onClick: () => runWrite('Decline offer', 'trailhead-rec.enrollment.decline_offer', { id: selected.id, reason: 'Declined in portal' }),
-                }, 'Decline offer'),
-              ]
-            : null,
-          ['enrolled', 'waitlisted'].includes(eff)
-            ? el('button', {
-                type: 'button',
-                onClick: () => runWrite('Withdraw enrollment', 'trailhead-rec.enrollment.withdraw', { id: selected.id, reason: 'Withdrawn in portal' }),
-              }, 'Withdraw')
-            : null
-        )
-      ),
-      el('article', {},
-        el('span', { class: 'kicker' }, `Confirmation ${selected.confirmation_code}`),
-        el('h2', {}, programTitle(selected.program_id)),
-        metaRow('Participant', memberName(selected.person_ref)),
-        metaRow('Status', labelOf(eff)),
-        metaRow('Fee Paid', money(selected.fee_paid_cents)),
-        selected.refunded_cents ? metaRow('Refunded', money(selected.refunded_cents)) : null,
-        selected.offer_expires_at ? metaRow('Offer Expires', formatDateTime(selected.offer_expires_at)) : null,
-        eff === 'enrolled' && transferCandidates.length
-          ? el('div', { class: 'fields' },
-              el('label', { class: 'field' },
-                el('span', {}, 'Transfer to Another Open Program'),
-                el('select', {
-                  value: chosenTarget,
-                  onChange: (ev) => { state.transferTarget = ev.target.value; },
-                },
-                  ...transferCandidates.map((p) => el('option', { value: p.id }, `${p.title} (${money(p.resident_fee_cents)})`))
-                )
-              ),
-              el('div', { class: 'actions' },
-                el('button', {
-                  type: 'button',
-                  class: 'primary',
-                  onClick: () => runWrite('Transfer enrollment', 'trailhead-rec.enrollment.transfer', {
-                    id: selected.id,
-                    target_program_id: chosenTarget,
-                  }),
-                }, 'Transfer enrollment')
-              )
-            )
-          : null
-      )
-    );
-  }
+    : [el('div', { class: 'th-info-box' }, el('p', {}, 'No enrollments or waitlist entries found.'))];
 
   return el('div', {},
-    el('div', { class: 'th-breadcrumb' }, el('span', {}, 'Home > My Enrollments')),
+    el('div', { class: 'th-breadcrumb' }, el('span', {}, 'Home > My Account > Enrollments & Waitlist')),
     el('h1', { class: 'th-page-title' }, 'Enrollments & Waitlist'),
-    el('div', { class: 'workspace' }, listPane, detailPane)
+    kpis,
+    el('div', { id: 'records' }, ...cards)
   );
 }
 
 function renderHouseholdView() {
-  const memberItems = state.members.map((m) => ({ kind: 'member', id: `m:${m.person_ref}`, data: m }));
-  const passItems = state.passes.map((ps) => ({ kind: 'pass', id: `p:${ps.id}`, data: ps }));
-  const all = [...memberItems, ...passItems];
-  const selected = all.find((x) => x.id === state.selectedId) || all[0] || null;
-  if (selected && state.selectedId !== selected.id) state.selectedId = selected.id;
-
-  const listPane = el('section', { class: 'collection', 'aria-label': 'Household members and passes' },
-    el('div', { class: 'collection-head' },
-      el('h2', { class: 'section-title' }, 'Members & Passes'),
-      el('span', { class: 'collection-count' }, String(all.length))
-    ),
-    el('div', { id: 'records' },
-      all.map((item) => {
-        const active = selected && selected.id === item.id;
-        if (item.kind === 'member') {
-          const m = item.data;
-          const signedCount = (m.waivers || []).filter((w) => w.status === 'signed').length;
-          return el('button', {
-            class: 'record',
-            type: 'button',
-            'aria-pressed': active ? 'true' : 'false',
-            onClick: () => { state.selectedId = item.id; state.selectedMember = m.person_ref; render(); },
-          },
-            el('div', { class: 'row-top' }, el('strong', {}, 'Household Member'), el('time', {}, `Age ${m.age}`)),
-            el('span', { class: 'record-title' }, m.name),
-            el('span', { class: 'record-subtitle' }, `${m.resident ? 'Resident' : 'Non-resident'} · ${signedCount} signed waivers`)
-          );
-        }
-        const ps = item.data;
-        const eff = state.passEff[ps.id] || ps.status;
-        return el('button', {
-          class: 'record',
+  const memberCards = state.members.map((m) => {
+    const initials = m.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+    const isEditing = state.editMemberRef === m.person_ref;
+    return el('article', { class: 'th-acct-card', 'data-member-ref': m.person_ref },
+      el('div', { class: 'th-acct-card-head' },
+        el('div', { style: '', class: 'th-brand-left' },
+          el('span', { class: 'th-avatar' }, initials),
+          el('div', {},
+            el('strong', {}, m.name),
+            el('div', { class: 'th-row-meta' },
+              el('span', {}, `Age ${m.age}`),
+              el('span', {}, m.resident ? 'Resident' : 'Non-resident')
+            )
+          )
+        ),
+        el('button', {
           type: 'button',
-          'aria-pressed': active ? 'true' : 'false',
-          onClick: () => { state.selectedId = item.id; render(); },
-        },
-          el('div', { class: 'row-top' }, el('strong', {}, 'Facility Pass'), el('time', {}, `Expires ${formatDate(ps.expires_at)}`)),
-          el('span', { class: 'record-title' }, labelOf(ps.pass_type)),
-          el('span', { class: 'record-subtitle' }, `${memberName(ps.person_ref)} · ${facilityName(ps.facility_id)} (${labelOf(eff)}, ${ps.remaining_visits} left)`)
-        );
-      })
-    )
-  );
-
-  let detailPane;
-  if (!selected) {
-    detailPane = el('section', { class: 'detail' }, el('p', {}, 'Select a household member or pass.'));
-  } else if (selected.kind === 'member') {
-    const m = selected.data;
-    if (state.editMemberRef !== m.person_ref) {
-      state.editMemberRef = m.person_ref;
-      state.editEmergencyContact = m.emergency_contact || '';
-      state.editPreferredFacility = m.preferred_facility_id || (state.facilities[0] ? state.facilities[0].id : '');
-    }
-    detailPane = el('section', { class: 'detail', 'aria-label': 'Member details' },
-      el('div', { class: 'detail-actions' },
-        el('div', { class: 'actions' },
-          el('button', {
-            type: 'button',
-            onClick: () => { state.selectedMember = m.person_ref; navigateTo('programs'); },
-          }, `Browse programs for ${m.name}`)
-        )
+          onClick: () => { state.selectedMember = m.person_ref; navigateTo('programs'); },
+        }, `Browse for ${m.name.split(' ')[0]}`)
       ),
-      el('article', {},
-        el('span', { class: 'kicker' }, m.resident ? 'Resident Household Member' : 'Non-Resident Member'),
-        el('h2', {}, m.name),
-        metaRow('Emergency Contact', m.emergency_contact || 'Not set'),
-        metaRow('Preferred Facility', m.preferred_facility_id ? facilityName(m.preferred_facility_id) : 'Any facility'),
-        metaRow('Completed Skills', (m.completed_skills || []).length ? m.completed_skills.map(labelOf).join(', ') : 'None recorded'),
-        metaRow('Waivers on File', (m.waivers || []).map((w) => `${labelOf(w.waiver_type)} (${labelOf(w.status)})`).join(', ') || 'None'),
-        el('div', { class: 'fields' },
-          el('label', { class: 'field' },
-            el('span', {}, 'Emergency Contact'),
-            el('input', {
-              type: 'text',
-              value: state.editEmergencyContact,
-              onInput: (ev) => { state.editEmergencyContact = ev.target.value; },
-            })
-          ),
-          state.facilities.length
-            ? el('label', { class: 'field' },
-                el('span', {}, 'Preferred Facility'),
-                el('select', {
-                  value: state.editPreferredFacility,
-                  onChange: (ev) => { state.editPreferredFacility = ev.target.value; },
-                },
-                  ...state.facilities.map((f) => el('option', { value: f.id }, f.name))
-                )
-              )
-            : null,
-          el('div', { class: 'actions' },
+      el('div', { class: 'tags' },
+        ...(m.completed_skills || []).map((sk) => el('span', { class: 'th-badge th-badge-open' }, `Skill: ${labelOf(sk)}`)),
+        ...(m.waivers || []).map((w) => el('span', { class: 'th-badge' }, `${labelOf(w.waiver_type)}: ${labelOf(w.status)}`))
+      ),
+      el('div', { class: 'th-row-meta' },
+        el('span', {}, `Emergency Contact: ${m.emergency_contact || 'Not set'}`),
+        el('span', {}, `Preferred Facility: ${m.preferred_facility_id ? facilityName(m.preferred_facility_id) : 'Any'}`)
+      ),
+      isEditing
+        ? el('div', { class: 'fields' },
+            el('label', { class: 'field' },
+              el('span', {}, 'Emergency Contact'),
+              el('input', {
+                type: 'text',
+                value: state.editEmergencyContact,
+                onInput: (ev) => { state.editEmergencyContact = ev.target.value; },
+              })
+            ),
+            el('label', { class: 'field' },
+              el('span', {}, 'Preferred Facility'),
+              el('select', {
+                value: state.editPreferredFacility,
+                onChange: (ev) => { state.editPreferredFacility = ev.target.value; },
+              }, ...state.facilities.map((f) => el('option', { value: f.id }, f.name)))
+            ),
+            el('div', { class: 'actions' },
+              el('button', {
+                type: 'button',
+                class: 'primary',
+                onClick: () => runWrite(`Update ${m.name}'s profile`, 'trailhead-rec.household.update_member', {
+                  person_ref: m.person_ref,
+                  patch: {
+                    emergency_contact: state.editEmergencyContact,
+                    ...(state.editPreferredFacility ? { preferred_facility_id: state.editPreferredFacility } : {}),
+                  },
+                }),
+              }, 'Save changes'),
+              el('button', { type: 'button', onClick: () => { state.editMemberRef = null; render(); } }, 'Cancel')
+            )
+          )
+        : el('div', { class: 'actions' },
             el('button', {
               type: 'button',
-              class: 'primary',
-              onClick: () => runWrite(`Update ${m.name}'s profile`, 'trailhead-rec.household.update_member', {
-                person_ref: m.person_ref,
-                patch: {
-                  emergency_contact: state.editEmergencyContact,
-                  ...(state.editPreferredFacility ? { preferred_facility_id: state.editPreferredFacility } : {}),
-                },
-              }),
-            }, 'Save member changes')
+              onClick: () => {
+                state.editMemberRef = m.person_ref;
+                state.editEmergencyContact = m.emergency_contact || '';
+                state.editPreferredFacility = m.preferred_facility_id || (state.facilities[0] ? state.facilities[0].id : '');
+                render();
+              },
+            }, 'Edit contact & facility')
           )
-        )
-      )
     );
-  } else {
-    const ps = selected.data;
+  });
+
+  const passCards = state.passes.map((ps) => {
     const eff = state.passEff[ps.id] || ps.status;
-    detailPane = el('section', { class: 'detail', 'aria-label': 'Facility pass details' },
-      el('article', {},
-        el('span', { class: 'kicker' }, 'Facility Pass'),
-        el('h2', {}, labelOf(ps.pass_type)),
-        metaRow('Pass Holder', memberName(ps.person_ref)),
-        metaRow('Valid Facility', facilityName(ps.facility_id)),
-        metaRow('Status', labelOf(eff)),
-        metaRow('Remaining Visits', String(ps.remaining_visits)),
-        metaRow('Expiration Date', formatDate(ps.expires_at))
+    return el('article', { class: 'th-acct-card', 'data-pass-id': ps.id },
+      el('div', { class: 'th-row-badges' },
+        el('span', { class: eff === 'active' ? 'th-badge th-badge-open' : 'th-badge th-badge-closed' }, labelOf(eff)),
+        el('span', { class: 'th-badge' }, `${ps.remaining_visits} visit(s) left`)
+      ),
+      el('strong', {}, labelOf(ps.pass_type)),
+      el('div', { class: 'th-row-meta' },
+        el('span', {}, memberName(ps.person_ref)),
+        el('span', {}, facilityName(ps.facility_id)),
+        el('span', {}, `Expires ${formatDate(ps.expires_at)}`)
       )
     );
-  }
+  });
 
   return el('div', {},
-    el('div', { class: 'th-breadcrumb' }, el('span', {}, 'Home > Household & Passes')),
+    el('div', { class: 'th-breadcrumb' }, el('span', {}, 'Home > My Account > Household & Passes')),
     el('h1', { class: 'th-page-title' }, 'Household & Passes'),
-    el('div', { class: 'workspace' }, listPane, detailPane)
+    el('div', { class: 'th-acct-kpis' },
+      el('div', { class: 'th-kpi-card' }, el('span', {}, 'Household Members'), el('strong', {}, String(state.members.length))),
+      el('div', { class: 'th-kpi-card' }, el('span', {}, 'Active Passes'), el('strong', {}, String(state.passes.filter((p) => (state.passEff[p.id] || p.status) === 'active').length))),
+      el('div', { class: 'th-kpi-card' }, el('span', {}, 'Household Credit'), el('strong', {}, money(state.credit)))
+    ),
+    el('h2', { class: 'section-title' }, 'Family Members'),
+    el('div', { id: 'records', class: 'th-member-grid' }, ...memberCards),
+    el('h2', { class: 'section-title' }, 'Facility Passes'),
+    el('div', { class: 'th-pass-grid' }, ...passCards)
   );
 }
 

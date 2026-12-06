@@ -879,10 +879,10 @@
       "court_name": "Pickleball B",
       "sport": "pickleball",
       "indoor": false,
-      "starts_at": "2026-11-21T10:00:00+00:00",
-      "ends_at": "2026-11-21T11:00:00+00:00",
+      "starts_at": "2026-11-21T15:00:00+00:00",
+      "ends_at": "2026-11-21T16:00:00+00:00",
       "resident_fee_cents": 1200,
-      "free_cancel_cutoff_at": "2026-11-20T10:00:00+00:00",
+      "free_cancel_cutoff_at": "2026-11-20T15:00:00+00:00",
       "status": "open"
     },
     {
@@ -903,10 +903,10 @@
       "court_name": "Court 2 (Outdoor)",
       "sport": "tennis",
       "indoor": false,
-      "starts_at": "2026-11-22T09:00:00+00:00",
-      "ends_at": "2026-11-22T10:00:00+00:00",
+      "starts_at": "2026-11-22T14:00:00+00:00",
+      "ends_at": "2026-11-22T15:00:00+00:00",
       "resident_fee_cents": 1800,
-      "free_cancel_cutoff_at": "2026-11-21T09:00:00+00:00",
+      "free_cancel_cutoff_at": "2026-11-21T14:00:00+00:00",
       "status": "open"
     },
     {
@@ -915,10 +915,10 @@
       "court_name": "Pickleball A",
       "sport": "pickleball",
       "indoor": false,
-      "starts_at": "2026-11-22T11:00:00+00:00",
-      "ends_at": "2026-11-22T12:00:00+00:00",
+      "starts_at": "2026-11-22T16:00:00+00:00",
+      "ends_at": "2026-11-22T17:00:00+00:00",
       "resident_fee_cents": 1200,
-      "free_cancel_cutoff_at": "2026-11-21T11:00:00+00:00",
+      "free_cancel_cutoff_at": "2026-11-21T16:00:00+00:00",
       "status": "open"
     },
     {
@@ -987,10 +987,10 @@
       "court_name": "Badminton 1",
       "sport": "badminton",
       "indoor": true,
-      "starts_at": "2026-11-22T10:00:00+00:00",
-      "ends_at": "2026-11-22T11:00:00+00:00",
+      "starts_at": "2026-11-22T15:00:00+00:00",
+      "ends_at": "2026-11-22T16:00:00+00:00",
       "resident_fee_cents": 1500,
-      "free_cancel_cutoff_at": "2026-11-21T10:00:00+00:00",
+      "free_cancel_cutoff_at": "2026-11-21T15:00:00+00:00",
       "status": "open"
     },
     {
