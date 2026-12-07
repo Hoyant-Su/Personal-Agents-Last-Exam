@@ -5,192 +5,207 @@
 
 const TRAILHEAD_CSS = `
 :root {
-  --th-green: #5b9232;
-  --th-green-dark: #3f6d1f;
-  --th-navy: #0c4a8a;
-  --th-navy-dark: #083463;
+  --th-green: #7ab317;
+  --th-green-dark: #5e8f10;
+  --th-navy: #003c8f;
+  --th-navy-dark: #002b6b;
+  --th-link: #0066cc;
   --th-bg: #ffffff;
   --th-surface: #f7f8fa;
-  --th-border: #d9dfe6;
+  --th-border: #dce1e7;
   --th-ink: #313741;
-  --th-muted: #5c6672;
+  --th-muted: #66707c;
   --th-err-bg: #fdeceb;
-  --th-err-ink: #8f1d1d;
-  --th-ok-bg: #e8f5ec;
-  --th-ok-ink: #1b5e33;
-  --th-warn-bg: #fff5e6;
-  --th-warn-ink: #8a5100;
+  --th-err-ink: #9c2b1c;
+  --th-ok-bg: #eef7e8;
+  --th-ok-ink: #2c6218;
+  --th-warn-bg: #fdf6dc;
+  --th-warn-ink: #6b4e00;
 }
 html, body {
   margin: 0;
   padding: 0;
   background: var(--th-bg);
   color: var(--th-ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "DejaVu Sans", "Liberation Sans", "Helvetica Neue", Arial, sans-serif;
+  font-family: "DejaVu Sans", "Liberation Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 14px;
+  font-weight: 400;
   line-height: 1.5;
 }
 .app-shell {
-  display: block;
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   background: var(--th-bg);
 }
 .th-header {
   width: 100%;
-  background: #f7f7f7;
-  border-bottom: 1px solid var(--th-border);
-}
-.th-top-brand {
   background: #ffffff;
-  height: 86px;
-  display: flex;
-  align-items: center;
 }
-.th-top-inner,
-.th-nav-inner,
-.th-footer-inner {
+.th-header-wrap {
   width: 100%;
-  max-width: 1320px;
+  max-width: 920px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 6px 20px 0 20px;
   box-sizing: border-box;
 }
-.th-top-inner {
+.th-header.th-header-wide .th-header-wrap {
+  max-width: 1360px;
+}
+.th-utility-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--th-muted);
+  margin-bottom: 4px;
+}
+.th-utility-row select {
+  width: auto;
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--th-border);
+  background: #ffffff;
+  color: var(--th-ink);
+  font-size: 12px;
+}
+.th-utility-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--th-muted);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.th-utility-link:hover {
+  color: var(--th-link);
+  text-decoration: underline;
+}
+.th-top-brand {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  padding: 2px 0 10px 0;
 }
 .th-brand-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   text-decoration: none;
   color: inherit;
   cursor: pointer;
 }
 .th-brand-mark {
-  width: 44px;
-  height: 44px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: var(--th-navy);
   color: #ffffff;
-  font-weight: 800;
-  font-size: 20px;
+  font-weight: 600;
+  font-size: 15px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
 }
 .th-brand-name {
-  font-size: 20px;
-  font-weight: 800;
-  color: #1c2430;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--th-ink);
   line-height: 1.15;
 }
 .th-brand-sub {
-  font-size: 13px;
+  font-size: 11px;
   color: var(--th-muted);
-}
-.th-account-strip {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 13px;
-  color: var(--th-muted);
-}
-.th-account-strip select {
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--th-border);
-  background: #ffffff;
-  color: var(--th-ink);
-  font-size: 13px;
 }
 .th-nav-bar {
   background: var(--th-green);
-  height: 46px;
-  display: flex;
-  align-items: center;
-}
-.th-nav-inner {
+  height: 36px;
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  height: 46px;
 }
 .th-nav-links {
   display: flex;
   align-items: stretch;
-  gap: 4px;
+  gap: 0;
 }
 .th-nav-links button {
   background: transparent;
   border: none;
   border-radius: 0;
-  padding: 0 16px;
-  font-size: 14px;
-  font-weight: 600;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 400;
   color: #ffffff;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   white-space: nowrap;
 }
 .th-nav-links button:hover {
-  background: rgba(0, 0, 0, 0.12);
+  background: rgba(0, 0, 0, 0.08);
 }
 .th-nav-links button[aria-current="page"] {
   background: var(--th-green-dark);
   color: #ffffff;
 }
-.th-nav-links button small {
-  background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-  border-radius: 999px;
-  padding: 1px 7px;
-  font-size: 11px;
-  font-weight: 700;
-}
-.th-credit-pill {
+.th-cart-btn {
   background: var(--th-navy);
   color: #ffffff;
-  padding: 0 18px;
+  padding: 0 16px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 700;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
   white-space: nowrap;
   border: none;
   border-radius: 0;
   cursor: pointer;
 }
-.th-credit-pill:hover {
+.th-cart-btn:hover {
   background: var(--th-navy-dark);
 }
 .th-main {
+  flex: 1 1 auto;
   width: 100%;
   max-width: 920px;
   margin: 0 auto;
-  padding: 20px 20px 56px 20px;
+  padding: 14px 20px 56px 20px;
   box-sizing: border-box;
 }
 .th-main.th-main-wide {
-  max-width: 1396px;
-  padding-left: 24px;
-  padding-right: 24px;
+  max-width: 1360px;
+}
+.th-ico {
+  width: 13px;
+  height: 13px;
+  display: inline-block;
+  vertical-align: -2px;
+  margin-right: 5px;
+  fill: none;
+  stroke: #5b6572;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: 0 0 auto;
+}
+.th-ico-cart {
+  stroke: #ffffff;
+  margin-right: 2px;
 }
 .th-activenet-row {
   border: 1px solid var(--th-border);
-  border-radius: 6px;
+  border-radius: 4px;
   background: #ffffff;
-  padding: 16px 20px;
-  margin-bottom: 12px;
+  padding: 14px 18px;
+  margin-bottom: 10px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
 }
 .th-activenet-row-top {
   display: flex;
@@ -209,9 +224,9 @@ html, body {
   border: none;
   background: transparent;
   padding: 2px 4px;
-  color: var(--th-navy);
+  color: var(--th-link);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -220,21 +235,22 @@ html, body {
 }
 .th-fee-drawer {
   margin-top: 6px;
-  padding: 12px 14px;
+  padding: 10px 14px;
   background: var(--th-surface);
   border: 1px solid var(--th-border);
-  border-radius: 6px;
+  border-radius: 4px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+  font-size: 13px;
 }
 .th-fav-btn {
   border: none;
   background: transparent;
-  padding: 4px 8px;
-  font-size: 18px;
+  padding: 2px 6px;
+  font-size: 17px;
   line-height: 1;
   color: var(--th-muted);
   cursor: pointer;
@@ -245,81 +261,149 @@ html, body {
 .th-view-toggle {
   display: inline-flex;
   border: 1px solid var(--th-border);
-  border-radius: 6px;
+  border-radius: 4px;
   overflow: hidden;
 }
 .th-view-toggle button {
   border: none;
   border-radius: 0;
-  padding: 5px 12px;
-  font-size: 13px;
+  padding: 4px 10px;
+  font-size: 12.5px;
   background: #ffffff;
   color: var(--th-ink);
 }
 .th-view-toggle button[aria-pressed="true"] {
   background: #eef3f8;
   color: var(--th-navy);
-  font-weight: 700;
+  font-weight: 500;
 }
 .th-map-panel {
   border: 1px solid var(--th-border);
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--th-surface);
-  padding: 18px 20px;
-  margin-bottom: 16px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
 }
 .th-map-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  margin-top: 12px;
+  margin-top: 10px;
 }
 .th-map-pin {
   background: #ffffff;
   border: 1px solid var(--th-border);
-  border-radius: 6px;
-  padding: 12px 14px;
+  border-radius: 4px;
+  padding: 10px 12px;
 }
 .th-detail-banner {
-  background: #fdf6dc;
+  background: var(--th-warn-bg);
   border: 1px solid #ead79c;
-  color: #6b4e00;
-  border-radius: 4px;
-  padding: 10px 14px;
+  color: var(--th-warn-ink);
+  border-radius: 3px;
+  padding: 9px 14px;
   margin: 0 0 16px 0;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
+}
+.th-detail-main {
+  background: #ffffff;
+  padding: 0;
+}
+.th-detail-title {
+  margin: 0 0 10px 0;
+  font-size: 28px;
+  line-height: 1.25;
+  font-weight: 400;
+  color: var(--th-ink);
+}
+.th-detail-subbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--th-ink);
+}
+.th-activity-pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--th-link);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 500;
 }
 .th-detail-meta-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 20px;
-  margin: 14px 0 20px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--th-border);
+  gap: 8px 24px;
+  margin: 12px 0 22px;
   font-size: 13px;
+  color: var(--th-ink);
+}
+.th-detail-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.th-detail-section {
+  margin: 22px 0 0 0;
+}
+.th-detail-section h3 {
+  margin: 0 0 10px 0;
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--th-ink);
+}
+.th-detail-section p {
+  margin: 0 0 10px 0;
+  font-size: 13.5px;
+  color: var(--th-ink);
+  line-height: 1.55;
+}
+.th-meeting-box {
+  border: 1px solid var(--th-border);
+  border-radius: 4px;
+  background: #ffffff;
+  overflow: hidden;
+}
+.th-meeting-top {
+  padding: 12px 16px;
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.th-meeting-foot {
+  padding: 8px 16px;
+  background: #f5f6f8;
+  border-top: 1px solid var(--th-border);
+  font-size: 12px;
+  color: var(--th-muted);
 }
 .th-info-box {
   border: 1px solid var(--th-border);
-  border-radius: 6px;
+  border-radius: 4px;
   background: #ffffff;
   padding: 14px 16px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 .th-info-box h3 {
   margin: 0 0 10px 0;
   font-size: 16px;
-  color: #1c2430;
+  font-weight: 500;
+  color: var(--th-ink);
 }
 .th-fac-row {
   border: 1px solid var(--th-border);
-  border-radius: 6px;
+  border-radius: 4px;
   background: #ffffff;
-  padding: 16px 20px;
-  margin-bottom: 12px;
+  padding: 14px 18px;
+  margin-bottom: 10px;
   display: grid;
   grid-template-columns: 88px minmax(0, 1fr) auto;
-  gap: 18px;
+  gap: 16px;
   align-items: center;
 }
 .th-fac-thumb {
@@ -342,22 +426,23 @@ html, body {
 }
 .th-kpi-card {
   border: 1px solid var(--th-border);
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--th-surface);
-  padding: 14px 18px;
+  padding: 12px 16px;
 }
 .th-kpi-card strong {
   display: block;
-  font-size: 24px;
-  color: #1c2430;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--th-ink);
   margin-top: 4px;
 }
 .th-acct-card {
   border: 1px solid var(--th-border);
-  border-radius: 8px;
+  border-radius: 4px;
   background: #ffffff;
-  padding: 16px 20px;
-  margin-bottom: 14px;
+  padding: 14px 18px;
+  margin-bottom: 12px;
 }
 .th-acct-card-head {
   display: flex;
@@ -365,21 +450,22 @@ html, body {
   align-items: flex-start;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 .th-member-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: 14px;
+  margin-bottom: 22px;
 }
 .th-avatar {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: var(--th-navy);
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 500;
+  font-size: 13px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -388,27 +474,27 @@ html, body {
 .th-pass-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 14px;
+  gap: 12px;
 }
 .th-res-table {
   width: 100%;
   border-collapse: collapse;
   background: #ffffff;
   border: 1px solid var(--th-border);
-  border-radius: 6px;
+  border-radius: 4px;
   overflow: hidden;
   font-size: 13px;
 }
 .th-res-table th,
 .th-res-table td {
-  padding: 10px 14px;
+  padding: 9px 12px;
   border-bottom: 1px solid var(--th-border);
   text-align: left;
 }
 .th-res-table th {
   background: var(--th-surface);
   color: var(--th-muted);
-  font-weight: 700;
+  font-weight: 500;
 }
 .th-breadcrumb {
   font-size: 12px;
@@ -422,36 +508,38 @@ html, body {
   border: none;
   background: transparent;
   padding: 0;
-  color: var(--th-navy);
+  color: var(--th-muted);
   font-size: 12px;
-  text-decoration: underline;
   cursor: pointer;
 }
+.th-breadcrumb button:hover {
+  color: var(--th-link);
+  text-decoration: underline;
+}
 .th-page-title {
-  margin: 0 0 8px 0;
-  font-size: 36px;
+  margin: 0 0 10px 0;
+  font-size: 32px;
   line-height: 1.2;
-  font-weight: 700;
-  color: #24292f;
+  font-weight: 400;
+  color: var(--th-ink);
 }
 .th-page-intro {
-  margin: 0 0 18px 0;
-  font-size: 14px;
+  margin: 0 0 16px 0;
+  font-size: 13.5px;
   color: var(--th-muted);
 }
 #status {
-  margin: 0 0 16px 0;
-  padding: 10px 14px;
-  height: auto;
-  min-height: 0;
-  overflow: visible;
-  line-height: 1.4;
-  border-radius: 6px;
+  margin: 0 0 14px 0;
+  padding: 9px 14px;
+  border-radius: 4px;
   background: var(--th-ok-bg);
   color: var(--th-ok-ink);
-  border: 1px solid #bce0c9;
+  border: 1px solid #c5e1b6;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
+}
+#status:empty {
+  display: none;
 }
 #status[data-error="true"] {
   background: var(--th-err-bg);
@@ -460,65 +548,62 @@ html, body {
 }
 button {
   font-family: inherit;
-  font-size: 14px;
-  padding: 8px 14px;
-  border-radius: 6px;
+  font-size: 13.5px;
+  padding: 7px 13px;
+  border-radius: 4px;
   border: 1px solid var(--th-border);
   background: #ffffff;
   color: var(--th-ink);
   cursor: pointer;
 }
 button.primary,
-.actions button.primary,
-.th-card-actions button.primary {
+.actions button.primary {
   background: var(--th-navy);
   color: #ffffff;
   border: 1px solid var(--th-navy-dark);
-  font-weight: 600;
+  font-weight: 500;
 }
 button.primary:hover,
-.actions button.primary:hover,
-.th-card-actions button.primary:hover {
+.actions button.primary:hover {
   background: var(--th-navy-dark);
   color: #ffffff;
 }
 .th-search-bar {
   display: flex;
   align-items: stretch;
-  border: 1px solid #bfc7d1;
-  border-radius: 8px;
+  border: 1px solid #c5ccd4;
+  border-radius: 6px;
   background: #ffffff;
   overflow: hidden;
-  margin-bottom: 14px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  margin-bottom: 12px;
 }
 .th-search-field {
   flex: 1 1 0;
   min-width: 0;
-  padding: 10px 14px;
-  border-right: 1px solid #e3e7ec;
+  padding: 8px 12px;
+  border-right: 1px solid #e6eaef;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 .th-search-field:last-of-type {
   border-right: none;
   flex: 1.5 1 0;
 }
 .th-search-field label {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: #24292f;
+  color: var(--th-ink);
 }
 .th-search-field input,
 .th-search-field select {
   border: none;
   outline: none;
   padding: 2px 0;
-  font-size: 14px;
-  color: var(--th-ink);
+  font-size: 13.5px;
+  color: var(--th-muted);
   background: transparent;
   width: 100%;
 }
@@ -526,87 +611,72 @@ button.primary:hover,
   flex: 0 0 auto;
   border: none;
   border-radius: 0;
-  background: var(--th-navy);
-  color: #ffffff;
-  font-weight: 700;
-  padding: 0 24px;
+  background: #ffffff;
+  color: var(--th-link);
+  font-weight: 500;
+  padding: 0 18px;
+  border-left: 1px solid #e6eaef;
   white-space: nowrap;
   cursor: pointer;
 }
 .th-search-submit:hover {
-  background: var(--th-navy-dark);
+  background: #f4f8fc;
 }
 .th-filter-pills {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
-  padding-bottom: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--th-border);
 }
 .th-filter-label {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 400;
   color: var(--th-muted);
   margin-right: 4px;
 }
 .th-pill {
-  padding: 5px 12px;
+  padding: 4px 11px;
   border-radius: 999px;
   border: 1px solid var(--th-border);
   background: #ffffff;
   color: var(--th-ink);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12.5px;
+  font-weight: 400;
 }
 .th-pill[aria-pressed="true"] {
-  background: #e6f0fa;
-  border-color: var(--th-navy);
+  background: #e8f1fb;
+  border-color: #9ec5f0;
   color: var(--th-navy);
-  font-weight: 700;
+  font-weight: 500;
 }
 .th-results-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
-  font-size: 13px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
   color: var(--th-muted);
+}
+.th-results-bar select {
+  width: auto;
+  border: none;
+  background: transparent;
+  color: var(--th-link);
+  font-size: 12.5px;
+  cursor: pointer;
 }
 .th-results-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-.th-activity-row {
-  display: grid;
-  grid-template-columns: 168px minmax(0, 1fr) 170px;
-  gap: 16px;
-  padding: 14px 16px;
-  border: 1px solid var(--th-border);
-  border-radius: 8px;
-  background: #ffffff;
-  align-items: center;
-  min-height: 126px;
-}
-.th-activity-row:hover {
-  border-color: #9ab3cc;
-  box-shadow: 0 2px 6px rgba(12, 74, 138, 0.06);
-}
-.th-row-thumb {
-  width: 168px;
-  height: 114px;
-  border-radius: 6px;
-  object-fit: cover;
-  display: block;
-  border: 1px solid var(--th-border);
-  background: var(--th-surface);
+  gap: 0;
 }
 .th-row-info {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
 }
 .th-row-badges {
@@ -617,20 +687,20 @@ button.primary:hover,
 }
 .th-badge {
   display: inline-block;
-  padding: 2px 8px;
-  border-radius: 4px;
+  padding: 1px 7px;
+  border-radius: 3px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 500;
   background: #eef2f6;
-  color: #364152;
+  color: #4a5562;
 }
 .th-badge-open {
-  background: var(--th-ok-bg);
-  color: var(--th-ok-ink);
+  background: #edf7e8;
+  color: #2c6218;
 }
 .th-badge-full {
-  background: var(--th-err-bg);
-  color: var(--th-err-ink);
+  background: #fdebe4;
+  color: #b43b18;
 }
 .th-badge-closed {
   background: #eceff2;
@@ -642,33 +712,37 @@ button.primary:hover,
   border: none;
   background: transparent;
   text-align: left;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--th-navy);
+  font-size: 16.5px;
+  font-weight: 500;
+  color: var(--th-link);
   cursor: pointer;
 }
 .th-row-title:hover {
   text-decoration: underline;
 }
+.th-row-subid {
+  font-size: 12px;
+  color: var(--th-muted);
+}
 .th-row-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  font-size: 13px;
-  color: var(--th-muted);
+  gap: 4px 18px;
+  font-size: 12.5px;
+  color: var(--th-ink);
 }
 .th-row-right {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   text-align: right;
 }
 .th-price {
-  font-size: 18px;
-  font-weight: 800;
-  color: #1c2430;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--th-ink);
 }
 .th-price-sub {
   font-size: 12px;
@@ -677,225 +751,87 @@ button.primary:hover,
 .th-detail-grid {
   display: grid;
   grid-template-columns: minmax(0, 620px) minmax(240px, 1fr);
-  gap: 24px;
+  gap: 28px;
   align-items: start;
 }
-.th-detail-card,
-.th-enroll-box,
-.collection,
-.detail {
+.th-enroll-box {
   background: #ffffff;
   border: 1px solid var(--th-border);
-  border-radius: 8px;
-  padding: 18px 20px;
+  border-radius: 4px;
+  padding: 16px 18px;
 }
-.th-detail-hero {
-  width: 100%;
-  max-height: 280px;
-  object-fit: cover;
-  border-radius: 6px;
-  border: 1px solid var(--th-border);
-  margin-bottom: 14px;
-  display: block;
+.th-enroll-box h3 {
+  margin: 0 0 8px 0;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--th-link);
 }
-.th-photo-credit {
-  margin: -8px 0 14px 0;
-  font-size: 11px;
-  color: var(--th-muted);
-}
-.th-facility-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 18px;
-}
-.th-facility-card {
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--th-border);
-  border-radius: 8px;
-  background: #ffffff;
-  text-align: left;
-}
-.th-facility-card[aria-pressed="true"] {
-  border: 2px solid var(--th-navy);
-  background: #f3f8fd;
-}
-.th-facility-card img {
-  width: 100%;
-  height: 118px;
-  object-fit: cover;
-  display: block;
-}
-.th-facility-card-body {
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.th-facility-card-body strong {
+.th-enroll-box .th-status-full {
+  color: #c62828;
   font-size: 14px;
-  color: var(--th-ink);
-}
-.th-facility-card-body small {
-  font-size: 12px;
-  color: var(--th-muted);
-}
-.workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-.collection-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 10px;
-  margin-bottom: 12px;
-  border-bottom: 1px solid var(--th-border);
+  font-weight: 500;
+  margin-bottom: 6px;
 }
 .section-title {
-  margin: 0;
-  font-size: 18px;
+  margin: 0 0 12px 0;
+  font-size: 17px;
+  font-weight: 500;
   color: var(--th-ink);
-}
-.collection-count {
-  background: #e6f0fa;
-  color: var(--th-navy);
-  font-weight: 700;
-  border-radius: 999px;
-  padding: 2px 9px;
-  font-size: 12px;
-}
-.record {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 12px 14px;
-  margin-bottom: 8px;
-  border: 1px solid var(--th-border);
-  border-radius: 8px;
-  background: #ffffff;
-}
-.record[aria-pressed="true"] {
-  border-color: var(--th-navy);
-  background: #f3f8fd;
-}
-.row-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--th-muted);
-  margin-bottom: 3px;
-}
-.record-title {
-  display: block;
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--th-ink);
-}
-.record-subtitle {
-  display: block;
-  font-size: 13px;
-  color: var(--th-muted);
-}
-.row-bottom, .tags {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-top: 6px;
-}
-.tag {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #eef2f6;
-  color: #364152;
-  font-size: 12px;
-  font-weight: 600;
-}
-.detail-actions {
-  margin-bottom: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--th-border);
 }
 .actions {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-}
-.kicker {
-  display: block;
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--th-green-dark);
-  margin-bottom: 4px;
-}
-.metadata-line {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid #edf1f5;
-  font-size: 13px;
-}
-.metadata-line span {
-  color: var(--th-muted);
+  align-items: center;
 }
 .fields {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 .field {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--th-muted);
 }
 .field input, .field select {
-  padding: 8px 10px;
+  padding: 7px 10px;
   border: 1px solid var(--th-border);
-  border-radius: 6px;
-  font-size: 14px;
+  border-radius: 4px;
+  font-size: 13.5px;
   color: var(--th-ink);
   background: #ffffff;
 }
 .th-footer {
-  background: #f3f5f7;
+  background: #f5f6f8;
   border-top: 1px solid var(--th-border);
   padding: 18px 0;
   font-size: 12px;
   color: var(--th-muted);
 }
+.th-footer-inner {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 20px;
+  box-sizing: border-box;
+}
 @media (max-width: 960px) {
-  .th-detail-grid, .workspace { grid-template-columns: 1fr; }
-  .th-facility-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .th-activity-row { grid-template-columns: 120px minmax(0, 1fr); }
-  .th-row-right { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
+  .th-detail-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .th-top-brand { height: auto; padding: 10px 0; }
-  .th-top-inner { flex-direction: column; align-items: flex-start; }
-  .th-nav-bar, .th-nav-inner { height: auto; flex-wrap: wrap; }
+  .th-nav-bar { height: auto; flex-wrap: wrap; }
   .th-nav-links { flex-wrap: wrap; }
-  .th-nav-links button { padding: 10px 10px; }
+  .th-nav-links button { padding: 8px 10px; }
   .th-search-bar { flex-direction: column; }
-  .th-search-field { border-right: none; border-bottom: 1px solid #e3e7ec; }
-  .th-search-submit { padding: 11px 16px; }
-  .th-facility-strip { grid-template-columns: 1fr; }
-  .th-activity-row { grid-template-columns: 1fr; }
-  .th-row-thumb { width: 100%; height: 160px; }
-  .metadata-line { flex-direction: column; gap: 2px; }
+  .th-search-field { border-right: none; border-bottom: 1px solid #e6eaef; }
+  .th-search-submit { padding: 10px 14px; border-left: none; border-top: 1px solid #e6eaef; }
+  .th-acct-kpis, .th-detail-meta-grid, .th-map-grid { grid-template-columns: 1fr; }
+  .th-fac-row { grid-template-columns: 1fr; }
 }
 `;
 
@@ -1195,7 +1131,10 @@ async function authenticate() {
     });
     if (!r.ok) throw new Error('Session authentication failed');
     csrfToken = (await r.json()).csrf;
-    history.replaceState(null, '', '#/programs');
+    const nextRoute = hash.get('route');
+    const targetHash = nextRoute && nextRoute.startsWith('/') ? `#${nextRoute}` : '#/programs';
+    history.replaceState(null, '', targetHash);
+    parseRoute();
     return;
   }
   const r = await fetch('/session');
@@ -1283,6 +1222,94 @@ const FACILITY_PHOTO_CREDITS = {
   'fac-civicgym': 'Photo: User:STB-1, CC BY-SA 3.0 (Wikimedia Commons)',
 };
 
+const ACTIVITY_NUMBER_MAP = {
+  'prg-swim-l3-sat': '101189',
+  'prg-swim-l4-sat': '101190',
+  'prg-lap-swim-am': '101193',
+  'prg-water-aerobics': '101196',
+  'prg-tennis-adult': '101204',
+  'prg-tennis-youth': '101207',
+  'prg-pickleball-beg': '101211',
+  'prg-pickleball-int': '101214',
+  'prg-bball-u12': '101218',
+  'prg-soccer-u10': '101221',
+  'prg-gymnastics-jr': '101224',
+  'prg-yoga-flow': '101228',
+  'prg-pilates-core': '101231',
+  'prg-strength-101': '101235',
+  'prg-senior-walk': '101238',
+  'prg-archery-youth': '101242',
+  'prg-map-compass': '101246',
+  'prg-firstaid-trail': '101249',
+};
+
+function activityNumber(programId) {
+  if (ACTIVITY_NUMBER_MAP[programId]) return ACTIVITY_NUMBER_MAP[programId];
+  let h = 102000;
+  const s = String(programId || '');
+  for (let i = 0; i < s.length; i++) h = 102000 + ((h * 31 + s.charCodeAt(i)) % 89000);
+  return String(h);
+}
+
+function to12Hour(hhmm) {
+  const m = String(hhmm).match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return hhmm;
+  let h = Number(m[1]);
+  const mins = m[2];
+  const suffix = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${h}:${mins} ${suffix}`;
+}
+
+function formatSchedule12h(scheduleText) {
+  return String(scheduleText || '').replace(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})/g, (_, a, b) => `${to12Hour(a)} - ${to12Hour(b)}`);
+}
+
+function programDateRange(p, sep = ' to ') {
+  const cutoffMs = Date.parse(p.full_refund_cutoff_at || '');
+  if (Number.isFinite(cutoffMs)) {
+    const start = new Date(cutoffMs + 7 * 86400000);
+    const end = new Date(cutoffMs + 77 * 86400000);
+    const fmt = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    return `${fmt(start)}${sep}${fmt(end)}`;
+  }
+  return p.season || 'Winter 2026-27';
+}
+
+function iconSvg(kind, extraClass = '') {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 16 16');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', extraClass ? `th-ico ${extraClass}` : 'th-ico');
+  const add = (tag, attrs) => {
+    const n = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    svg.appendChild(n);
+  };
+  if (kind === 'pin') {
+    add('path', { d: 'M8 14s4.5-4.1 4.5-7.5a4.5 4.5 0 1 0-9 0C3.5 9.9 8 14 8 14z' });
+    add('circle', { cx: '8', cy: '6.5', r: '1.6' });
+  } else if (kind === 'calendar') {
+    add('rect', { x: '2', y: '3', width: '12', height: '11', rx: '1.5' });
+    add('path', { d: 'M2 6.5h12M5.5 1.8v2.4M10.5 1.8v2.4' });
+  } else if (kind === 'clock') {
+    add('circle', { cx: '8', cy: '8', r: '6' });
+    add('path', { d: 'M8 4.5V8l2.5 1.5' });
+  } else if (kind === 'person') {
+    add('circle', { cx: '8', cy: '5.2', r: '2.6' });
+    add('path', { d: 'M3 13.5c.6-2.5 2.4-3.8 5-3.8s4.4 1.3 5 3.8' });
+  } else if (kind === 'tag') {
+    add('path', { d: 'M2.5 8.2V3a.5.5 0 0 1 .5-.5h5.2l5.3 5.3-5.2 5.2-5.8-4.8z' });
+    add('circle', { cx: '5.5', cy: '5.5', r: '0.9' });
+  } else if (kind === 'cart') {
+    add('path', { d: 'M2 3h2l1.4 6.5h7.1l1.2-4.5H5' });
+    add('circle', { cx: '6.5', cy: '12.5', r: '1' });
+    add('circle', { cx: '11.5', cy: '12.5', r: '1' });
+  }
+  return svg;
+}
+
 function renderProgramDetail(p) {
   const seatsOpen = Math.max(0, p.capacity - p.enrolled_count);
   const past = isProgramPast(p);
@@ -1290,15 +1317,14 @@ function renderProgramDetail(p) {
   const eligiblePasses = chosenMember ? activePassesFor(chosenMember.person_ref, p.facility_id) : [];
   const fac = state.facilities.find((f) => f.id === p.facility_id);
   const isFav = Boolean(state.favorites[p.id]);
+  const actNum = activityNumber(p.id);
+  const dateRange = programDateRange(p, ' - ');
+  const sched12 = formatSchedule12h(p.schedule_text);
+  const ageText = p.max_age >= 99 ? `${p.min_age} yrs +` : `Ages ${p.min_age}-${p.max_age}`;
 
-  const leftCol = el('section', { class: 'th-detail-card', 'aria-label': 'Activity overview' },
-    past
-      ? el('div', { class: 'th-detail-banner' }, `Registration for ${p.season} has ended.`)
-      : seatsOpen === 0
-        ? el('div', { class: 'th-detail-banner' }, "We're sorry, but this Activity is full. Waiting List registration is open.")
-        : null,
+  const leftCol = el('section', { class: 'th-detail-main', 'aria-label': 'Activity overview' },
     el('div', { class: 'th-activenet-row-top' },
-      el('h1', { class: 'th-page-title' }, p.title),
+      el('h1', { class: 'th-detail-title' }, p.title),
       el('button', {
         type: 'button',
         class: 'th-fav-btn',
@@ -1307,42 +1333,53 @@ function renderProgramDetail(p) {
         onClick: () => { state.favorites[p.id] = !isFav; render(); },
       }, isFav ? '♥' : '♡')
     ),
-    el('div', { class: 'tags' },
-      el('span', { class: 'th-badge th-badge-open' }, 'Activity'),
-      el('span', { class: 'th-badge' }, `${p.season} · #${p.id}`),
-      el('span', { class: past ? 'th-badge th-badge-closed' : seatsOpen > 0 ? 'th-badge th-badge-open' : 'th-badge th-badge-full' },
-        past ? 'Season Ended' : seatsOpen > 0 ? `${seatsOpen} of ${p.capacity} openings` : `Full (${p.enrolled_count}/${p.capacity})`
-      )
+    el('div', { class: 'th-detail-subbar' },
+      el('span', { class: 'th-activity-pill' }, 'Activity'),
+      el('span', {}, `${p.season}`),
+      el('span', { class: 'th-row-subid' }, `|  #${actNum}`)
     ),
     el('div', { class: 'th-detail-meta-grid' },
-      el('div', {}, el('strong', {}, 'Schedule: '), p.schedule_text),
-      el('div', {}, el('strong', {}, 'Location: '), facilityName(p.facility_id, p.facility_name)),
-      el('div', {}, el('strong', {}, 'Age Range: '), `Ages ${p.min_age}–${p.max_age}`),
-      el('div', {}, el('strong', {}, 'Category: '), labelOf(p.category)),
-      fac ? el('div', {}, el('strong', {}, 'Address: '), fac.address) : null,
-      p.prerequisite_skill ? el('div', {}, el('strong', {}, 'Prerequisite: '), labelOf(p.prerequisite_skill)) : null
+      el('div', { class: 'th-detail-meta-item' }, iconSvg('calendar'), el('span', {}, dateRange)),
+      el('div', { class: 'th-detail-meta-item' }, iconSvg('pin'), el('span', {}, facilityName(p.facility_id, p.facility_name))),
+      el('div', { class: 'th-detail-meta-item' }, iconSvg('person'), el('span', {}, ageText)),
+      el('div', { class: 'th-detail-meta-item' }, iconSvg('tag'), el('span', {}, labelOf(p.category)))
     ),
-    el('section', { class: 'th-desc-block th-info-box' },
+    el('article', { class: 'th-detail-section' },
       el('h3', {}, 'Description'),
-      el('p', { style: '' }, `${p.title} is offered by Exampleton Parks & Recreation during ${p.season} at ${facilityName(p.facility_id, p.facility_name)}. Sessions run ${p.schedule_text} for participants aged ${p.min_age} to ${p.max_age}.${p.prerequisite_skill ? ` Requires ${labelOf(p.prerequisite_skill)}.` : ''}${p.required_waiver ? ` Signed ${labelOf(p.required_waiver)} waiver required before participation.` : ''}`)
+      el('p', {}, `${p.title} is offered by Exampleton Parks & Recreation during ${p.season} at ${facilityName(p.facility_id, p.facility_name)}. Sessions run ${sched12} for participants aged ${p.min_age} to ${p.max_age}.${p.prerequisite_skill ? ` Requires ${labelOf(p.prerequisite_skill)}.` : ''}${p.required_waiver ? ` Signed ${labelOf(p.required_waiver)} waiver required before participation.` : ''}`)
     ),
-    el('div', { class: 'th-dates-box th-info-box' },
-      el('h3', {}, 'Activity meeting dates & refund deadlines'),
-      el('p', {}, `Meeting schedule: ${p.schedule_text}`),
-      el('p', {}, `100% refund cutoff: ${formatDate(p.full_refund_cutoff_at)} · 50% refund cutoff: ${formatDate(p.partial_refund_cutoff_at)}`)
+    el('div', { class: 'th-detail-section' },
+      el('h3', {}, 'Activity meeting dates'),
+      el('div', { class: 'th-meeting-box' },
+        el('div', { class: 'th-meeting-top' },
+          el('span', {}, iconSvg('calendar'), dateRange),
+          el('span', {}, iconSvg('clock'), sched12)
+        ),
+        el('div', { class: 'th-meeting-foot' },
+          `100% refund cutoff: ${formatDate(p.full_refund_cutoff_at)} · 50% refund cutoff: ${formatDate(p.partial_refund_cutoff_at)}`
+        )
+      )
     ),
-    el('aside', { class: 'th-more-box th-info-box' },
+    el('aside', { class: 'th-detail-section' },
       el('h3', {}, 'More Information'),
-      el('p', {}, `Enrollment capacity: ${p.enrolled_count} enrolled of ${p.capacity} maximum seats.`),
-      el('p', {}, `Fees: Resident ${money(p.resident_fee_cents)} · Non-resident ${money(p.non_resident_fee_cents)}.`)
+      el('div', { class: 'th-info-box' },
+        fac ? el('p', {}, `Facility: ${facilityName(p.facility_id, p.facility_name)} (${fac.address})`) : null,
+        el('p', {}, `Enrollment capacity: ${p.enrolled_count} enrolled of ${p.capacity} maximum seats (${seatsOpen} opening${seatsOpen === 1 ? '' : 's'}).`),
+        p.prerequisite_skill ? el('p', {}, `Prerequisite: ${labelOf(p.prerequisite_skill)}.`) : null,
+        el('p', {}, `Fees: Resident ${money(p.resident_fee_cents)} · Non-resident ${money(p.non_resident_fee_cents)}.`)
+      )
     )
   );
 
   const rightCol = el('aside', { class: 'th-enroll-box', 'aria-label': 'Registration checkout' },
-    el('h3', { style: '' }, 'View fee details'),
-    el('div', { class: 'th-price' }, money(p.resident_fee_cents)),
-    el('div', { class: 'th-price-sub' }, `Resident · Non-resident ${money(p.non_resident_fee_cents)}`),
-    el('div', { class: 'th-price-sub' }, past ? 'Season ended' : seatsOpen > 0 ? `${seatsOpen} spot(s) open` : 'Full — Waiting List registration is open.'),
+    el('h3', {}, 'View fee details'),
+    past
+      ? el('div', { class: 'th-status-full' }, 'Season Ended')
+      : seatsOpen === 0
+        ? el('div', { class: 'th-status-full' }, 'Full')
+        : el('div', { class: 'th-price' }, money(p.resident_fee_cents)),
+    el('div', { class: 'th-price-sub' }, `Resident ${money(p.resident_fee_cents)} · Non-resident ${money(p.non_resident_fee_cents)}`),
+    el('div', { class: 'th-price-sub' }, past ? 'Registration has ended.' : seatsOpen > 0 ? `${seatsOpen} spot(s) open` : 'Waiting List registration is open.'),
     el('div', { class: 'fields' },
       el('label', { class: 'field' },
         el('span', {}, 'Participant'),
@@ -1380,7 +1417,7 @@ function renderProgramDetail(p) {
                 ...(state.selectedPass && eligiblePasses.some((ps) => ps.id === state.selectedPass) ? { use_pass_id: state.selectedPass } : {}),
               }
             ),
-          }, seatsOpen > 0 ? `Enroll ${chosenMember.name}` : `+ Waiting List (${chosenMember.name})`)
+          }, seatsOpen > 0 ? `Enroll ${chosenMember.name}` : `+ Waiting List`)
         : el('div', { class: 'th-price-sub' }, `Season Ended (${p.season})`)
     )
   );
@@ -1393,6 +1430,11 @@ function renderProgramDetail(p) {
       el('span', {}, '>'),
       el('span', {}, 'Activity detail')
     ),
+    past
+      ? el('div', { class: 'th-detail-banner' }, `Registration for ${p.season} has ended.`)
+      : seatsOpen === 0
+        ? el('div', { class: 'th-detail-banner' }, "We're sorry, but this Activity is full.")
+        : null,
     el('div', { class: 'th-detail-grid' }, leftCol, rightCol)
   );
 }
@@ -1413,7 +1455,7 @@ function renderProgramsView() {
     if (state.ageFilter === 'adult' && p.max_age < 18) return false;
     if (state.ageFilter === 'senior' && p.max_age < 60) return false;
     if (state.openOnly && (p.enrolled_count >= p.capacity || isProgramPast(p))) return false;
-    return matchesQuery(`${p.id} ${p.title} ${labelOf(p.category)} ${facilityName(p.facility_id)} ${p.schedule_text} ${p.season}`);
+    return matchesQuery(`${activityNumber(p.id)} ${p.id} ${p.title} ${labelOf(p.category)} ${facilityName(p.facility_id)} ${formatSchedule12h(p.schedule_text)} ${p.season}`);
   });
 
   items = items.slice().sort((a, b) => {
@@ -1532,22 +1574,24 @@ function renderProgramsView() {
         const past = isProgramPast(p);
         const feeOpen = Boolean(state.expandedFees[p.id]);
         const isFav = Boolean(state.favorites[p.id]);
+        const actNum = activityNumber(p.id);
+        const ageText = p.max_age >= 99 ? `${p.min_age} yrs +` : `Ages ${p.min_age}-${p.max_age}`;
+        const dateRange = programDateRange(p, ' to ');
+        const sched12 = formatSchedule12h(p.schedule_text);
         return el('article', { class: 'th-activenet-row', 'data-program-id': p.id },
+          past || seatsOpen === 0
+            ? el('div', { class: 'th-row-badges' },
+                el('span', { class: past ? 'th-badge th-badge-closed' : 'th-badge th-badge-full' },
+                  past ? 'Season Ended' : 'Full'
+                )
+              )
+            : null,
           el('div', { class: 'th-activenet-row-top' },
-            el('div', {},
-              el('div', { class: 'th-row-badges' },
-                el('span', { class: past ? 'th-badge th-badge-closed' : seatsOpen > 0 ? 'th-badge th-badge-open' : 'th-badge th-badge-full' },
-                  past ? 'Season Ended' : seatsOpen > 0 ? 'Open' : 'Full'
-                ),
-                el('span', { class: 'th-badge' }, labelOf(p.category)),
-                el('span', { class: 'th-badge' }, p.season)
-              ),
-              el('button', {
-                type: 'button',
-                class: 'th-row-title',
-                onClick: () => navigateTo('programs', p.id),
-              }, p.title)
-            ),
+            el('button', {
+              type: 'button',
+              class: 'th-row-title',
+              onClick: () => navigateTo('programs', p.id),
+            }, p.title),
             el('button', {
               type: 'button',
               class: 'th-fee-link',
@@ -1555,13 +1599,14 @@ function renderProgramsView() {
               onClick: () => { state.expandedFees[p.id] = !feeOpen; render(); },
             }, feeOpen ? 'Hide fee details' : 'View fee details')
           ),
+          el('div', { class: 'th-row-subid' }, `#${actNum} / ${ageText} / Openings ${seatsOpen}`),
           el('div', { class: 'th-row-meta' },
-            el('span', {}, `#${p.id} / Ages ${p.min_age}–${p.max_age} / Openings ${seatsOpen}`)
+            el('span', {}, iconSvg('pin'), facilityName(p.facility_id, p.facility_name))
           ),
           el('div', { class: 'th-activenet-row-bottom' },
             el('div', { class: 'th-row-meta' },
-              el('span', {}, facilityName(p.facility_id, p.facility_name)),
-              el('span', {}, p.schedule_text)
+              el('span', {}, iconSvg('calendar'), dateRange),
+              el('span', {}, iconSvg('clock'), sched12)
             ),
             el('button', {
               type: 'button',
@@ -2007,10 +2052,10 @@ function render() {
   root.textContent = '';
 
   const navItems = [
-    { id: 'programs', label: 'Programs', count: state.programs.filter((p) => !isProgramPast(p)).length },
-    { id: 'courts', label: 'Courts & Facilities', count: state.slots.length },
-    { id: 'enrollments', label: 'Enrollments', count: state.enrollments.length },
-    { id: 'household', label: 'Household', count: state.members.length },
+    { id: 'programs', label: 'Activities' },
+    { id: 'courts', label: 'Reservations & Facilities' },
+    { id: 'enrollments', label: 'Enrollments' },
+    { id: 'household', label: 'Household & Passes' },
   ];
 
   const mainWide = state.tab === 'courts';
@@ -2020,36 +2065,33 @@ function render() {
   else if (state.tab === 'enrollments') viewNode = renderEnrollmentsView();
   else viewNode = renderHouseholdView();
 
-  const defaultNotice = `Household credit: ${money(state.credit)} · ${state.programs.filter((p) => !isProgramPast(p)).length} active seasonal programs · ${state.slots.length} open court slots`;
-
   root.appendChild(
     el('div', { class: 'app-shell' },
-      el('header', { class: 'th-header' },
-        el('div', { class: 'th-top-brand' },
-          el('div', { class: 'th-top-inner' },
+      el('header', { class: mainWide ? 'th-header th-header-wide' : 'th-header' },
+        el('div', { class: 'th-header-wrap' },
+          el('div', { class: 'th-utility-row' },
+            state.members.length
+              ? el('select', {
+                  'aria-label': 'Active household member',
+                  value: state.selectedMember,
+                  onChange: (ev) => { state.selectedMember = ev.target.value; render(); },
+                },
+                  ...state.members.map((m) => el('option', { value: m.person_ref }, `${m.name} (Age ${m.age})`))
+                )
+              : null,
+            el('span', {}, '|'),
+            el('button', { type: 'button', class: 'th-utility-link', onClick: () => navigateTo('household') }, 'My Household')
+          ),
+          el('div', { class: 'th-top-brand' },
             el('div', { class: 'th-brand-left', onClick: () => navigateTo('programs') },
               el('span', { class: 'th-brand-mark', 'aria-hidden': 'true' }, 'T'),
               el('div', {},
                 el('div', { class: 'th-brand-name' }, 'Trailhead Parks & Recreation'),
-                el('div', { class: 'th-brand-sub' }, 'Exampleton Municipal Activity Registration & Facility Reservations')
+                el('div', { class: 'th-brand-sub' }, 'Exampleton Parks & Recreation')
               )
-            ),
-            el('div', { class: 'th-account-strip' },
-              el('span', {}, 'Vargas Household'),
-              state.members.length
-                ? el('select', {
-                    'aria-label': 'Active household member',
-                    value: state.selectedMember,
-                    onChange: (ev) => { state.selectedMember = ev.target.value; render(); },
-                  },
-                    ...state.members.map((m) => el('option', { value: m.person_ref }, `${m.name} (Age ${m.age})`))
-                  )
-                : null
             )
-          )
-        ),
-        el('div', { class: 'th-nav-bar' },
-          el('div', { class: 'th-nav-inner' },
+          ),
+          el('div', { class: 'th-nav-bar' },
             el('nav', { class: 'th-nav-links', 'aria-label': 'Primary navigation' },
               ...navItems.map((n) =>
                 el('button', {
@@ -2057,14 +2099,14 @@ function render() {
                   'data-tab': n.id,
                   'aria-current': state.tab === n.id ? 'page' : null,
                   onClick: () => navigateTo(n.id),
-                }, el('span', {}, n.label), el('small', {}, String(n.count)))
+                }, n.label)
               )
             ),
             el('button', {
               type: 'button',
-              class: 'th-credit-pill',
-              onClick: () => navigateTo('household'),
-            }, `Credit: ${money(state.credit)}`)
+              class: 'th-cart-btn',
+              onClick: () => navigateTo('enrollments'),
+            }, iconSvg('cart', 'th-ico-cart'), 'My Enrollments')
           )
         )
       ),
@@ -2073,7 +2115,7 @@ function render() {
           id: 'status',
           role: state.noticeError ? 'alert' : 'status',
           'data-error': state.noticeError ? 'true' : 'false',
-        }, state.notice || defaultNotice),
+        }, state.notice || ''),
         viewNode
       ),
       el('footer', { class: 'th-footer' },

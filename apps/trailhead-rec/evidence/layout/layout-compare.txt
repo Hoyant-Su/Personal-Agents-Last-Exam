@@ -1,35 +1,34 @@
-
-activity-detail   0.63  (similarity 0.608, ceiling 0.97)
+activity-detail   0.64  (similarity 0.620, ceiling 0.97)
    fact                 candidate  reference  agree
-   top bar height             133          -     0%  
+   top bar height             114          -     0%  
    columns                      2          2   100%  ####################
-   widest column              616        647    95%  ###################
-   content starts at          295        250    85%  #################
-   content width              763        899    85%  #################
+   widest column              612        647    95%  ###################
+   content starts at          280        250    89%  ##################
+   content width              794        899    88%  ##################
    picture share                -        10%     0%  
    on neither page (not compared): side rail width, cards across, card width, card height, list row width, list row height, cells per row
-   style, not scored: top bar colour #f7f7f7 / -; page colour #ffffff / #ffffff; text colour #313741 / #313741; body text size 14 / 14; heading size 36 / 36
+   style, not scored: top bar colour #ffffff / -; page colour #ffffff / #ffffff; text colour #313741 / #313741; body text size 14 / 14; heading size 28 / 36
 
-activity-search   0.80  (similarity 0.776, ceiling 0.97)
+activity-search   0.75  (similarity 0.727, ceiling 0.97)
    fact                 candidate  reference  agree
-   top bar height             133          -     0%  
-   content starts at          293        250    85%  #################
-   content width              842        835    99%  ####################
+   top bar height             114          -     0%  
+   content starts at          292        250    86%  #################
+   content width              845        835    99%  ####################
    list row width             880        780    89%  ##################
-   list row height            142        154    92%  ##################
-   cells per row                5          5   100%  ####################
+   list row height            128        154    83%  #################
+   cells per row                4          5    80%  ################
    on neither page (not compared): side rail width, columns, widest column, cards across, card width, card height, picture share
-   style, not scored: top bar colour #f7f7f7 / -; page colour #ffffff / #ffffff; text colour #313741 / #313741; body text size 14 / 14; heading size 36 / 36
+   style, not scored: top bar colour #ffffff / -; page colour #ffffff / #ffffff; text colour #313741 / #313741; body text size 14 / 14; heading size 32 / 36
 
-facility-search   0.92  (similarity 0.893, ceiling 0.97)
+facility-search   0.85  (similarity 0.824, ceiling 0.97)
    fact                 candidate  reference  agree
-   top bar height             133        133   100%  ####################
-   content starts at           61         42    81%  ################
-   content width             1312       1321    99%  ####################
-   list row width            1348       1356    99%  ####################
-   list row height            129        144    90%  ##################
+   top bar height             114        133    86%  #################
+   content starts at           77         42    65%  #############
+   content width             1284       1321    97%  ###################
+   list row width            1320       1356    97%  ###################
+   list row height            119        144    83%  #################
    cells per row                6          4    67%  #############
    on neither page (not compared): side rail width, columns, widest column, cards across, card width, card height, picture share
-   style, not scored: top bar colour #f7f7f7 / #f7f7f7; page colour #ffffff / #ffffff; text colour #313741 / #313741; body text size 14 / 14; heading size 36 / 36
+   style, not scored: top bar colour #ffffff / #f7f7f7; page colour #ffffff / #ffffff; text colour #313741 / #313741; body text size 14 / 14; heading size 32 / 36
 
-average 0.78 over 3 page(s), pass mark 0.50  ->  pass
+average 0.75 over 3 page(s), pass mark 0.50  ->  pass

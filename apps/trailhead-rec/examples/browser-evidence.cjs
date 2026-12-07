@@ -100,7 +100,7 @@ class CDP {
   }
 }
 
-const RAW_LEAK_RE = /person-elena|person-marcus|person-leo|10_visit_lap_swim|general_liability=|duplicate_enrollment|cancellation_window_closed|stale_version|waiver_consent_required|age_ineligible|Cedar Ridge Aquatics Center/;
+const RAW_LEAK_RE = /person-elena|person-marcus|person-leo|10_visit_lap_swim|general_liability=|duplicate_enrollment|cancellation_window_closed|stale_version|waiver_consent_required|age_ineligible|Cedar Ridge Aquatics Center|#prg-/;
 
 async function assertNoLeaks(cdp, label) {
   const leak = await cdp.eval(`(() => {
@@ -206,7 +206,7 @@ async function run() {
     await cdp.screenshot(path.join(evidenceDir, '04-enrollments-accepted-transfer.png'), 1440, 900, true);
 
     // 4. Courts & Facilities (#/courts): verify facility photos with attribution, Eastern Time, reload persistence, Back/Forward
-    await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Courts')).click()`);
+    await cdp.eval(`document.querySelector('header nav button[data-tab="courts"]').click()`);
     await new Promise((r) => setTimeout(r, 400));
     await cdp.eval(`history.back()`);
     await new Promise((r) => setTimeout(r, 350));
@@ -245,7 +245,7 @@ async function run() {
     assert.equal(pastHasCancel, false, '2025 historical reservation must not offer Cancel booking');
 
     // 5. Mobile responsive check (390x844)
-    await cdp.eval(`Array.from(document.querySelectorAll('header nav button')).find(b => b.textContent.includes('Programs')).click()`);
+    await cdp.eval(`document.querySelector('header nav button[data-tab="programs"]').click()`);
     await new Promise((r) => setTimeout(r, 300));
     await assertNoLeaks(cdp, '06-mobile-programs');
     await cdp.screenshot(path.join(evidenceDir, '06-mobile-programs.png'), 390, 844, false);

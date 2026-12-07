@@ -34,7 +34,7 @@
    "page_bg": "rgb(255, 255, 255)",
    "text": "rgb(49, 55, 65)"
   },
-  "shot": "shots-ref/activity-search-4b8f43094d3595e20eb4d4dcfe378fdfb7e2da7e2ed3db16e3df76a17a651efb.jpg"
+  "shot": "shots-ref/activity-search-4ec3342bb81a72b50bc6e2f5117a2d4c0e2620f37b1e7b12592327218248ad65.jpg"
  },
  "facility-search": {
   "facts_version": 9,
@@ -71,7 +71,7 @@
    "page_bg": "rgb(255, 255, 255)",
    "text": "rgb(49, 55, 65)"
   },
-  "shot": "shots-ref/facility-search-296c1053160dd6f7735426ad74e1e780318f394d4d43696653824b55c175edc8.jpg"
+  "shot": "shots-ref/facility-search-6a8c1102f335c3b76f7621eb575fe7c9737b9a6f1fb47d2eb7b4a5bf346d43c8.jpg"
  },
  "activity-detail": {
   "facts_version": 9,
@@ -104,6 +104,6 @@
    "page_bg": "rgb(255, 255, 255)",
    "text": "rgb(49, 55, 65)"
   },
-  "shot": "shots-ref/activity-detail-9be65ea487736e57d714a7eb8857bd75bed7ca3bc57a2c6e3a819125d7432908.jpg"
+  "shot": "shots-ref/activity-detail-7542ac03a31ad0260466c01d24adbb4600871bcf60a79f0d9223a1f51a999ff2.jpg"
  }
 }
