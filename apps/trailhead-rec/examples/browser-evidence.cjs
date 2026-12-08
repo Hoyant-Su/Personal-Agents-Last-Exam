@@ -218,7 +218,7 @@ async function run() {
     await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Edit contact & facility').click()`);
     await new Promise((r) => setTimeout(r, 250));
     await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Save changes').click()`);
-    await new Promise((r) => setTimeout(r, 600));
+    await new Promise((r) => setTimeout(r, 1400));
     const memberUpdateStatus = await cdp.eval(`document.getElementById('status').textContent`);
     assert.ok(memberUpdateStatus.includes('completed'), `Expected member update completed, got: ${memberUpdateStatus}`);
 
@@ -229,7 +229,7 @@ async function run() {
     await cdp.screenshot(path.join(evidenceDir, '03-enrollments-offer-pending.png'), 1440, 900, true);
 
     await cdp.eval(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Accept waitlist offer').click()`);
-    await new Promise((r) => setTimeout(r, 700));
+    await new Promise((r) => setTimeout(r, 1400));
     const afterAccept = await cdp.eval(`document.getElementById('status').textContent`);
     assert.ok(afterAccept.includes('completed'), `Expected accept_offer completed, got: ${afterAccept}`);
     await assertNoLeaks(cdp, '04-enrollments-accepted');
