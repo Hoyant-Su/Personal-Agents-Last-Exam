@@ -53,6 +53,7 @@ class CDP {
     this.nextId = 1;
     this.pending = new Map();
     this.errors = [];
+    this.consoleErrors = [];
     this.ready = new Promise((resolve, reject) => {
       this.ws.addEventListener('open', resolve, { once: true });
       this.ws.addEventListener('error', reject, { once: true });
@@ -66,6 +67,11 @@ class CDP {
         else resolve(msg.result);
       } else if (msg.method === 'Runtime.exceptionThrown') {
         this.errors.push(msg.params.exceptionDetails?.text || 'Runtime exception');
+      } else if (msg.method === 'Log.entryAdded' && msg.params.entry?.level === 'error') {
+        this.consoleErrors.push(msg.params.entry.text || 'Log error');
+      } else if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') {
+        const txt = (msg.params.args || []).map((a) => a.value || a.description || '').join(' ');
+        this.consoleErrors.push(txt || 'Console error');
       }
     });
   }
@@ -135,6 +141,7 @@ async function run() {
     cdp = new CDP(pageTarget.webSocketDebuggerUrl);
     await cdp.send('Page.enable');
     await cdp.send('Runtime.enable');
+    await cdp.send('Log.enable');
 
     host = await webHost.start({
       app: 'trailhead-rec',
@@ -165,6 +172,29 @@ async function run() {
     assert.equal(layoutCheck.hasRiverbend, true, 'Expected real seed facility name Riverbend Aquatics Center');
     assert.ok(layoutCheck.rowCount >= 10 && layoutCheck.hasFeeLink, `Expected ActiveNet activity rows, got ${JSON.stringify(layoutCheck)}`);
     await assertNoLeaks(cdp, '01-programs');
+    // Verify dropdown retains selected value (no snap-back)
+    const dropdownCheck = await cdp.eval(`(() => {
+      const sel = document.getElementById('th-age-select');
+      sel.value = 'adult';
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      const afterAdult = document.getElementById('th-age-select').value;
+      const sel2 = document.getElementById('th-age-select');
+      sel2.value = 'all';
+      sel2.dispatchEvent(new Event('change', { bubbles: true }));
+      return { afterAdult, afterReset: document.getElementById('th-age-select').value };
+    })()`);
+    assert.equal(dropdownCheck.afterAdult, 'adult', `Dropdown snapped back: ${JSON.stringify(dropdownCheck)}`);
+    assert.equal(dropdownCheck.afterReset, 'all');
+    // Verify favorite toggle persists across reload
+    await cdp.eval(`document.querySelector('[data-program-id="prg-swim-l3-sat"] .th-fav-btn').click()`);
+    await new Promise((r) => setTimeout(r, 200));
+    await cdp.send('Page.reload');
+    await new Promise((r) => setTimeout(r, 800));
+    const favAfterReload = await cdp.eval(`document.querySelector('[data-program-id="prg-swim-l3-sat"] .th-fav-btn').getAttribute('aria-pressed')`);
+    assert.equal(favAfterReload, 'true', 'Favorite heart must persist across reload');
+    // Toggle back to clean state before screenshot
+    await cdp.eval(`document.querySelector('[data-program-id="prg-swim-l3-sat"] .th-fav-btn').click()`);
+    await new Promise((r) => setTimeout(r, 200));
     await cdp.screenshot(path.join(evidenceDir, '01-programs-catalog.png'), 1440, 900, true);
 
     // 1b. Activity Detail route (#/programs/prg-swim-l3-sat) via title click (tests pushState)
@@ -220,22 +250,31 @@ async function run() {
     await cdp.send('Page.reload');
     await new Promise((r) => setTimeout(r, 900));
     const courtsCheck = await cdp.eval(`(() => {
-      const facImgs = Array.from(document.querySelectorAll('.th-fac-thumb'));
+      const facImgs = Array.from(document.querySelectorAll('.th-fac-card img'));
       return {
         hashAfterReload: window.location.hash,
         hasUtc: document.body.innerText.includes(' UTC'),
         hasEt: document.body.innerText.includes(' ET'),
         loadedFacPhotos: facImgs.filter((i) => i.complete && i.naturalWidth > 0).length,
-        hasAuthorCredit: document.body.innerText.includes('John Phelan'),
+        inlineCreditRepeated: document.body.innerText.includes('Photo: John Phelan'),
       };
     })()`);
     assert.equal(courtsCheck.hashAfterReload, '#/courts', 'Reloading #/courts must stay on #/courts');
     assert.equal(courtsCheck.hasUtc, false, 'Court times should use Eastern Time (ET), not UTC');
     assert.equal(courtsCheck.hasEt, true, 'Expected Eastern Time (ET) labels on court slots');
-    assert.ok(courtsCheck.loadedFacPhotos >= 4, `Expected loaded facility thumbnails, got ${JSON.stringify(courtsCheck)}`);
-    assert.equal(courtsCheck.hasAuthorCredit, true, 'Expected CC BY author attribution on facility photos');
+    assert.equal(courtsCheck.loadedFacPhotos, 4, `Expected 4 facility thumbnails (once per facility), got ${JSON.stringify(courtsCheck)}`);
+    assert.equal(courtsCheck.inlineCreditRepeated, false, 'Photo credit should live on #/credits rather than repeating per court row');
     await assertNoLeaks(cdp, '05-courts');
     await cdp.screenshot(path.join(evidenceDir, '05-courts-bookings.png'), 1440, 900, true);
+
+    // Check #/credits footer page carries photo attribution
+    await cdp.eval(`Array.from(document.querySelectorAll('footer button')).find(b => b.textContent.includes('Photo & Data Credits')).click()`);
+    await new Promise((r) => setTimeout(r, 300));
+    const creditsCheck = await cdp.eval(`({ hash: window.location.hash, hasPhelan: document.body.innerText.includes('John Phelan') })`);
+    assert.equal(creditsCheck.hash, '#/credits');
+    assert.equal(creditsCheck.hasPhelan, true, 'Expected CC BY attribution on #/credits page');
+    await cdp.eval(`document.querySelector('header nav button[data-tab="courts"]').click()`);
+    await new Promise((r) => setTimeout(r, 300));
 
     // 2025 historical reservations in table must not render Cancel booking
     const pastHasCancel = await cdp.eval(`(() => {
@@ -251,15 +290,19 @@ async function run() {
     await cdp.screenshot(path.join(evidenceDir, '06-mobile-programs.png'), 390, 844, false);
 
     assert.equal(cdp.errors.length, 0, `Browser runtime errors: ${cdp.errors.join('; ')}`);
+    assert.equal(cdp.consoleErrors.length, 0, `Browser console/CSP errors: ${cdp.consoleErrors.join('; ')}`);
     console.log(JSON.stringify({
       passed: true,
       offline: true,
       browser: ver.Browser,
       layoutCheck,
+      dropdownCheck,
+      creditsCheck,
       memberUpdateStatus,
       afterAccept,
       pastHasCancel,
       pageErrors: cdp.errors.length,
+      consoleErrors: cdp.consoleErrors.length,
     }, null, 2));
   } finally {
     if (cdp) cdp.close();

@@ -1,7 +1,7 @@
 [
   {
     "name": "trailhead-rec.program.search",
-    "description": "Search municipal recreation programs by query, category, facility_id, or open seats.",
+    "description": "Search municipal recreation programs by query (title, activity number, schedule, season), category, facility_id, or open seats.",
     "read_only": true,
     "scope": "trailhead-rec.program.search",
     "resource_target": "catalog",
@@ -214,6 +214,47 @@
               },
               "facility_name": {
                 "type": "string"
+              },
+              "activity_number": {
+                "type": "string",
+                "pattern": "^[0-9]{4,8}$"
+              },
+              "ends_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "num_sessions": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "department": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "supervisor": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "registration_opens_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 800
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "source_origin": {
+                "enum": [
+                  "real_anonymized",
+                  "synthetic"
+                ]
               }
             },
             "required": [
@@ -238,7 +279,16 @@
               "card_asset_id",
               "created_at",
               "updated_at",
-              "history"
+              "history",
+              "activity_number",
+              "ends_at",
+              "num_sessions",
+              "department",
+              "supervisor",
+              "registration_opens_at",
+              "description",
+              "notes",
+              "source_origin"
             ],
             "additionalProperties": false
           }
@@ -452,6 +502,47 @@
             },
             "facility_name": {
               "type": "string"
+            },
+            "activity_number": {
+              "type": "string",
+              "pattern": "^[0-9]{4,8}$"
+            },
+            "ends_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "num_sessions": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "department": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "supervisor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "registration_opens_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 800
+            },
+            "notes": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "source_origin": {
+              "enum": [
+                "real_anonymized",
+                "synthetic"
+              ]
             }
           },
           "required": [
@@ -476,7 +567,16 @@
             "card_asset_id",
             "created_at",
             "updated_at",
-            "history"
+            "history",
+            "activity_number",
+            "ends_at",
+            "num_sessions",
+            "department",
+            "supervisor",
+            "registration_opens_at",
+            "description",
+            "notes",
+            "source_origin"
           ],
           "additionalProperties": false
         },
@@ -774,11 +874,29 @@
                     "type": "null"
                   }
                 ]
+              },
+              "facility_type": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "capacity": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "source_origin": {
+                "enum": [
+                  "real_anonymized",
+                  "synthetic"
+                ]
               }
             },
             "required": [
               "id",
-              "name"
+              "name",
+              "facility_type",
+              "capacity",
+              "source_origin"
             ],
             "additionalProperties": true
           }

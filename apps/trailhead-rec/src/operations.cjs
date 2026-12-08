@@ -70,8 +70,9 @@ function handleTool(ctx, data, name, args) {
       if (args.facility_id && p.facility_id !== args.facility_id) return false;
       if (args.open_only && (p.enrolled_count >= p.capacity || c.isProgramClosed(p, now))) return false;
       if (q) {
-        const hay = `${p.id} ${p.title} ${p.category} ${p.schedule_text} ${p.season}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+        const cleanQ = q.replace(/^#/, '');
+        const hay = `${p.id} ${p.activity_number || ''} #${p.activity_number || ''} ${p.title} ${p.category} ${p.schedule_text} ${p.season}`.toLowerCase();
+        if (!hay.includes(q) && !hay.includes(cleanQ)) return false;
       }
       return true;
     });

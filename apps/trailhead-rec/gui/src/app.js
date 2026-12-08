@@ -27,7 +27,7 @@ html, body {
   padding: 0;
   background: var(--th-bg);
   color: var(--th-ink);
-  font-family: "DejaVu Sans", "Liberation Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Liberation Sans", Arial, "Helvetica Neue", Helvetica, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "DejaVu Sans", sans-serif;
   font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
@@ -50,7 +50,8 @@ html, body {
   box-sizing: border-box;
 }
 .th-header.th-header-wide .th-header-wrap {
-  max-width: 1360px;
+  max-width: 100%;
+  padding: 6px 28px 0 28px;
 }
 .th-utility-row {
   display: flex;
@@ -261,21 +262,41 @@ html, body {
 .th-view-toggle {
   display: inline-flex;
   border: 1px solid var(--th-border);
-  border-radius: 4px;
+  border-radius: 999px;
   overflow: hidden;
+  background: #ffffff;
 }
 .th-view-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   border: none;
   border-radius: 0;
-  padding: 4px 10px;
+  padding: 4px 12px;
   font-size: 12.5px;
   background: #ffffff;
   color: var(--th-ink);
 }
 .th-view-toggle button[aria-pressed="true"] {
-  background: #eef3f8;
+  background: #e8f1fb;
   color: var(--th-navy);
   font-weight: 500;
+}
+.th-map-svg-wrap {
+  width: 100%;
+  border: 1px solid var(--th-border);
+  border-radius: 4px;
+  background: #f2f6fa;
+  overflow: hidden;
+  margin-top: 10px;
+}
+.th-map-svg {
+  display: block;
+  width: 100%;
+  height: 220px;
+}
+.th-map-pin-g {
+  cursor: pointer;
 }
 .th-map-panel {
   border: 1px solid var(--th-border);
@@ -395,28 +416,200 @@ html, body {
   font-weight: 500;
   color: var(--th-ink);
 }
+.th-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--th-border);
+  border-radius: 4px;
+  background: #ffffff;
+  font-size: 13px;
+}
+.th-kv-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.th-kv-label {
+  font-size: 11.5px;
+  color: var(--th-muted);
+}
+.th-kv-val {
+  color: var(--th-ink);
+  font-weight: 400;
+}
+.th-notes-box {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--th-border);
+  border-left: 3px solid var(--th-link);
+  border-radius: 4px;
+  background: var(--th-surface);
+  font-size: 13px;
+  color: var(--th-ink);
+}
+.th-notes-box strong {
+  display: block;
+  font-size: 12px;
+  color: var(--th-muted);
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+.th-share-row {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--th-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--th-muted);
+}
+.th-inline-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--th-link);
+  font-size: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.th-inline-link:hover {
+  text-decoration: underline;
+}
+.th-fac-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.th-fac-card {
+  border: 1px solid var(--th-border);
+  border-radius: 4px;
+  background: #ffffff;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: 58px;
+}
+.th-fac-card[aria-pressed="true"] {
+  border-color: var(--th-navy);
+  box-shadow: 0 0 0 1px var(--th-navy);
+}
+.th-fac-card img {
+  width: 68px;
+  height: 58px;
+  object-fit: cover;
+  display: block;
+  flex: 0 0 68px;
+}
+.th-fac-card-body {
+  padding: 6px 10px;
+  font-size: 11.5px;
+  min-width: 0;
+}
+.th-fac-card-body strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--th-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.th-fac-card-body span {
+  color: var(--th-muted);
+}
 .th-fac-row {
   border: 1px solid var(--th-border);
+  border-left: 3px solid var(--th-navy);
   border-radius: 4px;
   background: #ffffff;
   padding: 14px 18px;
   margin-bottom: 10px;
   display: grid;
-  grid-template-columns: 88px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 16px;
   align-items: center;
 }
-.th-fac-thumb {
-  width: 88px;
-  height: 62px;
-  object-fit: cover;
-  border-radius: 4px;
-  border: 1px solid var(--th-border);
+.th-fac-tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border-bottom: 1px solid var(--th-border);
+  margin-bottom: 12px;
 }
-.th-photo-credit-inline {
-  font-size: 11px;
+.th-fac-tab {
+  padding: 6px 2px 8px 2px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--th-navy);
+  border-bottom: 2px solid var(--th-navy);
+}
+.th-search-submit-navy {
+  flex: 0 0 auto;
+  border: none;
+  border-radius: 0;
+  background: var(--th-navy);
+  color: #ffffff;
+  font-weight: 500;
+  padding: 0 24px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.th-search-submit-navy:hover {
+  background: var(--th-navy-dark);
+}
+.th-pill-select {
+  width: auto;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--th-border);
+  background: #ffffff;
+  color: var(--th-ink);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.th-results-indented {
+  max-width: 780px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.th-footer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  text-align: left;
+  padding: 18px 0 12px 0;
+}
+.th-footer-col h4 {
+  margin: 0 0 8px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--th-ink);
+}
+.th-footer-col p,
+.th-footer-col div {
+  margin: 0 0 4px 0;
+  font-size: 12px;
   color: var(--th-muted);
-  margin: 2px 0 0 0;
+  line-height: 1.45;
+}
+.th-footer-bottom {
+  border-top: 1px solid var(--th-border);
+  padding-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--th-muted);
 }
 .th-acct-kpis {
   display: grid;
@@ -882,6 +1075,25 @@ function photoKeyForFacility(facId) {
 const VIRTUAL_NOW_MS = Date.parse('2026-11-18T12:00:00+00:00');
 const LOCAL_TZ = 'America/New_York';
 
+function loadFavorites() {
+  try {
+    const raw = window.localStorage.getItem('trailhead_favorites');
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function toggleFavorite(programId) {
+  state.favorites[programId] = !state.favorites[programId];
+  try {
+    window.localStorage.setItem('trailhead_favorites', JSON.stringify(state.favorites));
+  } catch {
+    // ignore storage errors in restricted contexts
+  }
+  render();
+}
+
 let csrfToken = '';
 const state = {
   tab: 'programs',
@@ -890,10 +1102,15 @@ const state = {
   query: '',
   whenFilter: 'all',
   ageFilter: 'all',
+  priceFilter: 'all',
+  regFilter: 'open_or_all',
+  dateSlotFilter: 'all',
+  courtSettingFilter: 'all',
+  courtSortBy: 'name',
   sortBy: 'name',
   viewMode: 'list',
   expandedFees: {},
-  favorites: {},
+  favorites: loadFavorites(),
   categoryFilter: 'all',
   facilityFilter: 'all',
   sportFilter: 'all',
@@ -939,6 +1156,9 @@ function parseRoute() {
   } else if (head === 'household') {
     state.tab = 'household';
     state.programDetailId = null;
+  } else if (head === 'credits') {
+    state.tab = 'credits';
+    state.programDetailId = null;
   }
 }
 
@@ -968,6 +1188,7 @@ const TOKEN_LABELS = {
   racquet_sports: 'Racquet Sports',
   fitness: 'Fitness & Wellness',
   outdoor: 'Outdoor & Trails',
+  outdoor_skills: 'Outdoor & Trails',
   pickleball: 'Pickleball',
   tennis: 'Tennis',
   basketball: 'Basketball',
@@ -1100,15 +1321,27 @@ function formatErrorNotice(label, res) {
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
+  let hasValue = false;
+  let savedValue;
   for (const [k, v] of Object.entries(attrs)) {
     if (k === 'class') node.className = v;
-    else if (k === 'value') node.value = v;
-    else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
-    else if (v !== null && v !== undefined && v !== false) node.setAttribute(k, v === true ? '' : String(v));
+    else if (k === 'value') {
+      hasValue = true;
+      savedValue = v;
+    } else if (k === 'style' && !v) {
+      continue;
+    } else if (k.startsWith('on') && typeof v === 'function') {
+      node.addEventListener(k.slice(2).toLowerCase(), v);
+    } else if (v !== null && v !== undefined && v !== false) {
+      node.setAttribute(k, v === true ? '' : String(v));
+    }
   }
   for (const ch of children.flat()) {
     if (ch === null || ch === undefined || ch === false) continue;
     node.append(typeof ch === 'string' ? document.createTextNode(ch) : ch);
+  }
+  if (hasValue && savedValue !== undefined && savedValue !== null) {
+    node.value = String(savedValue);
   }
   return node;
 }
@@ -1216,39 +1449,30 @@ function matchesQuery(text) {
 }
 
 const FACILITY_PHOTO_CREDITS = {
-  'fac-aquatics': 'Photo: Wikimedia Commons (Public domain)',
-  'fac-pinecourts': 'Photo: John Phelan, CC BY 4.0 (Wikimedia Commons)',
-  'fac-fieldhouse': 'Photo: Staff Sgt. Barbara Pendl, U.S. Army (Public domain)',
-  'fac-civicgym': 'Photo: User:STB-1, CC BY-SA 3.0 (Wikimedia Commons)',
+  'fac-aquatics': {
+    title: 'Riverbend Aquatics Center',
+    credit: 'Wikimedia Commons (Public domain)',
+    license: 'Public Domain',
+  },
+  'fac-pinecourts': {
+    title: 'Pinecrest Outdoor Courts',
+    credit: 'John Phelan, Wikimedia Commons',
+    license: 'CC BY 4.0',
+  },
+  'fac-fieldhouse': {
+    title: 'Cedar Ridge Indoor Fieldhouse',
+    credit: 'Staff Sgt. Barbara Pendl, U.S. Army (Wikimedia Commons)',
+    license: 'Public Domain',
+  },
+  'fac-civicgym': {
+    title: 'Meadowbrook Community Gym',
+    credit: 'User:STB-1, Wikimedia Commons',
+    license: 'CC BY-SA 3.0',
+  },
 };
 
-const ACTIVITY_NUMBER_MAP = {
-  'prg-swim-l3-sat': '101189',
-  'prg-swim-l4-sat': '101190',
-  'prg-lap-swim-am': '101193',
-  'prg-water-aerobics': '101196',
-  'prg-tennis-adult': '101204',
-  'prg-tennis-youth': '101207',
-  'prg-pickleball-beg': '101211',
-  'prg-pickleball-int': '101214',
-  'prg-bball-u12': '101218',
-  'prg-soccer-u10': '101221',
-  'prg-gymnastics-jr': '101224',
-  'prg-yoga-flow': '101228',
-  'prg-pilates-core': '101231',
-  'prg-strength-101': '101235',
-  'prg-senior-walk': '101238',
-  'prg-archery-youth': '101242',
-  'prg-map-compass': '101246',
-  'prg-firstaid-trail': '101249',
-};
-
-function activityNumber(programId) {
-  if (ACTIVITY_NUMBER_MAP[programId]) return ACTIVITY_NUMBER_MAP[programId];
-  let h = 102000;
-  const s = String(programId || '');
-  for (let i = 0; i < s.length; i++) h = 102000 + ((h * 31 + s.charCodeAt(i)) % 89000);
-  return String(h);
+function activityNumber(p) {
+  return (p && p.activity_number) ? String(p.activity_number) : '';
 }
 
 function to12Hour(hhmm) {
@@ -1266,12 +1490,14 @@ function formatSchedule12h(scheduleText) {
 }
 
 function programDateRange(p, sep = ' to ') {
-  const cutoffMs = Date.parse(p.full_refund_cutoff_at || '');
-  if (Number.isFinite(cutoffMs)) {
-    const start = new Date(cutoffMs + 7 * 86400000);
-    const end = new Date(cutoffMs + 77 * 86400000);
-    const fmt = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-    return `${fmt(start)}${sep}${fmt(end)}`;
+  const startMs = Date.parse(p.starts_at || '');
+  const endMs = Date.parse(p.ends_at || '');
+  const fmt = (d) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: LOCAL_TZ });
+  if (Number.isFinite(startMs) && Number.isFinite(endMs)) {
+    return `${fmt(new Date(startMs))}${sep}${fmt(new Date(endMs))}`;
+  }
+  if (Number.isFinite(startMs)) {
+    return fmt(new Date(startMs));
   }
   return p.season || 'Winter 2026-27';
 }
@@ -1306,6 +1532,16 @@ function iconSvg(kind, extraClass = '') {
     add('path', { d: 'M2 3h2l1.4 6.5h7.1l1.2-4.5H5' });
     add('circle', { cx: '6.5', cy: '12.5', r: '1' });
     add('circle', { cx: '11.5', cy: '12.5', r: '1' });
+  } else if (kind === 'search') {
+    add('circle', { cx: '7', cy: '7', r: '4.5' });
+    add('path', { d: 'M10.4 10.4L14 14' });
+  } else if (kind === 'list') {
+    add('path', { d: 'M3 4.5h10M3 8h10M3 11.5h10' });
+  } else if (kind === 'share') {
+    add('circle', { cx: '12', cy: '3.5', r: '1.6' });
+    add('circle', { cx: '4', cy: '8', r: '1.6' });
+    add('circle', { cx: '12', cy: '12.5', r: '1.6' });
+    add('path', { d: 'M5.5 7.2l5-2.8M5.5 8.8l5 2.8' });
   }
   return svg;
 }
@@ -1317,8 +1553,8 @@ function renderProgramDetail(p) {
   const eligiblePasses = chosenMember ? activePassesFor(chosenMember.person_ref, p.facility_id) : [];
   const fac = state.facilities.find((f) => f.id === p.facility_id);
   const isFav = Boolean(state.favorites[p.id]);
-  const actNum = activityNumber(p.id);
-  const dateRange = programDateRange(p, ' - ');
+  const actNum = activityNumber(p);
+  const dateRange = programDateRange(p, ' to ');
   const sched12 = formatSchedule12h(p.schedule_text);
   const ageText = p.max_age >= 99 ? `${p.min_age} yrs +` : `Ages ${p.min_age}-${p.max_age}`;
 
@@ -1330,7 +1566,7 @@ function renderProgramDetail(p) {
         class: 'th-fav-btn',
         'aria-label': isFav ? 'Remove from favorites' : 'Add to favorites',
         'aria-pressed': isFav ? 'true' : 'false',
-        onClick: () => { state.favorites[p.id] = !isFav; render(); },
+        onClick: () => toggleFavorite(p.id),
       }, isFav ? '♥' : '♡')
     ),
     el('div', { class: 'th-detail-subbar' },
@@ -1340,13 +1576,20 @@ function renderProgramDetail(p) {
     ),
     el('div', { class: 'th-detail-meta-grid' },
       el('div', { class: 'th-detail-meta-item' }, iconSvg('calendar'), el('span', {}, dateRange)),
-      el('div', { class: 'th-detail-meta-item' }, iconSvg('pin'), el('span', {}, facilityName(p.facility_id, p.facility_name))),
+      el('div', { class: 'th-detail-meta-item' },
+        iconSvg('pin'),
+        el('button', {
+          type: 'button',
+          class: 'th-inline-link',
+          onClick: () => { state.facilityFilter = p.facility_id; navigateTo('courts'); },
+        }, facilityName(p.facility_id, p.facility_name))
+      ),
       el('div', { class: 'th-detail-meta-item' }, iconSvg('person'), el('span', {}, ageText)),
       el('div', { class: 'th-detail-meta-item' }, iconSvg('tag'), el('span', {}, labelOf(p.category)))
     ),
     el('article', { class: 'th-detail-section' },
       el('h3', {}, 'Description'),
-      el('p', {}, `${p.title} is offered by Exampleton Parks & Recreation during ${p.season} at ${facilityName(p.facility_id, p.facility_name)}. Sessions run ${sched12} for participants aged ${p.min_age} to ${p.max_age}.${p.prerequisite_skill ? ` Requires ${labelOf(p.prerequisite_skill)}.` : ''}${p.required_waiver ? ` Signed ${labelOf(p.required_waiver)} waiver required before participation.` : ''}`)
+      el('p', {}, p.description || `${p.title} at ${facilityName(p.facility_id, p.facility_name)}.`)
     ),
     el('div', { class: 'th-detail-section' },
       el('h3', {}, 'Activity meeting dates'),
@@ -1362,12 +1605,50 @@ function renderProgramDetail(p) {
     ),
     el('aside', { class: 'th-detail-section' },
       el('h3', {}, 'More Information'),
-      el('div', { class: 'th-info-box' },
-        fac ? el('p', {}, `Facility: ${facilityName(p.facility_id, p.facility_name)} (${fac.address})`) : null,
-        el('p', {}, `Enrollment capacity: ${p.enrolled_count} enrolled of ${p.capacity} maximum seats (${seatsOpen} opening${seatsOpen === 1 ? '' : 's'}).`),
-        p.prerequisite_skill ? el('p', {}, `Prerequisite: ${labelOf(p.prerequisite_skill)}.`) : null,
-        el('p', {}, `Fees: Resident ${money(p.resident_fee_cents)} · Non-resident ${money(p.non_resident_fee_cents)}.`)
-      )
+      el('div', { class: 'th-kv-grid' },
+        el('div', { class: 'th-kv-item' },
+          el('span', { class: 'th-kv-label' }, 'Supervisor'),
+          el('span', { class: 'th-kv-val' }, p.supervisor || 'Parks & Recreation Staff')
+        ),
+        el('div', { class: 'th-kv-item' },
+          el('span', { class: 'th-kv-label' }, 'Department'),
+          el('span', { class: 'th-kv-val' }, p.department || labelOf(p.category))
+        ),
+        el('div', { class: 'th-kv-item' },
+          el('span', { class: 'th-kv-label' }, 'Number of sessions'),
+          el('span', { class: 'th-kv-val' }, `${p.num_sessions || 8} sessions`)
+        ),
+        el('div', { class: 'th-kv-item' },
+          el('span', { class: 'th-kv-label' }, 'Registration dates'),
+          el('span', { class: 'th-kv-val' }, `${formatDate(p.registration_opens_at || p.created_at)} – ${formatDate(p.partial_refund_cutoff_at)}`)
+        ),
+        el('div', { class: 'th-kv-item' },
+          el('span', { class: 'th-kv-label' }, 'Enrollment capacity'),
+          el('span', { class: 'th-kv-val' }, `${p.enrolled_count} enrolled of ${p.capacity} max (${seatsOpen} opening${seatsOpen === 1 ? '' : 's'})`)
+        ),
+        el('div', { class: 'th-kv-item' },
+          el('span', { class: 'th-kv-label' }, 'Facility address'),
+          el('span', { class: 'th-kv-val' }, fac ? fac.address : facilityName(p.facility_id, p.facility_name))
+        ),
+        p.prerequisite_skill
+          ? el('div', { class: 'th-kv-item' },
+              el('span', { class: 'th-kv-label' }, 'Prerequisite skill'),
+              el('span', { class: 'th-kv-val' }, labelOf(p.prerequisite_skill))
+            )
+          : null,
+        p.required_waiver
+          ? el('div', { class: 'th-kv-item' },
+              el('span', { class: 'th-kv-label' }, 'Required waiver'),
+              el('span', { class: 'th-kv-val' }, labelOf(p.required_waiver))
+            )
+          : null
+      ),
+      p.notes
+        ? el('div', { class: 'th-notes-box' },
+            el('strong', {}, 'Notes'),
+            el('div', {}, p.notes)
+          )
+        : null
     )
   );
 
@@ -1419,6 +1700,18 @@ function renderProgramDetail(p) {
             ),
           }, seatsOpen > 0 ? `Enroll ${chosenMember.name}` : `+ Waiting List`)
         : el('div', { class: 'th-price-sub' }, `Season Ended (${p.season})`)
+    ),
+    el('div', { class: 'th-share-row' },
+      el('span', {}, 'Share this activity'),
+      el('button', {
+        type: 'button',
+        class: 'th-fee-link',
+        onClick: () => {
+          state.notice = `Activity link copied for #${actNum} (${p.title}).`;
+          state.noticeError = false;
+          render();
+        },
+      }, iconSvg('share'), 'Copy link')
     )
   );
 
@@ -1439,6 +1732,72 @@ function renderProgramDetail(p) {
   );
 }
 
+function renderFacilitySvgMap(facilities, items) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 760 220');
+  svg.setAttribute('class', 'th-map-svg');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Exampleton Parks & Recreation facility map');
+  const add = (tag, attrs, text) => {
+    const n = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    if (text) n.textContent = text;
+    svg.appendChild(n);
+    return n;
+  };
+  add('rect', { x: 0, y: 0, width: 760, height: 220, fill: '#eef4f8' });
+  add('path', { d: 'M0 165 Q 200 130 390 155 T 760 135 L 760 220 L 0 220 Z', fill: '#d6e9f7' });
+  add('path', { d: 'M40 35 H 720 M 40 105 H 720 M 190 15 V 205 M 440 15 V 205 M 610 15 V 205', stroke: '#ffffff', 'stroke-width': 6 });
+  add('rect', { x: 95, y: 45, width: 80, height: 50, rx: 6, fill: '#d9ecd0' });
+  add('rect', { x: 465, y: 40, width: 120, height: 55, rx: 6, fill: '#d9ecd0' });
+  const coords = {
+    'fac-aquatics': [140, 145],
+    'fac-pinecourts': [525, 68],
+    'fac-fieldhouse': [315, 72],
+    'fac-civicgym': [655, 118],
+  };
+  facilities.forEach((f, idx) => {
+    const [cx, cy] = coords[f.id] || [120 + idx * 170, 90];
+    const count = items.filter((p) => p.facility_id === f.id).length;
+    const selected = state.facilityFilter === f.id;
+    const g = document.createElementNS(ns, 'g');
+    g.setAttribute('class', 'th-map-pin-g');
+    g.addEventListener('click', () => {
+      state.facilityFilter = selected ? 'all' : f.id;
+      render();
+    });
+    const pin = document.createElementNS(ns, 'circle');
+    pin.setAttribute('cx', String(cx));
+    pin.setAttribute('cy', String(cy));
+    pin.setAttribute('r', selected ? '15' : '12');
+    pin.setAttribute('fill', selected ? '#7ab317' : '#003c8f');
+    pin.setAttribute('stroke', '#ffffff');
+    pin.setAttribute('stroke-width', '2.5');
+    g.appendChild(pin);
+    const num = document.createElementNS(ns, 'text');
+    num.setAttribute('x', String(cx));
+    num.setAttribute('y', String(cy + 4));
+    num.setAttribute('text-anchor', 'middle');
+    num.setAttribute('fill', '#ffffff');
+    num.setAttribute('font-size', '11');
+    num.setAttribute('font-weight', '600');
+    num.textContent = String(count);
+    g.appendChild(num);
+    const lbl = document.createElementNS(ns, 'text');
+    lbl.setAttribute('x', String(cx));
+    lbl.setAttribute('y', String(cy - 18));
+    lbl.setAttribute('text-anchor', 'middle');
+    lbl.setAttribute('fill', '#313741');
+    lbl.setAttribute('font-size', '11');
+    lbl.setAttribute('font-weight', '600');
+    lbl.textContent = f.name;
+    g.appendChild(lbl);
+    svg.appendChild(g);
+  });
+  return svg;
+}
+
 function renderProgramsView() {
   if (state.programDetailId) {
     const found = state.programs.find((p) => p.id === state.programDetailId);
@@ -1447,15 +1806,18 @@ function renderProgramsView() {
 
   const seasons = Array.from(new Set(state.programs.map((p) => p.season)));
   let items = state.programs.filter((p) => {
-    if (state.whenFilter === 'all' && state.hidePastSeasons && isProgramPast(p)) return false;
+    if (state.whenFilter === 'all' && state.regFilter !== 'include_past' && state.hidePastSeasons && isProgramPast(p)) return false;
     if (state.whenFilter !== 'all' && p.season !== state.whenFilter) return false;
     if (state.categoryFilter !== 'all' && p.category !== state.categoryFilter) return false;
     if (state.facilityFilter !== 'all' && p.facility_id !== state.facilityFilter) return false;
     if (state.ageFilter === 'youth' && p.min_age >= 18) return false;
     if (state.ageFilter === 'adult' && p.max_age < 18) return false;
     if (state.ageFilter === 'senior' && p.max_age < 60) return false;
-    if (state.openOnly && (p.enrolled_count >= p.capacity || isProgramPast(p))) return false;
-    return matchesQuery(`${activityNumber(p.id)} ${p.id} ${p.title} ${labelOf(p.category)} ${facilityName(p.facility_id)} ${formatSchedule12h(p.schedule_text)} ${p.season}`);
+    if (state.regFilter === 'open_only' && (p.enrolled_count >= p.capacity || isProgramPast(p))) return false;
+    if (state.priceFilter === 'under50' && p.resident_fee_cents >= 5000) return false;
+    if (state.priceFilter === '50to75' && (p.resident_fee_cents < 5000 || p.resident_fee_cents > 7500)) return false;
+    if (state.priceFilter === 'over75' && p.resident_fee_cents <= 7500) return false;
+    return matchesQuery(`${activityNumber(p)} #${activityNumber(p)} ${p.id} ${p.title} ${labelOf(p.category)} ${facilityName(p.facility_id)} ${formatSchedule12h(p.schedule_text)} ${p.season}`);
   });
 
   items = items.slice().sort((a, b) => {
@@ -1505,49 +1867,66 @@ function renderProgramsView() {
       el('input', {
         id: 'th-kw-input',
         type: 'search',
-        placeholder: 'Search by keywords or ID',
+        placeholder: 'Search by keywords or #number',
         value: state.query,
         onInput: (ev) => { state.query = ev.target.value; render(); },
       })
     ),
-    el('button', { type: 'button', class: 'th-search-submit', onClick: () => render() }, 'Search')
+    el('button', {
+      type: 'button',
+      class: 'th-search-submit',
+      'aria-label': 'Search activities',
+      onClick: () => render(),
+    }, iconSvg('search'))
   );
 
   const filterPills = el('div', { class: 'th-filter-pills' },
     el('span', { class: 'th-filter-label' }, 'Filters'),
-    el('button', {
-      type: 'button',
-      class: 'th-pill',
-      'aria-pressed': !state.openOnly && state.categoryFilter === 'all' ? 'true' : 'false',
-      onClick: () => { state.openOnly = false; state.categoryFilter = 'all'; render(); },
-    }, 'All registrations'),
-    el('button', {
-      type: 'button',
-      class: 'th-pill',
-      'aria-pressed': state.openOnly ? 'true' : 'false',
-      onClick: () => { state.openOnly = !state.openOnly; render(); },
-    }, 'Open spots only'),
-    ...['aquatics', 'racquet_sports', 'youth_sports', 'fitness', 'outdoor'].map((cat) =>
-      el('button', {
-        type: 'button',
-        class: 'th-pill',
-        'aria-pressed': state.categoryFilter === cat ? 'true' : 'false',
-        onClick: () => { state.categoryFilter = state.categoryFilter === cat ? 'all' : cat; render(); },
-      }, labelOf(cat))
+    el('select', {
+      class: 'th-pill-select',
+      'aria-label': 'Registration status filter',
+      value: state.regFilter,
+      onChange: (ev) => {
+        state.regFilter = ev.target.value;
+        state.openOnly = ev.target.value === 'open_only';
+        state.hidePastSeasons = ev.target.value !== 'include_past';
+        render();
+      },
+    },
+      el('option', { value: 'open_or_all' }, 'All registrations'),
+      el('option', { value: 'open_only' }, 'Open spots only'),
+      el('option', { value: 'include_past' }, 'Include past seasons')
     ),
-    el('button', {
-      type: 'button',
-      class: 'th-pill',
-      'aria-pressed': !state.hidePastSeasons ? 'true' : 'false',
-      onClick: () => { state.hidePastSeasons = !state.hidePastSeasons; render(); },
-    }, state.hidePastSeasons ? 'Include past seasons' : 'Showing past seasons')
+    el('select', {
+      class: 'th-pill-select',
+      'aria-label': 'Activities category filter',
+      value: state.categoryFilter,
+      onChange: (ev) => { state.categoryFilter = ev.target.value; render(); },
+    },
+      el('option', { value: 'all' }, 'Activities'),
+      ...['aquatics', 'racquet_sports', 'youth_sports', 'fitness', 'outdoor_skills'].map((cat) =>
+        el('option', { value: cat }, labelOf(cat))
+      )
+    ),
+    el('select', {
+      class: 'th-pill-select',
+      'aria-label': 'Price filter',
+      value: state.priceFilter,
+      onChange: (ev) => { state.priceFilter = ev.target.value; render(); },
+    },
+      el('option', { value: 'all' }, 'Price'),
+      el('option', { value: 'under50' }, 'Under $50'),
+      el('option', { value: '50to75' }, '$50 – $75'),
+      el('option', { value: 'over75' }, 'Over $75')
+    )
   );
 
   const chosenMember = state.members.find((m) => m.person_ref === state.selectedMember) || state.members[0];
 
   const mapPanel = state.viewMode === 'map'
-    ? el('section', { class: 'th-map-panel', 'aria-label': 'Facility locations map view' },
-        el('strong', {}, 'Facility Directory & Activity Counts'),
+    ? el('section', { class: 'th-map-panel th-results-indented', 'aria-label': 'Facility locations map view' },
+        el('strong', {}, 'Exampleton Facility Map (click a pin to filter)'),
+        el('div', { class: 'th-map-svg-wrap' }, renderFacilitySvgMap(state.facilities, items)),
         el('div', { class: 'th-map-grid' },
           ...state.facilities.map((f) => {
             const count = items.filter((p) => p.facility_id === f.id).length;
@@ -1574,7 +1953,7 @@ function renderProgramsView() {
         const past = isProgramPast(p);
         const feeOpen = Boolean(state.expandedFees[p.id]);
         const isFav = Boolean(state.favorites[p.id]);
-        const actNum = activityNumber(p.id);
+        const actNum = activityNumber(p);
         const ageText = p.max_age >= 99 ? `${p.min_age} yrs +` : `Ages ${p.min_age}-${p.max_age}`;
         const dateRange = programDateRange(p, ' to ');
         const sched12 = formatSchedule12h(p.schedule_text);
@@ -1613,7 +1992,7 @@ function renderProgramsView() {
               class: 'th-fav-btn',
               'aria-label': isFav ? `Unfavorite ${p.title}` : `Favorite ${p.title}`,
               'aria-pressed': isFav ? 'true' : 'false',
-              onClick: () => { state.favorites[p.id] = !isFav; render(); },
+              onClick: () => toggleFavorite(p.id),
             }, isFav ? '♥' : '♡')
           ),
           feeOpen
@@ -1648,7 +2027,7 @@ function renderProgramsView() {
     el('p', { class: 'th-page-intro' }, 'Browse seasonal classes, youth sports, aquatics, fitness, and outdoor programs across Exampleton Parks & Recreation. Select any title for full schedule and registration details.'),
     searchBar,
     filterPills,
-    el('div', { class: 'th-results-bar' },
+    el('div', { class: 'th-results-bar th-results-indented' },
       el('span', {}, `Found ${items.length} matching result(s)`),
       el('div', { class: 'actions' },
         el('label', { for: 'th-sort-select' }, 'Sort by:'),
@@ -1666,25 +2045,34 @@ function renderProgramsView() {
             type: 'button',
             'aria-pressed': state.viewMode === 'list' ? 'true' : 'false',
             onClick: () => { state.viewMode = 'list'; render(); },
-          }, 'List'),
+          }, iconSvg('list'), 'List'),
           el('button', {
             type: 'button',
             'aria-pressed': state.viewMode === 'map' ? 'true' : 'false',
             onClick: () => { state.viewMode = 'map'; render(); },
-          }, 'Map')
+          }, iconSvg('pin'), 'Map')
         )
       )
     ),
     mapPanel,
-    el('div', { id: 'records', class: 'th-results-list' }, ...rows)
+    el('div', { id: 'records', class: 'th-results-list th-results-indented' }, ...rows)
   );
 }
 
 function renderCourtsView() {
-  const openSlots = state.slots.filter((s) => {
+  const uniqueDates = Array.from(new Set(state.slots.map((s) => String(s.starts_at || '').slice(0, 10)).filter(Boolean))).sort();
+  let openSlots = state.slots.filter((s) => {
     if (state.facilityFilter !== 'all' && s.facility_id !== state.facilityFilter) return false;
     if (state.sportFilter !== 'all' && s.sport !== state.sportFilter) return false;
+    if (state.dateSlotFilter !== 'all' && !String(s.starts_at || '').startsWith(state.dateSlotFilter)) return false;
+    if (state.courtSettingFilter === 'indoor' && !s.indoor) return false;
+    if (state.courtSettingFilter === 'outdoor' && s.indoor) return false;
     return matchesQuery(`${labelOf(s.sport)} ${facilityName(s.facility_id, s.facility_name)} ${formatTimeRange(s.starts_at, s.ends_at)}`);
+  });
+  openSlots = openSlots.slice().sort((a, b) => {
+    if (state.courtSortBy === 'time') return Date.parse(a.starts_at) - Date.parse(b.starts_at);
+    if (state.courtSortBy === 'fee') return a.resident_fee_cents - b.resident_fee_cents;
+    return facilityName(a.facility_id, a.facility_name).localeCompare(facilityName(b.facility_id, b.facility_name));
   });
   const bookings = state.bookings.filter((b) => {
     if (state.facilityFilter !== 'all' && b.facility_id !== state.facilityFilter) return false;
@@ -1692,6 +2080,17 @@ function renderCourtsView() {
   });
 
   const searchBar = el('div', { class: 'th-search-bar', role: 'search' },
+    el('div', { class: 'th-search-field' },
+      el('label', { for: 'th-court-date' }, 'DATE AND TIME'),
+      el('select', {
+        id: 'th-court-date',
+        value: state.dateSlotFilter,
+        onChange: (ev) => { state.dateSlotFilter = ev.target.value; render(); },
+      },
+        el('option', { value: 'all' }, 'Any date & time'),
+        ...uniqueDates.map((d) => el('option', { value: d }, formatDate(`${d}T12:00:00+00:00`)))
+      )
+    ),
     el('div', { class: 'th-search-field' },
       el('label', { for: 'th-court-fac' }, 'CENTER / FACILITY'),
       el('select', {
@@ -1713,55 +2112,79 @@ function renderCourtsView() {
         onInput: (ev) => { state.query = ev.target.value; render(); },
       })
     ),
-    el('button', { type: 'button', class: 'th-search-submit', onClick: () => render() }, 'Search')
+    el('button', { type: 'button', class: 'th-search-submit-navy', onClick: () => render() }, 'Search')
   );
 
   const filterPills = el('div', { class: 'th-filter-pills' },
-    el('span', { class: 'th-filter-label' }, 'Facilities & Sports'),
-    el('button', {
-      type: 'button',
-      class: 'th-pill',
-      'aria-pressed': state.facilityFilter === 'all' && state.sportFilter === 'all' ? 'true' : 'false',
-      onClick: () => { state.facilityFilter = 'all'; state.sportFilter = 'all'; render(); },
-    }, 'All resources'),
-    ...state.facilities.map((f) =>
-      el('button', {
-        type: 'button',
-        class: 'th-pill',
-        'aria-pressed': state.facilityFilter === f.id ? 'true' : 'false',
-        onClick: () => { state.facilityFilter = state.facilityFilter === f.id ? 'all' : f.id; render(); },
-      }, f.name)
+    el('span', { class: 'th-filter-label' }, 'Filters'),
+    el('select', {
+      class: 'th-pill-select',
+      'aria-label': 'Facility filter',
+      value: state.facilityFilter,
+      onChange: (ev) => { state.facilityFilter = ev.target.value; render(); },
+    },
+      el('option', { value: 'all' }, 'All facilities'),
+      ...state.facilities.map((f) => el('option', { value: f.id }, f.name))
     ),
-    ...['tennis', 'pickleball', 'basketball', 'badminton'].map((sp) =>
-      el('button', {
-        type: 'button',
-        class: 'th-pill',
-        'aria-pressed': state.sportFilter === sp ? 'true' : 'false',
-        onClick: () => { state.sportFilter = state.sportFilter === sp ? 'all' : sp; render(); },
-      }, labelOf(sp))
+    el('select', {
+      class: 'th-pill-select',
+      'aria-label': 'Sport filter',
+      value: state.sportFilter,
+      onChange: (ev) => { state.sportFilter = ev.target.value; render(); },
+    },
+      el('option', { value: 'all' }, 'All sports'),
+      ...['tennis', 'pickleball', 'basketball', 'badminton'].map((sp) => el('option', { value: sp }, labelOf(sp)))
+    ),
+    el('select', {
+      class: 'th-pill-select',
+      'aria-label': 'Indoor or outdoor filter',
+      value: state.courtSettingFilter,
+      onChange: (ev) => { state.courtSettingFilter = ev.target.value; render(); },
+    },
+      el('option', { value: 'all' }, 'Indoor & outdoor'),
+      el('option', { value: 'indoor' }, 'Indoor only'),
+      el('option', { value: 'outdoor' }, 'Outdoor only')
     )
+  );
+
+  const facStrip = el('div', { class: 'th-fac-strip', 'aria-label': 'Exampleton recreation centers' },
+    ...state.facilities.map((f) => {
+      const photoUrl = getPhotoUrl(photoKeyForFacility(f.id));
+      const selected = state.facilityFilter === f.id;
+      return el('button', {
+        type: 'button',
+        class: 'th-fac-card',
+        'aria-pressed': selected ? 'true' : 'false',
+        onClick: () => { state.facilityFilter = selected ? 'all' : f.id; render(); },
+      },
+        photoUrl ? el('img', { src: photoUrl, alt: f.name }) : null,
+        el('div', { class: 'th-fac-card-body' },
+          el('strong', {}, f.name),
+          el('span', {}, `${f.facility_type || (f.indoor ? 'Indoor Facility' : 'Outdoor Courts')} · Cap. ${f.capacity || 40}`)
+        )
+      );
+    })
   );
 
   const chosenMember = state.members.find((m) => m.person_ref === state.selectedMember) || state.members[0];
 
   const slotRows = openSlots.map((s) => {
     const eligiblePasses = chosenMember ? activePassesFor(chosenMember.person_ref, s.facility_id) : [];
-    const photoUrl = getPhotoUrl(photoKeyForFacility(s.facility_id));
-    const creditLine = FACILITY_PHOTO_CREDITS[s.facility_id] || 'Photo: Wikimedia Commons';
+    const fac = state.facilities.find((f) => f.id === s.facility_id);
     return el('article', { class: 'th-fac-row', 'data-slot-id': s.id },
-      photoUrl ? el('img', { class: 'th-fac-thumb', src: photoUrl, alt: facilityName(s.facility_id, s.facility_name) }) : el('div', {}),
       el('div', { class: 'th-row-info' },
         el('div', { class: 'th-row-badges' },
           el('span', { class: 'th-badge th-badge-open' }, 'Facility'),
-          el('span', { class: 'th-badge' }, labelOf(s.sport)),
-          el('span', { class: 'th-badge' }, s.indoor ? 'Indoor' : 'Outdoor')
+          el('span', { class: 'th-badge' }, fac && fac.facility_type ? fac.facility_type : labelOf(s.sport)),
+          el('span', { class: 'th-badge' }, s.indoor ? 'Indoor' : 'Outdoor'),
+          fac && fac.capacity ? el('span', { class: 'th-badge' }, `Capacity ${fac.capacity}`) : null
         ),
-        el('strong', { style: '' }, `${facilityName(s.facility_id, s.facility_name)} — ${s.court_name || labelOf(s.sport)}`),
+        el('strong', {}, `${facilityName(s.facility_id, s.facility_name)} — ${s.court_name || labelOf(s.sport)}`),
         el('div', { class: 'th-row-meta' },
-          el('span', {}, formatTimeRange(s.starts_at, s.ends_at)),
+          el('span', {}, iconSvg('clock'), formatTimeRange(s.starts_at, s.ends_at)),
+          fac ? el('span', {}, iconSvg('pin'), fac.address) : null,
           el('span', {}, `Free cancel until ${formatDateTime(s.free_cancel_cutoff_at)}`)
-        ),
-        el('p', { class: 'th-photo-credit-inline' }, creditLine)
+        )
       ),
       el('div', { class: 'th-row-right' },
         el('div', { class: 'th-price' }, money(s.resident_fee_cents)),
@@ -1822,7 +2245,7 @@ function renderCourtsView() {
                       type: 'button',
                       onClick: () => runWrite('Cancel court booking', 'trailhead-rec.court.cancel', { id: b.id, reason: 'Cancelled in portal' }),
                     }, 'Cancel booking')
-                  : el('span', { class: 'th-photo-credit-inline' }, '—')
+                  : el('span', {}, '—')
               )
             );
           })
@@ -1835,10 +2258,24 @@ function renderCourtsView() {
     el('h1', { class: 'th-page-title' }, 'Resource search'),
     el('p', { class: 'th-page-intro' }, 'Reserve athletic courts and community facilities across Exampleton Parks & Recreation. All times shown in Eastern Time (ET).'),
     searchBar,
+    el('div', { class: 'th-fac-tab-bar' }, el('span', { class: 'th-fac-tab' }, 'Facilities')),
     filterPills,
+    facStrip,
     el('div', { class: 'th-results-bar' },
       el('span', {}, `Found ${openSlots.length} matching result(s)`),
-      el('span', {}, chosenMember ? `Booking as: ${chosenMember.name}` : '')
+      el('div', { class: 'actions' },
+        chosenMember ? el('span', {}, `Booking as: ${chosenMember.name}`) : null,
+        el('label', { for: 'th-court-sort' }, 'Sort by:'),
+        el('select', {
+          id: 'th-court-sort',
+          value: state.courtSortBy,
+          onChange: (ev) => { state.courtSortBy = ev.target.value; render(); },
+        },
+          el('option', { value: 'name' }, 'Name ascending'),
+          el('option', { value: 'time' }, 'Soonest time'),
+          el('option', { value: 'fee' }, 'Fee: Low to High')
+        )
+      )
     ),
     el('div', { id: 'records', class: 'th-results-list' }, ...slotRows),
     el('div', { class: 'th-info-box' },
@@ -1946,7 +2383,7 @@ function renderHouseholdView() {
     const isEditing = state.editMemberRef === m.person_ref;
     return el('article', { class: 'th-acct-card', 'data-member-ref': m.person_ref },
       el('div', { class: 'th-acct-card-head' },
-        el('div', { style: '', class: 'th-brand-left' },
+        el('div', { class: 'th-brand-left' },
           el('span', { class: 'th-avatar' }, initials),
           el('div', {},
             el('strong', {}, m.name),
@@ -2046,6 +2483,38 @@ function renderHouseholdView() {
   );
 }
 
+function renderCreditsView() {
+  return el('div', {},
+    el('div', { class: 'th-breadcrumb' },
+      el('button', { type: 'button', onClick: () => navigateTo('programs') }, 'Home'),
+      el('span', {}, '>'),
+      el('span', {}, 'Photo & Data Credits')
+    ),
+    el('h1', { class: 'th-page-title' }, 'Photo & Data Credits'),
+    el('p', { class: 'th-page-intro' }, 'Attribution for facility photographs displayed in Trailhead Parks & Recreation.'),
+    el('div', { class: 'th-info-box' },
+      el('table', { class: 'th-res-table', 'aria-label': 'Facility photograph credits' },
+        el('thead', {},
+          el('tr', {},
+            el('th', {}, 'Facility'),
+            el('th', {}, 'Attribution'),
+            el('th', {}, 'License')
+          )
+        ),
+        el('tbody', {},
+          ...Object.values(FACILITY_PHOTO_CREDITS).map((c) =>
+            el('tr', {},
+              el('td', {}, c.title),
+              el('td', {}, c.credit),
+              el('td', {}, c.license)
+            )
+          )
+        )
+      )
+    )
+  );
+}
+
 function render() {
   const root = document.getElementById('app');
   if (!root) return;
@@ -2063,6 +2532,7 @@ function render() {
   if (state.tab === 'programs') viewNode = renderProgramsView();
   else if (state.tab === 'courts') viewNode = renderCourtsView();
   else if (state.tab === 'enrollments') viewNode = renderEnrollmentsView();
+  else if (state.tab === 'credits') viewNode = renderCreditsView();
   else viewNode = renderHouseholdView();
 
   root.appendChild(
@@ -2120,7 +2590,36 @@ function render() {
       ),
       el('footer', { class: 'th-footer' },
         el('div', { class: 'th-footer-inner' },
-          'Trailhead Parks & Recreation · Exampleton, MA · Activity Registration, Facility Reservations & Household Passes'
+          el('div', { class: 'th-footer-grid' },
+            el('div', { class: 'th-footer-col' },
+              el('h4', {}, 'Exampleton Parks & Recreation'),
+              el('p', {}, '100 Riverbend Pkwy, Suite 200'),
+              el('p', {}, 'Exampleton, MA 02100'),
+              el('p', {}, '(555) 010-4400 · Mon–Fri 8:00 AM–5:00 PM')
+            ),
+            el('div', { class: 'th-footer-col' },
+              el('h4', {}, 'Payment Methods'),
+              el('p', {}, 'Household Credit Balance'),
+              el('p', {}, '10-Visit Aquatics & Gym Passes'),
+              el('p', {}, 'Single-Visit Court Passes')
+            ),
+            el('div', { class: 'th-footer-col' },
+              el('h4', {}, 'Questions?'),
+              el('p', {}, 'parks-support@exampleton.gov'),
+              el('p', {}, '100% refund up to 7 days before start'),
+              el('p', {}, 'Weather closures auto-credit household accounts')
+            ),
+            el('div', { class: 'th-footer-col' },
+              el('h4', {}, 'Stay Connected'),
+              el('div', {}, el('button', { type: 'button', class: 'th-inline-link', onClick: () => navigateTo('programs') }, 'Seasonal Activity Guide')),
+              el('div', {}, el('button', { type: 'button', class: 'th-inline-link', onClick: () => navigateTo('courts') }, 'Court & Facility Availability')),
+              el('div', {}, el('button', { type: 'button', class: 'th-inline-link', onClick: () => navigateTo('credits') }, 'Photo & Data Credits'))
+            )
+          ),
+          el('div', { class: 'th-footer-bottom' },
+            el('span', {}, '© 2026 Exampleton Parks & Recreation · Trailhead Registration Portal'),
+            el('button', { type: 'button', class: 'th-inline-link', onClick: () => navigateTo('credits') }, 'Photo & Data Credits')
+          )
         )
       )
     )

@@ -85,6 +85,21 @@
                 "type": "null"
               }
             ]
+          },
+          "facility_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "source_origin": {
+            "enum": [
+              "real_anonymized",
+              "synthetic"
+            ]
           }
         },
         "required": [
@@ -96,7 +111,10 @@
           "status",
           "closed_until",
           "closure_reason",
-          "map_asset_id"
+          "map_asset_id",
+          "facility_type",
+          "capacity",
+          "source_origin"
         ],
         "additionalProperties": false
       }
@@ -253,6 +271,47 @@
               ],
               "additionalProperties": false
             }
+          },
+          "activity_number": {
+            "type": "string",
+            "pattern": "^[0-9]{4,8}$"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "num_sessions": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "department": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "supervisor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "registration_opens_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 800
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "source_origin": {
+            "enum": [
+              "real_anonymized",
+              "synthetic"
+            ]
           }
         },
         "required": [
@@ -277,7 +336,16 @@
           "card_asset_id",
           "created_at",
           "updated_at",
-          "history"
+          "history",
+          "activity_number",
+          "ends_at",
+          "num_sessions",
+          "department",
+          "supervisor",
+          "registration_opens_at",
+          "description",
+          "notes",
+          "source_origin"
         ],
         "additionalProperties": false
       }

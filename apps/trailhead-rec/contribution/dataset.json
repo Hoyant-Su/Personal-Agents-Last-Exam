@@ -2,15 +2,29 @@
   "schema_version": "pale.dataset.v1",
   "dataset_id": "trailhead-rec-minimal",
   "version": "1.0.0",
-  "description": "Original synthetic municipal recreation facilities, seasonal programs, household roster/passes, waitlist enrollments, court slots and facility maps.",
+  "description": "Municipal recreation catalog anchored on real Fall/Winter 2026 ActiveNet program and facility records (anonymized to Exampleton), with synthetic completion for household accounts, passes, enrollments, court slots, and archival seasons.",
   "record_source_ids": [
+    "seattle-activenet-catalog",
     "authored"
   ],
   "sources": [
     {
+      "source_id": "seattle-activenet-catalog",
+      "kind": "collected",
+      "description": "18 municipal recreation programs and 4 facility profiles anchored on real public Seattle Parks & Recreation ActiveNet catalog records from Fall/Winter 2026 (including November 2026), with every place, facility, and instructor anonymized into Exampleton.",
+      "uri": "https://anc.apm.activecommunities.com/seattle/activity/search",
+      "license": "Public municipal catalog data (anonymized)",
+      "usage": "permitted",
+      "collection": {
+        "method": "activenet_public_catalog_api",
+        "collected_at": "2026-12-08T14:25:00+00:00"
+      },
+      "generation": null
+    },
+    {
       "source_id": "authored",
       "kind": "synthetic",
-      "description": "Original synthetic municipal recreation records spanning 2025-01-15 through late 2026; zero municipal scraping.",
+      "description": "Synthetic completion for historical 2025-2026 archival seasons, household members, passes, enrollments, court slots, and court bookings.",
       "uri": null,
       "license": "MIT",
       "usage": "permitted",
@@ -57,6 +71,7 @@
     }
   ],
   "transformations": [
+    "Anonymized real Seattle Parks & Recreation ActiveNet program titles, activity numbers, descriptions, schedules, and facility profiles into Exampleton (raw source responses retained locally off-repo).",
     "Normalized offset-bearing ISO-8601 timestamps (2025-01-01 through 2026-12-31), shared person_ref/account_id bindings, and recreation refund cutoffs."
   ],
   "expected_counts": {

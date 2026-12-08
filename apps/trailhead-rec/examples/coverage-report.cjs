@@ -98,6 +98,11 @@ function auditFixture(relPath, { excludeFw = false } = {}) {
     }
   }
 
+  const allRecs = plugin.records(data);
+  const realCount = (data.facilities || []).filter((f) => f.source_origin === 'real_anonymized').length
+    + (data.programs || []).filter((p) => p.source_origin === 'real_anonymized').length;
+  const syntheticCount = allRecs.length - realCount;
+
   return {
     fixture: relPath,
     file_sha256: sha256,
@@ -115,8 +120,8 @@ function auditFixture(relPath, { excludeFw = false } = {}) {
     },
     court_only_months: courtOnlyMonths,
     year_over_year_twin_repeats: yearOverYearTwinRepeats,
-    total_records: plugin.records(data).length,
-    source_counts: { authored: plugin.records(data).length },
+    total_records: allRecs.length,
+    source_counts: { real_anonymized: realCount, synthetic: syntheticCount },
     covered_months: coveredMonths,
     total_months: 24,
     empty_months: Object.entries(months).filter(([, n]) => n === 0).map(([k]) => k),

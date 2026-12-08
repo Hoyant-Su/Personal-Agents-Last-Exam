@@ -15,7 +15,10 @@
       "status": "open",
       "closed_until": null,
       "closure_reason": "",
-      "map_asset_id": "map-aquatics"
+      "map_asset_id": "map-aquatics",
+      "facility_type": "Aquatics Facility",
+      "capacity": 150,
+      "source_origin": "real_anonymized"
     },
     {
       "id": "fac-pinecourts",
@@ -29,7 +32,10 @@
       "status": "open",
       "closed_until": null,
       "closure_reason": "",
-      "map_asset_id": "map-pinecourts"
+      "map_asset_id": "map-pinecourts",
+      "facility_type": "Outdoor Courts",
+      "capacity": 48,
+      "source_origin": "real_anonymized"
     },
     {
       "id": "fac-fieldhouse",
@@ -43,7 +49,10 @@
       "status": "open",
       "closed_until": null,
       "closure_reason": "",
-      "map_asset_id": "map-fieldhouse"
+      "map_asset_id": "map-fieldhouse",
+      "facility_type": "Indoor Fieldhouse",
+      "capacity": 120,
+      "source_origin": "real_anonymized"
     },
     {
       "id": "fac-civicgym",
@@ -57,7 +66,10 @@
       "status": "open",
       "closed_until": null,
       "closure_reason": "",
-      "map_asset_id": "map-civicgym"
+      "map_asset_id": "map-civicgym",
+      "facility_type": "Community Gymnasium",
+      "capacity": 80,
+      "source_origin": "real_anonymized"
     }
   ],
   "programs": [
@@ -88,7 +100,16 @@
           "at": "2026-11-10T10:00:00+00:00",
           "action": "published"
         }
-      ]
+      ],
+      "activity_number": "95060",
+      "ends_at": "2027-01-30T14:45:00+00:00",
+      "num_sessions": 8,
+      "department": "Aquatics & Pool Operations",
+      "supervisor": "Riverbend Pool Supervisor",
+      "registration_opens_at": "2026-11-10T15:00:00+00:00",
+      "description": "Guided youth stroke-development lessons focused on front crawl breathing, elementary backstroke, treading water, and deep-end water safety. Swimmers practice in small ability-grouped lanes with certified aquatics instructors.",
+      "notes": "Bring a lined swimsuit, towel, and fitted goggles. Arrive 10 minutes early for deck check-in; no class Dec 26.",
+      "source_origin": "real_anonymized"
     },
     {
       "id": "prg-swim-l4-sat",
@@ -117,7 +138,16 @@
           "at": "2026-11-10T10:00:00+00:00",
           "action": "published"
         }
-      ]
+      ],
+      "activity_number": "95061",
+      "ends_at": "2027-01-30T15:45:00+00:00",
+      "num_sessions": 8,
+      "department": "Aquatics & Pool Operations",
+      "supervisor": "Riverbend Pool Supervisor",
+      "registration_opens_at": "2026-11-10T15:00:00+00:00",
+      "description": "Stroke-improvement youth lessons building endurance in freestyle, backstroke, breaststroke kick, and compact dives in deep water. Designed for swimmers who have completed Level 3 or equivalent deck assessment.",
+      "notes": "Swim caps recommended for long hair. Parents may observe from the upper spectator gallery; no class Dec 26.",
+      "source_origin": "real_anonymized"
     },
     {
       "id": "prg-lap-swim-am",
@@ -146,7 +176,16 @@
           "at": "2026-11-10T10:00:00+00:00",
           "action": "published"
         }
-      ]
+      ],
+      "activity_number": "94777",
+      "ends_at": "2027-02-11T12:30:00+00:00",
+      "num_sessions": 20,
+      "department": "Aquatics & Pool Operations",
+      "supervisor": "Riverbend Pool Supervisor",
+      "registration_opens_at": "2026-11-10T15:00:00+00:00",
+      "description": "Continuous morning lap swim in the 25-meter pool with lanes divided by slow, medium, and fast pace. Circle swimming is required whenever three or more swimmers share a lane.",
+      "notes": "Kickboards and pull buoys are available on the deck rack. Bring a padlock if using day-use lockers.",
+      "source_origin": "real_anonymized"
     },
     {
       "id": "prg-water-aerobics",
@@ -175,7 +214,16 @@
           "at": "2026-11-10T10:00:00+00:00",
           "action": "published"
         }
-      ]
+      ],
+      "activity_number": "94801",
+      "ends_at": "2027-02-04T14:45:00+00:00",
+      "num_sessions": 18,
+      "department": "Aquatics & Pool Operations",
+      "supervisor": "Riverbend Pool Supervisor",
+      "registration_opens_at": "2026-11-10T15:00:00+00:00",
+      "description": "Shallow-water exercise class designed to build muscular strength, joint flexibility, and cardiovascular endurance with low impact. No prior swimming ability is required; buoyancy belts and foam dumbbells are provided.",
+      "notes": "Water shoes are optional but recommended for pool-floor traction. Class meets in the warm therapy pool.",
+      "source_origin": "real_anonymized"
     },
     {
       "id": "prg-pickleball-beg",
@@ -204,7 +252,16 @@
           "at": "2026-11-10T10:00:00+00:00",
           "action": "published"
         }
-      ]
+      ],
+      "activity_number": "93681",
+      "ends_at": "2027-01-19T00:00:00+00:00",
+      "num_sessions": 7,
+      "department": "Athletics & Instruction",
+      "supervisor": "Pinecrest Courts Supervisor",
+      "registration_opens_at": "2026-11-10T15:00:00+00:00",
+      "description": "Introductory clinic covering pickleball scoring, serves, dinking at the non-volley zone, and doubles court positioning. Volunteer ambassadors help rotate matches so newer players get balanced court time.",
+      "notes": "Loaner paddles and outdoor balls are provided for the first two weeks. Wear non-marking court shoes.",
+      "source_origin": "real_anonymized"
     },
     {
       "id": "prg-pickleball-int",
@@ -233,7 +290,16 @@
           "at": "2026-11-10T10:00:00+00:00",
           "action": "published"
         }
-      ]
+      ],
+      "activity_number": "95562",
+      "ends_at": "2027-01-28T01:00:00+00:00",
+      "num_sessions": 8,
+      "department": "Athletics & Instruction",
+      "supervisor": "Cedar Ridge Fieldhouse Supervisor",
+      "registration_opens_at": "2026-11-10T15:00:00+00:00",
+      "description": "Structured indoor ladder play for experienced pickleball players comfortable sustaining rallies and third-shot drops. Partners rotate each round and weekly court assignments track cumulative points.",
+      "notes": "Bring your own paddle and indoor court shoes. Waitlisted players are notified 24 hours before any seat opens.",
+      "source_origin": "real_anonymized"
     },
     {
       "id": "prg-tennis-youth",
@@ -262,7 +328,16 @@
           "at": "2026-11-10T10:00:00+00:00",
           "action": "published"
         }
-      ]
+      ],
+      "activity_number": "102660",
+      "ends_at": "2027-01-30T17:00:00+00:00",
+      "num_sessions": 8,
+      "department": "Athletics & Instruction",
+      "supervisor": "Pinecrest Courts Supervisor",
+      "registration_opens_at": "2026-11-10T15:00:00+00:00",
+      "description": "Foundational youth tennis group lesson focused on forehand and backhand grips, cooperative rallying, and footwork drills using low-compression orange and green dot balls.",
+      "notes": "Players should bring a 23-inch or 25-inch junior racquet and a filled water bottle. Rain makeups move indoors.",
+      "source_origin": "real_anonymized"
     },
     {
       "id": "prg-tennis-adult",
@@ -291,7 +366,16 @@
           "at": "2026-11-10T10:00:00+00:00",
           "action": "published"
         }
-      ]
+      ],
+      "activity_number": "102667",
+      "ends_at": "2027-01-27T01:00:00+00:00",
+      "num_sessions": 8,
+      "department": "Athletics & Instruction",
+      "supervisor": "Cedar Ridge Fieldhouse Supervisor",
+      "registration_opens_at": "2026-11-10T15:00:00+00:00",
+      "description": "High-tempo adult group lesson blending live-ball groundstroke drills, doubles net approaches, and aerobic footwork games. Capped at 8 players per court to keep hit volume high.",
+      "notes": "Recommended for NTRP 2.5+ players who can sustain a 6-8 ball baseline rally. Non-marking indoor shoes required.",
+      "source_origin": "real_anonymized"
     },
     {
       "id": "prg-soccer-u10",
@@ -320,7 +404,16 @@
           "at": "2026-11-10T10:00:00+00:00",
           "action": "published"
         }
-      ]
+      ],
+      "activity_number": "93740",
+      "ends_at": "2027-01-31T16:00:00+00:00",
+      "num_sessions": 8,
+      "department": "Youth & Teen Athletics",
+      "supervisor": "Cedar Ridge Fieldhouse Supervisor",
+      "registration_opens_at": "2026-11-10T15:00:00+00:00",
+      "description": "Focuses on core soccer fundamentals including close dribbling, crisp passing, first-touch control, and small-sided 5v5 scrimmages that emphasize teamwork and sportsmanship.",
+      "notes": "Shin guards and indoor turf shoes or flats are required (no outdoor metal cleats).",
+      "source_origin": "real_anonymized"
     },
     {
       "id": "prg-bball-u12",
@@ -349,7 +442,16 @@
           "at": "2026-11-10T10:00:00+00:00",
           "action": "published"
         }
-      ]
+      ],
+      "activity_number": "92976",
+      "ends_at": "2027-01-30T19:00:00+00:00",
+      "num_sessions": 8,
+      "department": "Youth & Teen Athletics",
+      "supervisor": "Meadowbrook Center Supervisor",
+      "registration_opens_at": "2026-11-10T15:00:00+00:00",
+      "description": "Skill-building youth basketball clinic covering ball handling, layup footwork, defensive stance, and structured half-court scrimmages for players of all experience levels.",
+      "notes": "Size 6 (28.5-inch) basketballs are provided on court. Please bring athletic shoes and a labeled water bottle.",
+      "source_origin": "real_anonymized"
     },
     {
       "id": "prg-gymnastics-jr",
@@ -378,7 +480,16 @@
           "at": "2026-11-10T10:00:00+00:00",
           "action": "published"
         }
-      ]
+      ],
+      "activity_number": "94027",
+      "ends_at": "2027-01-21T22:15:00+00:00",
+      "num_sessions": 7,
+      "department": "Youth & Teen Athletics",
+      "supervisor": "Meadowbrook Center Supervisor",
+      "registration_opens_at": "2026-11-10T15:00:00+00:00",
+      "description": "Introduces young athletes to floor tumbling, low balance beam, parallel bars, and springboard vault progressions while building coordination, strength, and flexibility in a supportive gym setting.",
+      "notes": "Participants should wear fitted athletic attire with bare feet or gymnastics slippers; long hair tied back.",
+      "source_origin": "real_anonymized"
     },
     {
       "id": "prg-yoga-flow",
@@ -407,7 +518,16 @@
           "at": "2026-11-10T10:00:00+00:00",
           "action": "published"
         }
-      ]
+      ],
+      "activity_number": "93414",
+      "ends_at": "2027-01-27T00:00:00+00:00",
+      "num_sessions": 8,
+      "department": "Community Fitness & Wellness",
+      "supervisor": "Meadowbrook Center Supervisor",
+      "registration_opens_at": "2026-11-10T15:00:00+00:00",
+      "description": "One-hour evening vinyasa flow yoga linking breath with dynamic standing sequences, core stability, and a restorative cool-down. Modifications are offered for both newer and returning practitioners.",
+      "notes": "Bring your own yoga mat and water bottle; blocks and straps are stocked in Studio B.",
+      "source_origin": "real_anonymized"
     },
     {
       "id": "prg-pilates-core",
@@ -436,7 +556,16 @@
           "at": "2026-11-10T10:00:00+00:00",
           "action": "published"
         }
-      ]
+      ],
+      "activity_number": "95807",
+      "ends_at": "2027-01-26T13:30:00+00:00",
+      "num_sessions": 8,
+      "department": "Community Fitness & Wellness",
+      "supervisor": "Meadowbrook Center Supervisor",
+      "registration_opens_at": "2026-11-10T15:00:00+00:00",
+      "description": "Introduces classical mat Pilates principles to strengthen deep abdominal and back stabilizers, improve spinal alignment, and build controlled mobility across every joint.",
+      "notes": "Thicker exercise mats are available to borrow at the front desk, or bring your own mat.",
+      "source_origin": "real_anonymized"
     },
     {
       "id": "prg-strength-101",
@@ -465,7 +594,16 @@
           "at": "2026-11-10T10:00:00+00:00",
           "action": "published"
         }
-      ]
+      ],
+      "activity_number": "92723",
+      "ends_at": "2027-01-29T23:30:00+00:00",
+      "num_sessions": 8,
+      "department": "Community Fitness & Wellness",
+      "supervisor": "Meadowbrook Center Supervisor",
+      "registration_opens_at": "2026-11-10T15:00:00+00:00",
+      "description": "Adaptable strength and conditioning series teaching safe hip-hinge, goblet squat, kettlebell press, and balance progressions with periodic movement check-ins to track endurance gains.",
+      "notes": "Closed-toe athletic shoes required. All kettlebells and resistance bands are supplied by the gym.",
+      "source_origin": "real_anonymized"
     },
     {
       "id": "prg-senior-walk",
@@ -494,7 +632,16 @@
           "at": "2026-11-10T10:00:00+00:00",
           "action": "published"
         }
-      ]
+      ],
+      "activity_number": "93735",
+      "ends_at": "2027-02-12T14:30:00+00:00",
+      "num_sessions": 10,
+      "department": "Lifelong Recreation",
+      "supervisor": "Cedar Ridge Fieldhouse Supervisor",
+      "registration_opens_at": "2026-11-10T15:00:00+00:00",
+      "description": "Social indoor walking club looping the climate-controlled fieldhouse track to light music. All paces and mobility aids are welcome, with optional light stretching afterward.",
+      "notes": "Clean, dry walking shoes are requested to protect the indoor track surface. Coffee social follows on Fridays.",
+      "source_origin": "real_anonymized"
     },
     {
       "id": "prg-map-compass",
@@ -523,7 +670,16 @@
           "at": "2026-11-10T10:00:00+00:00",
           "action": "published"
         }
-      ]
+      ],
+      "activity_number": "93189",
+      "ends_at": "2027-01-16T15:30:00+00:00",
+      "num_sessions": 6,
+      "department": "Outdoor & Park Programs",
+      "supervisor": "Pinecrest Courts Supervisor",
+      "registration_opens_at": "2026-11-10T15:00:00+00:00",
+      "description": "Guided trail-navigation clinic along Pinecrest Woods gravel paths teaching topographic map reading, baseplate compass bearings, pacing, and winter trail route-finding.",
+      "notes": "Meet at the Pinecrest trailhead kiosk; dress in weather-appropriate layers and sturdy hiking shoes.",
+      "source_origin": "real_anonymized"
     },
     {
       "id": "prg-archery-youth",
@@ -552,7 +708,16 @@
           "at": "2026-11-10T10:00:00+00:00",
           "action": "published"
         }
-      ]
+      ],
+      "activity_number": "97292",
+      "ends_at": "2027-01-24T20:00:00+00:00",
+      "num_sessions": 7,
+      "department": "Outdoor & Park Programs",
+      "supervisor": "Cedar Ridge Fieldhouse Supervisor",
+      "registration_opens_at": "2026-11-10T15:00:00+00:00",
+      "description": "Introductory indoor range program teaching range safety commands, stance, draw alignment, and target scoring with youth recurve bows in a supervised fieldhouse bay.",
+      "notes": "All bows, arrows, arm guards, and finger tabs are provided. Closed-toe shoes required; no loose hoodies.",
+      "source_origin": "real_anonymized"
     },
     {
       "id": "prg-firstaid-trail",
@@ -581,7 +746,16 @@
           "at": "2026-11-10T10:00:00+00:00",
           "action": "published"
         }
-      ]
+      ],
+      "activity_number": "93190",
+      "ends_at": "2027-01-10T17:00:00+00:00",
+      "num_sessions": 4,
+      "department": "Outdoor & Park Programs",
+      "supervisor": "Meadowbrook Center Supervisor",
+      "registration_opens_at": "2026-11-10T15:00:00+00:00",
+      "description": "Hands-on outdoor first-aid workshop covering patient assessment, cold-weather exposure, sprain splinting, blister care, and backcountry evacuation decision-making with scenario practice.",
+      "notes": "Course workbook and practice bandaging kit included in fee. Wear comfortable layers for outdoor scenarios.",
+      "source_origin": "real_anonymized"
     }
   ],
   "members": [

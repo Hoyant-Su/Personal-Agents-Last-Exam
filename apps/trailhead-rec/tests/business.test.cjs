@@ -39,6 +39,12 @@ test('seed validates, history starts in 2025-01+, search/emergency-contact updat
 
   const search = plugin.handleTool(ctx, data, 'trailhead-rec.program.search', { category: 'aquatics', open_only: true }).result;
   assert.ok(search.items.some((p) => p.id === 'prg-lap-swim-am'));
+  assert.ok(search.items.every((p) => /^\d{4,8}$/.test(p.activity_number) && p.ends_at && p.description));
+
+  const byNum = plugin.handleTool(ctx, data, 'trailhead-rec.program.search', { query: '#95060' }).result;
+  assert.equal(byNum.items.length, 1);
+  assert.equal(byNum.items[0].id, 'prg-swim-l3-sat');
+  assert.equal(byNum.items[0].activity_number, '95060');
 
   const missingCard = plugin.handleTool(ctx, data, 'trailhead-rec.program.get', { id: 'prg-pickleball-beg' }).result;
   assert.ok(missingCard.asset_warning && missingCard.asset_warning.startsWith('ASSET_MISSING:'));
