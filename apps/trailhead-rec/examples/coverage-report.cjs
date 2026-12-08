@@ -1,6 +1,6 @@
 'use strict';
 
-// Reproducible 2025-01-01..2026-12-31 dataset coverage report (declared timezone: UTC).
+// Reproducible 2025-01-01..2026-12-31 dataset coverage & real-share report (declared timezone: UTC).
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -13,6 +13,11 @@ const clock = JSON.parse(fs.readFileSync(path.join(root, 'fixtures/clock.json'),
 const WINDOW_START = '2025-01-01';
 const WINDOW_END = '2026-12-31';
 
+function pct(part, total) {
+  if (!total) return 0;
+  return Math.round((part / total) * 1000) / 10;
+}
+
 function auditFixture(relPath, { excludeFw = false } = {}) {
   const raw = fs.readFileSync(path.join(root, relPath));
   const sha256 = crypto.createHash('sha256').update(raw).digest('hex');
@@ -21,11 +26,13 @@ function auditFixture(relPath, { excludeFw = false } = {}) {
 
   const months = {};
   const monthCollections = {};
+  const monthOrigins = {};
   for (let y = 2025; y <= 2026; y++) {
     for (let m = 1; m <= 12; m++) {
       const ym = `${y}-${String(m).padStart(2, '0')}`;
       months[ym] = 0;
       monthCollections[ym] = new Set();
+      monthOrigins[ym] = { total: 0, real_anonymized: 0, synthetic: 0, real_pct: 0 };
     }
   }
   const byCategory = {
@@ -38,7 +45,7 @@ function auditFixture(relPath, { excludeFw = false } = {}) {
   const excluded = [];
   const distinctDates = new Set();
 
-  function recordTs(category, id, field, ts) {
+  function recordTs(category, id, field, ts, isReal) {
     if (excludeFw && String(id).includes('-fw-')) return;
     if (!ts || typeof ts !== 'string') return;
     const ms = Date.parse(ts);
@@ -57,24 +64,31 @@ function auditFixture(relPath, { excludeFw = false } = {}) {
     }
     months[ym] += 1;
     monthCollections[ym].add(category);
+    monthOrigins[ym].total += 1;
+    if (isReal) monthOrigins[ym].real_anonymized += 1;
+    else monthOrigins[ym].synthetic += 1;
     byCategory[category] += 1;
     distinctDates.add(isoDate);
   }
 
   for (const p of data.programs) {
-    recordTs('programs', p.id, 'full_refund_cutoff_at', p.full_refund_cutoff_at);
+    recordTs('programs', p.id, 'full_refund_cutoff_at', p.full_refund_cutoff_at, p.source_origin === 'real_anonymized');
   }
   for (const e of data.enrollments) {
-    recordTs('enrollments', e.id, 'created_at', e.created_at);
+    recordTs('enrollments', e.id, 'created_at', e.created_at, false);
   }
   for (const s of data.court_slots) {
-    recordTs('court_slots', s.id, 'starts_at', s.starts_at);
+    recordTs('court_slots', s.id, 'starts_at', s.starts_at, false);
   }
   for (const b of data.court_bookings) {
-    recordTs('court_bookings', b.id, 'starts_at', b.starts_at);
+    recordTs('court_bookings', b.id, 'starts_at', b.starts_at, false);
   }
   for (const ps of data.passes) {
-    recordTs('passes', ps.id, 'expires_at', ps.expires_at);
+    recordTs('passes', ps.id, 'expires_at', ps.expires_at, false);
+  }
+
+  for (const ym of Object.keys(monthOrigins)) {
+    monthOrigins[ym].real_pct = pct(monthOrigins[ym].real_anonymized, monthOrigins[ym].total);
   }
 
   const coveredMonths = Object.entries(months).filter(([, n]) => n > 0).length;
@@ -98,9 +112,24 @@ function auditFixture(relPath, { excludeFw = false } = {}) {
     }
   }
 
+  function kindStats(list, hasOrigin) {
+    const total = list.length;
+    const real = hasOrigin ? list.filter((x) => x.source_origin === 'real_anonymized').length : 0;
+    const syn = total - real;
+    return { total, real_anonymized: real, synthetic: syn, real_pct: pct(real, total) };
+  }
+
+  const byKind = {
+    facilities: kindStats(data.facilities || [], true),
+    programs: kindStats(data.programs || [], true),
+    members: kindStats(data.members || [], false),
+    passes: kindStats(data.passes || [], false),
+    enrollments: kindStats(data.enrollments || [], false),
+    court_slots: kindStats(data.court_slots || [], false),
+    court_bookings: kindStats(data.court_bookings || [], false),
+  };
   const allRecs = plugin.records(data);
-  const realCount = (data.facilities || []).filter((f) => f.source_origin === 'real_anonymized').length
-    + (data.programs || []).filter((p) => p.source_origin === 'real_anonymized').length;
+  const realCount = byKind.facilities.real_anonymized + byKind.programs.real_anonymized;
   const syntheticCount = allRecs.length - realCount;
 
   return {
@@ -121,7 +150,13 @@ function auditFixture(relPath, { excludeFw = false } = {}) {
     court_only_months: courtOnlyMonths,
     year_over_year_twin_repeats: yearOverYearTwinRepeats,
     total_records: allRecs.length,
-    source_counts: { real_anonymized: realCount, synthetic: syntheticCount },
+    source_counts: {
+      real_anonymized: realCount,
+      synthetic: syntheticCount,
+      real_pct: pct(realCount, allRecs.length),
+    },
+    real_share_by_record_kind: byKind,
+    real_share_by_month: monthOrigins,
     covered_months: coveredMonths,
     total_months: 24,
     empty_months: Object.entries(months).filter(([, n]) => n === 0).map(([k]) => k),

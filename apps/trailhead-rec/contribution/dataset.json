@@ -11,7 +11,7 @@
     {
       "source_id": "seattle-activenet-catalog",
       "kind": "collected",
-      "description": "18 municipal recreation programs and 4 facility profiles anchored on real public Seattle Parks & Recreation ActiveNet catalog records from Fall/Winter 2026 (including November 2026), with every place, facility, and instructor anonymized into Exampleton.",
+      "description": "268 municipal recreation programs and 4 facility profiles (74.7% of total records) collected from real public Seattle Parks & Recreation ActiveNet catalog pages across Aug–Dec 2026, with every place, facility, and instructor anonymized into Exampleton.",
       "uri": "https://anc.apm.activecommunities.com/seattle/activity/search",
       "license": "Public municipal catalog data (anonymized)",
       "usage": "permitted",
@@ -75,7 +75,7 @@
     "Normalized offset-bearing ISO-8601 timestamps (2025-01-01 through 2026-12-31), shared person_ref/account_id bindings, and recreation refund cutoffs."
   ],
   "expected_counts": {
-    "records": 114,
+    "records": 364,
     "assets": 13
   },
   "quality_policy": {
