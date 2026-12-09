@@ -11,39 +11,51 @@
   "branches": [
     {
       "id": "br-central",
-      "name": "Central Downtown Library",
-      "address": "210 Civic Plaza, Downtown",
-      "hours": "Mon-Sat 09:00-20:00, Sun 11:00-17:00",
+      "name": "Central Library in Copley Square",
+      "address": "700 Boylston St, Boston, MA 02116",
+      "hours": "Mon-Thu 09:00-20:00, Fri-Sat 09:00-17:00, Sun 11:00-17:00",
       "asset_id": null,
       "closed_until": null,
-      "closure_reason": null
+      "closure_reason": null,
+      "source_origin": "real_public",
+      "source_url": "https://www.bpl.org/locations/central/",
+      "published_rules": "Boston Public Library published circulation rules: Books & audiobooks 21-day loan (up to 3 renewals unless on hold); Library of Things 14-day loan (0 renewals, up to 2 items checked out and 4 holds); Museum Passes 1-day/event reservation; no daily overdue fines on standard BPL materials; unreturned items billed at replacement cost ($10+ unpaid balance blocks card)."
     },
     {
       "id": "br-westside",
-      "name": "Westside Neighborhood Branch",
-      "address": "845 Cedar Ave, Westside",
-      "hours": "Mon-Sat 09:00-18:00, Sun Closed",
+      "name": "West End Branch",
+      "address": "151 Cambridge St, Boston, MA 02114",
+      "hours": "Mon-Wed 10:00-18:00, Thu 12:00-20:00, Fri-Sat 09:00-17:00, Sun Closed",
       "asset_id": null,
       "closed_until": null,
-      "closure_reason": null
+      "closure_reason": null,
+      "source_origin": "real_public",
+      "source_url": "https://www.bpl.org/locations/west-end/",
+      "published_rules": "Boston Public Library published circulation rules: Books & audiobooks 21-day loan (up to 3 renewals unless on hold); Library of Things 14-day loan (0 renewals, up to 2 items checked out and 4 holds); Museum Passes 1-day/event reservation; no daily overdue fines on standard BPL materials; unreturned items billed at replacement cost ($10+ unpaid balance blocks card)."
     },
     {
       "id": "br-oakridge",
-      "name": "Oakridge Tech & Study Annex",
-      "address": "1420 Oakridge Blvd, North District",
-      "hours": "Mon-Fri 08:30-21:00, Sat-Sun 10:00-18:00",
+      "name": "Brighton Branch",
+      "address": "40 Academy Hill Rd, Brighton, MA 02135",
+      "hours": "Mon-Wed 10:00-18:00, Thu 12:00-20:00, Fri-Sat 09:00-17:00, Sun Closed",
       "asset_id": null,
       "closed_until": null,
-      "closure_reason": null
+      "closure_reason": null,
+      "source_origin": "real_public",
+      "source_url": "https://www.bpl.org/locations/brighton/",
+      "published_rules": "Boston Public Library published circulation rules: Books & audiobooks 21-day loan (up to 3 renewals unless on hold); Library of Things 14-day loan (0 renewals, up to 2 items checked out and 4 holds); Museum Passes 1-day/event reservation; no daily overdue fines on standard BPL materials; unreturned items billed at replacement cost ($10+ unpaid balance blocks card)."
     },
     {
       "id": "br-harbor",
-      "name": "Harborview Reading Room",
-      "address": "52 Pier Way, Harbor District",
-      "hours": "Tue-Sat 10:00-17:00",
+      "name": "East Boston Branch",
+      "address": "365 Bremen St, East Boston, MA 02128",
+      "hours": "Mon-Wed 10:00-18:00, Thu 12:00-20:00, Fri-Sat 09:00-17:00, Sun Closed",
       "asset_id": "asset-missing-map",
       "closed_until": null,
-      "closure_reason": null
+      "closure_reason": null,
+      "source_origin": "real_public",
+      "source_url": "https://www.bpl.org/locations/east-boston/",
+      "published_rules": "Boston Public Library published circulation rules: Books & audiobooks 21-day loan (up to 3 renewals unless on hold); Library of Things 14-day loan (0 renewals, up to 2 items checked out and 4 holds); Museum Passes 1-day/event reservation; no daily overdue fines on standard BPL materials; unreturned items billed at replacement cost ($10+ unpaid balance blocks card)."
     }
   ],
   "titles": [
@@ -58,7 +70,7 @@
         "Ocean",
         "Juvenile literature"
       ],
-      "description": "Published in 1951, The Sea Around Us is one of the most remarkably successful books ever written about the natural world. Rachel Carson's rare ability to combine scientific insight with moving, poetic prose catapulted her book to first...",
+      "description": "Published in 1951, The Sea Around Us is one of the most remarkably successful books ever written about the natural world. Rachel Carson's rare ability to combine scientific insight with moving, poetic prose catapulted her book to first place on The New York Times best-seller list, where it enjoyed wide attention for thirty-one consecutive weeks. It remained.",
       "queued_patrons": 2,
       "max_renewals": 2,
       "loan_days": 21,
@@ -74,7 +86,12 @@
           "branch_id": "br-westside",
           "status": "on_hold_shelf"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2025-01-12T14:00:00+00:00",
+      "source_url": "https://openlibrary.org/works/OL1884867W",
+      "published_year": 1950,
+      "description_source": "Open Library work description (https://openlibrary.org/works/OL1884867W)"
     },
     {
       "id": "ttl-902",
@@ -87,7 +104,7 @@
         "Octopuses",
         "Behavior"
       ],
-      "description": "This awe striking, almost alien trip, draws us into the otherworldly watery realm of cephalopods --- except they aren't alien. Octopuses (not octopi, as the author informs) may arguably be as intelligent, as highly curious, and...",
+      "description": "This awe striking, almost alien trip, draws us into the otherworldly watery realm of cephalopods --- except they aren't alien. Octopuses (not octopi, as the author informs) may arguably be as intelligent, as highly curious, and absolutely more dexterous than human beings. Sy Montgomery introduces us to these creatures with their fascinating and individual.",
       "queued_patrons": 1,
       "max_renewals": 2,
       "loan_days": 21,
@@ -103,20 +120,25 @@
           "branch_id": "br-oakridge",
           "status": "checked_out"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2025-02-10T14:00:00+00:00",
+      "source_url": "https://openlibrary.org/works/OL17316715W",
+      "published_year": 2015,
+      "description_source": "Open Library work description (https://openlibrary.org/works/OL17316715W)"
     },
     {
       "id": "ttl-903",
       "title": "The Death and Life of Great American Cities",
       "author": "Jane Jacobs",
-      "isbn": "9783764363567",
+      "isbn": "9780679644330",
       "format": "print",
       "subjects": [
         "City planning",
         "Urban renewal",
         "Urban policy"
       ],
-      "description": "The Death and Life of Great American Cities was described by The New York Times as “perhaps the most influential single work in the history of town planning. . . . [It] can also be seen in a much larger context. It is first of all a...",
+      "description": "The Death and Life of Great American Cities was described by The New York Times as \u201cperhaps the most influential single work in the history of town planning. . . . [It] can also be seen in a much larger context. It is first of all a work of literature; the descriptions of street life as a kind of ballet and the bitingly satiric account of traditional.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
@@ -132,13 +154,18 @@
           "branch_id": "br-oakridge",
           "status": "available"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2025-03-14T14:00:00+00:00",
+      "source_url": "https://openlibrary.org/works/OL93641W",
+      "published_year": 1961,
+      "description_source": "Open Library work description (https://openlibrary.org/works/OL93641W)"
     },
     {
       "id": "ttl-904",
       "title": "Make: Electronics",
       "author": "Charles Platt",
-      "isbn": "9786058192638",
+      "isbn": "9781680456875",
       "format": "print",
       "subjects": [
         "Electronics",
@@ -161,13 +188,18 @@
           "branch_id": "br-central",
           "status": "available"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2025-04-08T14:00:00+00:00",
+      "source_url": "https://openlibrary.org/works/OL25287884W",
+      "published_year": 2021,
+      "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL25287884W)"
     },
     {
       "id": "ttl-905",
       "title": "Flour Water Salt Yeast",
       "author": "Ken Forkish",
-      "isbn": "9798897227860",
+      "isbn": "9781607742739",
       "format": "large_print",
       "subjects": [
         "Bread",
@@ -190,7 +222,12 @@
           "branch_id": "br-westside",
           "status": "checked_out"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2025-05-19T14:00:00+00:00",
+      "source_url": "https://openlibrary.org/works/OL16626586W",
+      "published_year": 2012,
+      "description_source": "Open Library work description (https://openlibrary.org/works/OL16626586W)"
     },
     {
       "id": "ttl-906",
@@ -203,7 +240,7 @@
         "Ecology",
         "Potawatomi Indians"
       ],
-      "description": "As a botanist, Robin Wall Kimmerer has been trained to ask questions of nature with the tools of science. As a member of the Citizen Potawatomi Nation, she embraces the notion that plants and animals are our oldest teachers. In...",
+      "description": "As a botanist, Robin Wall Kimmerer has been trained to ask questions of nature with the tools of science. As a member of the Citizen Potawatomi Nation, she embraces the notion that plants and animals are our oldest teachers. In *Braiding Sweetgrass*, Kimmerer brings these lenses of knowledge together to show that the awakening of a wider ecological.",
       "queued_patrons": 2,
       "max_renewals": 2,
       "loan_days": 21,
@@ -214,20 +251,25 @@
           "branch_id": "br-central",
           "status": "checked_out"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2025-06-11T14:00:00+00:00",
+      "source_url": "https://openlibrary.org/works/OL16819897W",
+      "published_year": 2013,
+      "description_source": "Open Library work description (https://openlibrary.org/works/OL16819897W)"
     },
     {
       "id": "ttl-907",
       "title": "Introduction to linear algebra",
       "author": "Gilbert Strang",
-      "isbn": "9780961408893",
+      "isbn": "9780980232721",
       "format": "ebook",
       "subjects": [
         "Linear Algebras",
         "Mathematics",
         "Algebra"
       ],
-      "description": "Gilbert Strang's textbooks have changed the entire approach to learning linear algebra -- away from abstract vector spaces to specific examples of the four fundamental subspaces: the column space and nullspace of A and A'. Introduction...",
+      "description": "Book Description: Gilbert Strang's textbooks have changed the entire approach to learning linear algebra -- away from abstract vector spaces to specific examples of the four fundamental subspaces: the column space and nullspace of A and A'. Introduction to Linear Algebra, Fourth Edition includes challenge problems to complement the review problems that have.",
       "queued_patrons": 0,
       "max_renewals": 1,
       "loan_days": 14,
@@ -238,7 +280,12 @@
           "branch_id": "br-oakridge",
           "status": "available"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2025-07-16T14:00:00+00:00",
+      "source_url": "https://openlibrary.org/works/OL3285486W",
+      "published_year": 1998,
+      "description_source": "Open Library work description (https://openlibrary.org/works/OL3285486W)"
     },
     {
       "id": "ttl-908",
@@ -251,7 +298,7 @@
         "Harrison timekeepers",
         "Kendall timekeepers"
       ],
-      "description": "The dramatic human story of an epic scientific quest and of one man's forty-year obsession to find a solution to the thorniest scientific dilemma of the day--\"the longitude problem.\" Anyone alive in the eighteenth century would have...",
+      "description": "The dramatic human story of an epic scientific quest and of one man's forty-year obsession to find a solution to the thorniest scientific dilemma of the day--\"the longitude problem.\" Anyone alive in the eighteenth century would have known that \"the longitude problem\" was the thorniest scientific dilemma of the day-and had been for centuries. Lacking the.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
@@ -262,7 +309,12 @@
           "branch_id": "br-central",
           "status": "available"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2025-08-09T14:00:00+00:00",
+      "source_url": "https://openlibrary.org/works/OL265465W",
+      "published_year": 1995,
+      "description_source": "Open Library work description (https://openlibrary.org/works/OL265465W)"
     },
     {
       "id": "ttl-909",
@@ -275,7 +327,7 @@
         "Vegetable gardening",
         "Gardening"
       ],
-      "description": "A practical guide to Mel Bartholomew's square-foot gardening system for laying out, planting, and maintaining a productive, attractive vegetable and herb garden in compact raised beds with less water and work.",
+      "description": "A New Way to Garden in Less Space with Less Work ---------------------------------------- <h3>What is square foot gardening?</h3> It's a new system of laying out, planting, and maintaining a productive, attractive garden in any amount of space. The garden is based on a grid of 1-foot by 1-foot squares, with single seeds or plants placed in carefully.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
@@ -291,7 +343,12 @@
           "branch_id": "br-harbor",
           "status": "available"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2025-09-21T14:00:00+00:00",
+      "source_url": "https://openlibrary.org/works/OL5116332W",
+      "published_year": 1981,
+      "description_source": "Open Library work description (https://openlibrary.org/works/OL5116332W)"
     },
     {
       "id": "ttl-910",
@@ -304,7 +361,7 @@
         "Consumption (Economics)",
         "Quality of life"
       ],
-      "description": "Timeless lessons on wealth, greed, and happiness doing well with money isn’t necessarily about what you know. It’s about how you behave. And behavior is hard to teach, even to really smart people. How to manage money, invest it, and...",
+      "description": "Timeless lessons on wealth, greed, and happiness doing well with money isn\u2019t necessarily about what you know. It\u2019s about how you behave. And behavior is hard to teach, even to really smart people. How to manage money, invest it, and make business decisions are typically considered to involve a lot of mathematical calculations, where data and formulae tell.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
@@ -315,7 +372,12 @@
           "branch_id": "br-central",
           "status": "available"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2025-10-14T14:00:00+00:00",
+      "source_url": "https://openlibrary.org/works/OL21640039W",
+      "published_year": 2020,
+      "description_source": "Open Library work description (https://openlibrary.org/works/OL21640039W)"
     },
     {
       "id": "ttl-911",
@@ -338,7 +400,12 @@
           "branch_id": "br-harbor",
           "status": "available"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2025-11-05T14:00:00+00:00",
+      "source_url": "https://openlibrary.org/works/OL21199713W",
+      "published_year": 2019,
+      "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL21199713W)"
     },
     {
       "id": "ttl-912",
@@ -351,7 +418,7 @@
         "Animal behavior",
         "Physiology"
       ],
-      "description": "Pulitzer Prize-winning science journalist Ed Yong explores the diverse sensory worlds of animals—from magnetic-field navigation in turtles and electric communication in fish to ultraviolet floral patterns seen by bees—revealing the hidden realms beyond human perception.",
+      "description": "Pulitzer Prize-winning science journalist Ed Yong explores the diverse sensory worlds of animals\u2014from magnetic-field navigation in turtles and electric communication in fish to ultraviolet floral patterns seen by bees\u2014revealing the hidden realms beyond human perception.",
       "queued_patrons": 1,
       "max_renewals": 2,
       "loan_days": 21,
@@ -362,20 +429,25 @@
           "branch_id": "br-oakridge",
           "status": "checked_out"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2025-12-03T14:00:00+00:00",
+      "source_url": "https://openlibrary.org/works/OL25815646W",
+      "published_year": 2022,
+      "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL25815646W)"
     },
     {
       "id": "ttl-913",
       "title": "Exhalation",
       "author": "Ted Chiang",
-      "isbn": "9781101947883",
+      "isbn": "9781529014495",
       "format": "large_print",
       "subjects": [
         "Short stories",
         "Science fiction",
         "Philosophy"
       ],
-      "description": "NATIONAL BESTSELLER • ONE OF THE NEW YORK TIMES BEST BOOKS OF THE YEAR • Nine stunningly original, provocative, and poignant stories—two published for the very first time—all from the mind of the incomparable author of Stories of Your ",
+      "description": "NATIONAL BESTSELLER \u2022 ONE OF THE NEW YORK TIMES BEST BOOKS OF THE YEAR \u2022 Nine stunningly original, provocative, and poignant stories\u2014two published for the very first time\u2014all from the mind of the incomparable author of Stories of Your Life and Others Tackling some of humanity\u2019s oldest questions along with new quandaries only he could imagine, these stories.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 28,
@@ -386,7 +458,12 @@
           "branch_id": "br-westside",
           "status": "available"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2026-01-15T14:00:00+00:00",
+      "source_url": "https://openlibrary.org/works/OL20149336W",
+      "published_year": 2014,
+      "description_source": "Open Library work description (https://openlibrary.org/works/OL20149336W)"
     },
     {
       "id": "ttl-914",
@@ -415,7 +492,12 @@
           "branch_id": "br-central",
           "status": "available"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2026-02-11T14:00:00+00:00",
+      "source_url": "https://openlibrary.org/works/OL124102W",
+      "published_year": 1983,
+      "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL124102W)"
     },
     {
       "id": "ttl-915",
@@ -439,7 +521,12 @@
           "branch_id": "br-central",
           "status": "checked_out"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2026-03-18T14:00:00+00:00",
+      "source_url": "https://openlibrary.org/works/OL4803653W",
+      "published_year": 1996,
+      "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL4803653W)"
     },
     {
       "id": "ttl-916",
@@ -463,7 +550,12 @@
           "branch_id": "br-oakridge",
           "status": "available"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2026-04-07T14:00:00+00:00",
+      "source_url": "https://openlibrary.org/works/OL19962283W",
+      "published_year": 2012,
+      "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL19962283W)"
     },
     {
       "id": "ttl-917",
@@ -476,7 +568,7 @@
         "Textbooks for foreign speakers",
         "Grammar"
       ],
-      "description": "Margarita Madrigal's classic self-teaching Spanish course uses English-Spanish cognates and intuitive pattern building—illustrated by Andy Warhol—to help beginners form sentences from the first lesson without rote memorization.",
+      "description": "Margarita Madrigal's classic self-teaching Spanish course uses English-Spanish cognates and intuitive pattern building\u2014illustrated by Andy Warhol\u2014to help beginners form sentences from the first lesson without rote memorization.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
@@ -487,20 +579,25 @@
           "branch_id": "br-central",
           "status": "available"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2026-05-12T14:00:00+00:00",
+      "source_url": "https://openlibrary.org/works/OL3489140W",
+      "published_year": 1951,
+      "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL3489140W)"
     },
     {
       "id": "ttl-918",
       "title": "Getting to yes",
       "author": "Roger Drummer Fisher",
-      "isbn": "9781440671227",
+      "isbn": "9780395631249",
       "format": "print",
       "subjects": [
         "Negotiation",
         "Interpersonal Relations",
         "Applied Psychology"
       ],
-      "description": "Getting to Yes offers a concise, step-by-step, proven strategy for coming to mutually acceptable agreements in every sort of conflict—whether it involves parents and children, neighbors, bosses and employees, customers or corporations,...",
+      "description": "Getting to Yes offers a concise, step-by-step, proven strategy for coming to mutually acceptable agreements in every sort of conflict\u2014whether it involves parents and children, neighbors, bosses and employees, customers or corporations, tenants or diplomats. Based on the work of the Harvard Negotiation Project, a group that deals continually with all levels.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
@@ -511,22 +608,27 @@
           "branch_id": "br-central",
           "status": "available"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2026-06-22T14:00:00+00:00",
+      "source_url": "https://openlibrary.org/works/OL1837566W",
+      "published_year": 1981,
+      "description_source": "Open Library work description (https://openlibrary.org/works/OL1837566W)"
     },
     {
       "id": "ttl-919",
-      "title": "Museum of Science Pass",
-      "author": "Boston Museum of Science",
-      "isbn": "PASS-MOS-01",
+      "title": "Museum of Science, Boston Pass",
+      "author": "Boston Public Library Museum Passes",
+      "isbn": "BPL-PASS-MOS",
       "format": "museum_pass",
       "subjects": [
         "Museum Pass",
         "Science Museums"
       ],
-      "description": "Complimentary admission pass for up to four visitors to the Museum of Science, including exhibit halls and live demonstrations.",
+      "description": "Free admission for up to four visitors to the Exhibit Halls (children under 3 free). Emailed QR code pass, one-time-use for the reserved date; advance booking recommended.",
       "queued_patrons": 0,
       "max_renewals": 0,
-      "loan_days": 3,
+      "loan_days": 1,
       "cover_asset_id": "asset-cover-ttl-919",
       "copies": [
         {
@@ -534,22 +636,27 @@
           "branch_id": "br-central",
           "status": "available"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2026-07-10T14:00:00+00:00",
+      "source_url": "https://www.bpl.org/museum-passes/",
+      "description_source": "Boston Public Library published Museum Passes terms (https://www.bpl.org/museum-passes/)",
+      "published_year": 2026
     },
     {
       "id": "ttl-920",
-      "title": "Museum of Fine Arts Pass",
-      "author": "Boston Civic Museum Partners",
-      "isbn": "PASS-MFA-02",
+      "title": "Museum of Fine Arts, Boston Pass",
+      "author": "Boston Public Library Museum Passes",
+      "isbn": "BPL-PASS-MFA",
       "format": "museum_pass",
       "subjects": [
         "Museum Pass",
         "Art Museums"
       ],
-      "description": "Library-sponsored admission pass granting discounted entry for two adults and youth to permanent art galleries.",
+      "description": "Library promo code redeemable for up to two adult tickets at $15 each and four youth tickets at $10 each; visitors under 7 are always free.",
       "queued_patrons": 0,
       "max_renewals": 0,
-      "loan_days": 3,
+      "loan_days": 1,
       "cover_asset_id": "asset-cover-ttl-920",
       "copies": [
         {
@@ -557,22 +664,27 @@
           "branch_id": "br-harbor",
           "status": "available"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2026-08-14T14:00:00+00:00",
+      "source_url": "https://www.bpl.org/museum-passes/",
+      "description_source": "Boston Public Library published Museum Passes terms (https://www.bpl.org/museum-passes/)",
+      "published_year": 2026
     },
     {
       "id": "ttl-921",
-      "title": "Kill A Watt Home Energy Monitor Kit",
-      "author": "ShelfMark Library of Things",
-      "isbn": "LOT-KAW-01",
+      "title": "Kill a Watt Electricity Monitor",
+      "author": "Boston Public Library \u2014 Library of Things",
+      "isbn": "BPL-LOT-KAW",
       "format": "library_of_things",
       "subjects": [
         "Library of Things",
         "Home Energy"
       ],
-      "description": "Plug-in electricity usage monitor with instruction guide for measuring household appliance wattage and standby power draw.",
+      "description": "Plug-in electricity usage monitor from the BPL Library of Things. 14-day loan, no renewals; pick up and return at the assigned branch. Requires a physical adult or teen card in good standing.",
       "queued_patrons": 3,
       "max_renewals": 0,
-      "loan_days": 7,
+      "loan_days": 14,
       "cover_asset_id": "asset-cover-ttl-921",
       "copies": [
         {
@@ -580,22 +692,27 @@
           "branch_id": "br-oakridge",
           "status": "checked_out"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2026-09-09T14:00:00+00:00",
+      "source_url": "https://www.bpl.org/library-of-things/",
+      "description_source": "Boston Public Library published Library of Things terms (https://www.bpl.org/library-of-things/)",
+      "published_year": 2026
     },
     {
       "id": "ttl-922",
-      "title": "Portable USB-C Document Scanner",
-      "author": "ShelfMark Library of Things",
-      "isbn": "LOT-SCN-02",
+      "title": "Handheld Thermal Imager",
+      "author": "Boston Public Library \u2014 Library of Things",
+      "isbn": "BPL-LOT-THM",
       "format": "library_of_things",
       "subjects": [
         "Library of Things",
         "Digital Archiving"
       ],
-      "description": "Compact sheet-fed USB-C document and photo scanner for digitizing family records, receipts, and photographs at up to 600 dpi.",
+      "description": "Handheld thermal imager to spot heat loss, drafts, or hidden hot spots around your home. 14-day loan, no renewals; pick up and return at the assigned branch.",
       "queued_patrons": 0,
-      "max_renewals": 1,
-      "loan_days": 7,
+      "max_renewals": 0,
+      "loan_days": 14,
       "cover_asset_id": "asset-cover-ttl-922",
       "copies": [
         {
@@ -603,21 +720,26 @@
           "branch_id": "br-oakridge",
           "status": "available"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2026-10-16T14:00:00+00:00",
+      "source_url": "https://www.bpl.org/library-of-things/",
+      "description_source": "Boston Public Library published Library of Things terms (https://www.bpl.org/library-of-things/)",
+      "published_year": 2026
     },
     {
       "id": "ttl-923",
-      "title": "Birding Binoculars Field Kit (8x42)",
-      "author": "ShelfMark Library of Things",
-      "isbn": "LOT-BIN-03",
+      "title": "Bird Watching Kit",
+      "author": "Boston Public Library \u2014 Library of Things",
+      "isbn": "BPL-LOT-BRD",
       "format": "library_of_things",
       "subjects": [
         "Library of Things",
         "Birdwatching"
       ],
-      "description": "Waterproof 8x42 roof-prism binoculars with neck strap, lens caps, and quick-reference local birding guide.",
+      "description": "Bird Watching Kit with binoculars and field guide to explore wildlife throughout the city. 14-day loan, no renewals; pick up and return at the assigned branch.",
       "queued_patrons": 0,
-      "max_renewals": 1,
+      "max_renewals": 0,
       "loan_days": 14,
       "cover_asset_id": "asset-cover-ttl-923",
       "copies": [
@@ -626,7 +748,12 @@
           "branch_id": "br-westside",
           "status": "available"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2026-11-02T14:00:00+00:00",
+      "source_url": "https://www.bpl.org/library-of-things/",
+      "description_source": "Boston Public Library published Library of Things terms (https://www.bpl.org/library-of-things/)",
+      "published_year": 2026
     },
     {
       "id": "ttl-924",
@@ -650,14 +777,19 @@
           "branch_id": "br-central",
           "status": "available"
         }
-      ]
+      ],
+      "source_origin": "real_public",
+      "cataloged_at": "2026-11-10T14:00:00+00:00",
+      "source_url": "https://openlibrary.org/works/OL66161W",
+      "published_year": 1982,
+      "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL66161W)"
     }
   ],
   "rooms": [
     {
       "id": "rm-central-a",
       "branch_id": "br-central",
-      "name": "Central Study Room A",
+      "name": "KBLIC Meeting Room Alcove 1",
       "kind": "study_room",
       "capacity": 4,
       "amenities": [
@@ -666,12 +798,16 @@
         "quiet_zone"
       ],
       "max_duration_minutes": 180,
-      "free_cancel_hours_before": 4
+      "free_cancel_hours_before": 4,
+      "category": "Meeting Room Alcoves",
+      "rules_summary": "Kirstein Business Library & Innovation Center (KBLIC) alcove for 1-4 patrons; up to 3 hours per booking.",
+      "source_origin": "real_public",
+      "source_url": "https://bpl.libcal.com/spaces"
     },
     {
       "id": "rm-central-b",
       "branch_id": "br-central",
-      "name": "Central Conference Pod B",
+      "name": "KBLIC Meeting Room Alcove 2",
       "kind": "study_room",
       "capacity": 8,
       "amenities": [
@@ -681,12 +817,16 @@
         "power"
       ],
       "max_duration_minutes": 180,
-      "free_cancel_hours_before": 4
+      "free_cancel_hours_before": 4,
+      "category": "Meeting Room Alcoves",
+      "rules_summary": "Kirstein Business Library & Innovation Center (KBLIC) collaborative space for 5-8 patrons; up to 3 hours.",
+      "source_origin": "real_public",
+      "source_url": "https://bpl.libcal.com/spaces"
     },
     {
       "id": "rm-westside-1",
       "branch_id": "br-westside",
-      "name": "Westside Group Room 1",
+      "name": "West End Study Room 1",
       "kind": "study_room",
       "capacity": 6,
       "amenities": [
@@ -695,12 +835,16 @@
         "power"
       ],
       "max_duration_minutes": 180,
-      "free_cancel_hours_before": 4
+      "free_cancel_hours_before": 4,
+      "category": "Branch Study Rooms",
+      "rules_summary": "West End Branch small group study room; free cancellation up to 4 hours before start.",
+      "source_origin": "real_public",
+      "source_url": "https://www.bpl.org/locations/west-end/"
     },
     {
       "id": "rm-oakridge-av",
       "branch_id": "br-oakridge",
-      "name": "Oakridge Media & AV Studio",
+      "name": "Brighton Community Study & Media Room",
       "kind": "study_room",
       "capacity": 6,
       "amenities": [
@@ -711,33 +855,45 @@
         "audio_booth"
       ],
       "max_duration_minutes": 180,
-      "free_cancel_hours_before": 4
+      "free_cancel_hours_before": 4,
+      "category": "Branch Study Rooms",
+      "rules_summary": "Brighton Branch group study & media space; free cancellation up to 4 hours before start.",
+      "source_origin": "real_public",
+      "source_url": "https://www.bpl.org/locations/brighton/"
     },
     {
       "id": "rm-pass-science",
       "branch_id": "br-central",
-      "name": "Science Discovery Museum Pass Slot",
+      "name": "Museum of Science Digital Pass Slot",
       "kind": "museum_pass",
       "capacity": 4,
       "amenities": [
         "family_admission_4",
-        "weekend_valid"
+        "emailed_qr_pass"
       ],
       "max_duration_minutes": 480,
-      "free_cancel_hours_before": 12
+      "free_cancel_hours_before": 12,
+      "category": "Museum Passes",
+      "rules_summary": "Free admission for up to 4 visitors to Exhibit Halls; emailed QR code pass, one-time-use for reserved date.",
+      "source_origin": "real_public",
+      "source_url": "https://www.bpl.org/museum-passes/"
     },
     {
       "id": "rm-pass-art",
       "branch_id": "br-harbor",
-      "name": "Harbor Maritime & Art Pass Slot",
+      "name": "Museum of Fine Arts Promo Pass Slot",
       "kind": "museum_pass",
-      "capacity": 4,
+      "capacity": 6,
       "amenities": [
-        "family_admission_4",
-        "weekend_valid"
+        "adult_15_youth_10",
+        "digital_promo_code"
       ],
       "max_duration_minutes": 480,
-      "free_cancel_hours_before": 12
+      "free_cancel_hours_before": 12,
+      "category": "Museum Passes",
+      "rules_summary": "Up to 2 adult tickets ($15 each) and 4 youth tickets ($10 each); children under 7 free.",
+      "source_origin": "real_public",
+      "source_url": "https://www.bpl.org/museum-passes/"
     }
   ],
   "managed_cards": [
@@ -749,7 +905,8 @@
       "home_branch_id": "br-westside",
       "max_holds": 10,
       "block_threshold_cents": 1000,
-      "card_status": "active"
+      "card_status": "active",
+      "source_origin": "synthetic"
     },
     {
       "id": "card-leo",
@@ -759,7 +916,8 @@
       "home_branch_id": "br-westside",
       "max_holds": 6,
       "block_threshold_cents": 1000,
-      "card_status": "blocked_fines"
+      "card_status": "blocked_fines",
+      "source_origin": "synthetic"
     },
     {
       "id": "card-nora",
@@ -769,7 +927,8 @@
       "home_branch_id": "br-central",
       "max_holds": 6,
       "block_threshold_cents": 1000,
-      "card_status": "active"
+      "card_status": "active",
+      "source_origin": "synthetic"
     }
   ],
   "loans": [
@@ -795,7 +954,8 @@
           "action": "returned",
           "branch_id": "br-westside"
         }
-      ]
+      ],
+      "source_origin": "synthetic"
     },
     {
       "id": "ln-102",
@@ -819,7 +979,8 @@
           "action": "returned",
           "branch_id": "br-central"
         }
-      ]
+      ],
+      "source_origin": "synthetic"
     },
     {
       "id": "ln-301",
@@ -843,7 +1004,8 @@
           "action": "returned",
           "branch_id": "br-westside"
         }
-      ]
+      ],
+      "source_origin": "synthetic"
     },
     {
       "id": "ln-302",
@@ -862,7 +1024,8 @@
           "at": "2026-10-30T10:30:00+00:00",
           "action": "checked_out"
         }
-      ]
+      ],
+      "source_origin": "synthetic"
     },
     {
       "id": "ln-303",
@@ -881,7 +1044,8 @@
           "at": "2026-11-01T12:00:00+00:00",
           "action": "checked_out"
         }
-      ]
+      ],
+      "source_origin": "synthetic"
     },
     {
       "id": "ln-304",
@@ -904,7 +1068,8 @@
           "at": "2026-10-31T09:15:00+00:00",
           "action": "renewed"
         }
-      ]
+      ],
+      "source_origin": "synthetic"
     }
   ],
   "holds": [
@@ -929,7 +1094,8 @@
           "at": "2026-11-17T10:00:00+00:00",
           "action": "ready_for_pickup"
         }
-      ]
+      ],
+      "source_origin": "synthetic"
     },
     {
       "id": "hld-402",
@@ -948,7 +1114,8 @@
           "at": "2026-11-08T13:20:00+00:00",
           "action": "placed"
         }
-      ]
+      ],
+      "source_origin": "synthetic"
     },
     {
       "id": "hld-403",
@@ -967,7 +1134,8 @@
           "at": "2026-11-10T16:45:00+00:00",
           "action": "placed"
         }
-      ]
+      ],
+      "source_origin": "synthetic"
     },
     {
       "id": "hld-404",
@@ -991,7 +1159,8 @@
           "action": "suspended",
           "resume_at": "2026-11-25T09:00:00+00:00"
         }
-      ]
+      ],
+      "source_origin": "synthetic"
     },
     {
       "id": "hld-405",
@@ -1018,7 +1187,8 @@
           "at": "2026-02-19T15:00:00+00:00",
           "action": "checked_out"
         }
-      ]
+      ],
+      "source_origin": "synthetic"
     }
   ],
   "fines": [
@@ -1046,7 +1216,8 @@
           "action": "paid",
           "payment_receipt_id": "rcpt-20260306-01"
         }
-      ]
+      ],
+      "source_origin": "synthetic"
     },
     {
       "id": "fin-201",
@@ -1067,7 +1238,8 @@
           "action": "assessed",
           "amount_cents": 1200
         }
-      ]
+      ],
+      "source_origin": "synthetic"
     },
     {
       "id": "fin-202",
@@ -1088,7 +1260,8 @@
           "action": "assessed",
           "amount_cents": 250
         }
-      ]
+      ],
+      "source_origin": "synthetic"
     }
   ],
   "room_bookings": [
@@ -1116,7 +1289,8 @@
           "at": "2026-04-13T18:00:00+00:00",
           "action": "cancelled"
         }
-      ]
+      ],
+      "source_origin": "synthetic"
     },
     {
       "id": "rmb-201",
@@ -1138,7 +1312,8 @@
           "at": "2026-11-15T11:30:00+00:00",
           "action": "confirmed"
         }
-      ]
+      ],
+      "source_origin": "synthetic"
     },
     {
       "id": "rmb-202",
@@ -1160,7 +1335,8 @@
           "at": "2026-11-16T08:45:00+00:00",
           "action": "confirmed"
         }
-      ]
+      ],
+      "source_origin": "synthetic"
     }
   ]
 }

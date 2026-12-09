@@ -43,7 +43,10 @@
           "hours": { "type": "string", "minLength": 1 },
           "asset_id": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "closed_until": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-          "closure_reason": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+          "closure_reason": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "source_origin": { "type": "string", "enum": ["real_public", "synthetic"] },
+          "source_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "published_rules": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
         },
         "additionalProperties": false
       }
@@ -66,6 +69,11 @@
           "max_renewals": { "type": "integer", "minimum": 0 },
           "loan_days": { "type": "integer", "minimum": 1 },
           "cover_asset_id": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "source_origin": { "type": "string", "enum": ["real_public", "synthetic"] },
+          "source_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "description_source": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "published_year": { "anyOf": [{ "type": "integer" }, { "type": "null" }] },
+          "cataloged_at": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "copies": {
             "type": "array",
             "items": {
@@ -96,7 +104,11 @@
           "capacity": { "type": "integer", "minimum": 1 },
           "amenities": { "type": "array", "items": { "type": "string" } },
           "max_duration_minutes": { "type": "integer", "minimum": 30 },
-          "free_cancel_hours_before": { "type": "number", "minimum": 0 }
+          "free_cancel_hours_before": { "type": "number", "minimum": 0 },
+          "category": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "rules_summary": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "source_origin": { "type": "string", "enum": ["real_public", "synthetic"] },
+          "source_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
         },
         "additionalProperties": false
       }
@@ -115,7 +127,8 @@
           "home_branch_id": { "type": "string", "minLength": 1 },
           "max_holds": { "type": "integer", "minimum": 1 },
           "block_threshold_cents": { "type": "integer", "minimum": 100 },
-          "card_status": { "type": "string", "enum": ["active", "blocked_fines"] }
+          "card_status": { "type": "string", "enum": ["active", "blocked_fines"] },
+          "source_origin": { "type": "string", "enum": ["real_public", "synthetic"] }
         },
         "additionalProperties": false
       }
@@ -137,7 +150,8 @@
           "status": { "type": "string", "enum": ["active", "overdue", "returned"] },
           "renewals_used": { "type": "integer", "minimum": 0 },
           "note": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-          "history": { "type": "array", "items": { "type": "object" } }
+          "history": { "type": "array", "items": { "type": "object" } },
+          "source_origin": { "type": "string", "enum": ["real_public", "synthetic"] }
         },
         "additionalProperties": false
       }
@@ -159,7 +173,8 @@
           "ready_at": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "pickup_expires_at": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "closure_event_ids": { "type": "array", "items": { "type": "string" } },
-          "history": { "type": "array", "items": { "type": "object" } }
+          "history": { "type": "array", "items": { "type": "object" } },
+          "source_origin": { "type": "string", "enum": ["real_public", "synthetic"] }
         },
         "additionalProperties": false
       }
@@ -182,7 +197,8 @@
           "dispute_reason": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "dispute_note": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "decision_note": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-          "history": { "type": "array", "items": { "type": "object" } }
+          "history": { "type": "array", "items": { "type": "object" } },
+          "source_origin": { "type": "string", "enum": ["real_public", "synthetic"] }
         },
         "additionalProperties": false
       }
@@ -207,7 +223,8 @@
           "late_cancellation": { "type": "boolean" },
           "waived_by_closure": { "type": "boolean" },
           "note": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-          "history": { "type": "array", "items": { "type": "object" } }
+          "history": { "type": "array", "items": { "type": "object" } },
+          "source_origin": { "type": "string", "enum": ["real_public", "synthetic"] }
         },
         "additionalProperties": false
       }
