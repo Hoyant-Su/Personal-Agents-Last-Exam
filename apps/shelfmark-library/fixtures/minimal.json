@@ -19,7 +19,7 @@
       "closure_reason": null,
       "source_origin": "real_public",
       "source_url": "https://www.bpl.org/locations/central/",
-      "published_rules": "Boston Public Library published circulation rules: Books & audiobooks 21-day loan (up to 3 renewals unless on hold); Library of Things 14-day loan (0 renewals, up to 2 items checked out and 4 holds); Museum Passes 1-day/event reservation; no daily overdue fines on standard BPL materials; unreturned items billed at replacement cost ($10+ unpaid balance blocks card)."
+      "published_rules": "Boston Public Library published rules: books & audiobooks 21-day loan (up to 3 renewals unless on hold); Library of Things 14-day loan (0 renewals); Museum Passes 1-day reservation. Standard BPL materials are fine-free; ShelfMark environment policy (assigned) applies configured overdue/equipment charges ($0.25/day books, $0.50/day kits; $10.00 card-block threshold)."
     },
     {
       "id": "br-westside",
@@ -31,7 +31,7 @@
       "closure_reason": null,
       "source_origin": "real_public",
       "source_url": "https://www.bpl.org/locations/west-end/",
-      "published_rules": "Boston Public Library published circulation rules: Books & audiobooks 21-day loan (up to 3 renewals unless on hold); Library of Things 14-day loan (0 renewals, up to 2 items checked out and 4 holds); Museum Passes 1-day/event reservation; no daily overdue fines on standard BPL materials; unreturned items billed at replacement cost ($10+ unpaid balance blocks card)."
+      "published_rules": "Boston Public Library published rules: books & audiobooks 21-day loan (up to 3 renewals unless on hold); Library of Things 14-day loan (0 renewals); Museum Passes 1-day reservation. Standard BPL materials are fine-free; ShelfMark environment policy (assigned) applies configured overdue/equipment charges ($0.25/day books, $0.50/day kits; $10.00 card-block threshold)."
     },
     {
       "id": "br-oakridge",
@@ -43,7 +43,7 @@
       "closure_reason": null,
       "source_origin": "real_public",
       "source_url": "https://www.bpl.org/locations/brighton/",
-      "published_rules": "Boston Public Library published circulation rules: Books & audiobooks 21-day loan (up to 3 renewals unless on hold); Library of Things 14-day loan (0 renewals, up to 2 items checked out and 4 holds); Museum Passes 1-day/event reservation; no daily overdue fines on standard BPL materials; unreturned items billed at replacement cost ($10+ unpaid balance blocks card)."
+      "published_rules": "Boston Public Library published rules: books & audiobooks 21-day loan (up to 3 renewals unless on hold); Library of Things 14-day loan (0 renewals); Museum Passes 1-day reservation. Standard BPL materials are fine-free; ShelfMark environment policy (assigned) applies configured overdue/equipment charges ($0.25/day books, $0.50/day kits; $10.00 card-block threshold)."
     },
     {
       "id": "br-harbor",
@@ -55,7 +55,7 @@
       "closure_reason": null,
       "source_origin": "real_public",
       "source_url": "https://www.bpl.org/locations/east-boston/",
-      "published_rules": "Boston Public Library published circulation rules: Books & audiobooks 21-day loan (up to 3 renewals unless on hold); Library of Things 14-day loan (0 renewals, up to 2 items checked out and 4 holds); Museum Passes 1-day/event reservation; no daily overdue fines on standard BPL materials; unreturned items billed at replacement cost ($10+ unpaid balance blocks card)."
+      "published_rules": "Boston Public Library published rules: books & audiobooks 21-day loan (up to 3 renewals unless on hold); Library of Things 14-day loan (0 renewals); Museum Passes 1-day reservation. Standard BPL materials are fine-free; ShelfMark environment policy (assigned) applies configured overdue/equipment charges ($0.25/day books, $0.50/day kits; $10.00 card-block threshold)."
     }
   ],
   "titles": [
@@ -70,7 +70,7 @@
         "Ocean",
         "Juvenile literature"
       ],
-      "description": "Published in 1951, The Sea Around Us is one of the most remarkably successful books ever written about the natural world. Rachel Carson's rare ability to combine scientific insight with moving, poetic prose catapulted her book to first place on The New York Times best-seller list, where it enjoyed wide attention for thirty-one consecutive weeks. It remained.",
+      "description": "Published in 1951, The Sea Around Us is one of the most remarkably successful books ever written about the natural world. Rachel Carson's rare ability to combine scientific insight with moving, poetic prose catapulted her book to first place on The New York Times best-seller list, where it enjoyed wide attention for thirty-one consecutive weeks.",
       "queued_patrons": 2,
       "max_renewals": 2,
       "loan_days": 21,
@@ -88,7 +88,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2025-01-12T14:00:00+00:00",
+      "cataloged_at": "2025-01-05T10:11:07+00:00",
       "source_url": "https://openlibrary.org/works/OL1884867W",
       "published_year": 1950,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL1884867W)"
@@ -104,7 +104,7 @@
         "Octopuses",
         "Behavior"
       ],
-      "description": "This awe striking, almost alien trip, draws us into the otherworldly watery realm of cephalopods --- except they aren't alien. Octopuses (not octopi, as the author informs) may arguably be as intelligent, as highly curious, and absolutely more dexterous than human beings. Sy Montgomery introduces us to these creatures with their fascinating and individual.",
+      "description": "This awe striking, almost alien trip, draws us into the otherworldly watery realm of cephalopods --- except they aren't alien. Octopuses (not octopi, as the author informs) may arguably be as intelligent, as highly curious, and absolutely more dexterous than human beings.",
       "queued_patrons": 1,
       "max_renewals": 2,
       "loan_days": 21,
@@ -122,7 +122,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2025-02-10T14:00:00+00:00",
+      "cataloged_at": "2026-08-21T17:32:58+00:00",
       "source_url": "https://openlibrary.org/works/OL17316715W",
       "published_year": 2015,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL17316715W)"
@@ -138,7 +138,7 @@
         "Urban renewal",
         "Urban policy"
       ],
-      "description": "The Death and Life of Great American Cities was described by The New York Times as \u201cperhaps the most influential single work in the history of town planning. . . . [It] can also be seen in a much larger context. It is first of all a work of literature; the descriptions of street life as a kind of ballet and the bitingly satiric account of traditional.",
+      "description": "The Death and Life of Great American Cities was described by The New York Times as \u201cperhaps the most influential single work in the history of town planning. . . . [It] can also be seen in a much larger context.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
@@ -156,7 +156,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2025-03-14T14:00:00+00:00",
+      "cataloged_at": "2026-04-16T13:43:18+00:00",
       "source_url": "https://openlibrary.org/works/OL93641W",
       "published_year": 1961,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL93641W)"
@@ -190,7 +190,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2025-04-08T14:00:00+00:00",
+      "cataloged_at": "2025-04-26T16:02:34+00:00",
       "source_url": "https://openlibrary.org/works/OL25287884W",
       "published_year": 2021,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL25287884W)"
@@ -224,7 +224,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2025-05-19T14:00:00+00:00",
+      "cataloged_at": "2025-05-08T12:19:03+00:00",
       "source_url": "https://openlibrary.org/works/OL16626586W",
       "published_year": 2012,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL16626586W)"
@@ -240,7 +240,7 @@
         "Ecology",
         "Potawatomi Indians"
       ],
-      "description": "As a botanist, Robin Wall Kimmerer has been trained to ask questions of nature with the tools of science. As a member of the Citizen Potawatomi Nation, she embraces the notion that plants and animals are our oldest teachers. In *Braiding Sweetgrass*, Kimmerer brings these lenses of knowledge together to show that the awakening of a wider ecological.",
+      "description": "As a botanist, Robin Wall Kimmerer has been trained to ask questions of nature with the tools of science. As a member of the Citizen Potawatomi Nation, she embraces the notion that plants and animals are our oldest teachers.",
       "queued_patrons": 2,
       "max_renewals": 2,
       "loan_days": 21,
@@ -253,7 +253,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2025-06-11T14:00:00+00:00",
+      "cataloged_at": "2025-06-15T17:36:32+00:00",
       "source_url": "https://openlibrary.org/works/OL16819897W",
       "published_year": 2013,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL16819897W)"
@@ -269,7 +269,7 @@
         "Mathematics",
         "Algebra"
       ],
-      "description": "Book Description: Gilbert Strang's textbooks have changed the entire approach to learning linear algebra -- away from abstract vector spaces to specific examples of the four fundamental subspaces: the column space and nullspace of A and A'. Introduction to Linear Algebra, Fourth Edition includes challenge problems to complement the review problems that have.",
+      "description": "Book Description: Gilbert Strang's textbooks have changed the entire approach to learning linear algebra -- away from abstract vector spaces to specific examples of the four fundamental subspaces: the column space and nullspace of A and A'.",
       "queued_patrons": 0,
       "max_renewals": 1,
       "loan_days": 14,
@@ -282,7 +282,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2025-07-16T14:00:00+00:00",
+      "cataloged_at": "2025-07-22T13:53:01+00:00",
       "source_url": "https://openlibrary.org/works/OL3285486W",
       "published_year": 1998,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL3285486W)"
@@ -298,7 +298,7 @@
         "Harrison timekeepers",
         "Kendall timekeepers"
       ],
-      "description": "The dramatic human story of an epic scientific quest and of one man's forty-year obsession to find a solution to the thorniest scientific dilemma of the day--\"the longitude problem.\" Anyone alive in the eighteenth century would have known that \"the longitude problem\" was the thorniest scientific dilemma of the day-and had been for centuries. Lacking the.",
+      "description": "The dramatic human story of an epic scientific quest and of one man's forty-year obsession to find a solution to the thorniest scientific dilemma of the day--\"the longitude problem.\" Anyone alive in the eighteenth century would have known that \"the longitude problem\" was the thorniest scientific dilemma of the day-and had been for centuries.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
@@ -311,7 +311,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2025-08-09T14:00:00+00:00",
+      "cataloged_at": "2025-08-04T09:10:30+00:00",
       "source_url": "https://openlibrary.org/works/OL265465W",
       "published_year": 1995,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL265465W)"
@@ -327,7 +327,7 @@
         "Vegetable gardening",
         "Gardening"
       ],
-      "description": "A New Way to Garden in Less Space with Less Work ---------------------------------------- <h3>What is square foot gardening?</h3> It's a new system of laying out, planting, and maintaining a productive, attractive garden in any amount of space. The garden is based on a grid of 1-foot by 1-foot squares, with single seeds or plants placed in carefully.",
+      "description": "A New Way to Garden in Less Space with Less Work ---------------------------------------- What is square foot gardening? It's a new system of laying out, planting, and maintaining a productive, attractive garden in any amount of space.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
@@ -345,7 +345,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2025-09-21T14:00:00+00:00",
+      "cataloged_at": "2025-09-11T14:27:59+00:00",
       "source_url": "https://openlibrary.org/works/OL5116332W",
       "published_year": 1981,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL5116332W)"
@@ -361,7 +361,7 @@
         "Consumption (Economics)",
         "Quality of life"
       ],
-      "description": "Timeless lessons on wealth, greed, and happiness doing well with money isn\u2019t necessarily about what you know. It\u2019s about how you behave. And behavior is hard to teach, even to really smart people. How to manage money, invest it, and make business decisions are typically considered to involve a lot of mathematical calculations, where data and formulae tell.",
+      "description": "Timeless lessons on wealth, greed, and happiness doing well with money isn\u2019t necessarily about what you know. It\u2019s about how you behave. And behavior is hard to teach, even to really smart people.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
@@ -374,7 +374,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2025-10-14T14:00:00+00:00",
+      "cataloged_at": "2026-11-16T20:21:23+00:00",
       "source_url": "https://openlibrary.org/works/OL21640039W",
       "published_year": 2020,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL21640039W)"
@@ -402,7 +402,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2025-11-05T14:00:00+00:00",
+      "cataloged_at": "2025-11-25T15:01:57+00:00",
       "source_url": "https://openlibrary.org/works/OL21199713W",
       "published_year": 2019,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL21199713W)"
@@ -431,7 +431,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2025-12-03T14:00:00+00:00",
+      "cataloged_at": "2025-12-07T11:18:26+00:00",
       "source_url": "https://openlibrary.org/works/OL25815646W",
       "published_year": 2022,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL25815646W)"
@@ -447,7 +447,7 @@
         "Science fiction",
         "Philosophy"
       ],
-      "description": "NATIONAL BESTSELLER \u2022 ONE OF THE NEW YORK TIMES BEST BOOKS OF THE YEAR \u2022 Nine stunningly original, provocative, and poignant stories\u2014two published for the very first time\u2014all from the mind of the incomparable author of Stories of Your Life and Others Tackling some of humanity\u2019s oldest questions along with new quandaries only he could imagine, these stories.",
+      "description": "NATIONAL BESTSELLER \u2022 ONE OF THE NEW YORK TIMES BEST BOOKS OF THE YEAR \u2022 Nine stunningly original, provocative, and poignant stories\u2014two published for the very first time\u2014all from the mind of the incomparable author of Stories of Your Life and Others Tackling some of humanity\u2019s oldest questions along with new quandaries only he could imagine, these stories will change the way you think, feel, and see the world.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 28,
@@ -460,7 +460,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2026-01-15T14:00:00+00:00",
+      "cataloged_at": "2026-01-14T16:35:55+00:00",
       "source_url": "https://openlibrary.org/works/OL20149336W",
       "published_year": 2014,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL20149336W)"
@@ -494,7 +494,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2026-02-11T14:00:00+00:00",
+      "cataloged_at": "2026-02-21T12:52:24+00:00",
       "source_url": "https://openlibrary.org/works/OL124102W",
       "published_year": 1983,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL124102W)"
@@ -523,7 +523,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2026-03-18T14:00:00+00:00",
+      "cataloged_at": "2026-03-03T17:09:53+00:00",
       "source_url": "https://openlibrary.org/works/OL4803653W",
       "published_year": 1996,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL4803653W)"
@@ -552,7 +552,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2026-04-07T14:00:00+00:00",
+      "cataloged_at": "2026-04-10T13:26:22+00:00",
       "source_url": "https://openlibrary.org/works/OL19962283W",
       "published_year": 2012,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL19962283W)"
@@ -581,7 +581,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2026-05-12T14:00:00+00:00",
+      "cataloged_at": "2026-11-17T11:15:49+00:00",
       "source_url": "https://openlibrary.org/works/OL3489140W",
       "published_year": 1951,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL3489140W)"
@@ -597,7 +597,7 @@
         "Interpersonal Relations",
         "Applied Psychology"
       ],
-      "description": "Getting to Yes offers a concise, step-by-step, proven strategy for coming to mutually acceptable agreements in every sort of conflict\u2014whether it involves parents and children, neighbors, bosses and employees, customers or corporations, tenants or diplomats. Based on the work of the Harvard Negotiation Project, a group that deals continually with all levels.",
+      "description": "Getting to Yes offers a concise, step-by-step, proven strategy for coming to mutually acceptable agreements in every sort of conflict\u2014whether it involves parents and children, neighbors, bosses and employees, customers or corporations, tenants or diplomats.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
@@ -610,7 +610,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2026-06-22T14:00:00+00:00",
+      "cataloged_at": "2026-11-16T22:01:12+00:00",
       "source_url": "https://openlibrary.org/works/OL1837566W",
       "published_year": 1981,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL1837566W)"
@@ -638,7 +638,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2026-07-10T14:00:00+00:00",
+      "cataloged_at": "2026-07-06T10:17:49+00:00",
       "source_url": "https://www.bpl.org/museum-passes/",
       "description_source": "Boston Public Library published Museum Passes terms (https://www.bpl.org/museum-passes/)",
       "published_year": 2026
@@ -666,7 +666,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2026-08-14T14:00:00+00:00",
+      "cataloged_at": "2026-08-13T15:34:18+00:00",
       "source_url": "https://www.bpl.org/museum-passes/",
       "description_source": "Boston Public Library published Museum Passes terms (https://www.bpl.org/museum-passes/)",
       "published_year": 2026
@@ -694,7 +694,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2026-09-09T14:00:00+00:00",
+      "cataloged_at": "2026-09-20T11:51:47+00:00",
       "source_url": "https://www.bpl.org/library-of-things/",
       "description_source": "Boston Public Library published Library of Things terms (https://www.bpl.org/library-of-things/)",
       "published_year": 2026
@@ -722,7 +722,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2026-10-16T14:00:00+00:00",
+      "cataloged_at": "2026-10-02T16:08:16+00:00",
       "source_url": "https://www.bpl.org/library-of-things/",
       "description_source": "Boston Public Library published Library of Things terms (https://www.bpl.org/library-of-things/)",
       "published_year": 2026
@@ -750,7 +750,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2026-11-02T14:00:00+00:00",
+      "cataloged_at": "2026-11-09T12:25:45+00:00",
       "source_url": "https://www.bpl.org/library-of-things/",
       "description_source": "Boston Public Library published Library of Things terms (https://www.bpl.org/library-of-things/)",
       "published_year": 2026
@@ -779,7 +779,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2026-11-10T14:00:00+00:00",
+      "cataloged_at": "2025-01-16T17:42:14+00:00",
       "source_url": "https://openlibrary.org/works/OL66161W",
       "published_year": 1982,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL66161W)"
@@ -800,7 +800,7 @@
       "max_duration_minutes": 180,
       "free_cancel_hours_before": 4,
       "category": "Meeting Room Alcoves",
-      "rules_summary": "Kirstein Business Library & Innovation Center (KBLIC) alcove for 1-4 patrons; up to 3 hours per booking.",
+      "rules_summary": "BPL LibCal reference allows up to 2 hours per day per group in 30-minute slots. ShelfMark environment policy (assigned): up to 3 hours per booking (4-hour household daily quota); free cancellation up to 4 hours before start.",
       "source_origin": "real_public",
       "source_url": "https://bpl.libcal.com/spaces"
     },
@@ -819,7 +819,7 @@
       "max_duration_minutes": 180,
       "free_cancel_hours_before": 4,
       "category": "Meeting Room Alcoves",
-      "rules_summary": "Kirstein Business Library & Innovation Center (KBLIC) collaborative space for 5-8 patrons; up to 3 hours.",
+      "rules_summary": "BPL LibCal reference allows up to 2 hours per day per group in 30-minute slots. ShelfMark environment policy (assigned): up to 3 hours per booking (4-hour household daily quota); free cancellation up to 4 hours before start.",
       "source_origin": "real_public",
       "source_url": "https://bpl.libcal.com/spaces"
     },
@@ -837,7 +837,7 @@
       "max_duration_minutes": 180,
       "free_cancel_hours_before": 4,
       "category": "Branch Study Rooms",
-      "rules_summary": "West End Branch small group study room; free cancellation up to 4 hours before start.",
+      "rules_summary": "BPL LibCal reference allows up to 2 hours per day per group in 30-minute slots. ShelfMark environment policy (assigned): up to 3 hours per booking (4-hour household daily quota); free cancellation up to 4 hours before start.",
       "source_origin": "real_public",
       "source_url": "https://www.bpl.org/locations/west-end/"
     },
@@ -857,7 +857,7 @@
       "max_duration_minutes": 180,
       "free_cancel_hours_before": 4,
       "category": "Branch Study Rooms",
-      "rules_summary": "Brighton Branch group study & media space; free cancellation up to 4 hours before start.",
+      "rules_summary": "BPL LibCal reference allows up to 2 hours per day per group in 30-minute slots. ShelfMark environment policy (assigned): up to 3 hours per booking (4-hour household daily quota); free cancellation up to 4 hours before start.",
       "source_origin": "real_public",
       "source_url": "https://www.bpl.org/locations/brighton/"
     },

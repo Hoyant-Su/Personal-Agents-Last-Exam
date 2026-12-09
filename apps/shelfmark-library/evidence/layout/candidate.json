@@ -1,9 +1,9 @@
 {
   "catalog": {
     "facts_version": 9,
-    "url": "http://127.0.0.1:37975/#/catalog",
+    "url": "http://127.0.0.1:44143/#/catalog",
     "viewport": 1280,
-    "scroll_h": 5522,
+    "scroll_h": 5400,
     "top": {
       "h": 167,
       "bg": "rgb(255, 255, 255)"
@@ -17,7 +17,7 @@
     },
     "content": {
       "x": 51,
-      "w": 1170
+      "w": 1123
     },
     "cards": {
       "cols": 1,
@@ -27,9 +27,9 @@
     "rows": {
       "w": 890,
       "h": 247,
-      "cells": 6
+      "cells": 5
     },
-    "pictures": 0.088,
+    "pictures": 0.091,
     "type": {
       "body_px": 16,
       "heading_px": 20
@@ -41,9 +41,9 @@
   },
   "rooms": {
     "facts_version": 9,
-    "url": "http://127.0.0.1:37975/#/rooms",
+    "url": "http://127.0.0.1:44143/#/rooms",
     "viewport": 1280,
-    "scroll_h": 1135,
+    "scroll_h": 1172,
     "top": {
       "h": 167,
       "bg": "rgb(255, 255, 255)"
@@ -53,17 +53,17 @@
     },
     "columns": {
       "n": 1,
-      "w": 1121
+      "w": 1145
     },
     "content": {
-      "x": 67,
-      "w": 1121
+      "x": 65,
+      "w": 1145
     },
     "cards": null,
     "rows": {
       "w": 1171,
-      "h": 62,
-      "cells": 6
+      "h": 55,
+      "cells": 19
     },
     "pictures": 0,
     "type": {

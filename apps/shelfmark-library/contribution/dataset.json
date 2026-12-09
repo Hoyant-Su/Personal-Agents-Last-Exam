@@ -2,7 +2,7 @@
   "schema_version": "pale.dataset.v1",
   "dataset_id": "shelfmark-library-minimal",
   "version": "1.1.0",
-  "description": "Default ShelfMark seed in fixtures/minimal.json (SHA-256 09a7fbe0666b193a1d9fdea955873d6339b3e31c8e37f70930a95508ff1540db): 54 records total \u2014 34 real public records (63.0%: 4/4 BPL branches, 6/6 BPL LibCal rooms & pass slots, 24/24 real Open Library English editions & BPL passes/kits) plus 20 synthetic private patron records (cards, loans, holds, fines, bookings).",
+  "description": "Default ShelfMark seed in fixtures/minimal.json (SHA-256 efc38c442a16d5a91461f0ac22516885a7a040e63de2c0a41a10bd871b4ef78a): 54 records total \u2014 34 real public records (63.0%: 4/4 BPL branches, 6/6 BPL LibCal rooms & pass slots, 24/24 real Open Library English editions & BPL passes/kits) plus 20 synthetic private patron records (cards, loans, holds, fines, bookings).",
   "record_source_ids": [
     "openlibrary-covers",
     "boston-public-library",

@@ -410,6 +410,29 @@ function installShelfMarkStyles() {
       min-width: 170px;
       flex: 1 1 180px;
     }
+    .sm-libcal-datebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      background: #f8f9fa;
+      border: 1px solid var(--sm-border);
+      border-radius: 6px;
+    }
+    .sm-libcal-datebar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .sm-libcal-datebar h3 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--sm-ink);
+    }
     .sm-libcal-grid-wrap {
       overflow-x: auto;
       border: 1px solid var(--sm-border);
@@ -419,13 +442,13 @@ function installShelfMarkStyles() {
     .sm-libcal-grid {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
-      min-width: 720px;
+      font-size: 12px;
+      min-width: 780px;
     }
     .sm-libcal-grid th,
     .sm-libcal-grid td {
       border: 1px solid #e2e2e2;
-      padding: 8px 6px;
+      padding: 4px 2px;
       text-align: center;
       vertical-align: middle;
     }
@@ -434,33 +457,38 @@ function installShelfMarkStyles() {
       color: var(--sm-ink);
       font-weight: 700;
       white-space: nowrap;
+      font-size: 11px;
+      padding: 6px 3px;
     }
     .sm-libcal-grid th.sm-space-col,
     .sm-libcal-grid td.sm-space-col {
       text-align: left;
-      min-width: 220px;
-      padding: 10px 12px;
+      min-width: 210px;
+      padding: 8px 10px;
       background: #fafafa;
     }
     .sm-space-name {
       display: block;
       font-weight: 700;
       color: var(--sm-primary-dark);
-      font-size: 14px;
+      font-size: 13px;
     }
     .sm-space-meta {
       display: block;
-      font-size: 12px;
+      font-size: 11px;
       color: var(--sm-muted);
       margin-top: 2px;
     }
     .sm-slot-cell {
-      width: 100%;
-      padding: 7px 6px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
+      width: 28px;
+      height: 24px;
+      padding: 0;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .sm-slot-avail {
       background: #2e7d32 !important;
@@ -472,9 +500,9 @@ function installShelfMarkStyles() {
       color: #ffffff !important;
     }
     .sm-slot-booked {
-      background: #f3e6e6 !important;
-      color: #8c2d2d !important;
-      border: 1px solid #e2c5c5 !important;
+      background: #e57373 !important;
+      color: #ffffff !important;
+      border: 1px solid #c62828 !important;
       cursor: not-allowed;
     }
     .sm-libcal-legend {
@@ -542,15 +570,20 @@ function installShelfMarkStyles() {
     }
     .record {
       display: flex;
-      gap: 14px;
-      align-items: flex-start;
+      flex-direction: column;
+      gap: 4px;
+      align-items: stretch;
       width: 100%;
+      box-sizing: border-box;
       text-align: left;
       padding: 12px 14px;
       margin-bottom: 10px;
       border: 1px solid #e6e0d4;
       border-radius: 6px;
       background: #ffffff;
+    }
+    .record.sm-bpl-row {
+      display: grid;
     }
     .record[aria-pressed="true"] {
       border-color: var(--sm-primary);
@@ -710,6 +743,8 @@ function navigateTab(tab) {
   if (!VALID_TABS.includes(tab)) return;
   state.tab = tab;
   state.selectedId = null;
+  state.notice = '';
+  state.noticeError = false;
   const targetHash = `#/${tab}`;
   if (location.hash !== targetHash) location.hash = targetHash;
   render();
@@ -719,6 +754,8 @@ window.addEventListener('hashchange', () => {
   if (t && t !== state.tab) {
     state.tab = t;
     state.selectedId = null;
+    state.notice = '';
+    state.noticeError = false;
     render();
   }
 });
@@ -779,22 +816,6 @@ function titleCoverUrl(t) {
   const url = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
   coverUrlCache.set(t.id, url);
   return url;
-}
-
-function callNumberOf(t) {
-  const authorLast = String(t.author || 'LIB').trim().split(/\s+/).pop().slice(0, 3).toUpperCase();
-  const subj = (t.subjects && t.subjects[0]) || '';
-  if (/fiction|novel|mystery|fantasy/i.test(subj)) return `FIC ${authorLast}`;
-  if (/science|tech|coding|biology/i.test(subj)) return `500.${(t.id.charCodeAt(t.id.length - 1) % 9) + 1} ${authorLast}`;
-  if (/history|biography|maritime/i.test(subj)) return `909.${(t.id.charCodeAt(t.id.length - 1) % 9) + 1} ${authorLast}`;
-  if (t.format === 'museum_pass') return 'PASS MUSEUM';
-  if (t.format === 'library_of_things') return 'LOT KIT';
-  return `025.${(t.id.charCodeAt(t.id.length - 1) % 9) + 1} ${authorLast}`;
-}
-
-function pubYearOf(t) {
-  const num = Number(String(t.id || '0').replace(/\D/g, '')) || 1;
-  return 2018 + (num % 8);
 }
 
 const state = {
@@ -1249,11 +1270,15 @@ function openAppealFineDialog(fine) {
   );
 }
 
-function openBookSlotDialog(room, dateStr, startHour, endHour) {
+function openBookSlotDialog(room, dateStr, startMinutes, endMinutes) {
   let chosenCard = state.cardFilter || 'card-maya';
   let purpose = room.kind === 'museum_pass' ? 'Family museum visit' : 'Quiet study session';
-  const startIso = `${dateStr}T${String(startHour).padStart(2, '0')}:00:00+00:00`;
-  const endIso = `${dateStr}T${String(endHour).padStart(2, '0')}:00:00+00:00`;
+  const sh = Math.floor(startMinutes / 60);
+  const sm = startMinutes % 60;
+  const eh = Math.floor(endMinutes / 60);
+  const em = endMinutes % 60;
+  const startIso = `${dateStr}T${String(sh).padStart(2, '0')}:${String(sm).padStart(2, '0')}:00+00:00`;
+  const endIso = `${dateStr}T${String(eh).padStart(2, '0')}:${String(em).padStart(2, '0')}:00+00:00`;
 
   openDialog(
     `Reserve ${room.name}`,
@@ -1418,11 +1443,10 @@ function renderCatalogView() {
               coverNode,
               el('div', { class: 'sm-bpl-row-meta' },
                 el('span', { class: 'record-title' }, t.title),
-                el('span', { class: 'record-subtitle' }, `${t.author} · ${labelOf(t.format)}, ${pubYearOf(t)} · ${t.isbn}`),
+                el('span', { class: 'record-subtitle' }, `${t.author} · ${labelOf(t.format)}${t.published_year ? `, ${t.published_year}` : ''} · ${t.isbn}`),
                 t.description ? el('p', { class: 'sm-bpl-row-desc' }, t.description) : null,
                 el('div', { class: 'tags' },
                   ...(t.subjects || []).slice(0, 3).map((s) => el('span', { class: 'tag' }, s)),
-                  el('span', { class: 'tag' }, `${callNumberOf(t)}`),
                   branchSummary ? el('span', { class: 'tag' }, branchSummary) : null
                 ),
                 active ? el('div', { class: 'row-bottom' },
@@ -1716,8 +1740,8 @@ function renderFinesView() {
           }),
         ...(visible.length === 0 ? [el('div', { class: 'empty', 'data-empty': 'fines' }, el('h3', {}, 'No fines in this view'))] : []),
         ...[
-          ['Overdue Print & Media Policy', 'No daily late fees on standard juvenile cards; adult overdue cap $10.00 per item.', 'Policy'],
-          ['Lost or Damaged Replacement Fee', 'Billed at replacement cost after 30 days overdue; waived automatically if item is returned intact.', 'Schedule'],
+          ['Overdue & Equipment Schedule', 'Standard BPL books are fine-free at the public system; ShelfMark applies configured overdue charges ($0.25/day books, $0.50/day kits) for account-management workflows.', 'Policy'],
+          ['Lost or Damaged Replacement Fee', 'Unreturned items are billed at replacement cost; fees are waived if the item is returned intact or an appeal is approved.', 'Schedule'],
           ['Card Blocking Threshold', 'Borrowing privileges pause at $10.00+ unpaid balance and resume immediately upon payment or waiver.', 'Standing'],
         ].map(([title, desc, badge]) =>
           el('div', { class: 'record', 'data-policy-row': 'true' },
@@ -1862,44 +1886,67 @@ function renderRoomsView() {
     return el('div', { class: 'workspace' }, listPane, detailPane);
   }
 
-  // LibCal-style Space × Time Slot availability grid
+  // LibCal-style Space × 30-minute Time Slot availability grid
   const rooms = state.rooms;
-  const gridSlots = [
-    [9, 11, '9:00 AM'],
-    [11, 13, '11:00 AM'],
-    [13, 15, '1:00 PM'],
-    [15, 17, '3:00 PM'],
-    [17, 19, '5:00 PM'],
-  ];
+  const gridSlots = [];
+  for (let mins = 9 * 60; mins < 18 * 60; mins += 30) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    const ampm = h < 12 ? 'am' : 'pm';
+    const lbl = m === 0 ? `${h12}${ampm}` : ':30';
+    const fullLbl = `${h12}:${String(m).padStart(2, '0')} ${ampm.toUpperCase()}`;
+    gridSlots.push([mins, mins + 30, lbl, fullLbl]);
+  }
+
+  function shiftRoomDate(deltaDays) {
+    const ms = Date.parse(`${state.roomDate}T12:00:00+00:00`);
+    if (!Number.isNaN(ms)) {
+      state.roomDate = new Date(ms + deltaDays * 86400000).toISOString().slice(0, 10);
+      render();
+    }
+  }
+  const dateHeading = (() => {
+    const d = new Date(`${state.roomDate}T12:00:00+00:00`);
+    return Number.isNaN(d.getTime())
+      ? state.roomDate
+      : d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  })();
 
   const gridRows = rooms.map((r) => {
     const dayBkgs = state.bookings.filter(
       (b) => b.room_id === r.id && b.status === 'confirmed' && String(b.start_at).startsWith(state.roomDate)
     );
-    const cells = gridSlots.map(([sh, eh]) => {
-      const slotStart = r.kind === 'museum_pass' ? (sh < 13 ? 9 : 13) : sh;
-      const slotEnd = r.kind === 'museum_pass' ? (sh < 13 ? 13 : 17) : eh;
-      if (r.kind === 'museum_pass' && sh >= 17) {
+    const cells = gridSlots.map(([sMin, eMin, , fullLbl]) => {
+      if (r.kind === 'museum_pass' && sMin >= 17 * 60) {
         return el('td', {}, el('span', { class: 'muted' }, '—'));
       }
-      const sMs = Date.parse(`${state.roomDate}T${String(slotStart).padStart(2, '0')}:00:00+00:00`);
-      const eMs = Date.parse(`${state.roomDate}T${String(slotEnd).padStart(2, '0')}:00:00+00:00`);
+      const sh = Math.floor(sMin / 60);
+      const sm = sMin % 60;
+      const eh = Math.floor(eMin / 60);
+      const em = eMin % 60;
+      const sMs = Date.parse(`${state.roomDate}T${String(sh).padStart(2, '0')}:${String(sm).padStart(2, '0')}:00+00:00`);
+      const eMs = Date.parse(`${state.roomDate}T${String(eh).padStart(2, '0')}:${String(em).padStart(2, '0')}:00+00:00`);
       const isBooked = dayBkgs.some((b) => Date.parse(b.start_at) < eMs && Date.parse(b.end_at) > sMs);
+      const bookStart = r.kind === 'museum_pass' ? (sMin < 13 * 60 ? 9 * 60 : 13 * 60) : sMin;
+      const bookEnd = r.kind === 'museum_pass' ? (sMin < 13 * 60 ? 13 * 60 : 17 * 60) : Math.min(sMin + 120, 19 * 60);
       return el('td', {},
         el('button', {
           type: 'button',
           class: isBooked ? 'sm-slot-cell sm-slot-booked' : 'sm-slot-cell sm-slot-avail',
           disabled: isBooked,
+          title: `${r.name} · ${fullLbl} (${isBooked ? 'Booked' : 'Available — click to reserve'})`,
+          'aria-label': `${r.name} ${fullLbl} ${isBooked ? 'Booked' : 'Available'}`,
           'data-record-id': r.id,
-          'data-slot-hour': String(slotStart),
-          onClick: () => openBookSlotDialog(r, state.roomDate, slotStart, slotEnd),
-        }, isBooked ? 'Booked' : 'Available')
+          'data-slot-hour': String(sh),
+          onClick: () => openBookSlotDialog(r, state.roomDate, bookStart, bookEnd),
+        }, isBooked ? '×' : '')
       );
     });
     return el('tr', { 'data-room-id': r.id },
       el('th', { scope: 'row', class: 'sm-space-col' },
         el('span', { class: 'sm-space-name' }, r.name),
-        el('span', { class: 'sm-space-meta' }, `${branchName(r.branch_id)} · ${labelOf(r.kind)} · Capacity ${r.capacity}`)
+        el('span', { class: 'sm-space-meta' }, `${branchName(r.branch_id)} · ${labelOf(r.kind)} · Cap. ${r.capacity}`)
       ),
       ...cells
     );
@@ -1918,7 +1965,7 @@ function renderRoomsView() {
       )
     ),
     el('div', { class: 'sm-libcal-rules' },
-      'Reservation rules: Study spaces may be booked up to 3 hours per session (4-hour household daily quota). Free cancellation up to 4 hours before start for study rooms and 12 hours for museum passes.'
+      'BPL LibCal reference allows up to 2 hours per day per group in 30-minute slots. ShelfMark environment policy (assigned): up to 3 hours per booking (4-hour household daily quota); free cancellation up to 4 hours before start for study rooms and 12 hours for museum passes.'
     ),
     el('div', { class: 'sm-libcal-controls' },
       el('label', { class: 'field' },
@@ -1945,7 +1992,7 @@ function renderRoomsView() {
         )
       ),
       el('label', { class: 'field' },
-        el('span', {}, 'Date'),
+        el('span', {}, 'Go To Date'),
         el('input', {
           type: 'date',
           id: 'room-date-input',
@@ -1954,12 +2001,20 @@ function renderRoomsView() {
         })
       )
     ),
+    el('div', { class: 'sm-libcal-datebar' },
+      el('div', { class: 'sm-libcal-datebar-left' },
+        el('button', { type: 'button', onClick: () => shiftRoomDate(-1) }, '‹ Prev'),
+        el('button', { type: 'button', onClick: () => { state.roomDate = new Date(Date.parse(state.virtualNow) + 86400000).toISOString().slice(0, 10); render(); } }, 'Go To Date'),
+        el('button', { type: 'button', onClick: () => shiftRoomDate(1) }, 'Next ›')
+      ),
+      el('h3', {}, dateHeading)
+    ),
     rooms.length
       ? el('div', { class: 'sm-libcal-grid-wrap' },
           el('table', { class: 'sm-libcal-grid', id: 'room-slot-bar' },
             el('thead', {},
               el('tr', {},
-                el('th', { class: 'sm-space-col' }, `Space (${formatDate(`${state.roomDate}T12:00:00+00:00`)})`),
+                el('th', { class: 'sm-space-col' }, 'Space'),
                 ...gridSlots.map(([, , lbl]) => el('th', {}, lbl))
               )
             ),
@@ -1971,7 +2026,7 @@ function renderRoomsView() {
           el('p', {}, 'Try choosing a different location or category.')
         ),
     el('div', { class: 'sm-libcal-legend' },
-      el('span', {}, el('span', { class: 'sm-legend-swatch sm-legend-avail' }), 'Available (click to reserve)'),
+      el('span', {}, el('span', { class: 'sm-legend-swatch sm-legend-avail' }), 'Available (30-min square — click to reserve)'),
       el('span', {}, el('span', { class: 'sm-legend-swatch sm-legend-booked' }), 'Booked / Unavailable')
     )
   );
