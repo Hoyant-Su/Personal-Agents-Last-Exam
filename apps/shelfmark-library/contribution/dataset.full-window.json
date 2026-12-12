@@ -2,7 +2,7 @@
   "schema_version": "pale.dataset.v1",
   "dataset_id": "shelfmark-library-full-window",
   "version": "1.1.0",
-  "description": "Full-window ShelfMark dataset in fixtures/full-window.json (SHA-256 3bb79c3975aa88ae56ed1cc68219d21e3e0657b7784190e7b8ae42d0f59f982b): 516 records total \u2014 312 real public records (60.5%: 4/4 BPL branches, 8/8 BPL LibCal rooms & pass slots, 300/300 real Open Library English editions + BPL museum passes + BPL Library of Things kits across 2025-01..2026-12) plus 204 synthetic private patron records (3 cards, 109 loans, 45 holds, 13 fines, 34 bookings).",
+  "description": "Full-window ShelfMark dataset in fixtures/full-window.json (SHA-256 f1a471b6fd4ed2908ff57cb5501baeafdd0dbb5116422fc5e15ab24ad9b35513): 516 records total \u2014 312 real public records (60.5%: 4/4 BPL branches, 8/8 BPL LibCal rooms & pass slots, 300/300 real Open Library English editions + BPL museum passes + BPL Library of Things kits across 2025-01..2026-12) plus 204 synthetic private patron records (3 cards, 109 loans, 45 holds, 13 fines, 34 bookings).",
   "record_source_ids": [
     "openlibrary-covers",
     "boston-public-library",

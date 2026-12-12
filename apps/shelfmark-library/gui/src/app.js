@@ -1270,21 +1270,59 @@ function openAppealFineDialog(fine) {
   );
 }
 
-function openBookSlotDialog(room, dateStr, startMinutes, endMinutes) {
+function openBookSlotDialog(room, dateStr, startMinutes, defaultEndMinutes, dayBkgs = []) {
   let chosenCard = state.cardFilter || 'card-maya';
   let purpose = room.kind === 'museum_pass' ? 'Family museum visit' : 'Quiet study session';
-  const sh = Math.floor(startMinutes / 60);
-  const sm = startMinutes % 60;
-  const eh = Math.floor(endMinutes / 60);
-  const em = endMinutes % 60;
-  const startIso = `${dateStr}T${String(sh).padStart(2, '0')}:${String(sm).padStart(2, '0')}:00+00:00`;
-  const endIso = `${dateStr}T${String(eh).padStart(2, '0')}:${String(em).padStart(2, '0')}:00+00:00`;
+  const toIso = (mins) => {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return `${dateStr}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00+00:00`;
+  };
+  const fmtDuration = (mins) => {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    if (h === 0) return `${m} min`;
+    if (m === 0) return `${h} hr${h > 1 ? 's' : ''}`;
+    return `${h} hr ${m} min`;
+  };
+  const startIso = toIso(startMinutes);
+
+  const endOptions = [];
+  if (room.kind === 'museum_pass') {
+    endOptions.push(defaultEndMinutes);
+  } else {
+    const maxDur = Number(room.max_duration_minutes) || 180;
+    const hardEnd = Math.min(startMinutes + maxDur, 18 * 60);
+    for (let cand = startMinutes + 30; cand <= hardEnd; cand += 30) {
+      const slotStartMs = Date.parse(toIso(cand - 30));
+      const slotEndMs = Date.parse(toIso(cand));
+      const blocked = dayBkgs.some((b) => Date.parse(b.start_at) < slotEndMs && Date.parse(b.end_at) > slotStartMs);
+      if (blocked) break;
+      endOptions.push(cand);
+    }
+    if (endOptions.length === 0) endOptions.push(defaultEndMinutes);
+  }
+  let chosenEndMinutes = endOptions.includes(defaultEndMinutes)
+    ? defaultEndMinutes
+    : endOptions[endOptions.length - 1];
 
   openDialog(
     `Reserve ${room.name}`,
     [
       metaRow('Branch', branchName(room.branch_id)),
-      metaRow('Date & Time', `${formatDate(startIso)} · ${formatTimeShort(startIso)}–${formatTimeShort(endIso)} UTC`),
+      metaRow('Date & Start', `${formatDate(startIso)} · ${formatTimeShort(startIso)} UTC`),
+      el('label', { class: 'field' },
+        el('span', {}, 'End Time'),
+        el('select', {
+          id: 'room-end-select',
+          value: String(chosenEndMinutes),
+          onChange: (e) => { chosenEndMinutes = Number(e.target.value); },
+        },
+          ...endOptions.map((cand) =>
+            el('option', { value: String(cand) }, `${formatTimeShort(toIso(cand))} UTC (${fmtDuration(cand - startMinutes)})`)
+          )
+        )
+      ),
       el('label', { class: 'field' },
         el('span', {}, 'Reserve Under Card'),
         el('select', { id: 'room-card-select', value: chosenCard, onChange: (e) => { chosenCard = e.target.value; } },
@@ -1298,11 +1336,12 @@ function openBookSlotDialog(room, dateStr, startMinutes, endMinutes) {
     ],
     'Confirm Reservation',
     async () => {
+      const endIso = toIso(chosenEndMinutes);
       await performWrite(
         `room-book-${room.id}-${startIso}`,
         'shelfmark-library.room.book',
         { room_id: room.id, card_id: chosenCard, start_at: startIso, end_at: endIso, purpose },
-        (res) => `Reserved ${room.name} (${formatDate(startIso)}). Confirmation: ${(res.booking && res.booking.confirmation_code) || res.confirmation_code || res.booking_id || 'confirmed'}.`
+        (res) => `Reserved ${room.name} (${formatDate(startIso)}, ${formatTimeShort(startIso)}–${formatTimeShort(endIso)} UTC). Confirmation: ${(res.booking && res.booking.confirmation_code) || res.confirmation_code || res.booking_id || 'confirmed'}.`
       );
     }
   );
@@ -1740,7 +1779,7 @@ function renderFinesView() {
           }),
         ...(visible.length === 0 ? [el('div', { class: 'empty', 'data-empty': 'fines' }, el('h3', {}, 'No fines in this view'))] : []),
         ...[
-          ['Overdue & Equipment Schedule', 'Standard BPL books are fine-free at the public system; ShelfMark applies configured overdue charges ($0.25/day books, $0.50/day kits) for account-management workflows.', 'Policy'],
+          ['Overdue & Equipment Schedule', 'Overdue books accrue $0.25 per day and Library of Things kits accrue $0.50 per day. Balances can be paid online or appealed if an item was returned on time.', 'Policy'],
           ['Lost or Damaged Replacement Fee', 'Unreturned items are billed at replacement cost; fees are waived if the item is returned intact or an appeal is approved.', 'Schedule'],
           ['Card Blocking Threshold', 'Borrowing privileges pause at $10.00+ unpaid balance and resume immediately upon payment or waiver.', 'Standing'],
         ].map(([title, desc, badge]) =>
@@ -1939,7 +1978,7 @@ function renderRoomsView() {
           'aria-label': `${r.name} ${fullLbl} ${isBooked ? 'Booked' : 'Available'}`,
           'data-record-id': r.id,
           'data-slot-hour': String(sh),
-          onClick: () => openBookSlotDialog(r, state.roomDate, bookStart, bookEnd),
+          onClick: () => openBookSlotDialog(r, state.roomDate, bookStart, bookEnd, dayBkgs),
         }, isBooked ? '×' : '')
       );
     });
@@ -1965,7 +2004,7 @@ function renderRoomsView() {
       )
     ),
     el('div', { class: 'sm-libcal-rules' },
-      'BPL LibCal reference allows up to 2 hours per day per group in 30-minute slots. ShelfMark environment policy (assigned): up to 3 hours per booking (4-hour household daily quota); free cancellation up to 4 hours before start for study rooms and 12 hours for museum passes.'
+      'Study rooms may be reserved in 30-minute increments for up to 3 hours per booking (4 hours per household per day). Free cancellation is available up to 4 hours before start for study rooms and 12 hours for museum passes.'
     ),
     el('div', { class: 'sm-libcal-controls' },
       el('label', { class: 'field' },

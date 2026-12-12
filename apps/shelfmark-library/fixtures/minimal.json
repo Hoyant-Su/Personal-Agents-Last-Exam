@@ -89,8 +89,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-01-05T10:11:07+00:00",
-      "source_url": "https://openlibrary.org/works/OL1884867W",
-      "published_year": 1950,
+      "source_url": "https://openlibrary.org/books/OL35771846M",
+      "published_year": 2011,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL1884867W)"
     },
     {
@@ -98,7 +98,7 @@
       "title": "The Soul of an Octopus",
       "author": "Sy Montgomery",
       "isbn": "9781471149382",
-      "format": "audiobook",
+      "format": "print",
       "subjects": [
         "Octopus",
         "Octopuses",
@@ -123,7 +123,7 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2026-08-21T17:32:58+00:00",
-      "source_url": "https://openlibrary.org/works/OL17316715W",
+      "source_url": "https://openlibrary.org/books/OL25891054M",
       "published_year": 2015,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL17316715W)"
     },
@@ -138,7 +138,7 @@
         "Urban renewal",
         "Urban policy"
       ],
-      "description": "The Death and Life of Great American Cities was described by The New York Times as \u201cperhaps the most influential single work in the history of town planning. . . . [It] can also be seen in a much larger context.",
+      "description": "The Death and Life of Great American Cities was described by The New York Times as “perhaps the most influential single work in the history of town planning. . . . [It] can also be seen in a much larger context.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
@@ -157,8 +157,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2026-04-16T13:43:18+00:00",
-      "source_url": "https://openlibrary.org/works/OL93641W",
-      "published_year": 1961,
+      "source_url": "https://openlibrary.org/books/OL25055163M",
+      "published_year": 2011,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL93641W)"
     },
     {
@@ -191,7 +191,7 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-04-26T16:02:34+00:00",
-      "source_url": "https://openlibrary.org/works/OL25287884W",
+      "source_url": "https://openlibrary.org/books/OL62330784M",
       "published_year": 2021,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL25287884W)"
     },
@@ -200,7 +200,7 @@
       "title": "Flour Water Salt Yeast",
       "author": "Ken Forkish",
       "isbn": "9781607742739",
-      "format": "large_print",
+      "format": "print",
       "subjects": [
         "Bread",
         "Pizza",
@@ -225,7 +225,7 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-05-08T12:19:03+00:00",
-      "source_url": "https://openlibrary.org/works/OL16626586W",
+      "source_url": "https://openlibrary.org/books/OL25307004M",
       "published_year": 2012,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL16626586W)"
     },
@@ -234,7 +234,7 @@
       "title": "Braiding Sweetgrass",
       "author": "Robin Wall Kimmerer",
       "isbn": "9781515905905",
-      "format": "print",
+      "format": "audiobook",
       "subjects": [
         "Botany",
         "Ecology",
@@ -254,8 +254,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-06-15T17:36:32+00:00",
-      "source_url": "https://openlibrary.org/works/OL16819897W",
-      "published_year": 2013,
+      "source_url": "https://openlibrary.org/books/OL31970447M",
+      "published_year": 2016,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL16819897W)"
     },
     {
@@ -263,7 +263,7 @@
       "title": "Introduction to linear algebra",
       "author": "Gilbert Strang",
       "isbn": "9780980232721",
-      "format": "ebook",
+      "format": "print",
       "subjects": [
         "Linear Algebras",
         "Mathematics",
@@ -283,8 +283,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-07-22T13:53:01+00:00",
-      "source_url": "https://openlibrary.org/works/OL3285486W",
-      "published_year": 1998,
+      "source_url": "https://openlibrary.org/books/OL25535884M",
+      "published_year": 2009,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL3285486W)"
     },
     {
@@ -292,7 +292,7 @@
       "title": "Longitude",
       "author": "Dava Sobel",
       "isbn": "9781857025026",
-      "format": "audiobook",
+      "format": "print",
       "subjects": [
         "Royal Society",
         "Harrison timekeepers",
@@ -312,8 +312,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-08-04T09:10:30+00:00",
-      "source_url": "https://openlibrary.org/works/OL265465W",
-      "published_year": 1995,
+      "source_url": "https://openlibrary.org/books/OL8997925M",
+      "published_year": 1996,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL265465W)"
     },
     {
@@ -346,8 +346,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-09-11T14:27:59+00:00",
-      "source_url": "https://openlibrary.org/works/OL5116332W",
-      "published_year": 1981,
+      "source_url": "https://openlibrary.org/books/OL3409405M",
+      "published_year": 2006,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL5116332W)"
     },
     {
@@ -361,7 +361,7 @@
         "Consumption (Economics)",
         "Quality of life"
       ],
-      "description": "Timeless lessons on wealth, greed, and happiness doing well with money isn\u2019t necessarily about what you know. It\u2019s about how you behave. And behavior is hard to teach, even to really smart people.",
+      "description": "Timeless lessons on wealth, greed, and happiness doing well with money isn’t necessarily about what you know. It’s about how you behave. And behavior is hard to teach, even to really smart people.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
@@ -375,7 +375,7 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2026-11-16T20:21:23+00:00",
-      "source_url": "https://openlibrary.org/works/OL21640039W",
+      "source_url": "https://openlibrary.org/books/OL51726888M",
       "published_year": 2020,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL21640039W)"
     },
@@ -403,7 +403,7 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-11-25T15:01:57+00:00",
-      "source_url": "https://openlibrary.org/works/OL21199713W",
+      "source_url": "https://openlibrary.org/books/OL28709498M",
       "published_year": 2019,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL21199713W)"
     },
@@ -412,13 +412,13 @@
       "title": "An Immense World",
       "author": "Ed Yong",
       "isbn": "9781529112115",
-      "format": "audiobook",
+      "format": "print",
       "subjects": [
         "Senses and sensation",
         "Animal behavior",
         "Physiology"
       ],
-      "description": "Pulitzer Prize-winning science journalist Ed Yong explores the diverse sensory worlds of animals\u2014from magnetic-field navigation in turtles and electric communication in fish to ultraviolet floral patterns seen by bees\u2014revealing the hidden realms beyond human perception.",
+      "description": "Pulitzer Prize-winning science journalist Ed Yong explores the diverse sensory worlds of animals—from magnetic-field navigation in turtles and electric communication in fish to ultraviolet floral patterns seen by bees—revealing the hidden realms beyond human perception.",
       "queued_patrons": 1,
       "max_renewals": 2,
       "loan_days": 21,
@@ -432,8 +432,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-12-07T11:18:26+00:00",
-      "source_url": "https://openlibrary.org/works/OL25815646W",
-      "published_year": 2022,
+      "source_url": "https://openlibrary.org/books/OL40322237M",
+      "published_year": 2023,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL25815646W)"
     },
     {
@@ -441,13 +441,13 @@
       "title": "Exhalation",
       "author": "Ted Chiang",
       "isbn": "9781529014495",
-      "format": "large_print",
+      "format": "print",
       "subjects": [
         "Short stories",
         "Science fiction",
         "Philosophy"
       ],
-      "description": "NATIONAL BESTSELLER \u2022 ONE OF THE NEW YORK TIMES BEST BOOKS OF THE YEAR \u2022 Nine stunningly original, provocative, and poignant stories\u2014two published for the very first time\u2014all from the mind of the incomparable author of Stories of Your Life and Others Tackling some of humanity\u2019s oldest questions along with new quandaries only he could imagine, these stories will change the way you think, feel, and see the world.",
+      "description": "NATIONAL BESTSELLER • ONE OF THE NEW YORK TIMES BEST BOOKS OF THE YEAR • Nine stunningly original, provocative, and poignant stories—two published for the very first time—all from the mind of the incomparable author of Stories of Your Life and Others Tackling some of humanity’s oldest questions along with new quandaries only he could imagine, these stories will change the way you think, feel, and see the world.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 28,
@@ -461,8 +461,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2026-01-14T16:35:55+00:00",
-      "source_url": "https://openlibrary.org/works/OL20149336W",
-      "published_year": 2014,
+      "source_url": "https://openlibrary.org/books/OL28232455M",
+      "published_year": 2019,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL20149336W)"
     },
     {
@@ -495,8 +495,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2026-02-21T12:52:24+00:00",
-      "source_url": "https://openlibrary.org/works/OL124102W",
-      "published_year": 1983,
+      "source_url": "https://openlibrary.org/books/OL8150507M",
+      "published_year": 1999,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL124102W)"
     },
     {
@@ -524,7 +524,7 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2026-03-03T17:09:53+00:00",
-      "source_url": "https://openlibrary.org/works/OL4803653W",
+      "source_url": "https://openlibrary.org/books/OL2218359M",
       "published_year": 1996,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL4803653W)"
     },
@@ -533,7 +533,7 @@
       "title": "How to archive family keepsakes",
       "author": "Denise May Levenick",
       "isbn": "9781440322235",
-      "format": "ebook",
+      "format": "print",
       "subjects": [
         "Family archives",
         "Personal archives",
@@ -553,7 +553,7 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2026-04-10T13:26:22+00:00",
-      "source_url": "https://openlibrary.org/works/OL19962283W",
+      "source_url": "https://openlibrary.org/books/OL27142514M",
       "published_year": 2012,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL19962283W)"
     },
@@ -562,13 +562,13 @@
       "title": "Madrigal's magic key to Spanish",
       "author": "Margarita Madrigal",
       "isbn": "9780385051200",
-      "format": "audiobook",
+      "format": "print",
       "subjects": [
         "Spanish language",
         "Textbooks for foreign speakers",
         "Grammar"
       ],
-      "description": "Margarita Madrigal's classic self-teaching Spanish course uses English-Spanish cognates and intuitive pattern building\u2014illustrated by Andy Warhol\u2014to help beginners form sentences from the first lesson without rote memorization.",
+      "description": "Margarita Madrigal's classic self-teaching Spanish course uses English-Spanish cognates and intuitive pattern building—illustrated by Andy Warhol—to help beginners form sentences from the first lesson without rote memorization.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
@@ -582,8 +582,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2026-11-17T11:15:49+00:00",
-      "source_url": "https://openlibrary.org/works/OL3489140W",
-      "published_year": 1951,
+      "source_url": "https://openlibrary.org/books/OL10150287M",
+      "published_year": 1958,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL3489140W)"
     },
     {
@@ -597,7 +597,7 @@
         "Interpersonal Relations",
         "Applied Psychology"
       ],
-      "description": "Getting to Yes offers a concise, step-by-step, proven strategy for coming to mutually acceptable agreements in every sort of conflict\u2014whether it involves parents and children, neighbors, bosses and employees, customers or corporations, tenants or diplomats.",
+      "description": "Getting to Yes offers a concise, step-by-step, proven strategy for coming to mutually acceptable agreements in every sort of conflict—whether it involves parents and children, neighbors, bosses and employees, customers or corporations, tenants or diplomats.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
@@ -611,8 +611,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2026-11-16T22:01:12+00:00",
-      "source_url": "https://openlibrary.org/works/OL1837566W",
-      "published_year": 1981,
+      "source_url": "https://openlibrary.org/books/OL1700766M",
+      "published_year": 1991,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL1837566W)"
     },
     {
@@ -674,7 +674,7 @@
     {
       "id": "ttl-921",
       "title": "Kill a Watt Electricity Monitor",
-      "author": "Boston Public Library \u2014 Library of Things",
+      "author": "Boston Public Library — Library of Things",
       "isbn": "BPL-LOT-KAW",
       "format": "library_of_things",
       "subjects": [
@@ -702,7 +702,7 @@
     {
       "id": "ttl-922",
       "title": "Handheld Thermal Imager",
-      "author": "Boston Public Library \u2014 Library of Things",
+      "author": "Boston Public Library — Library of Things",
       "isbn": "BPL-LOT-THM",
       "format": "library_of_things",
       "subjects": [
@@ -730,7 +730,7 @@
     {
       "id": "ttl-923",
       "title": "Bird Watching Kit",
-      "author": "Boston Public Library \u2014 Library of Things",
+      "author": "Boston Public Library — Library of Things",
       "isbn": "BPL-LOT-BRD",
       "format": "library_of_things",
       "subjects": [
@@ -760,7 +760,7 @@
       "title": "Legal Research",
       "author": "Stephen Elias",
       "isbn": "9780873375252",
-      "format": "large_print",
+      "format": "print",
       "subjects": [
         "Reference",
         "Legal research",
@@ -780,8 +780,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-01-16T17:42:14+00:00",
-      "source_url": "https://openlibrary.org/works/OL66161W",
-      "published_year": 1982,
+      "source_url": "https://openlibrary.org/books/OL16977243M",
+      "published_year": 2000,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL66161W)"
     }
   ],

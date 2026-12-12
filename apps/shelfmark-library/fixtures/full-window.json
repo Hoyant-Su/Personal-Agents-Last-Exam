@@ -89,8 +89,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-01-05T10:11:07+00:00",
-      "source_url": "https://openlibrary.org/works/OL1884867W",
-      "published_year": 1950,
+      "source_url": "https://openlibrary.org/books/OL35771846M",
+      "published_year": 2011,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL1884867W)"
     },
     {
@@ -98,7 +98,7 @@
       "title": "The Soul of an Octopus",
       "author": "Sy Montgomery",
       "isbn": "9781471149382",
-      "format": "audiobook",
+      "format": "print",
       "subjects": [
         "Octopus",
         "Octopuses",
@@ -123,7 +123,7 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2026-08-21T17:32:58+00:00",
-      "source_url": "https://openlibrary.org/works/OL17316715W",
+      "source_url": "https://openlibrary.org/books/OL25891054M",
       "published_year": 2015,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL17316715W)"
     },
@@ -138,7 +138,7 @@
         "Urban renewal",
         "Urban policy"
       ],
-      "description": "The Death and Life of Great American Cities was described by The New York Times as \u201cperhaps the most influential single work in the history of town planning. . . . [It] can also be seen in a much larger context.",
+      "description": "The Death and Life of Great American Cities was described by The New York Times as “perhaps the most influential single work in the history of town planning. . . . [It] can also be seen in a much larger context.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
@@ -157,8 +157,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2026-04-16T13:43:18+00:00",
-      "source_url": "https://openlibrary.org/works/OL93641W",
-      "published_year": 1961,
+      "source_url": "https://openlibrary.org/books/OL25055163M",
+      "published_year": 2011,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL93641W)"
     },
     {
@@ -191,7 +191,7 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-04-26T16:02:34+00:00",
-      "source_url": "https://openlibrary.org/works/OL25287884W",
+      "source_url": "https://openlibrary.org/books/OL62330784M",
       "published_year": 2021,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL25287884W)"
     },
@@ -200,7 +200,7 @@
       "title": "Flour Water Salt Yeast",
       "author": "Ken Forkish",
       "isbn": "9781607742739",
-      "format": "large_print",
+      "format": "print",
       "subjects": [
         "Bread",
         "Pizza",
@@ -225,7 +225,7 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-05-08T12:19:03+00:00",
-      "source_url": "https://openlibrary.org/works/OL16626586W",
+      "source_url": "https://openlibrary.org/books/OL25307004M",
       "published_year": 2012,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL16626586W)"
     },
@@ -234,7 +234,7 @@
       "title": "Braiding Sweetgrass",
       "author": "Robin Wall Kimmerer",
       "isbn": "9781515905905",
-      "format": "print",
+      "format": "audiobook",
       "subjects": [
         "Botany",
         "Ecology",
@@ -254,8 +254,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-06-15T17:36:32+00:00",
-      "source_url": "https://openlibrary.org/works/OL16819897W",
-      "published_year": 2013,
+      "source_url": "https://openlibrary.org/books/OL31970447M",
+      "published_year": 2016,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL16819897W)"
     },
     {
@@ -263,7 +263,7 @@
       "title": "Introduction to linear algebra",
       "author": "Gilbert Strang",
       "isbn": "9780980232721",
-      "format": "ebook",
+      "format": "print",
       "subjects": [
         "Linear Algebras",
         "Mathematics",
@@ -283,8 +283,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-07-22T13:53:01+00:00",
-      "source_url": "https://openlibrary.org/works/OL3285486W",
-      "published_year": 1998,
+      "source_url": "https://openlibrary.org/books/OL25535884M",
+      "published_year": 2009,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL3285486W)"
     },
     {
@@ -292,7 +292,7 @@
       "title": "Longitude",
       "author": "Dava Sobel",
       "isbn": "9781857025026",
-      "format": "audiobook",
+      "format": "print",
       "subjects": [
         "Royal Society",
         "Harrison timekeepers",
@@ -312,8 +312,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-08-04T09:10:30+00:00",
-      "source_url": "https://openlibrary.org/works/OL265465W",
-      "published_year": 1995,
+      "source_url": "https://openlibrary.org/books/OL8997925M",
+      "published_year": 1996,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL265465W)"
     },
     {
@@ -346,8 +346,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-09-11T14:27:59+00:00",
-      "source_url": "https://openlibrary.org/works/OL5116332W",
-      "published_year": 1981,
+      "source_url": "https://openlibrary.org/books/OL3409405M",
+      "published_year": 2006,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL5116332W)"
     },
     {
@@ -361,7 +361,7 @@
         "Consumption (Economics)",
         "Quality of life"
       ],
-      "description": "Timeless lessons on wealth, greed, and happiness doing well with money isn\u2019t necessarily about what you know. It\u2019s about how you behave. And behavior is hard to teach, even to really smart people.",
+      "description": "Timeless lessons on wealth, greed, and happiness doing well with money isn’t necessarily about what you know. It’s about how you behave. And behavior is hard to teach, even to really smart people.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
@@ -375,7 +375,7 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2026-11-16T20:21:23+00:00",
-      "source_url": "https://openlibrary.org/works/OL21640039W",
+      "source_url": "https://openlibrary.org/books/OL51726888M",
       "published_year": 2020,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL21640039W)"
     },
@@ -403,7 +403,7 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-11-25T15:01:57+00:00",
-      "source_url": "https://openlibrary.org/works/OL21199713W",
+      "source_url": "https://openlibrary.org/books/OL28709498M",
       "published_year": 2019,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL21199713W)"
     },
@@ -412,13 +412,13 @@
       "title": "An Immense World",
       "author": "Ed Yong",
       "isbn": "9781529112115",
-      "format": "audiobook",
+      "format": "print",
       "subjects": [
         "Senses and sensation",
         "Animal behavior",
         "Physiology"
       ],
-      "description": "Pulitzer Prize-winning science journalist Ed Yong explores the diverse sensory worlds of animals\u2014from magnetic-field navigation in turtles and electric communication in fish to ultraviolet floral patterns seen by bees\u2014revealing the hidden realms beyond human perception.",
+      "description": "Pulitzer Prize-winning science journalist Ed Yong explores the diverse sensory worlds of animals—from magnetic-field navigation in turtles and electric communication in fish to ultraviolet floral patterns seen by bees—revealing the hidden realms beyond human perception.",
       "queued_patrons": 1,
       "max_renewals": 2,
       "loan_days": 21,
@@ -432,8 +432,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-12-07T11:18:26+00:00",
-      "source_url": "https://openlibrary.org/works/OL25815646W",
-      "published_year": 2022,
+      "source_url": "https://openlibrary.org/books/OL40322237M",
+      "published_year": 2023,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL25815646W)"
     },
     {
@@ -441,13 +441,13 @@
       "title": "Exhalation",
       "author": "Ted Chiang",
       "isbn": "9781529014495",
-      "format": "large_print",
+      "format": "print",
       "subjects": [
         "Short stories",
         "Science fiction",
         "Philosophy"
       ],
-      "description": "NATIONAL BESTSELLER \u2022 ONE OF THE NEW YORK TIMES BEST BOOKS OF THE YEAR \u2022 Nine stunningly original, provocative, and poignant stories\u2014two published for the very first time\u2014all from the mind of the incomparable author of Stories of Your Life and Others Tackling some of humanity\u2019s oldest questions along with new quandaries only he could imagine, these stories will change the way you think, feel, and see the world.",
+      "description": "NATIONAL BESTSELLER • ONE OF THE NEW YORK TIMES BEST BOOKS OF THE YEAR • Nine stunningly original, provocative, and poignant stories—two published for the very first time—all from the mind of the incomparable author of Stories of Your Life and Others Tackling some of humanity’s oldest questions along with new quandaries only he could imagine, these stories will change the way you think, feel, and see the world.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 28,
@@ -461,8 +461,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2026-01-14T16:35:55+00:00",
-      "source_url": "https://openlibrary.org/works/OL20149336W",
-      "published_year": 2014,
+      "source_url": "https://openlibrary.org/books/OL28232455M",
+      "published_year": 2019,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL20149336W)"
     },
     {
@@ -495,8 +495,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2026-02-21T12:52:24+00:00",
-      "source_url": "https://openlibrary.org/works/OL124102W",
-      "published_year": 1983,
+      "source_url": "https://openlibrary.org/books/OL8150507M",
+      "published_year": 1999,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL124102W)"
     },
     {
@@ -524,7 +524,7 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2026-03-03T17:09:53+00:00",
-      "source_url": "https://openlibrary.org/works/OL4803653W",
+      "source_url": "https://openlibrary.org/books/OL2218359M",
       "published_year": 1996,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL4803653W)"
     },
@@ -533,7 +533,7 @@
       "title": "How to archive family keepsakes",
       "author": "Denise May Levenick",
       "isbn": "9781440322235",
-      "format": "ebook",
+      "format": "print",
       "subjects": [
         "Family archives",
         "Personal archives",
@@ -553,7 +553,7 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2026-04-10T13:26:22+00:00",
-      "source_url": "https://openlibrary.org/works/OL19962283W",
+      "source_url": "https://openlibrary.org/books/OL27142514M",
       "published_year": 2012,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL19962283W)"
     },
@@ -562,13 +562,13 @@
       "title": "Madrigal's magic key to Spanish",
       "author": "Margarita Madrigal",
       "isbn": "9780385051200",
-      "format": "audiobook",
+      "format": "print",
       "subjects": [
         "Spanish language",
         "Textbooks for foreign speakers",
         "Grammar"
       ],
-      "description": "Margarita Madrigal's classic self-teaching Spanish course uses English-Spanish cognates and intuitive pattern building\u2014illustrated by Andy Warhol\u2014to help beginners form sentences from the first lesson without rote memorization.",
+      "description": "Margarita Madrigal's classic self-teaching Spanish course uses English-Spanish cognates and intuitive pattern building—illustrated by Andy Warhol—to help beginners form sentences from the first lesson without rote memorization.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
@@ -582,8 +582,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2026-11-17T11:15:49+00:00",
-      "source_url": "https://openlibrary.org/works/OL3489140W",
-      "published_year": 1951,
+      "source_url": "https://openlibrary.org/books/OL10150287M",
+      "published_year": 1958,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL3489140W)"
     },
     {
@@ -597,7 +597,7 @@
         "Interpersonal Relations",
         "Applied Psychology"
       ],
-      "description": "Getting to Yes offers a concise, step-by-step, proven strategy for coming to mutually acceptable agreements in every sort of conflict\u2014whether it involves parents and children, neighbors, bosses and employees, customers or corporations, tenants or diplomats.",
+      "description": "Getting to Yes offers a concise, step-by-step, proven strategy for coming to mutually acceptable agreements in every sort of conflict—whether it involves parents and children, neighbors, bosses and employees, customers or corporations, tenants or diplomats.",
       "queued_patrons": 0,
       "max_renewals": 2,
       "loan_days": 21,
@@ -611,8 +611,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2026-11-16T22:01:12+00:00",
-      "source_url": "https://openlibrary.org/works/OL1837566W",
-      "published_year": 1981,
+      "source_url": "https://openlibrary.org/books/OL1700766M",
+      "published_year": 1991,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL1837566W)"
     },
     {
@@ -674,7 +674,7 @@
     {
       "id": "ttl-921",
       "title": "Kill a Watt Electricity Monitor",
-      "author": "Boston Public Library \u2014 Library of Things",
+      "author": "Boston Public Library — Library of Things",
       "isbn": "BPL-LOT-KAW",
       "format": "library_of_things",
       "subjects": [
@@ -702,7 +702,7 @@
     {
       "id": "ttl-922",
       "title": "Handheld Thermal Imager",
-      "author": "Boston Public Library \u2014 Library of Things",
+      "author": "Boston Public Library — Library of Things",
       "isbn": "BPL-LOT-THM",
       "format": "library_of_things",
       "subjects": [
@@ -730,7 +730,7 @@
     {
       "id": "ttl-923",
       "title": "Bird Watching Kit",
-      "author": "Boston Public Library \u2014 Library of Things",
+      "author": "Boston Public Library — Library of Things",
       "isbn": "BPL-LOT-BRD",
       "format": "library_of_things",
       "subjects": [
@@ -760,7 +760,7 @@
       "title": "Legal Research",
       "author": "Stephen Elias",
       "isbn": "9780873375252",
-      "format": "large_print",
+      "format": "print",
       "subjects": [
         "Reference",
         "Legal research",
@@ -780,8 +780,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-01-16T17:42:14+00:00",
-      "source_url": "https://openlibrary.org/works/OL66161W",
-      "published_year": 1982,
+      "source_url": "https://openlibrary.org/books/OL16977243M",
+      "published_year": 2000,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL66161W)"
     },
     {
@@ -1067,7 +1067,7 @@
     {
       "id": "ttl-935",
       "title": "Portable Blu-Ray/DVD Player",
-      "author": "Boston Public Library \u2014 Library of Things",
+      "author": "Boston Public Library — Library of Things",
       "isbn": "BPL-LOT-DVD",
       "format": "library_of_things",
       "subjects": [
@@ -1095,7 +1095,7 @@
     {
       "id": "ttl-936",
       "title": "Oral History Backpack",
-      "author": "Boston Public Library \u2014 Library of Things",
+      "author": "Boston Public Library — Library of Things",
       "isbn": "BPL-LOT-OHB",
       "format": "library_of_things",
       "subjects": [
@@ -1123,7 +1123,7 @@
     {
       "id": "ttl-937",
       "title": "Fishing Pole Kit",
-      "author": "Boston Public Library \u2014 Library of Things",
+      "author": "Boston Public Library — Library of Things",
       "isbn": "BPL-LOT-FSH",
       "format": "library_of_things",
       "subjects": [
@@ -1151,7 +1151,7 @@
     {
       "id": "ttl-938",
       "title": "Sewing Machine",
-      "author": "Boston Public Library \u2014 Library of Things",
+      "author": "Boston Public Library — Library of Things",
       "isbn": "BPL-LOT-SEW",
       "format": "library_of_things",
       "subjects": [
@@ -1179,7 +1179,7 @@
     {
       "id": "ttl-939",
       "title": "Orion StarBlast 4.5 Telescope Bag Kit",
-      "author": "Boston Public Library \u2014 Library of Things",
+      "author": "Boston Public Library — Library of Things",
       "isbn": "BPL-LOT-TEL",
       "format": "library_of_things",
       "subjects": [
@@ -1207,7 +1207,7 @@
     {
       "id": "ttl-940",
       "title": "Ukulele Kit",
-      "author": "Boston Public Library \u2014 Library of Things",
+      "author": "Boston Public Library — Library of Things",
       "isbn": "BPL-LOT-UKU",
       "format": "library_of_things",
       "subjects": [
@@ -1279,7 +1279,7 @@
         "Fiction, fantasy, romance",
         "Fiction, romance, fantasy"
       ],
-      "description": "After nearly eighteen months at Basgiath War College, Violet Sorrengail knows there\u2019s no more time for lessons. No more time for uncertainty. Because the battle has truly begun, and with enemies closing in from outside their walls and within their ranks, it\u2019s impossible to know who to trust.",
+      "description": "After nearly eighteen months at Basgiath War College, Violet Sorrengail knows there’s no more time for lessons. No more time for uncertainty. Because the battle has truly begun, and with enemies closing in from outside their walls and within their ranks, it’s impossible to know who to trust.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -1312,7 +1312,7 @@
         "Birthdays, fiction",
         "Juvenile fiction"
       ],
-      "description": "It\u2019s Greg\u2019s birthday-and you are invited to the **chaos**.",
+      "description": "It’s Greg’s birthday-and you are invited to the chaos.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -1347,7 +1347,7 @@
         "Young adult fiction",
         "Clean Reads"
       ],
-      "description": "She's never been kissed. He's never felt this way about anyone. Paige has ticked off everything on her senior year bucket list except one tiny thing \u2014 she\u2019s never kissed anyone. And her best friend, Grayson Darling, is to blame.",
+      "description": "She's never been kissed. He's never felt this way about anyone. Paige has ticked off everything on her senior year bucket list except one tiny thing — she’s never kissed anyone. And her best friend, Grayson Darling, is to blame.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -1379,7 +1379,7 @@
       "subjects": [
         "Young adult fiction, fantasy, romance"
       ],
-      "description": "**Paedyn and Kai are reunited but face a terrible decision in this thrilling conclusion to the New York Times bestselling romantic fantasy trilogy perfect for fans of Sarah J. Maas and The Red Queen.** Paedyn Gray and Kai Azer return to the Kingdom of Ilya\u2026 And Paedyn has a life-altering choice to make.",
+      "description": "Paedyn and Kai are reunited but face a terrible decision in this thrilling conclusion to the New York Times bestselling romantic fantasy trilogy perfect for fans of Sarah J. Maas and The Red Queen. Paedyn Gray and Kai Azer return to the Kingdom of Ilya… And Paedyn has a life-altering choice to make.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -1481,7 +1481,7 @@
         "Mystery Thriller",
         "Fiction"
       ],
-      "description": "**All she has do is make it through the night shift...** Ward D is the hospital's mental health unit and as a medical student, Amy is required to gain experience on the floor. But little do her colleagues know it may force her to confront a past she's fought hard to forget. The night starts. The countdown begins.",
+      "description": "All she has do is make it through the night shift... Ward D is the hospital's mental health unit and as a medical student, Amy is required to gain experience on the floor. But little do her colleagues know it may force her to confront a past she's fought hard to forget. The night starts. The countdown begins.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -1516,7 +1516,7 @@
         "Romantasy",
         "Dark Romance"
       ],
-      "description": "*Alchemised* by SenLinYu is a dark, gothic fantasy set in Paladia, a war-ravaged world ruled by necromancers. Helena Marino was once a gifted alchemist and healer who fought alongside the Resistance. Now the war is over, the Resistance has been destroyed, and Helena is a prisoner of the victorious necromancer regime.",
+      "description": "Alchemised by SenLinYu is a dark, gothic fantasy set in Paladia, a war-ravaged world ruled by necromancers. Helena Marino was once a gifted alchemist and healer who fought alongside the Resistance. Now the war is over, the Resistance has been destroyed, and Helena is a prisoner of the victorious necromancer regime.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -1551,7 +1551,7 @@
         "Thrillers",
         "Fiction, thrillers, general"
       ],
-      "description": "Robert Langdon, esteemed professor of symbology, travels to Prague to attend a groundbreaking lecture by Katherine Solomon\u2014a prominent noetic scientist with whom he has recently begun a relationship.",
+      "description": "Robert Langdon, esteemed professor of symbology, travels to Prague to attend a groundbreaking lecture by Katherine Solomon—a prominent noetic scientist with whom he has recently begun a relationship.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -1583,7 +1583,7 @@
       "subjects": [
         "General Collection"
       ],
-      "description": "***He had everything he could\u2019ve wanted\u2026except her.*** Dangerous. Powerful. Reclusive. Vuk Markovic is notorious for shunning human interactions. The scarred billionaire rarely talks, and he has no interest in relationships outside his small but trusted circle. His only exception? Her . The beauty to his beast, the object of his obsession. He saw her first.",
+      "description": "He had everything he could’ve wanted…except her. Dangerous. Powerful. Reclusive. Vuk Markovic is notorious for shunning human interactions. The scarred billionaire rarely talks, and he has no interest in relationships outside his small but trusted circle. His only exception? Her . The beauty to his beast, the object of his obsession. He saw her first.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -1618,7 +1618,7 @@
         "Medical / History",
         "Tuberculosis"
       ],
-      "description": "Tuberculosis has been entwined with hu\u00admanity for millennia. Once romanticized as a malady of poets, today tuberculosis is seen as a disease of poverty that walks the trails of injustice and inequity we blazed for it. In 2019, author John Green met Henry Reider, a young tuberculosis patient at Lakka Government Hospital in Sierra Leone.",
+      "description": "Tuberculosis has been entwined with hu­manity for millennia. Once romanticized as a malady of poets, today tuberculosis is seen as a disease of poverty that walks the trails of injustice and inequity we blazed for it. In 2019, author John Green met Henry Reider, a young tuberculosis patient at Lakka Government Hospital in Sierra Leone.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -1685,7 +1685,7 @@
         "Mystery",
         "Mystery Thriller"
       ],
-      "description": "**There's no place like home\u2026** Blake Porter is riding high, until he's not. Fired abruptly from his job as a VP of marketing and unable to make the mortgage payments on the new brownstone he shares with his fianc\u00e9e, he's desperate to make ends meet. Enter Whitney. Beautiful, charming, down-to-earth, and looking for a room to rent.",
+      "description": "There's no place like home… Blake Porter is riding high, until he's not. Fired abruptly from his job as a VP of marketing and unable to make the mortgage payments on the new brownstone he shares with his fiancée, he's desperate to make ends meet. Enter Whitney. Beautiful, charming, down-to-earth, and looking for a room to rent.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -1749,7 +1749,7 @@
       "subjects": [
         "General Collection"
       ],
-      "description": "In seven days Jet Mason will be dead. Jet is the daughter of one of the wealthiest families in Woodstock, Vermont. Twenty-seven years old, she\u2019s still waiting for her life to begin. I\u2019ll do it later, she always says. She has time. Until Halloween night, when Jet is violently attacked by an unseen intruder. She suffers a catastrophic head injury.",
+      "description": "In seven days Jet Mason will be dead. Jet is the daughter of one of the wealthiest families in Woodstock, Vermont. Twenty-seven years old, she’s still waiting for her life to begin. I’ll do it later, she always says. She has time. Until Halloween night, when Jet is violently attacked by an unseen intruder. She suffers a catastrophic head injury.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -1813,7 +1813,7 @@
       "subjects": [
         "Finance"
       ],
-      "description": "In this follow-up to *The Psychology of Money* and *Same as Ever*, Morgan Housel turns from earning and saving to the question of how to spend. He argues that spending decisions are shaped less by math than by emotion, comparison, identity and the wish to be respected.",
+      "description": "In this follow-up to The Psychology of Money and Same as Ever, Morgan Housel turns from earning and saving to the question of how to spend. He argues that spending decisions are shaped less by math than by emotion, comparison, identity and the wish to be respected.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -1915,7 +1915,7 @@
         "Mystery",
         "Mystery Thriller"
       ],
-      "description": "**The nightmare she\u2019s running from is nothing compared to where she\u2019s headed\u2026** Tegan is eight months pregnant, alone, and desperately wants to put her crumbling life in the rearview mirror. So she hits the road, planning to stay with her brother until she can figure out her next move. But she doesn\u2019t realise she\u2019s heading straight into a blizzard.",
+      "description": "The nightmare she’s running from is nothing compared to where she’s headed… Tegan is eight months pregnant, alone, and desperately wants to put her crumbling life in the rearview mirror. So she hits the road, planning to stay with her brother until she can figure out her next move. But she doesn’t realise she’s heading straight into a blizzard.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -1947,7 +1947,7 @@
       "subjects": [
         "Children's fiction"
       ],
-      "description": "It\u2019s been centuries since a warm-season fairy in Pixie Hollow has crossed into the Winter Woods, and while most fear the legends of monsters lurking in the frozen lands, Clarion, can\u2019t help being intrigued by Winter\u2019s stoic beauty.",
+      "description": "It’s been centuries since a warm-season fairy in Pixie Hollow has crossed into the Winter Woods, and while most fear the legends of monsters lurking in the frozen lands, Clarion, can’t help being intrigued by Winter’s stoic beauty.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -2184,7 +2184,7 @@
       "subjects": [
         "General Collection"
       ],
-      "description": "A monumental first collection in English from Banu Mushtaq: lawyer, activist, champion of Muslim women, and winner of India\u2019s highest literary honors. In the twelve stories of *Heart Lamp*, Banu Mushtaq exquisitely captures the everyday lives of women and girls in Muslim communities in southern India.",
+      "description": "A monumental first collection in English from Banu Mushtaq: lawyer, activist, champion of Muslim women, and winner of India’s highest literary honors. In the twelve stories of Heart Lamp, Banu Mushtaq exquisitely captures the everyday lives of women and girls in Muslim communities in southern India.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -2217,7 +2217,7 @@
         "novel",
         "fantasy"
       ],
-      "description": "Catabase, nom f\u00e9minin, du grec ancien kat\u00e1basis : descente du h\u00e9ros aux Enfers. Alice Law a tout donn\u00e9 pour r\u00e9ussir : son \u00e9nergie, son temps et sa sant\u00e9 mentale. Doctorante en magie analytique \u00e0 Cambridge, son unique objectif est d'\u00eatre titularis\u00e9e et l\u00e9gitimer ainsi son talent de magicienne.",
+      "description": "",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -2252,7 +2252,7 @@
         "Romance",
         "Dark"
       ],
-      "description": "My darkness meets a darker soul. I\u2019m a golden boy. A genius law student, the heir to the Carson empire, and the dutiful son. Or, at least, that's what it looks like from the outside. Deep inside, I have the urge to set the world on fire. I keep these impulses in check, rarely indulging in mayhem.",
+      "description": "My darkness meets a darker soul. I’m a golden boy. A genius law student, the heir to the Carson empire, and the dutiful son. Or, at least, that's what it looks like from the outside. Deep inside, I have the urge to set the world on fire. I keep these impulses in check, rarely indulging in mayhem.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -2277,7 +2277,7 @@
     },
     {
       "id": "ttl-1032",
-      "title": "Mina v\u00e4nner",
+      "title": "My Friends",
       "author": "Fredrik Backman",
       "isbn": "9781398516397",
       "format": "print",
@@ -2287,7 +2287,7 @@
         "Literary Fiction",
         "Adult"
       ],
-      "description": "De flesta l\u00e4gger knappt m\u00e4rke till dem \u2013 tre sm\u00e5 gestalter som sitter p\u00e5 en pir p\u00e5 en av v\u00e4rldens mest k\u00e4nda m\u00e5lningar. De flesta som beundrar tavlan ser bara piren och havet, men Louisa, en ensam strulig arton\u00e5ring, blir alldeles betagen och beslutar sig f\u00f6r att ta reda p\u00e5 historien om dessa tre g\u00e5tfulla figurer.",
+      "description": "",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -2319,7 +2319,7 @@
       "subjects": [
         "General Collection"
       ],
-      "description": "Alice Scott is an eternal optimist still dreaming of her big writing break. Hayden Anderson is a Pulitzer-prize winning human thundercloud. And they\u2019re both on balmy Little Crescent Island for the same reason: to write the biography of a woman no one has seen in years\u2014or at least to meet with the octogenarian who claims to be the Margaret Ives.",
+      "description": "Alice Scott is an eternal optimist still dreaming of her big writing break. Hayden Anderson is a Pulitzer-prize winning human thundercloud. And they’re both on balmy Little Crescent Island for the same reason: to write the biography of a woman no one has seen in years—or at least to meet with the octogenarian who claims to be the Margaret Ives.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -2354,7 +2354,7 @@
         "Vampires",
         "Horror"
       ],
-      "description": "This is a story about hunger. 1532. Santo Domingo de la Calzada. A young girl grows up wild and wily\u2014her beauty is only outmatched by her dreams of escape. But Mar\u00eda knows she can only ever be a prize, or a pawn, in the games played by men. When an alluring stranger offers an alternate path, Mar\u00eda makes a desperate choice. She vows to have no regrets.",
+      "description": "This is a story about hunger. 1532. Santo Domingo de la Calzada. A young girl grows up wild and wily—her beauty is only outmatched by her dreams of escape. But María knows she can only ever be a prize, or a pawn, in the games played by men. When an alluring stranger offers an alternate path, María makes a desperate choice. She vows to have no regrets.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -2389,7 +2389,7 @@
         "Technology",
         "Politics"
       ],
-      "description": "**It\u2019s not your imagination. Life online really does get worse by the day, and that is by intent.** Misogyny, conspiratorialism, surveillance, manipulation, fraud, and AI slop are drowning the internet. For the monopolists who dominate online \u2013 X, TikTok, Amazon, Meta, Apple \u2013 this is all part of the playbook.",
+      "description": "It’s not your imagination. Life online really does get worse by the day, and that is by intent. Misogyny, conspiratorialism, surveillance, manipulation, fraud, and AI slop are drowning the internet. For the monopolists who dominate online – X, TikTok, Amazon, Meta, Apple – this is all part of the playbook.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -2424,7 +2424,7 @@
         "Nonfiction",
         "8 Passengers"
       ],
-      "description": "Shari Franke\u2019s childhood was a constant battle for survival. Her mother, Ruby Franke, enforced a severe moral code while maintaining a fa\u00e7ade of a picture-perfect family for their wildly popular YouTube channel 8 Passengers, which documented the day-to-day life of raising six children for a staggering 2.5 million subscribers.",
+      "description": "Shari Franke’s childhood was a constant battle for survival. Her mother, Ruby Franke, enforced a severe moral code while maintaining a façade of a picture-perfect family for their wildly popular YouTube channel 8 Passengers, which documented the day-to-day life of raising six children for a staggering 2.5 million subscribers.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -2558,7 +2558,7 @@
         "Romance",
         "Mystery"
       ],
-      "description": "*\u201cThe farmer is dead. He is dead, and all anyone wants to know is who killed him.\u201d* Beth and her gentle, kind husband Frank are happily married, but their relationship relies on the past staying buried. But when Beth\u2019s brother-in-law shoots a dog going after their sheep, Beth doesn\u2019t realize that the gunshot will alter the course of their lives.",
+      "description": "“The farmer is dead. He is dead, and all anyone wants to know is who killed him.” Beth and her gentle, kind husband Frank are happily married, but their relationship relies on the past staying buried. But when Beth’s brother-in-law shoots a dog going after their sheep, Beth doesn’t realize that the gunshot will alter the course of their lives.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -2625,7 +2625,7 @@
       "subjects": [
         "General Collection"
       ],
-      "description": "Growing up, Dani couldn\u2019t help but follow around the adorable son of her mom\u2019s best friend. Funny, kind of nerdy, and a little soft, Alec was always down to hang with Dani when they were little. From play dates on the playground to sneaking into movie theaters, Dani and Alec were inseparable. Until Dani moved away.",
+      "description": "Growing up, Dani couldn’t help but follow around the adorable son of her mom’s best friend. Funny, kind of nerdy, and a little soft, Alec was always down to hang with Dani when they were little. From play dates on the playground to sneaking into movie theaters, Dani and Alec were inseparable. Until Dani moved away.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -2657,7 +2657,7 @@
       "subjects": [
         "General Collection"
       ],
-      "description": "Temperance Verus has never been kissed\u2014not exactly ideal for a girl competing in the palace's most closely watched matchmaking ritual. Every year, a select group is invited to bond with the realm's magical basilisks and train in the art of charm, poise, and influence. The prize? A chance to win the prince's favor\u2014and a life of privilege.",
+      "description": "Temperance Verus has never been kissed—not exactly ideal for a girl competing in the palace's most closely watched matchmaking ritual. Every year, a select group is invited to bond with the realm's magical basilisks and train in the art of charm, poise, and influence. The prize? A chance to win the prince's favor—and a life of privilege.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -2689,7 +2689,7 @@
       "subjects": [
         "General Collection"
       ],
-      "description": "**A radiant, new escape to the lake from #1 New York Times bestselling author Carley Fortune** I never anticipated Charlie Florek. Good things happen at the lake. That\u2019s what Alice\u2019s grandmother says, and it\u2019s true.",
+      "description": "A radiant, new escape to the lake from #1 New York Times bestselling author Carley Fortune I never anticipated Charlie Florek. Good things happen at the lake. That’s what Alice’s grandmother says, and it’s true.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -2855,7 +2855,7 @@
       "subjects": [
         "Autobiography and memoir"
       ],
-      "description": "Arundhati Roy\u2019s first work of memoir, this is a soaring account, both intimate and inspiring, of how the author became the person and the writer she is, shaped by circumstance, but above all by her complex relationship to the extraordinary, singular mother she describes as \u2018my shelter and my storm\u2019.",
+      "description": "Arundhati Roy’s first work of memoir, this is a soaring account, both intimate and inspiring, of how the author became the person and the writer she is, shaped by circumstance, but above all by her complex relationship to the extraordinary, singular mother she describes as ‘my shelter and my storm’.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -2887,7 +2887,7 @@
       "subjects": [
         "English literature"
       ],
-      "description": "**The million-copy bestselling Queen of Twists Alice Feeney returns with a gripping and deliciously dark thriller about marriage. . . . . . and revenge.** Author Grady Green is having the worst best day of his life. Grady calls his wife to share some exciting news as she is driving home. He hears Abby slam on the brakes, get out of the car, then nothing.",
+      "description": "The million-copy bestselling Queen of Twists Alice Feeney returns with a gripping and deliciously dark thriller about marriage. . . . . . and revenge. Author Grady Green is having the worst best day of his life. Grady calls his wife to share some exciting news as she is driving home. He hears Abby slam on the brakes, get out of the car, then nothing.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -2922,7 +2922,7 @@
         "Fiction",
         "Mystery Thriller"
       ],
-      "description": "Sometimes, enough is enough\u2026 Debbie Mullen is losing it. For years, she has compiled all of her best advice into her column, Dear Debbie, where the wives of New England come for sympathy and neighborly advice. Through her work, Debbie has heard from countless women who are ignored, belittled, or even abused by their husbands.",
+      "description": "Sometimes, enough is enough… Debbie Mullen is losing it. For years, she has compiled all of her best advice into her column, Dear Debbie, where the wives of New England come for sympathy and neighborly advice. Through her work, Debbie has heard from countless women who are ignored, belittled, or even abused by their husbands.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -2956,7 +2956,7 @@
         "Dark Romance",
         "Contemporary Romance"
       ],
-      "description": "**She's his greatest rival\u2026and his greatest weakness.** Handsome, talented, and beloved by (almost) everyone, Sebastian Laurent is used to being on top. The heir to a culinary empire, his sharp instincts and effortless charm have made him a legend. What people don't see are the demons lurking beneath his golden-boy facade.",
+      "description": "She's his greatest rival…and his greatest weakness. Handsome, talented, and beloved by (almost) everyone, Sebastian Laurent is used to being on top. The heir to a culinary empire, his sharp instincts and effortless charm have made him a legend. What people don't see are the demons lurking beneath his golden-boy facade.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -2990,7 +2990,7 @@
         "thriller",
         "tradwife"
       ],
-      "description": "***'My name is Natalie Heller Mills, and I was perfect at being alive\u2026'*** Natalie lives a traditional lifestyle \u2013 and has the social media accounts to prove it. Her charming farmhouse on her working ranch is artfully cluttered, her husband is a handsome cowboy, her homemade sourdough boules are each more beautiful than the last.",
+      "description": "'My name is Natalie Heller Mills, and I was perfect at being alive…' Natalie lives a traditional lifestyle – and has the social media accounts to prove it. Her charming farmhouse on her working ranch is artfully cluttered, her husband is a handsome cowboy, her homemade sourdough boules are each more beautiful than the last.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3025,7 +3025,7 @@
         "Mystery Thriller",
         "Fiction"
       ],
-      "description": "Eden Fox, an artist on the brink of her big break, sets off for a run before her first exhibition. When she returns to the home she recently moved into, Spyglass, an enchanting old house in Hope Falls, nothing is as it should be. Her key doesn\u2019t fit. A woman, eerily similar to her, answers the door. And her husband insists that the stranger is his wife.",
+      "description": "Eden Fox, an artist on the brink of her big break, sets off for a run before her first exhibition. When she returns to the home she recently moved into, Spyglass, an enchanting old house in Hope Falls, nothing is as it should be. Her key doesn’t fit. A woman, eerily similar to her, answers the door. And her husband insists that the stranger is his wife.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3055,10 +3055,10 @@
       "isbn": "9781954118812",
       "format": "print",
       "subjects": [
-        "Women\u2014Fiction",
-        "Abandoned children\u2014Fiction",
-        "Friendship\u2014Fiction",
-        "Sisters\u2014Fiction"
+        "Women—Fiction",
+        "Abandoned children—Fiction",
+        "Friendship—Fiction",
+        "Sisters—Fiction"
       ],
       "description": "Oxford, Mississippi, 1933. Abandoned by her mother one Christmas Eve, eleven-year-old Meg Lefleur has learned the hard way to rely on no one. Now one of the unadoptable \"big girls\" at the Lafayette County Orphan Asylum, she fights each day to keep her spirit unbowed.",
       "queued_patrons": 0,
@@ -3095,7 +3095,7 @@
         "LitRPG",
         "science fantasy"
       ],
-      "description": "**It\u2019s off to the races in the explosive eighth book in the Dungeon Crawler Carl series.** As chaos and mass panic spread outside the dungeon in the wake of Faction Wars, Carl and Donut find themselves on the tenth floor, where they\u2019re forced to compete in a surprisingly normal set of tasks. Well, normal for the dungeon. Races.",
+      "description": "It’s off to the races in the explosive eighth book in the Dungeon Crawler Carl series. As chaos and mass panic spread outside the dungeon in the wake of Faction Wars, Carl and Donut find themselves on the tenth floor, where they’re forced to compete in a surprisingly normal set of tasks. Well, normal for the dungeon. Races.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3127,7 +3127,7 @@
       "subjects": [
         "General Collection"
       ],
-      "description": "The wait is over: Sarah J. Maas returns to the irresistible world of *A Court of Thorns and Roses* for the highly anticipated sixth book in the iconic series that took the world by storm. Return to Prythian for another dazzling adventure.",
+      "description": "The wait is over: Sarah J. Maas returns to the irresistible world of A Court of Thorns and Roses for the highly anticipated sixth book in the iconic series that took the world by storm. Return to Prythian for another dazzling adventure.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3162,7 +3162,7 @@
         "Sports",
         "Contemporary Romance"
       ],
-      "description": "***He can resist any woman in the world...except for the one he shouldn't want.*** Famed goalkeeper Noah Wilson doesn\u2019t do relationships or complications. The only thing the grumpy single dad wants is to do his job and spend more time with his daughter. Unfortunately, his bachelor status has made it impossible to find the right nanny for her.",
+      "description": "He can resist any woman in the world...except for the one he shouldn't want. Famed goalkeeper Noah Wilson doesn’t do relationships or complications. The only thing the grumpy single dad wants is to do his job and spend more time with his daughter. Unfortunately, his bachelor status has made it impossible to find the right nanny for her.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3197,7 +3197,7 @@
         "Enemies To Lovers",
         "Spicy"
       ],
-      "description": "*I hate that woman.* Tyler Neumann has spent years looking for his father, and not because he wants to meet the man. No, he wants to *destroy* him. And he'll manipulate whoever he can to exact his revenge. Including Stella McCormick. She's everything Tyler hates.",
+      "description": "I hate that woman. Tyler Neumann has spent years looking for his father, and not because he wants to meet the man. No, he wants to destroy him. And he'll manipulate whoever he can to exact his revenge. Including Stella McCormick. She's everything Tyler hates.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3232,7 +3232,7 @@
         "Romance",
         "Enemies To Lovers"
       ],
-      "description": "My name is Preston Armstrong, and I\u2019m the most depraved bastard you\u2019ll ever meet. I take what I want, ruin what I don\u2019t, and live exactly how I please. That is, until I crash into the force of nature that is Marcus Osborn. Captain of our rival hockey team, and the perpetual thorn in my side.",
+      "description": "My name is Preston Armstrong, and I’m the most depraved bastard you’ll ever meet. I take what I want, ruin what I don’t, and live exactly how I please. That is, until I crash into the force of nature that is Marcus Osborn. Captain of our rival hockey team, and the perpetual thorn in my side.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3267,7 +3267,7 @@
         "Romance",
         "Enemies To Lovers"
       ],
-      "description": "Hundreds of years ago, a brutal war split a land in two. Starside is the realm of magic and immortals\u2014the descendants of the gods, living in a power-rich paradise. Stormside is where mortals fight for scraps of that magic.",
+      "description": "Hundreds of years ago, a brutal war split a land in two. Starside is the realm of magic and immortals—the descendants of the gods, living in a power-rich paradise. Stormside is where mortals fight for scraps of that magic.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3299,7 +3299,7 @@
       "subjects": [
         "General Collection"
       ],
-      "description": "**From the #1 New York Times bestselling author of *I\u2019m Glad My Mom Died* comes a sad, funny, thrilling novel about sex, consumerism, class, desire, loneliness, the internet, rage, intimacy, power, and the (oftentimes misguided) lengths we\u2019ll go to in order to get what we want.** Waldo is ravenous. Horny. Blunt. Naive. Wise. Impulsive. Lonely. Angry.",
+      "description": "From the #1 New York Times bestselling author of I’m Glad My Mom Died comes a sad, funny, thrilling novel about sex, consumerism, class, desire, loneliness, the internet, rage, intimacy, power, and the (oftentimes misguided) lengths we’ll go to in order to get what we want. Waldo is ravenous. Horny. Blunt. Naive. Wise. Impulsive. Lonely. Angry.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3363,7 +3363,7 @@
       "subjects": [
         "Literature"
       ],
-      "description": "For years, the world watched *Jon & Kate Plus 8* through a lens of curated joy. But while the cameras captured the milestones, they missed the moments that defined Collin Gosselin\u2019s life: the Christmas morning where the gifts were reclaimed as soon as the cameras went down, and the basement room where silence was his only companion.",
+      "description": "For years, the world watched Jon & Kate Plus 8 through a lens of curated joy. But while the cameras captured the milestones, they missed the moments that defined Collin Gosselin’s life: the Christmas morning where the gifts were reclaimed as soon as the cameras went down, and the basement room where silence was his only companion.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3398,7 +3398,7 @@
         "historical fiction",
         "adult"
       ],
-      "description": "**A woman who runs a cat rescue in 1920s Montreal turns to a grouchy but charming wizard to help save the shelter in this heartwarming cozy fantasy from the *New York Times* bestselling author of the Emily Wilde series.** Agnes Aubert leads a meticulously organized life\u2014and she likes it that way.",
+      "description": "A woman who runs a cat rescue in 1920s Montreal turns to a grouchy but charming wizard to help save the shelter in this heartwarming cozy fantasy from the New York Times bestselling author of the Emily Wilde series. Agnes Aubert leads a meticulously organized life—and she likes it that way.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3535,7 +3535,7 @@
         "Fantasy",
         "Mythology"
       ],
-      "description": "Katie Kim may be a newcomer to Camp Half-Blood, but even she knows they weren\u2019t supposed to be running through the Wild Zone\u2014the forest is off-limits to campers and staff. Why, then, did Clarisse, head counselor of the Ares cabin, take her and four other newbies there in the dark of night and tell them to race back to camp by morning?",
+      "description": "Katie Kim may be a newcomer to Camp Half-Blood, but even she knows they weren’t supposed to be running through the Wild Zone—the forest is off-limits to campers and staff. Why, then, did Clarisse, head counselor of the Ares cabin, take her and four other newbies there in the dark of night and tell them to race back to camp by morning?",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3570,7 +3570,7 @@
         "Mystery Thriller",
         "Suspense"
       ],
-      "description": "*Who is watching Nell Masters?* Nell Masters is certain someone is following her. The hairs on the back of her neck rise when she travels to and from work, there are silent calls to her office, and a huge bouquet of flowers arrives without a card.",
+      "description": "Who is watching Nell Masters? Nell Masters is certain someone is following her. The hairs on the back of her neck rise when she travels to and from work, there are silent calls to her office, and a huge bouquet of flowers arrives without a card.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3603,7 +3603,7 @@
         "novel",
         "science fiction"
       ],
-      "description": "All New Sonoran colonist Oliver Lewis ever wanted to do is run the family ranch and keep their aging fleet of intelligent agriculture bots ticking. But now the colossal Apex Corporation has been hired to commence an \u201ceviction action\u201d \u2013 exterminate all life on New Sonora in preparation for a reboot.",
+      "description": "All New Sonoran colonist Oliver Lewis ever wanted to do is run the family ranch and keep their aging fleet of intelligent agriculture bots ticking. But now the colossal Apex Corporation has been hired to commence an “eviction action” – exterminate all life on New Sonora in preparation for a reboot.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3638,7 +3638,7 @@
         "Dark",
         "Dark Academia"
       ],
-      "description": "There\u2019s a serial killer prowling the city, and no one has noticed\u2026 Except for me. I see the connections between his kills\u2014 The artistic references, The careful curation of the scene, The macabre motifs that turn violence into vivid works of art.",
+      "description": "There’s a serial killer prowling the city, and no one has noticed… Except for me. I see the connections between his kills— The artistic references, The careful curation of the scene, The macabre motifs that turn violence into vivid works of art.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3673,7 +3673,7 @@
         "Romance",
         "Fantasy Romance"
       ],
-      "description": "Calandra\u2019s five kingdoms are on the verge of destruction. The crux migration is coming. And in the wake of a devastating attack, I\u2019ve been separated from the man who owns my heart. I\u2019m lost. Terrified. Homesick.",
+      "description": "Calandra’s five kingdoms are on the verge of destruction. The crux migration is coming. And in the wake of a devastating attack, I’ve been separated from the man who owns my heart. I’m lost. Terrified. Homesick.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3699,7 +3699,7 @@
     {
       "id": "ttl-1074",
       "title": "The Nerd Reich",
-      "author": "Gil Dur\u00e1n",
+      "author": "Gil Durán",
       "isbn": "9781668221426",
       "format": "print",
       "subjects": [
@@ -3740,7 +3740,7 @@
       "subjects": [
         "General Collection"
       ],
-      "description": "**A beautiful, compelling novel that revels in laughter, friendship, and the messy choices life can throw our way.** In everyone\u2019s life, there\u2019s a split-second decision that can change everything... For Larissa, it came when choosing which guy to ride home with after a concert. That night, she had no idea she\u2019d met the perfect man.",
+      "description": "A beautiful, compelling novel that revels in laughter, friendship, and the messy choices life can throw our way. In everyone’s life, there’s a split-second decision that can change everything... For Larissa, it came when choosing which guy to ride home with after a concert. That night, she had no idea she’d met the perfect man.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3772,7 +3772,7 @@
       "subjects": [
         "General Collection"
       ],
-      "description": "**Rachel Gillig, the queen of gothic romantasy, returns with higher stakes, darker mysteries, and deeper longings in this gorgeous sequel to the #1 New York Times bestselling sensation *The Knight and the Moth*.** Aisling Cathedral is in ruins.",
+      "description": "Rachel Gillig, the queen of gothic romantasy, returns with higher stakes, darker mysteries, and deeper longings in this gorgeous sequel to the #1 New York Times bestselling sensation The Knight and the Moth. Aisling Cathedral is in ruins.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3871,7 +3871,7 @@
         "Adult",
         "Gothic"
       ],
-      "description": "Single mother Elodie\u2019s life has become a fairy tale. She\u2019s met Bren, equal parts golden-retriever devoted and sinfully handsome. He\u2019s whisked her and her autistic son, Jude, to the crumbling family house he\u2019s renovating. She has a new husband, a new house, and a new baby on the way. Everything is perfect. Then Jude claims he can hear voices in the walls.",
+      "description": "Single mother Elodie’s life has become a fairy tale. She’s met Bren, equal parts golden-retriever devoted and sinfully handsome. He’s whisked her and her autistic son, Jude, to the crumbling family house he’s renovating. She has a new husband, a new house, and a new baby on the way. Everything is perfect. Then Jude claims he can hear voices in the walls.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3906,7 +3906,7 @@
         "Mystery Thriller",
         "Fiction"
       ],
-      "description": "Everyone at Chantilly\u2019s Bar noticed out-of-towner Camille Bayliss. Red lips, designer heels, sipping a Negroni. But that woman wasn\u2019t Camille Bayliss. It was Aubrey Price. Camille Bayliss appears to have the picture-perfect life; she\u2019s married to hotshot lawyer Ben and is the daughter of a wealthy Louisiana family.",
+      "description": "Everyone at Chantilly’s Bar noticed out-of-towner Camille Bayliss. Red lips, designer heels, sipping a Negroni. But that woman wasn’t Camille Bayliss. It was Aubrey Price. Camille Bayliss appears to have the picture-perfect life; she’s married to hotshot lawyer Ben and is the daughter of a wealthy Louisiana family.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3941,7 +3941,7 @@
         "Robots",
         "Artificial intelligence"
       ],
-      "description": "Having someone else support your bad decision feels kind of good. Having volunteered to run a rescue mission, Murderbot realises that it will have to spend significant time with a bunch of humans it doesn't know. Including human children. Ugh. This may well call for \u2026 eye contact! (Emotion check: Oh, for f*)",
+      "description": "Having someone else support your bad decision feels kind of good. Having volunteered to run a rescue mission, Murderbot realises that it will have to spend significant time with a bunch of humans it doesn't know. Including human children. Ugh. This may well call for … eye contact! (Emotion check: Oh, for f)",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -3976,7 +3976,7 @@
         "Domestic Thriller",
         "psychological thriller"
       ],
-      "description": "**Two families at a secluded lake resort are at the center of a chilling crime in this twisty thriller from the bestselling author of Local Woman Missing** *A scream shatters the silence\u2026* Courtney Gray\u2019s peaceful vacation turns into a nightmare when she discovers her brother and sister-in-law dead in their lakeside cottage. Her niece Reese is missing.",
+      "description": "Two families at a secluded lake resort are at the center of a chilling crime in this twisty thriller from the bestselling author of Local Woman Missing A scream shatters the silence… Courtney Gray’s peaceful vacation turns into a nightmare when she discovers her brother and sister-in-law dead in their lakeside cottage. Her niece Reese is missing.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -4011,7 +4011,7 @@
         "Biography & Autobiography",
         "Mental health"
       ],
-      "description": "Hayden Panettiere\u2019s career in entertainment began before she was old enough to walk. From early commercials to film and television roles in hits like *Remember the Titans*, her career unfolded in the public eye, resulting in tremendous success by her early teens.",
+      "description": "Hayden Panettiere’s career in entertainment began before she was old enough to walk. From early commercials to film and television roles in hits like Remember the Titans, her career unfolded in the public eye, resulting in tremendous success by her early teens.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -4075,7 +4075,7 @@
       "subjects": [
         "General Collection"
       ],
-      "description": "**Back together. ** **Back on the case.** **And back to solving murders . . .** **At sunrise, high in the Italian hills, a body is found on the steps of a beautiful private villa. On the body is a threatening note, signed by a mystery man.** Back at We Solve Murders HQ, Amy, Rosie, and Steve leap at the chance to take on their first proper case.",
+      "description": "Back together. Back on the case. And back to solving murders . . . At sunrise, high in the Italian hills, a body is found on the steps of a beautiful private villa. On the body is a threatening note, signed by a mystery man. Back at We Solve Murders HQ, Amy, Rosie, and Steve leap at the chance to take on their first proper case.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -4107,7 +4107,7 @@
       "subjects": [
         "General Collection"
       ],
-      "description": "Frankie and George have been best friends since they were eight years old. Both passionate, impulsive, and headstrong\u2014they\u2019ve always clashed... and come back together. Until now. It\u2019s the eve of Frankie\u2019s wedding weekend, and she doesn\u2019t know where they stand or even if George will show up as her best man.",
+      "description": "Frankie and George have been best friends since they were eight years old. Both passionate, impulsive, and headstrong—they’ve always clashed... and come back together. Until now. It’s the eve of Frankie’s wedding weekend, and she doesn’t know where they stand or even if George will show up as her best man.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -4142,7 +4142,7 @@
         "Thriller",
         "Mystery"
       ],
-      "description": "**A humorous, swoony, and downright terrifying slasher rom-com in which a cinephile gets caught in the middle of a murder spree at a speed-dating event and must use her encyclopedic knowledge of the romance and horror genres to make it as a real-life Final Girl.** When Jamie Prescott and her best friend Laurie attend a speed-dating event, Jamie expects to meet a roster of mediocre men and indulge in some street food afterwards.",
+      "description": "A humorous, swoony, and downright terrifying slasher rom-com in which a cinephile gets caught in the middle of a murder spree at a speed-dating event and must use her encyclopedic knowledge of the romance and horror genres to make it as a real-life Final Girl. When Jamie Prescott and her best friend Laurie attend a speed-dating event, Jamie expects to meet a roster of mediocre men and indulge in some street food afterwards.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -4212,7 +4212,7 @@
         "Romance",
         "Young Adult"
       ],
-      "description": "**The gods are dead. All that\u2019s left are the Players\u2026** The performers of the Playhouse are as worshipped as they are feared, their enchanting shows bending hearts, minds, and even reality itself. Vicious, godlike, lethal.",
+      "description": "The gods are dead. All that’s left are the Players… The performers of the Playhouse are as worshipped as they are feared, their enchanting shows bending hearts, minds, and even reality itself. Vicious, godlike, lethal.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -4244,7 +4244,7 @@
       "subjects": [
         "General Collection"
       ],
-      "description": "Daisy is fed up with being unlucky in love. And since Mayor Kelly declared her beloved flower shop cursed in one of his infamous visions, busines has been slow. Dream Harbor newcomer Elliot has been adjusting to small-town life following his own relationship turmoil. And until now he\u2019s avoided the flower shop at all costs.",
+      "description": "Daisy is fed up with being unlucky in love. And since Mayor Kelly declared her beloved flower shop cursed in one of his infamous visions, busines has been slow. Dream Harbor newcomer Elliot has been adjusting to small-town life following his own relationship turmoil. And until now he’s avoided the flower shop at all costs.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -4279,7 +4279,7 @@
         "Science Fiction",
         "Apocalyptic & Post-Apocalyptic"
       ],
-      "description": "Beatrice Prior stands on the brink of a decision every person in her world must make: five factions, five futures, five lives. She has a plan: she\u2019s going to make the bravest choice and leave Abnegation to join Dauntless, even though it means abandoning her family.",
+      "description": "Beatrice Prior stands on the brink of a decision every person in her world must make: five factions, five futures, five lives. She has a plan: she’s going to make the bravest choice and leave Abnegation to join Dauntless, even though it means abandoning her family.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -4380,7 +4380,7 @@
         "science-fiction",
         "hard sci-fi"
       ],
-      "description": "Ryland Grace is the sole survivor on a desperate, last-chance mission\u2013and if he fails, humanity and the earth itself will perish. Except that right now, he doesn\u2019t know that. He can\u2019t even remember his own name, let alone the nature of his assignment or how to complete it. All he knows is that he\u2019s been asleep for a very, very long time.",
+      "description": "Ryland Grace is the sole survivor on a desperate, last-chance mission–and if he fails, humanity and the earth itself will perish. Except that right now, he doesn’t know that. He can’t even remember his own name, let alone the nature of his assignment or how to complete it. All he knows is that he’s been asleep for a very, very long time.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -4449,7 +4449,7 @@
         "LitRPG",
         "science fantasy"
       ],
-      "description": "**The apocalypse will be televised!** A man. His ex-girlfriend's cat. A sadistic game show unlike anything in the universe: a dungeon crawl where survival depends on killing your prey in the most entertaining way possible.",
+      "description": "The apocalypse will be televised! A man. His ex-girlfriend's cat. A sadistic game show unlike anything in the universe: a dungeon crawl where survival depends on killing your prey in the most entertaining way possible.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -4554,7 +4554,7 @@
         "ethnicity",
         "Caste"
       ],
-      "description": "\u201cAs we go about our daily lives, caste is the wordless usher in a darkened theater, flashlight cast down in the aisles, guiding us to our assigned seats for a performance. The hierarchy of caste is not about feelings or morality.",
+      "description": "“As we go about our daily lives, caste is the wordless usher in a darkened theater, flashlight cast down in the aisles, guiding us to our assigned seats for a performance. The hierarchy of caste is not about feelings or morality.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -4615,7 +4615,7 @@
     {
       "id": "ttl-1101",
       "title": "Glucose Revolution",
-      "author": "Jessie Inchausp\u00e9",
+      "author": "Jessie Inchauspé",
       "isbn": "9781982179427",
       "format": "print",
       "subjects": [
@@ -4624,7 +4624,7 @@
         "Nutrition",
         "Food"
       ],
-      "description": "Improve all areas of your health\u2014your sleep, cravings, mood, energy, skin, weight\u2014and even slow down aging with easy, science-based hacks to manage your blood sugar while still eating the foods you love. Glucose, or blood sugar, is a tiny molecule in our body that has a huge impact on our health.",
+      "description": "Improve all areas of your health—your sleep, cravings, mood, energy, skin, weight—and even slow down aging with easy, science-based hacks to manage your blood sugar while still eating the foods you love. Glucose, or blood sugar, is a tiny molecule in our body that has a huge impact on our health.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -4692,7 +4692,7 @@
         "New York Times bestseller",
         "Immune system"
       ],
-      "description": "Our bodies have an amazing system to defend ourselves from our deadly enemies. Hundreds of living things, working together, to protect you. Unser K\u00f6rper hat ein erstaunliches System, um uns vor unseren t\u00f6dlichen Feinden zu verteidigen. Hunderte von Lebewesen arbeiten zusammen, um Sie zu sch\u00fctzen.",
+      "description": "Our bodies have an amazing system to defend ourselves from our deadly enemies. Hundreds of living things, working together, to protect you. Unser Körper hat ein erstaunliches System, um uns vor unseren tödlichen Feinden zu verteidigen. Hunderte von Lebewesen arbeiten zusammen, um Sie zu schützen.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -4727,7 +4727,7 @@
         "Physics",
         "Astronomy"
       ],
-      "description": "**From one of the most dynamic rising stars in astrophysics, an accessible and eye-opening look\u2014in the bestselling tradition of Sean Carroll and Carlo Rovelli\u2014at the five different ways the universe could end, and the mind-blowing lessons each scenario reveals about the most important concepts in physics.** We know the universe had a beginning.",
+      "description": "From one of the most dynamic rising stars in astrophysics, an accessible and eye-opening look—in the bestselling tradition of Sean Carroll and Carlo Rovelli—at the five different ways the universe could end, and the mind-blowing lessons each scenario reveals about the most important concepts in physics. We know the universe had a beginning.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -4797,7 +4797,7 @@
         "epic fantasy",
         "alien technology"
       ],
-      "description": "The biggest science fiction series of the decade comes to an incredible conclusion in the ninth and final novel in James S.A. Corey\u2019s Hugo-award winning space opera that inspired the Prime Original series.",
+      "description": "The biggest science fiction series of the decade comes to an incredible conclusion in the ninth and final novel in James S.A. Corey’s Hugo-award winning space opera that inspired the Prime Original series.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -5036,7 +5036,7 @@
         "New York Times bestseller",
         "Fiction, fantasy, historical"
       ],
-      "description": "For years, frontier lawman turned big-city senator Waxillium Ladrian has hunted the shadowy organization the Set\u2015with his late uncle and his sister among their leaders\u2015since they started kidnapping people with the power of Allomancy in their bloodlines.",
+      "description": "For years, frontier lawman turned big-city senator Waxillium Ladrian has hunted the shadowy organization the Set―with his late uncle and his sister among their leaders―since they started kidnapping people with the power of Allomancy in their bloodlines.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -5171,7 +5171,7 @@
         "thrawn",
         "science fiction"
       ],
-      "description": "Thrawn and his allies race to save the Chiss Ascendancy from an unseen enemy in the second book in the epic Star Wars: Thrawn Ascendancy trilogy from best-selling author Timothy Zahn. Thrawn\u2019s latest triumph still rests newly on his shoulders.",
+      "description": "Thrawn and his allies race to save the Chiss Ascendancy from an unseen enemy in the second book in the epic Star Wars: Thrawn Ascendancy trilogy from best-selling author Timothy Zahn. Thrawn’s latest triumph still rests newly on his shoulders.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -5240,7 +5240,7 @@
         "novella",
         "science fiction"
       ],
-      "description": "*No, I didn't kill the dead human.",
+      "description": "No, I didn't kill the dead human.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -5447,7 +5447,7 @@
         "World war, 1939-1945, jews",
         "Immigrants, australia"
       ],
-      "description": "A New York Times Bestseller In this uplifting memoir in the vein of The Last Lecture and Man\u2019s Search for Meaning, a Holocaust survivor pays tribute to those who were lost by telling his story, sharing his wisdom, and living his best possible life.",
+      "description": "A New York Times Bestseller In this uplifting memoir in the vein of The Last Lecture and Man’s Search for Meaning, a Holocaust survivor pays tribute to those who were lost by telling his story, sharing his wisdom, and living his best possible life.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -5517,7 +5517,7 @@
         "fiction",
         "compassion"
       ],
-      "description": "Brit Bennett\u2019s chart topping novel, ***The Vanishing Half***, is a story that tracks the lives of twin African American twin sisters who, after witnessing the murder of their father, run away at age 16. One sister begins passing as white and the other sister remains true to her identity.",
+      "description": "Brit Bennett’s chart topping novel, The Vanishing Half, is a story that tracks the lives of twin African American twin sisters who, after witnessing the murder of their father, run away at age 16. One sister begins passing as white and the other sister remains true to her identity.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -5552,7 +5552,7 @@
         "Fiction, biographical",
         "fiction"
       ],
-      "description": "England, 1580: The Black Death creeps across the land, an ever-present threat, infecting the healthy, the sick, the old and the young alike. The end of days is near, but life always goes on. A young Latin tutor\u2014penniless and bullied by a violent father\u2014falls in love with an extraordinary, eccentric young woman.",
+      "description": "England, 1580: The Black Death creeps across the land, an ever-present threat, infecting the healthy, the sick, the old and the young alike. The end of days is near, but life always goes on. A young Latin tutor—penniless and bullied by a violent father—falls in love with an extraordinary, eccentric young woman.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -5760,7 +5760,7 @@
         "History",
         "Romans, nouvelles"
       ],
-      "description": "In 1345, China lies under harsh Mongol rule. For the starving peasants of the Central Plains, greatness is something found only in stories. When the Zhu family\u2019s eighth-born son, Zhu Chongba, is given a fate of greatness, everyone is mystified as to how it will come to pass.",
+      "description": "In 1345, China lies under harsh Mongol rule. For the starving peasants of the Central Plains, greatness is something found only in stories. When the Zhu family’s eighth-born son, Zhu Chongba, is given a fate of greatness, everyone is mystified as to how it will come to pass.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -5957,7 +5957,7 @@
     {
       "id": "ttl-1140",
       "title": "Ring Shout",
-      "author": "P. Dj\u00e8l\u00ed Clark",
+      "author": "P. Djèlí Clark",
       "isbn": "9781250767028",
       "format": "print",
       "subjects": [
@@ -6034,7 +6034,7 @@
         "Women",
         "Fiction"
       ],
-      "description": "La historia de una mujer cuya vida abarca los momentos hist\u00f3ricos m\u00e1s relevantes del siglo XX. Desde 1920 -con la llamada \u00abgripe espa\u00f1ola\u00bb- hasta la pandemia de 2020, la vida de Violeta ser\u00e1 mucho m\u00e1s que la historia de un siglo.",
+      "description": "",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -6069,7 +6069,7 @@
         "Biography & Autobiography",
         "Entertainment & Performing Arts"
       ],
-      "description": "A heartbreaking and hilarious memoir by iCarly and Sam & Cat star Jennette McCurdy about her struggles as a former child actor\u2014including eating disorders, addiction, and a complicated relationship with her overbearing mother\u2014and how she retook control of her life. Jennette McCurdy was six years old when she had her first acting audition.",
+      "description": "A heartbreaking and hilarious memoir by iCarly and Sam & Cat star Jennette McCurdy about her struggles as a former child actor—including eating disorders, addiction, and a complicated relationship with her overbearing mother—and how she retook control of her life. Jennette McCurdy was six years old when she had her first acting audition.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -6172,7 +6172,7 @@
         "Singers, biography",
         "Women, united states, biography"
       ],
-      "description": "The Woman in Me is a brave and astonishingly moving story about freedom, fame, motherhood, survival, faith, and hope. In June 2021, the whole world was listening as Britney Spears spoke in open court. The impact of sharing her voice\u2014her truth\u2014was undeniable, and it changed the course of her life and the lives of countless others.",
+      "description": "The Woman in Me is a brave and astonishingly moving story about freedom, fame, motherhood, survival, faith, and hope. In June 2021, the whole world was listening as Britney Spears spoke in open court. The impact of sharing her voice—her truth—was undeniable, and it changed the course of her life and the lives of countless others.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -6312,7 +6312,7 @@
         "Christian life",
         "Happiness"
       ],
-      "description": "In her most revealing and powerful memoir yet, the activist, speaker, bestselling author, and \u201cpatron saint of female empowerment\u201d (People) explores the joy and peace we discover when we stop striving to meet others\u2019 expectations and start trusting the voice deep within us.",
+      "description": "In her most revealing and powerful memoir yet, the activist, speaker, bestselling author, and “patron saint of female empowerment” (People) explores the joy and peace we discover when we stop striving to meet others’ expectations and start trusting the voice deep within us.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -6347,7 +6347,7 @@
         "Actors, biography",
         "Drug addicts"
       ],
-      "description": "\u201cHi, my name is Matthew, although you may know me by another name. My friends call me Matty.\u201d So begins the riveting story of acclaimed actor Matthew Perry, taking us along on his journey from childhood ambition to fame to addiction and recovery in the aftermath of a life-threatening health scare.",
+      "description": "“Hi, my name is Matthew, although you may know me by another name. My friends call me Matty.” So begins the riveting story of acclaimed actor Matthew Perry, taking us along on his journey from childhood ambition to fame to addiction and recovery in the aftermath of a life-threatening health scare.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -6382,7 +6382,7 @@
         "Biography",
         "African American women"
       ],
-      "description": "This is my story, from a crumbling apartment in Central Falls, Rhode Island, to the stage in New York City, and beyond. This is the path I took to finding my purpose but also my voice in a world that didn\u2019t always see me. As I wrote Finding Me, my eyes were open to the truth of how our stories are often not given close examination.",
+      "description": "This is my story, from a crumbling apartment in Central Falls, Rhode Island, to the stage in New York City, and beyond. This is the path I took to finding my purpose but also my voice in a world that didn’t always see me. As I wrote Finding Me, my eyes were open to the truth of how our stories are often not given close examination.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -6586,7 +6586,7 @@
       "subjects": [
         "Mathematicians",
         "Biography",
-        "Math\u00e9maticiens",
+        "Mathématiciens",
         "Biographies"
       ],
       "description": "",
@@ -6998,7 +6998,7 @@
         "Women scientists",
         "Fiction"
       ],
-      "description": "Chemist Elizabeth Zott is not your average woman. In fact, Elizabeth Zott would be the first to point out that there is no such thing as an average woman. But it\u2019s the early 1960s and her all-male team at Hastings Research Institute takes a very unscientific view of equality.",
+      "description": "Chemist Elizabeth Zott is not your average woman. In fact, Elizabeth Zott would be the first to point out that there is no such thing as an average woman. But it’s the early 1960s and her all-male team at Hastings Research Institute takes a very unscientific view of equality.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -7024,7 +7024,7 @@
     {
       "id": "ttl-1171",
       "title": "The Noma Guide to Fermentation",
-      "author": "Ren\u00e9 Redzepi",
+      "author": "René Redzepi",
       "isbn": "9781579658892",
       "format": "print",
       "subjects": [
@@ -7779,7 +7779,7 @@
         "Freshwater biology",
         "Eels"
       ],
-      "description": "Remarkably little is known about the European eel, Anguilla anguilla. So little, in fact, that scientists and philosophers have, for centuries, been obsessed with what has become known as the \u201ceel question\u201d: Where do eels come from? What are they? Are they fish or some other kind of creature altogether?",
+      "description": "Remarkably little is known about the European eel, Anguilla anguilla. So little, in fact, that scientists and philosophers have, for centuries, been obsessed with what has become known as the “eel question”: Where do eels come from? What are they? Are they fish or some other kind of creature altogether?",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -7849,7 +7849,7 @@
         "Thriller",
         "Mystery Thriller"
       ],
-      "description": "A family on a remote island. A mysterious woman washed ashore. A rising storm on the horizon. Dominic Salt and his three children are caretakers of Shearwater, a tiny island not far from Antarctica. Home to the world\u2019s largest seed bank, Shearwater was once full of researchers, but with sea levels rising, the Salts are now its final inhabitants.",
+      "description": "A family on a remote island. A mysterious woman washed ashore. A rising storm on the horizon. Dominic Salt and his three children are caretakers of Shearwater, a tiny island not far from Antarctica. Home to the world’s largest seed bank, Shearwater was once full of researchers, but with sea levels rising, the Salts are now its final inhabitants.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -8127,7 +8127,7 @@
         "American literature",
         "Fiction, nature & the environment"
       ],
-      "description": "Florida is slipping away. As devastating weather patterns and rising sea levels gradually wreak havoc on the state\u2019s infrastructure, a powerful hurricane approaches a small town on the southeastern coast. Kirby Lowe, an electrical line worker; his pregnant wife, Frida; and their two sons, Flip and Lucas, prepare for the worst.",
+      "description": "Florida is slipping away. As devastating weather patterns and rising sea levels gradually wreak havoc on the state’s infrastructure, a powerful hurricane approaches a small town on the southeastern coast. Kirby Lowe, an electrical line worker; his pregnant wife, Frida; and their two sons, Flip and Lucas, prepare for the worst.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -8162,7 +8162,7 @@
         "Science",
         "Environment"
       ],
-      "description": "Hailed in the *New York Times* as \u201ca naturalist who can unfurl a sentence with the breathless ease of a master angler,\u201d Robert Macfarlane brings his glittering style to a profound work of travel writing, reportage, and natural history.",
+      "description": "Hailed in the New York Times as “a naturalist who can unfurl a sentence with the breathless ease of a master angler,” Robert Macfarlane brings his glittering style to a profound work of travel writing, reportage, and natural history.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -8603,7 +8603,7 @@
         "Computer science",
         "Computer architecture"
       ],
-      "description": "Computer Architecture is an in-depth exploration of the principles and designs that have shaped computer hardware through the ages, from counting devices like the abacus, to Babbage\u2019s Difference Engine, to modern GPUs and the frontiers of quantum computing.",
+      "description": "Computer Architecture is an in-depth exploration of the principles and designs that have shaped computer hardware through the ages, from counting devices like the abacus, to Babbage’s Difference Engine, to modern GPUs and the frontiers of quantum computing.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -9114,7 +9114,7 @@
       "subjects": [
         "Building",
         "Building information modeling",
-        "Mod\u00e9lisation des donn\u00e9es du b\u00e2timent",
+        "Modélisation des données du bâtiment",
         "ARCHITECTURE / General"
       ],
       "description": "",
@@ -9213,7 +9213,7 @@
     {
       "id": "ttl-1235",
       "title": "I Want to Die but I Want to Eat Tteokbokki",
-      "author": "Baek Se-Hee [\ubc31\uc138\ud76c]",
+      "author": "Baek Se-Hee",
       "isbn": "9781526648099",
       "format": "print",
       "subjects": [
@@ -9254,7 +9254,7 @@
         "Social psychology",
         "Persuasion"
       ],
-      "description": "Speed read people, decipher body language, detect lies, and understand human nature. Is it possible to analyze people without them saying a word? Yes, it is. Learn how to become a \u201cmind reader\u201d and forge deep connections. How to get inside people\u2019s heads without them knowing. Read People Like a Book isn\u2019t a normal book on body language of facial expressions.",
+      "description": "Speed read people, decipher body language, detect lies, and understand human nature. Is it possible to analyze people without them saying a word? Yes, it is. Learn how to become a “mind reader” and forge deep connections. How to get inside people’s heads without them knowing. Read People Like a Book isn’t a normal book on body language of facial expressions.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -9289,7 +9289,7 @@
         "Mystery Thriller",
         "Fiction"
       ],
-      "description": "Newlyweds Tricia and Ethan are searching for the house of their dreams. But when they visit the remote manor that once belonged to Dr. Adrienne Hale, a renowned psychiatrist who vanished without a trace four years earlier, a violent winter storm traps them at the estate\u2026 with no chance of escape until the blizzard comes to an end.",
+      "description": "Newlyweds Tricia and Ethan are searching for the house of their dreams. But when they visit the remote manor that once belonged to Dr. Adrienne Hale, a renowned psychiatrist who vanished without a trace four years earlier, a violent winter storm traps them at the estate… with no chance of escape until the blizzard comes to an end.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -9314,7 +9314,7 @@
     },
     {
       "id": "ttl-1238",
-      "title": "Omgiven av Psykopater",
+      "title": "Surrounded by Psychopaths",
       "author": "Thomas Erikson",
       "isbn": "9781250763891",
       "format": "print",
@@ -9357,7 +9357,7 @@
         "Self-realization",
         "Conduct of life"
       ],
-      "description": "Jay Shetty, social media superstar and host of the #1 podcast On Purpose, distills the timeless wisdom he learned as a monk into practical steps When you think like a monk, you\u2019ll understand: - How to overcome negativity - How to stop overthinking - Why comparison kills love - How to use your fear - Why you can\u2019t find happiness by looking for it - How to learn from everyone you meet - Why you are not your thoughts - How to find your purpose - Why kindness is crucial to success - And much more...",
+      "description": "Jay Shetty, social media superstar and host of the #1 podcast On Purpose, distills the timeless wisdom he learned as a monk into practical steps When you think like a monk, you’ll understand: - How to overcome negativity - How to stop overthinking - Why comparison kills love - How to use your fear - Why you can’t find happiness by looking for it - How to learn from everyone you meet - Why you are not your thoughts - How to find your purpose - Why kindness is crucial to success - And much more...",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -9458,7 +9458,7 @@
         "Thriller",
         "Mystery"
       ],
-      "description": "*As he continues showing me their incredible penthouse apartment, I have a terrible feeling about the woman behind closed doors. But I can't risk losing this job \u2013 not if I want to keep my darkest secret safe . . .* It's hard to find an employer who doesn't ask too many questions about my past.",
+      "description": "As he continues showing me their incredible penthouse apartment, I have a terrible feeling about the woman behind closed doors. But I can't risk losing this job – not if I want to keep my darkest secret safe . . . It's hard to find an employer who doesn't ask too many questions about my past.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -9563,7 +9563,7 @@
         "Mystery Thriller",
         "Fiction"
       ],
-      "description": "**The guiltiest people aren't always the ones behind bars\u2026** As a new nurse practitioner at a maximum-security prison, Brooke Sullivan is taught three crucial rules: 1. Treat all prisoners with respect. 2. Never reveal any personal information. 3. Never EVER become too friendly with the inmates. But nobody knows that Brooke has already broken the rules.",
+      "description": "The guiltiest people aren't always the ones behind bars… As a new nurse practitioner at a maximum-security prison, Brooke Sullivan is taught three crucial rules: 1. Treat all prisoners with respect. 2. Never reveal any personal information. 3. Never EVER become too friendly with the inmates. But nobody knows that Brooke has already broken the rules.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -9598,7 +9598,7 @@
         "Mystery Thriller",
         "Fiction"
       ],
-      "description": "**Some doors are locked for a reason\u2026** While eleven-year-old Nora Davis was up in her bedroom doing homework, she had no idea her father was killing women in the basement. Until the day the police arrived at their front door. Decades later, Nora\u2019s father is spending his life behind bars, and Nora is a successful surgeon with a quiet, solitary existence.",
+      "description": "Some doors are locked for a reason… While eleven-year-old Nora Davis was up in her bedroom doing homework, she had no idea her father was killing women in the basement. Until the day the police arrived at their front door. Decades later, Nora’s father is spending his life behind bars, and Nora is a successful surgeon with a quiet, solitary existence.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -9668,7 +9668,7 @@
         "Human beings",
         "Effect of technological innovations on"
       ],
-      "description": "For the first time in history, we have instantaneous access to the world\u2019s knowledge. There has never been a better time to learn, to contribute, and to improve ourselves. Yet, rather than feeling empowered, we are often left feeling overwhelmed by this constant influx of information.",
+      "description": "For the first time in history, we have instantaneous access to the world’s knowledge. There has never been a better time to learn, to contribute, and to improve ourselves. Yet, rather than feeling empowered, we are often left feeling overwhelmed by this constant influx of information.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -9839,7 +9839,7 @@
         "Scotland, fiction",
         "Fiction, psychological"
       ],
-      "description": "Things have been wrong with Mr and Mrs Wright for a long time. When Adam and Amelia win a weekend away to Scotland, it might be just what their marriage needs. Self-confessed workaholic and screenwriter Adam Wright has lived with face blindness his whole life. He can\u2019t recognize friends or family, or even his own wife.",
+      "description": "Things have been wrong with Mr and Mrs Wright for a long time. When Adam and Amelia win a weekend away to Scotland, it might be just what their marriage needs. Self-confessed workaholic and screenwriter Adam Wright has lived with face blindness his whole life. He can’t recognize friends or family, or even his own wife.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
@@ -9906,7 +9906,7 @@
         "Mystery",
         "Mystery Thriller"
       ],
-      "description": "**She's looking for the perfect man. He's looking for the perfect victim.** Sydney Shaw, like every single woman in New York, has terrible luck with dating. She's seen it all: men who lie in their dating profile, men who stick her with the dinner bill, and worst of all, men who can't shut up about their mothers. But finally, she hits the jackpot.",
+      "description": "She's looking for the perfect man. He's looking for the perfect victim. Sydney Shaw, like every single woman in New York, has terrible luck with dating. She's seen it all: men who lie in their dating profile, men who stick her with the dinner bill, and worst of all, men who can't shut up about their mothers. But finally, she hits the jackpot.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,
