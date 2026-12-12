@@ -32,7 +32,7 @@ function auditFixture(relPath, { excludeFw = false } = {}) {
       const ym = `${y}-${String(m).padStart(2, '0')}`;
       months[ym] = 0;
       monthCollections[ym] = new Set();
-      monthOrigins[ym] = { total: 0, real_anonymized: 0, synthetic: 0, real_pct: 0 };
+      monthOrigins[ym] = { total: 0, real_anonymized: 0, backfilled: 0, synthetic: 0, real_pct: 0 };
     }
   }
   const byCategory = {
@@ -45,7 +45,7 @@ function auditFixture(relPath, { excludeFw = false } = {}) {
   const excluded = [];
   const distinctDates = new Set();
 
-  function recordTs(category, id, field, ts, isReal) {
+  function recordTs(category, id, field, ts, origin) {
     if (excludeFw && String(id).includes('-fw-')) return;
     if (!ts || typeof ts !== 'string') return;
     const ms = Date.parse(ts);
@@ -65,26 +65,27 @@ function auditFixture(relPath, { excludeFw = false } = {}) {
     months[ym] += 1;
     monthCollections[ym].add(category);
     monthOrigins[ym].total += 1;
-    if (isReal) monthOrigins[ym].real_anonymized += 1;
+    if (origin === 'real_anonymized') monthOrigins[ym].real_anonymized += 1;
+    else if (origin === 'backfilled') monthOrigins[ym].backfilled += 1;
     else monthOrigins[ym].synthetic += 1;
     byCategory[category] += 1;
     distinctDates.add(isoDate);
   }
 
   for (const p of data.programs) {
-    recordTs('programs', p.id, 'full_refund_cutoff_at', p.full_refund_cutoff_at, p.source_origin === 'real_anonymized');
+    recordTs('programs', p.id, 'full_refund_cutoff_at', p.full_refund_cutoff_at, p.source_origin || 'synthetic');
   }
   for (const e of data.enrollments) {
-    recordTs('enrollments', e.id, 'created_at', e.created_at, false);
+    recordTs('enrollments', e.id, 'created_at', e.created_at, 'synthetic');
   }
   for (const s of data.court_slots) {
-    recordTs('court_slots', s.id, 'starts_at', s.starts_at, false);
+    recordTs('court_slots', s.id, 'starts_at', s.starts_at, 'synthetic');
   }
   for (const b of data.court_bookings) {
-    recordTs('court_bookings', b.id, 'starts_at', b.starts_at, false);
+    recordTs('court_bookings', b.id, 'starts_at', b.starts_at, 'synthetic');
   }
   for (const ps of data.passes) {
-    recordTs('passes', ps.id, 'expires_at', ps.expires_at, false);
+    recordTs('passes', ps.id, 'expires_at', ps.expires_at, 'synthetic');
   }
 
   for (const ym of Object.keys(monthOrigins)) {
@@ -115,8 +116,9 @@ function auditFixture(relPath, { excludeFw = false } = {}) {
   function kindStats(list, hasOrigin) {
     const total = list.length;
     const real = hasOrigin ? list.filter((x) => x.source_origin === 'real_anonymized').length : 0;
-    const syn = total - real;
-    return { total, real_anonymized: real, synthetic: syn, real_pct: pct(real, total) };
+    const backfilled = hasOrigin ? list.filter((x) => x.source_origin === 'backfilled').length : 0;
+    const syn = total - real - backfilled;
+    return { total, real_anonymized: real, backfilled, synthetic: syn, real_pct: pct(real, total) };
   }
 
   const byKind = {
@@ -130,7 +132,8 @@ function auditFixture(relPath, { excludeFw = false } = {}) {
   };
   const allRecs = plugin.records(data);
   const realCount = byKind.facilities.real_anonymized + byKind.programs.real_anonymized;
-  const syntheticCount = allRecs.length - realCount;
+  const backfilledCount = byKind.facilities.backfilled + byKind.programs.backfilled;
+  const syntheticCount = allRecs.length - realCount - backfilledCount;
 
   return {
     fixture: relPath,
@@ -152,6 +155,7 @@ function auditFixture(relPath, { excludeFw = false } = {}) {
     total_records: allRecs.length,
     source_counts: {
       real_anonymized: realCount,
+      backfilled: backfilledCount,
       synthetic: syntheticCount,
       real_pct: pct(realCount, allRecs.length),
     },

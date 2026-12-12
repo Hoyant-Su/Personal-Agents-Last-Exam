@@ -51,8 +51,11 @@ function isFacilityClosedAt(fac, ts) {
 }
 
 function isProgramClosed(program, virtualNow) {
-  if (!program || !program.partial_refund_cutoff_at) return false;
-  return parseMs(virtualNow) > parseMs(program.partial_refund_cutoff_at);
+  if (!program) return false;
+  const nowMs = parseMs(virtualNow);
+  if (program.ends_at && nowMs > parseMs(program.ends_at)) return true;
+  if (!program.is_drop_in && program.registration_closes_at && nowMs > parseMs(program.registration_closes_at)) return true;
+  return false;
 }
 
 function effectiveEnrollmentStatus(enr, virtualNow) {

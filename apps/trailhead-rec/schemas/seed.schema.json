@@ -298,18 +298,55 @@
             "type": "string",
             "format": "date-time"
           },
+          "registration_closes_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "registration_members_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "registration_nonresident_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_drop_in": {
+            "type": "boolean"
+          },
           "description": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 800
+            "maxLength": 4000
           },
           "notes": {
             "type": "string",
-            "maxLength": 500
+            "maxLength": 2000
           },
           "source_origin": {
             "enum": [
               "real_anonymized",
+              "backfilled",
               "synthetic"
             ]
           }

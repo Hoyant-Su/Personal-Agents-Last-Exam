@@ -68,9 +68,14 @@ class CDP {
       } else if (msg.method === 'Runtime.exceptionThrown') {
         this.errors.push(msg.params.exceptionDetails?.text || 'Runtime exception');
       } else if (msg.method === 'Log.entryAdded' && msg.params.entry?.level === 'error') {
-        this.consoleErrors.push(msg.params.entry.text || 'Log error');
+        const entry = msg.params.entry || {};
+        const url = String(entry.url || '');
+        const txt = String(entry.text || 'Log error');
+        if (url.endsWith('/favicon.ico') || txt.includes('favicon.ico')) return;
+        this.consoleErrors.push(txt);
       } else if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') {
         const txt = (msg.params.args || []).map((a) => a.value || a.description || '').join(' ');
+        if (txt.includes('favicon.ico')) return;
         this.consoleErrors.push(txt || 'Console error');
       }
     });
@@ -153,7 +158,7 @@ async function run() {
     });
 
     await cdp.send('Page.navigate', { url: host.accessUrl });
-    await new Promise((r) => setTimeout(r, 1200));
+    await new Promise((r) => setTimeout(r, 2000));
 
     // 1. Programs view (#/programs): ActiveNet text rows, View fee details, sort & List/Map toggle
     const layoutCheck = await cdp.eval(`(() => {
@@ -170,7 +175,7 @@ async function run() {
     assert.equal(layoutCheck.hasShell, true);
     assert.ok(layoutCheck.adoptedSheets >= 1, 'Expected adoptedStyleSheets styling');
     assert.equal(layoutCheck.hasRiverbend, true, 'Expected real seed facility name Riverbend Aquatics Center');
-    assert.ok(layoutCheck.rowCount >= 10 && layoutCheck.hasFeeLink, `Expected ActiveNet activity rows, got ${JSON.stringify(layoutCheck)}`);
+    assert.ok(layoutCheck.rowCount >= 250 && layoutCheck.hasFeeLink, `Expected >=250 open ActiveNet activity rows, got ${JSON.stringify(layoutCheck)}`);
     await assertNoLeaks(cdp, '01-programs');
     // Verify dropdown retains selected value (no snap-back)
     const dropdownCheck = await cdp.eval(`(() => {
@@ -189,7 +194,7 @@ async function run() {
     await cdp.eval(`document.querySelector('[data-program-id="prg-swim-l3-sat"] .th-fav-btn').click()`);
     await new Promise((r) => setTimeout(r, 200));
     await cdp.send('Page.reload');
-    await new Promise((r) => setTimeout(r, 800));
+    await new Promise((r) => setTimeout(r, 1800));
     const favAfterReload = await cdp.eval(`document.querySelector('[data-program-id="prg-swim-l3-sat"] .th-fav-btn').getAttribute('aria-pressed')`);
     assert.equal(favAfterReload, 'true', 'Favorite heart must persist across reload');
     // Toggle back to clean state before screenshot
@@ -248,7 +253,7 @@ async function run() {
     assert.equal(fwdHash, '#/courts', `history.forward() should return to #/courts (got ${fwdHash})`);
 
     await cdp.send('Page.reload');
-    await new Promise((r) => setTimeout(r, 900));
+    await new Promise((r) => setTimeout(r, 2000));
     const courtsCheck = await cdp.eval(`(() => {
       const facImgs = Array.from(document.querySelectorAll('.th-fac-card img'));
       return {
