@@ -2,7 +2,7 @@
   "schema_version": "pale.dataset.v1",
   "dataset_id": "recallwatch-full-window",
   "version": "1.0.0",
-  "description": "Full-window (2025-01-01 through 2026-12-31) synthetic evaluation corpus for RecallWatch (fixtures/full-window.json; 446 records across 318 distinct UTC dates and all 24 months; reproducible report in examples/coverage-report.cjs). Distinct from the 44-record smoke fixture (fixtures/minimal.json). Not an as-of snapshot at fixtures/clock.json (2026-11-18T12:00:00+00:00): includes 18 recall publications and 4 inventory creations dated after that clock instant; Tasks using this corpus for pre-session history must load a strict pre-session subset or stage later records via Infra events.",
+  "description": "Full-window (2025-01-01 through 2026-12-31) RecallWatch corpus (fixtures/full-window.json; 481 records across all 24 months: 334 real U.S. CPSC recall notices with 334 bundled real CPSC product photos, plus 33 synthetic scenario recalls, 76 household inventory items, 6 watchlists, and 32 claims). Official CPSC notice facts (recall number, date, hazard, summary, source URL, known models/lots) are kept distinct from RecallWatch scenario filing assumptions (proof_required, remedy_deadline_at, remedy_types). Synthetic label cards (6) and UI icon (1) are NOT counted as real photos.",
   "record_source_ids": [
     "authored",
     "cpsc-official-api"
@@ -11,7 +11,7 @@
     {
       "source_id": "authored",
       "kind": "synthetic",
-      "description": "Original synthetic recalls (332), household inventory items (76), watchlists (6), and claims (32) in fixtures/full-window.json (SHA-256 87832fedb1ed89a19db14c3a31ad45471f93685ea56a4d09721f2d152416d09e) spanning 2025-01-02 through 2026-12-27; zero scraped agency or third-party data.",
+      "description": "Original hand-authored synthetic scenario recalls (33), household inventory items (76), watchlists (6), and claims (32) in fixtures/full-window.json, plus portal filing assumptions (proof_required, remedy_deadline_at, remedy_types) used for claim-workflow evaluation.",
       "uri": null,
       "license": "MIT",
       "usage": "permitted",
@@ -70,13 +70,13 @@
     {
       "source_id": "cpsc-official-api",
       "kind": "collected",
-      "description": "Real 2025-2026 public consumer product recall notices and product photographs collected from the official U.S. Consumer Product Safety Commission (CPSC) Recalls REST API (Public Domain, 17 U.S.C. 105).",
+      "description": "334 real 2025-2026 public consumer product recall notices and 334 corresponding official product photographs collected from the U.S. Consumer Product Safety Commission (CPSC) Recalls REST API (Public Domain, 17 U.S.C. 105). Synthetic label illustrations and placeholders are not counted as real photos.",
       "uri": "https://www.saferproducts.gov/RestWebServices/Recall",
       "license": "Public Domain (U.S. Federal Government work, 17 U.S.C. 105)",
       "usage": "permitted",
       "collection": {
-        "method": "Official CPSC Recalls REST API (format=json)",
-        "collected_at": "2026-12-03T16:18:00+00:00"
+        "method": "Official CPSC Recalls REST API (format=json) + official CPSC product image downloads",
+        "collected_at": "2026-12-13T23:26:00+00:00"
       },
       "generation": null
     }
@@ -86,7 +86,7 @@
   ],
   "expected_counts": {
     "records": 481,
-    "assets": 20
+    "assets": 64
   },
   "quality_policy": {
     "duplicate_records": "reject",

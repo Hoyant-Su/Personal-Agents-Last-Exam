@@ -193,11 +193,54 @@ async function run() {
     })()`);
     assert.equal(initialChecks.hasShell, true);
     assert.equal(initialChecks.hasDevText, false);
-    assert.ok(initialChecks.cpscPhotoCount >= 12 && initialChecks.loadedCpscPhotos === initialChecks.cpscPhotoCount, `Expected 12 loaded CPSC photos, got ${JSON.stringify(initialChecks)}`);
+    assert.ok(initialChecks.cpscPhotoCount >= 300 && initialChecks.loadedCpscPhotos === initialChecks.cpscPhotoCount, `Expected >=300 loaded CPSC photos on full-window seed, got ${JSON.stringify(initialChecks)}`);
     assert.ok(initialChecks.searchBtnHeight > 0 && initialChecks.searchBtnHeight <= 52, `Search button wrapped: height=${initialChecks.searchBtnHeight}`);
     assert.equal(initialChecks.hasFutureLeak, false, 'Future recall CPSC-27104 must not be visible at scenario start');
     await cdp.screenshot('02-recalls-view.png');
     captured.push('02-recalls-view.png');
+
+    // Sourced CPSC item detail: real product photo + source credit + separated scenario assumptions
+    const cpscDetailCheck = await cdp.evalJs(`(() => {
+      const card = document.querySelector('.rw-recall-card[data-record-id^="CPSC-"]');
+      if (!card) return null;
+      card.click();
+      return card.getAttribute('data-record-id');
+    })()`);
+    assert.ok(cpscDetailCheck, 'Expected at least one visible sourced CPSC recall card');
+    await cdp.waitFor('!!document.querySelector(".detail img.rw-detail-photo") && document.querySelector(".detail img.rw-detail-photo").complete && document.querySelector(".detail img.rw-detail-photo").naturalWidth > 0');
+    await cdp.evalJs('document.querySelector(".detail").scrollIntoView({ behavior: "instant", block: "start" })');
+    await new Promise((r) => setTimeout(r, 200));
+    const detailVerify = await cdp.evalJs(`({
+      hasPhoto: Boolean(document.querySelector('.detail img.rw-detail-photo')),
+      creditText: document.querySelector('.detail .rw-photo-credit')?.innerText || '',
+      hasOfficialHead: (document.querySelector('.detail')?.innerText || '').toLowerCase().includes('official cpsc notice facts'),
+      hasScenarioBox: Boolean(document.querySelector('.detail .rw-scenario-assumptions')),
+    })`);
+    assert.equal(detailVerify.hasPhoto, true);
+    assert.ok(detailVerify.creditText.includes('CPSC'), `Expected CPSC credit, got ${detailVerify.creditText}`);
+    assert.equal(detailVerify.hasOfficialHead, true);
+    assert.equal(detailVerify.hasScenarioBox, true);
+    await cdp.screenshot('02c-cpsc-detail-photo-credit.png');
+    captured.push('02c-cpsc-detail-photo-credit.png');
+
+    // Honest no-photo item detail: clear fallback when notice has no official photo
+    await cdp.evalJs(`(() => {
+      const card = document.querySelector('.rw-recall-card[data-record-id="RW-2026-021"]');
+      if (card) card.click();
+    })()`);
+    await cdp.waitFor('!!document.querySelector(".detail .rw-detail-no-photo")');
+    await cdp.evalJs('document.querySelector(".detail").scrollIntoView({ behavior: "instant", block: "start" })');
+    await new Promise((r) => setTimeout(r, 200));
+    const noPhotoVerify = await cdp.evalJs(`({
+      hasNoPhotoBox: Boolean(document.querySelector('.detail .rw-detail-no-photo')),
+      hasImgPhoto: Boolean(document.querySelector('.detail img.rw-detail-photo')),
+      text: document.querySelector('.detail .rw-detail-no-photo')?.innerText || '',
+    })`);
+    assert.equal(noPhotoVerify.hasNoPhotoBox, true);
+    assert.equal(noPhotoVerify.hasImgPhoto, false);
+    assert.ok(noPhotoVerify.text.includes('No Official Photo'));
+    await cdp.screenshot('02d-honest-no-photo-item.png');
+    captured.push('02d-honest-no-photo-item.png');
 
     // Empty search state check
     await cdp.evalJs(`(() => {

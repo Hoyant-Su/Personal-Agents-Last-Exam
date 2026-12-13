@@ -1,7 +1,7 @@
 {
   "minimal_fixture": {
     "file": "apps/recallwatch/fixtures/minimal.json",
-    "sha256": "6a9a874fa3b01953fdc8e385a67e1a11d737b5dfd9b904e286e975c9d8c115a8",
+    "sha256": "c057c9b9e1989b0233a938a0b97cce05b1f3ed57549452a93181ef09ee751503",
     "provenance": {
       "public_recalls": "U.S. CPSC Recalls REST API (https://www.saferproducts.gov/RestWebServices/Recall, public domain 17 U.S.C. § 105)",
       "household_records": "Synthetic (inventory, watchlists, receipts, claim outcomes, and core lot-matching scenario notices)"
@@ -217,7 +217,7 @@
   },
   "full_window_dataset": {
     "file": "apps/recallwatch/fixtures/full-window.json",
-    "sha256": "06f5ea42222e69848e7a6226d97731286632094aff9b4dc9aa18d752b82269e8",
+    "sha256": "3a543bde78d9956a38ef9aa341c419542c4a539f390dd6783f88d65c0cd45884",
     "provenance": {
       "public_recalls": "U.S. CPSC Recalls REST API (https://www.saferproducts.gov/RestWebServices/Recall, public domain 17 U.S.C. § 105)",
       "household_records": "Synthetic (inventory, watchlists, receipts, claim outcomes, and core lot-matching scenario notices)"
