@@ -886,7 +886,7 @@ function formatDateTime(iso) {
   if (Number.isNaN(d.getTime())) return String(iso);
   return d.toLocaleString('en-US', {
     month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC',
-  }) + ' UTC';
+  });
 }
 
 function formatTimeShort(iso) {
@@ -1310,7 +1310,7 @@ function openBookSlotDialog(room, dateStr, startMinutes, defaultEndMinutes, dayB
     `Reserve ${room.name}`,
     [
       metaRow('Branch', branchName(room.branch_id)),
-      metaRow('Date & Start', `${formatDate(startIso)} · ${formatTimeShort(startIso)} UTC`),
+      metaRow('Date & Start', `${formatDate(startIso)} · ${formatTimeShort(startIso)}`),
       el('label', { class: 'field' },
         el('span', {}, 'End Time'),
         el('select', {
@@ -1319,7 +1319,7 @@ function openBookSlotDialog(room, dateStr, startMinutes, defaultEndMinutes, dayB
           onChange: (e) => { chosenEndMinutes = Number(e.target.value); },
         },
           ...endOptions.map((cand) =>
-            el('option', { value: String(cand) }, `${formatTimeShort(toIso(cand))} UTC (${fmtDuration(cand - startMinutes)})`)
+            el('option', { value: String(cand) }, `${formatTimeShort(toIso(cand))} (${fmtDuration(cand - startMinutes)})`)
           )
         )
       ),
@@ -1341,7 +1341,7 @@ function openBookSlotDialog(room, dateStr, startMinutes, defaultEndMinutes, dayB
         `room-book-${room.id}-${startIso}`,
         'shelfmark-library.room.book',
         { room_id: room.id, card_id: chosenCard, start_at: startIso, end_at: endIso, purpose },
-        (res) => `Reserved ${room.name} (${formatDate(startIso)}, ${formatTimeShort(startIso)}–${formatTimeShort(endIso)} UTC). Confirmation: ${(res.booking && res.booking.confirmation_code) || res.confirmation_code || res.booking_id || 'confirmed'}.`
+        (res) => `Reserved ${room.name} (${formatDate(startIso)}, ${formatTimeShort(startIso)}–${formatTimeShort(endIso)}). Confirmation: ${(res.booking && res.booking.confirmation_code) || res.confirmation_code || res.booking_id || 'confirmed'}.`
       );
     }
   );
@@ -1864,7 +1864,7 @@ function renderRoomsView() {
               el('time', {}, formatDate(b.start_at))
             ),
             el('span', { class: 'record-title' }, (state.rooms.find((r) => r.id === b.room_id) || {}).name || b.room_id),
-            el('span', { class: 'record-subtitle' }, `${formatTimeShort(b.start_at)}–${formatTimeShort(b.end_at)} UTC · ${branchName(b.branch_id)}`),
+            el('span', { class: 'record-subtitle' }, `${formatTimeShort(b.start_at)}–${formatTimeShort(b.end_at)} · ${branchName(b.branch_id)}`),
             el('div', { class: 'row-bottom' }, el('span', { class: 'tag' }, 'Upcoming'), el('span', { class: 'tag' }, b.confirmation_code))
           )
         ),
@@ -1915,7 +1915,7 @@ function renderRoomsView() {
             el('span', { class: 'tag' }, branchName(selected.branch_id))
           ),
           metaRow('Reserved By', cardName(selected.card_id)),
-          metaRow('Date & Time', `${formatDate(selected.start_at)} · ${formatTimeShort(selected.start_at)}–${formatTimeShort(selected.end_at)} UTC`),
+          metaRow('Date & Time', `${formatDate(selected.start_at)} · ${formatTimeShort(selected.start_at)}–${formatTimeShort(selected.end_at)}`),
           metaRow('Free Cancellation Until', formatDateTime(selected.free_cancel_cutoff_at)),
           selected.purpose ? metaRow('Purpose', selected.purpose) : null,
           selected.note ? metaRow('Notes', selected.note) : null

@@ -63,7 +63,7 @@
       "id": "ttl-901",
       "title": "The Sea Around Us",
       "author": "Rachel Carson",
-      "isbn": "9781453214787",
+      "isbn": "9780190906764",
       "format": "print",
       "subjects": [
         "Oceanography",
@@ -89,8 +89,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-01-05T10:11:07+00:00",
-      "source_url": "https://openlibrary.org/books/OL35771846M",
-      "published_year": 2011,
+      "source_url": "https://openlibrary.org/books/OL27268586M",
+      "published_year": 2018,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL1884867W)"
     },
     {
@@ -233,8 +233,8 @@
       "id": "ttl-906",
       "title": "Braiding Sweetgrass",
       "author": "Robin Wall Kimmerer",
-      "isbn": "9781515905905",
-      "format": "audiobook",
+      "isbn": "9781571313560",
+      "format": "print",
       "subjects": [
         "Botany",
         "Ecology",
@@ -254,8 +254,8 @@
       ],
       "source_origin": "real_public",
       "cataloged_at": "2025-06-15T17:36:32+00:00",
-      "source_url": "https://openlibrary.org/books/OL31970447M",
-      "published_year": 2016,
+      "source_url": "https://openlibrary.org/books/OL26434282M",
+      "published_year": 2013,
       "description_source": "Open Library work description (https://openlibrary.org/works/OL16819897W)"
     },
     {
