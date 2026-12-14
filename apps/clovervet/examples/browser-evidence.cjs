@@ -181,15 +181,24 @@ async function run() {
     const bookViewCheck = await cdp.eval(`(() => {
       const clinicImg = document.querySelector('.cv-clinic-photo');
       const text = document.body.innerText;
+      const headerText = document.querySelector('header')?.innerText || '';
       return {
         clinicImgLoaded: Boolean(clinicImg && clinicImg.complete && clinicImg.naturalWidth > 0),
         hasCredit: text.includes('Veterinarian Pet Alliance'),
         hasOpenSlotsLabel: text.includes('Book an Appointment'),
+        hasRefreshBtn: headerText.includes('Refresh'),
+        nativeSelectCount: document.querySelectorAll('select').length,
+        hasLocalET: text.includes(' ET'),
+        hasUTC: text.includes(' UTC'),
         hash: window.location.hash,
       };
     })()`);
     assert.equal(bookViewCheck.clinicImgLoaded, true, 'Clinic branch photo must load in Book an Appointment view');
     assert.equal(bookViewCheck.hasCredit, true, 'Clinic photo must display photographer attribution');
+    assert.equal(bookViewCheck.hasRefreshBtn, false, 'Header must not include a Refresh button');
+    assert.equal(bookViewCheck.nativeSelectCount, 0, 'Booking form must not use native browser <select> dropdowns');
+    assert.equal(bookViewCheck.hasLocalET, true, 'Slot times must render in clinic local time (ET)');
+    assert.equal(bookViewCheck.hasUTC, false, 'Slot times must not print UTC');
     await assertNoLeaks(cdp, '03-appointments-book');
     await cdp.screenshot(path.join(evidenceDir, '03-appointments-slots.png'), 1440, 900);
 
