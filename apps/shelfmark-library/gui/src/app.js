@@ -821,7 +821,7 @@ function titleCoverUrl(t) {
 const state = {
   tab: 'catalog',
   version: null,
-  virtualNow: '2026-11-18T09:00:00+00:00',
+  virtualNow: '2026-11-18T09:00:00-05:00',
   query: '',
   formatFilter: '',
   branchFilter: '',
@@ -873,11 +873,52 @@ function money(cents) {
   return `$${(Number(cents || 0) / 100).toFixed(2)}`;
 }
 
+const BOSTON_TZ = 'America/New_York';
+
+function bostonOffsetForDate(dateStr) {
+  const ref = new Date(`${dateStr}T12:00:00Z`);
+  if (Number.isNaN(ref.getTime())) return '-05:00';
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: BOSTON_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).formatToParts(ref);
+  const get = (t) => parts.find((p) => p.type === t).value;
+  const h = get('hour') === '24' ? '00' : get('hour');
+  const asUtcMs = Date.UTC(Number(get('year')), Number(get('month')) - 1, Number(get('day')), Number(h), Number(get('minute')), Number(get('second')));
+  const diffMin = Math.round((asUtcMs - ref.getTime()) / 60000);
+  const sign = diffMin < 0 ? '-' : '+';
+  const absMin = Math.abs(diffMin);
+  return `${sign}${String(Math.floor(absMin / 60)).padStart(2, '0')}:${String(absMin % 60).padStart(2, '0')}`;
+}
+
+function bostonIso(dateStr, h, m = 0) {
+  return `${dateStr}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00${bostonOffsetForDate(dateStr)}`;
+}
+
+function bostonDateKey(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso || '').slice(0, 10);
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: BOSTON_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(d);
+  const get = (t) => parts.find((p) => p.type === t).value;
+  return `${get('year')}-${get('month')}-${get('day')}`;
+}
+
 function formatDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: BOSTON_TZ });
 }
 
 function formatDateTime(iso) {
@@ -885,14 +926,14 @@ function formatDateTime(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
   return d.toLocaleString('en-US', {
-    month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC',
+    month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: BOSTON_TZ,
   });
 }
 
 function formatTimeShort(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' });
+  return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: BOSTON_TZ });
 }
 
 function el(tag, attrs = {}, ...children) {
@@ -1160,7 +1201,7 @@ function openPauseHoldDialog(hold) {
       await performWrite(
         `hold-suspend-${hold.id}`,
         'shelfmark-library.hold.suspend',
-        { hold_id: hold.id, resume_at: `${resumeDate}T09:00:00+00:00` },
+        { hold_id: hold.id, resume_at: bostonIso(resumeDate, 9, 0) },
         () => `Hold on "${hold.title_name || hold.title_id}" paused until ${formatDate(resumeDate)}.`
       );
     }
@@ -1276,7 +1317,7 @@ function openBookSlotDialog(room, dateStr, startMinutes, defaultEndMinutes, dayB
   const toIso = (mins) => {
     const h = Math.floor(mins / 60);
     const m = mins % 60;
-    return `${dateStr}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00+00:00`;
+    return bostonIso(dateStr, h, m);
   };
   const fmtDuration = (mins) => {
     const h = Math.floor(mins / 60);
@@ -1946,15 +1987,15 @@ function renderRoomsView() {
     }
   }
   const dateHeading = (() => {
-    const d = new Date(`${state.roomDate}T12:00:00+00:00`);
+    const d = new Date(`${state.roomDate}T12:00:00Z`);
     return Number.isNaN(d.getTime())
       ? state.roomDate
-      : d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+      : d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: BOSTON_TZ });
   })();
 
   const gridRows = rooms.map((r) => {
     const dayBkgs = state.bookings.filter(
-      (b) => b.room_id === r.id && b.status === 'confirmed' && String(b.start_at).startsWith(state.roomDate)
+      (b) => b.room_id === r.id && b.status === 'confirmed' && bostonDateKey(b.start_at) === state.roomDate
     );
     const cells = gridSlots.map(([sMin, eMin, , fullLbl]) => {
       if (r.kind === 'museum_pass' && sMin >= 17 * 60) {
@@ -1964,8 +2005,8 @@ function renderRoomsView() {
       const sm = sMin % 60;
       const eh = Math.floor(eMin / 60);
       const em = eMin % 60;
-      const sMs = Date.parse(`${state.roomDate}T${String(sh).padStart(2, '0')}:${String(sm).padStart(2, '0')}:00+00:00`);
-      const eMs = Date.parse(`${state.roomDate}T${String(eh).padStart(2, '0')}:${String(em).padStart(2, '0')}:00+00:00`);
+      const sMs = Date.parse(bostonIso(state.roomDate, sh, sm));
+      const eMs = Date.parse(bostonIso(state.roomDate, eh, em));
       const isBooked = dayBkgs.some((b) => Date.parse(b.start_at) < eMs && Date.parse(b.end_at) > sMs);
       const bookStart = r.kind === 'museum_pass' ? (sMin < 13 * 60 ? 9 * 60 : 13 * 60) : sMin;
       const bookEnd = r.kind === 'museum_pass' ? (sMin < 13 * 60 ? 13 * 60 : 17 * 60) : Math.min(sMin + 120, 19 * 60);

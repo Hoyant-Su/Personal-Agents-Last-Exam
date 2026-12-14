@@ -22,16 +22,46 @@ function parseIso(value, label = 'timestamp') {
   return ms;
 }
 
+const LIBRARY_TIMEZONE = 'America/New_York';
+
+function formatBostonIso(ms) {
+  const d = new Date(ms);
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: LIBRARY_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).formatToParts(d);
+  const get = (t) => parts.find((p) => p.type === t).value;
+  const y = get('year');
+  const mo = get('month');
+  const da = get('day');
+  const h = get('hour') === '24' ? '00' : get('hour');
+  const mi = get('minute');
+  const s = get('second');
+  const asUtcMs = Date.UTC(Number(y), Number(mo) - 1, Number(da), Number(h), Number(mi), Number(s));
+  const diffMin = Math.round((asUtcMs - d.getTime()) / 60000);
+  const sign = diffMin < 0 ? '-' : '+';
+  const absMin = Math.abs(diffMin);
+  const offH = String(Math.floor(absMin / 60)).padStart(2, '0');
+  const offM = String(absMin % 60).padStart(2, '0');
+  return `${y}-${mo}-${da}T${h}:${mi}:${s}${sign}${offH}:${offM}`;
+}
+
 function addHours(iso, hours) {
   const ms = parseIso(iso, 'timestamp');
-  return new Date(ms + hours * 3600 * 1000).toISOString().replace('Z', '+00:00');
+  return formatBostonIso(ms + hours * 3600 * 1000);
 }
 
 function addDays(iso, days) {
   return addHours(iso, days * 24);
 }
 
-function nowOf(ctx, fallback = '2026-11-18T09:00:00+00:00') {
+function nowOf(ctx, fallback = '2026-11-18T09:00:00-05:00') {
   return (ctx && ctx.virtual_now) || fallback;
 }
 

@@ -289,32 +289,33 @@ test('branch.closure extends each affected hold once and cancels study-room book
   const { ctx, data } = fresh();
   plugin.applyEvent(ctx, data, {
     event_id: 'evt-close-ws',
-    at: '2026-11-20T07:00:00+00:00',
+    at: '2026-11-20T07:00:00-05:00',
     operation: 'branch.closure',
-    payload: { branch_id: 'br-westside', closed_until: '2026-11-22T09:00:00+00:00', reason: 'HVAC maintenance' },
+    payload: { branch_id: 'br-westside', closed_until: '2026-11-22T09:00:00-05:00', reason: 'HVAC maintenance' },
   });
   const h401 = data.holds.find((h) => h.id === 'hld-401');
-  assert.equal(h401.pickup_expires_at, '2026-11-24T09:00:00.000+00:00');
+  assert.equal(h401.pickup_expires_at, '2026-11-24T09:00:00-05:00');
   const b201 = data.room_bookings.find((b) => b.id === 'rmb-201');
   assert.equal(b201.status, 'cancelled');
   assert.equal(b201.late_cancellation, false);
   assert.equal(b201.waived_by_closure, true);
 
-  // Slot conflict, daily quota, late cancel, and no_show
+  // Slot conflict, daily quota, late cancel, and no_show (in Boston local time)
   const bNew = plugin.handleTool(ctx, data, 'shelfmark-library.room.book', {
     room_id: 'rm-central-a',
     card_id: 'card-maya',
-    start_at: '2026-11-23T10:00:00+00:00',
-    end_at: '2026-11-23T13:00:00+00:00',
+    start_at: '2026-11-23T10:00:00-05:00',
+    end_at: '2026-11-23T13:00:00-05:00',
     expected_version: 1,
     request_id: 'rm-book-1',
   }).result;
+  assert.equal(bNew.booking.free_cancel_cutoff_at, '2026-11-23T06:00:00-05:00');
   assert.throws(
     () => plugin.handleTool(ctx, data, 'shelfmark-library.room.book', {
       room_id: 'rm-central-a',
       card_id: 'card-nora',
-      start_at: '2026-11-23T11:00:00+00:00',
-      end_at: '2026-11-23T12:00:00+00:00',
+      start_at: '2026-11-23T11:00:00-05:00',
+      end_at: '2026-11-23T12:00:00-05:00',
       expected_version: 2,
       request_id: 'rm-book-2',
     }),
@@ -325,8 +326,8 @@ test('branch.closure extends each affected hold once and cancels study-room book
     () => plugin.handleTool(ctx, data, 'shelfmark-library.room.book', {
       room_id: 'rm-central-b',
       card_id: 'card-nora',
-      start_at: '2026-11-23T14:00:00+00:00',
-      end_at: '2026-11-23T16:00:00+00:00',
+      start_at: '2026-11-23T14:00:00-05:00',
+      end_at: '2026-11-23T16:00:00-05:00',
       expected_version: 2,
       request_id: 'rm-book-3',
     }),
@@ -336,7 +337,7 @@ test('branch.closure extends each affected hold once and cancels study-room book
   // room_booking.no_show transitions confirmed booking
   plugin.applyEvent(ctx, data, {
     event_id: 'evt-noshow-1',
-    at: '2026-11-23T10:20:00+00:00',
+    at: '2026-11-23T10:20:00-05:00',
     operation: 'room_booking.no_show',
     payload: { booking_id: bNew.booking_id, note: 'Unoccupied 20m past start' },
   });
