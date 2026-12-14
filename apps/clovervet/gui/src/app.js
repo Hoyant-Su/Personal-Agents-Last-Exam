@@ -1127,19 +1127,21 @@ function formatErrorNotice(label, res) {
   return clean ? `${label} could not be completed: ${clean}` : `${label} could not be completed.`;
 }
 
+const CLINIC_TZ = 'America/New_York';
+
 function formatDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: CLINIC_TZ });
 }
 
 function formatDateTime(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
-  const datePart = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-  const timePart = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' });
+  const datePart = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: CLINIC_TZ });
+  const timePart = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: CLINIC_TZ });
   return `${datePart} · ${timePart} ET`;
 }
 
@@ -1148,10 +1150,10 @@ function formatTimeRange(startIso, endIso) {
   const s = new Date(startIso);
   const e = endIso ? new Date(endIso) : null;
   if (Number.isNaN(s.getTime())) return String(startIso);
-  const day = s.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-  const t1 = s.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' });
+  const day = s.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: CLINIC_TZ });
+  const t1 = s.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: CLINIC_TZ });
   if (!e || Number.isNaN(e.getTime())) return `${day} · ${t1} ET`;
-  const t2 = e.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' });
+  const t2 = e.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: CLINIC_TZ });
   return `${day} · ${t1}–${t2} ET`;
 }
 
@@ -1160,9 +1162,9 @@ function formatShortTime(startIso, endIso) {
   const s = new Date(startIso);
   const e = endIso ? new Date(endIso) : null;
   if (Number.isNaN(s.getTime())) return '';
-  const t1 = s.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' });
+  const t1 = s.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: CLINIC_TZ });
   if (!e || Number.isNaN(e.getTime())) return `${t1} ET`;
-  const t2 = e.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' });
+  const t2 = e.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: CLINIC_TZ });
   return `${t1}–${t2} ET`;
 }
 
