@@ -636,8 +636,10 @@ function installShelfMarkStyles() {
       color: var(--sm-primary-dark);
       font-size: 12px;
       font-weight: 600;
-      white-space: nowrap;
-      flex-shrink: 0;
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: break-word;
+      line-height: 1.35;
     }
     .detail-actions {
       margin-bottom: 14px;
@@ -724,7 +726,8 @@ function installShelfMarkStyles() {
       .sm-search-left input[type="search"] { min-width: 0; font-size: 14px; }
       .sm-main, .sm-main.sm-main-catalog { padding: 12px 12px 32px; }
       .sm-footer-inner { padding-left: 12px; padding-right: 12px; }
-      .collection, .detail { padding: 12px; }
+      .collection, .detail { padding: 12px; min-width: 0; max-width: 100%; }
+      .sm-bpl-row, .sm-bpl-row-meta, #records { min-width: 0; max-width: 100%; }
     }
   `);
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
@@ -748,6 +751,7 @@ function navigateTab(tab) {
   const targetHash = `#/${tab}`;
   if (location.hash !== targetHash) location.hash = targetHash;
   render();
+  if (csrfToken) refreshAll();
 }
 window.addEventListener('hashchange', () => {
   const t = tabFromHash();
@@ -757,6 +761,7 @@ window.addEventListener('hashchange', () => {
     state.notice = '';
     state.noticeError = false;
     render();
+    if (csrfToken && VALID_TABS.includes(t)) refreshAll();
   }
 });
 
@@ -914,10 +919,49 @@ function bostonDateKey(iso) {
   return `${get('year')}-${get('month')}-${get('day')}`;
 }
 
+function addBostonDays(isoOrDate, deltaDays) {
+  const key = /^\d{4}-\d{2}-\d{2}$/.test(String(isoOrDate || ''))
+    ? String(isoOrDate)
+    : bostonDateKey(isoOrDate);
+  const parts = key.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return key;
+  const ms = Date.UTC(parts[0], parts[1] - 1, parts[2] + deltaDays, 12, 0, 0);
+  return bostonDateKey(new Date(ms).toISOString());
+}
+
+const WEEKDAY_IDX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+function branchHoursForDate(hoursStr, dateStr) {
+  if (!hoursStr || typeof hoursStr !== 'string') return { openMin: 9 * 60, closeMin: 18 * 60 };
+  const d = new Date(`${dateStr}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return { openMin: 9 * 60, closeMin: 18 * 60 };
+  const wd = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: BOSTON_TZ }).format(d);
+  const dayIdx = WEEKDAY_IDX[wd];
+  const schedule = new Array(7).fill(null);
+  for (const part of hoursStr.split(',')) {
+    const m = part.trim().match(/^([A-Za-z]{3})(?:-([A-Za-z]{3}))?\s+(Closed|(\d{2}):(\d{2})-(\d{2}):(\d{2}))$/i);
+    if (!m) continue;
+    const sDay = WEEKDAY_IDX[m[1].slice(0, 3)];
+    const eDay = m[2] ? WEEKDAY_IDX[m[2].slice(0, 3)] : sDay;
+    if (sDay === undefined || eDay === undefined) continue;
+    const win = /^closed$/i.test(m[3])
+      ? null
+      : { openMin: Number(m[4]) * 60 + Number(m[5]), closeMin: Number(m[6]) * 60 + Number(m[7]) };
+    let cur = sDay;
+    for (let g = 0; g < 7; g++) {
+      schedule[cur] = win;
+      if (cur === eDay) break;
+      cur = (cur + 1) % 7;
+    }
+  }
+  return dayIdx !== undefined ? schedule[dayIdx] : null;
+}
+
 function formatDate(iso) {
   if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return String(iso);
+  const raw = String(iso);
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? new Date(`${raw}T12:00:00Z`) : new Date(raw);
+  if (Number.isNaN(d.getTime())) return raw;
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: BOSTON_TZ });
 }
 
@@ -994,6 +1038,15 @@ function formatGuiError(res) {
   if (/inputSchema|validation_error|Additional properties/i.test(msg) || code === 'validation_error') {
     return 'Please check the form fields and try again.';
   }
+  if (code === 'BRANCH_CLOSED' || /branch.*closed/i.test(msg)) {
+    return msg || 'That branch is closed during the requested time window.';
+  }
+  if (/status 'cancelled' and cannot be cancelled/i.test(msg)) {
+    return 'This reservation was already cancelled.';
+  }
+  if (code === 'version_conflict' || /version conflict|expected_version/i.test(msg)) {
+    return 'This record was updated in another session. The page has been refreshed with the latest status.';
+  }
   if (code === 'invalid_state_transition') {
     return 'This action is not available for the current status of the item.';
   }
@@ -1061,12 +1114,21 @@ async function performWrite(opKey, toolName, args, successMsgFn) {
       state.notice = successMsgFn ? successMsgFn(res) : 'Action completed.';
       state.noticeError = false;
       if (res.payment_receipt_id) state.lastReceipt = res.payment_receipt_id;
+      await refreshAll();
     } else {
       pendingWrites.delete(opKey);
-      state.notice = formatGuiError(res);
+      let errText = formatGuiError(res);
+      await refreshAll();
+      if (toolName === 'shelfmark-library.room.cancel' && args && args.booking_id) {
+        const latest = (state.bookings || []).find((b) => b.id === args.booking_id);
+        if (latest && latest.status === 'cancelled') {
+          errText = 'This reservation was already cancelled.';
+        }
+      }
+      state.notice = errText;
       state.noticeError = true;
+      render();
     }
-    await refreshAll();
     return res;
   } catch (err) {
     // Keep pendingWrites entry so retrying reuses the exact idempotency key and expected_version
@@ -1114,10 +1176,9 @@ async function refreshAll() {
   state.rooms = rooms.rooms || rooms.items || [];
   state.bookings = bookings.bookings || bookings.items || [];
 
-  // Keep roomDate anchored to virtualNow + 1 day on initial load
+  // Keep roomDate anchored to virtualNow + 1 Boston day on initial load
   if (!state._dateInit && state.virtualNow) {
-    const d = new Date(Date.parse(state.virtualNow) + 86400000);
-    if (!Number.isNaN(d.getTime())) state.roomDate = d.toISOString().slice(0, 10);
+    state.roomDate = addBostonDays(state.virtualNow, 1);
     state._dateInit = true;
   }
 
@@ -1186,7 +1247,7 @@ function openPlaceHoldDialog(title) {
 }
 
 function openPauseHoldDialog(hold) {
-  const defaultResume = new Date(Date.parse(state.virtualNow) + 14 * 86400000).toISOString().slice(0, 10);
+  const defaultResume = addBostonDays(state.virtualNow, 14);
   let resumeDate = defaultResume;
   openDialog(
     `Pause Hold: ${hold.title_name || hold.title_id}`,
@@ -1311,7 +1372,7 @@ function openAppealFineDialog(fine) {
   );
 }
 
-function openBookSlotDialog(room, dateStr, startMinutes, defaultEndMinutes, dayBkgs = []) {
+function openBookSlotDialog(room, dateStr, startMinutes, defaultEndMinutes, dayBkgs = [], closeMinutes = 18 * 60) {
   let chosenCard = state.cardFilter || 'card-maya';
   let purpose = room.kind === 'museum_pass' ? 'Family museum visit' : 'Quiet study session';
   const toIso = (mins) => {
@@ -1330,10 +1391,10 @@ function openBookSlotDialog(room, dateStr, startMinutes, defaultEndMinutes, dayB
 
   const endOptions = [];
   if (room.kind === 'museum_pass') {
-    endOptions.push(defaultEndMinutes);
+    endOptions.push(Math.min(defaultEndMinutes, closeMinutes));
   } else {
     const maxDur = Number(room.max_duration_minutes) || 180;
-    const hardEnd = Math.min(startMinutes + maxDur, 18 * 60);
+    const hardEnd = Math.min(startMinutes + maxDur, closeMinutes);
     for (let cand = startMinutes + 30; cand <= hardEnd; cand += 30) {
       const slotStartMs = Date.parse(toIso(cand - 30));
       const slotEndMs = Date.parse(toIso(cand));
@@ -1505,7 +1566,7 @@ function renderCatalogView() {
             const avail = (t.copies || []).filter((c) => c.status === 'available').length;
             const totalCopies = (t.copies || []).length;
             const active = selected && selected.id === t.id;
-            const branchSummary = Array.from(new Set((t.copies || []).map((c) => branchName(c.branch_id)))).slice(0, 2).join(' · ');
+            const branchTags = Array.from(new Set((t.copies || []).map((c) => branchName(c.branch_id)))).slice(0, 2);
             const coverUrl = titleCoverUrl(t);
             const coverNode = coverUrl
               ? el('img', { src: coverUrl, alt: `${t.title} cover`, width: '132', height: '192' })
@@ -1527,7 +1588,7 @@ function renderCatalogView() {
                 t.description ? el('p', { class: 'sm-bpl-row-desc' }, t.description) : null,
                 el('div', { class: 'tags' },
                   ...(t.subjects || []).slice(0, 3).map((s) => el('span', { class: 'tag' }, s)),
-                  branchSummary ? el('span', { class: 'tag' }, branchSummary) : null
+                  ...branchTags.map((bn) => el('span', { class: 'tag' }, bn))
                 ),
                 active ? el('div', { class: 'row-bottom' },
                   el('small', { class: 'muted' }, `Loan period: ${t.loan_days} days (up to ${t.max_renewals} renewals) · ${avail} of ${totalCopies} copies available`)
@@ -1760,7 +1821,7 @@ function renderBorrowingView() {
         metaRow('Checked Out', formatDate(l.checked_out_at)),
         metaRow('Due Date', formatDate(l.due_at)),
         l.returned_at ? metaRow('Returned On', formatDate(l.returned_at)) : null,
-        !isReturned && waiting > 0 ? metaRow('Hold Queue', `${waiting} patron(s) waiting (blocks renewal)`) : null,
+        !isReturned && waiting > 0 ? metaRow('Hold Queue', `${waiting} ${waiting === 1 ? 'patron' : 'patrons'} waiting (blocks renewal)`) : null,
         l.note ? metaRow('Notes', l.note) : null
       )
     );
@@ -1980,11 +2041,8 @@ function renderRoomsView() {
   }
 
   function shiftRoomDate(deltaDays) {
-    const ms = Date.parse(`${state.roomDate}T12:00:00+00:00`);
-    if (!Number.isNaN(ms)) {
-      state.roomDate = new Date(ms + deltaDays * 86400000).toISOString().slice(0, 10);
-      render();
-    }
+    state.roomDate = addBostonDays(state.roomDate, deltaDays);
+    render();
   }
   const dateHeading = (() => {
     const d = new Date(`${state.roomDate}T12:00:00Z`);
@@ -1997,9 +2055,22 @@ function renderRoomsView() {
     const dayBkgs = state.bookings.filter(
       (b) => b.room_id === r.id && b.status === 'confirmed' && bostonDateKey(b.start_at) === state.roomDate
     );
+    const branchWin = branchHoursForDate(r.branch_hours, state.roomDate);
     const cells = gridSlots.map(([sMin, eMin, , fullLbl]) => {
       if (r.kind === 'museum_pass' && sMin >= 17 * 60) {
         return el('td', {}, el('span', { class: 'muted' }, '—'));
+      }
+      const isClosed = !branchWin || sMin < branchWin.openMin || eMin > branchWin.closeMin;
+      if (isClosed) {
+        return el('td', {},
+          el('button', {
+            type: 'button',
+            class: 'sm-slot-cell sm-slot-booked',
+            disabled: true,
+            title: `${r.name} · ${fullLbl} (Branch closed)`,
+            'aria-label': `${r.name} ${fullLbl} Closed`,
+          }, '—')
+        );
       }
       const sh = Math.floor(sMin / 60);
       const sm = sMin % 60;
@@ -2008,8 +2079,9 @@ function renderRoomsView() {
       const sMs = Date.parse(bostonIso(state.roomDate, sh, sm));
       const eMs = Date.parse(bostonIso(state.roomDate, eh, em));
       const isBooked = dayBkgs.some((b) => Date.parse(b.start_at) < eMs && Date.parse(b.end_at) > sMs);
-      const bookStart = r.kind === 'museum_pass' ? (sMin < 13 * 60 ? 9 * 60 : 13 * 60) : sMin;
-      const bookEnd = r.kind === 'museum_pass' ? (sMin < 13 * 60 ? 13 * 60 : 17 * 60) : Math.min(sMin + 120, 19 * 60);
+      const closeMin = branchWin.closeMin;
+      const bookStart = r.kind === 'museum_pass' ? Math.max(branchWin.openMin, sMin < 13 * 60 ? 9 * 60 : 13 * 60) : sMin;
+      const bookEnd = r.kind === 'museum_pass' ? Math.min(closeMin, sMin < 13 * 60 ? 13 * 60 : 17 * 60) : Math.min(sMin + 120, closeMin);
       return el('td', {},
         el('button', {
           type: 'button',
@@ -2019,7 +2091,7 @@ function renderRoomsView() {
           'aria-label': `${r.name} ${fullLbl} ${isBooked ? 'Booked' : 'Available'}`,
           'data-record-id': r.id,
           'data-slot-hour': String(sh),
-          onClick: () => openBookSlotDialog(r, state.roomDate, bookStart, bookEnd, dayBkgs),
+          onClick: () => openBookSlotDialog(r, state.roomDate, bookStart, bookEnd, dayBkgs, closeMin),
         }, isBooked ? '×' : '')
       );
     });
@@ -2041,7 +2113,7 @@ function renderRoomsView() {
     el('div', { class: 'detail-actions' },
       el('div', { class: 'actions' },
         el('button', { type: 'button', class: 'primary', id: 'rooms-grid-tab-btn' }, 'Slot Availability'),
-        el('button', { type: 'button', id: 'rooms-my-tab-btn', onClick: () => { state.roomsSubtab = 'bookings'; state.selectedId = null; render(); } }, `My Bookings (${upcomingBkgs.length})`)
+        el('button', { type: 'button', id: 'rooms-my-tab-btn', onClick: () => { state.roomsSubtab = 'bookings'; state.selectedId = null; render(); refreshAll(); } }, `My Bookings (${upcomingBkgs.length})`)
       )
     ),
     el('div', { class: 'sm-libcal-rules' },
@@ -2084,7 +2156,7 @@ function renderRoomsView() {
     el('div', { class: 'sm-libcal-datebar' },
       el('div', { class: 'sm-libcal-datebar-left' },
         el('button', { type: 'button', onClick: () => shiftRoomDate(-1) }, '‹ Prev'),
-        el('button', { type: 'button', onClick: () => { state.roomDate = new Date(Date.parse(state.virtualNow) + 86400000).toISOString().slice(0, 10); render(); } }, 'Go To Date'),
+        el('button', { type: 'button', onClick: () => { state.roomDate = addBostonDays(state.virtualNow, 1); render(); } }, 'Go To Date'),
         el('button', { type: 'button', onClick: () => shiftRoomDate(1) }, 'Next ›')
       ),
       el('h3', {}, dateHeading)
@@ -2196,7 +2268,7 @@ function render() {
       ),
       el('main', { class: state.tab === 'catalog' ? 'sm-main sm-main-catalog' : 'sm-main' },
         el('div', { id: 'status', role: state.noticeError ? 'alert' : 'status', 'data-error': state.noticeError ? 'true' : 'false' },
-          state.notice || `${activeLoansCount} checked out · ${activeHoldsCount} active holds · ${openFinesCount} open fines`
+          state.notice || `${activeLoansCount} checked out · ${activeHoldsCount} active ${activeHoldsCount === 1 ? 'hold' : 'holds'} · ${openFinesCount} open ${openFinesCount === 1 ? 'fine' : 'fines'}`
         ),
         state.tab === 'catalog' ? renderCatalogView()
           : state.tab === 'borrowing' ? renderBorrowingView()

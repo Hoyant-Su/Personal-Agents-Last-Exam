@@ -31,6 +31,10 @@ function readAssetBase64(ctx, assetId) {
 const {
   fail,
   parseIso,
+  bostonDateKey,
+  formatBostonIso,
+  bostonEndOfDayIso,
+  isWithinBranchHours,
   addHours,
   addDays,
   nowOf,
@@ -299,10 +303,11 @@ function handleTool(ctx, data, name, args = {}) {
           status: hold.status,
         });
       }
+      const resumeIso = formatBostonIso(resumeMs);
       hold.status = 'suspended';
-      hold.resume_at = args.resume_at;
+      hold.resume_at = resumeIso;
       hold.history = hold.history || [];
-      hold.history.push({ at: virtualNow, action: 'suspended', resume_at: args.resume_at });
+      hold.history.push({ at: virtualNow, action: 'suspended', resume_at: resumeIso });
       return {
         data,
         result: {
@@ -431,7 +436,7 @@ function handleTool(ctx, data, name, args = {}) {
         });
       }
       const baseIso = Date.parse(loan.due_at) > Date.parse(virtualNow) ? loan.due_at : virtualNow;
-      loan.due_at = addDays(baseIso, title.loan_days);
+      loan.due_at = bostonEndOfDayIso(baseIso, title.loan_days);
       loan.renewals_used += 1;
       loan.status = 'active';
       loan.history = loan.history || [];
@@ -600,9 +605,10 @@ function handleTool(ctx, data, name, args = {}) {
               (b) => b.room_id === r.id && b.status === 'confirmed' && Date.parse(b.start_at) < endMs && Date.parse(b.end_at) > startMs
             );
             const closedDuring = branch && branch.closed_until && Date.parse(branch.closed_until) > startMs;
-            available = !overlaps && !closedDuring;
+            const openHours = isWithinBranchHours(branch, startMs, endMs);
+            available = !overlaps && !closedDuring && openHours;
           }
-          return { ...r, branch_name: branch ? branch.name : null, available_for_window: available };
+          return { ...r, branch_name: branch ? branch.name : null, branch_hours: branch ? branch.hours : null, available_for_window: available };
         });
       return {
         data,
@@ -659,6 +665,14 @@ function handleTool(ctx, data, name, args = {}) {
           closed_until: branch.closed_until,
         });
       }
+      if (!isWithinBranchHours(branch, startMs, endMs)) {
+        throw fail('BRANCH_CLOSED', `Branch '${branch.name}' is closed during the requested time window (${branch.hours}).`, {
+          branch_id: branch.id,
+          branch_hours: branch.hours,
+        });
+      }
+      const startIso = formatBostonIso(startMs);
+      const endIso = formatBostonIso(endMs);
       const conflict = (data.room_bookings || []).find(
         (b) => b.room_id === room.id && b.status === 'confirmed' && Date.parse(b.start_at) < endMs && Date.parse(b.end_at) > startMs
       );
@@ -668,11 +682,11 @@ function handleTool(ctx, data, name, args = {}) {
         });
       }
       if (room.kind === 'study_room') {
-        const dayKey = args.start_at.slice(0, 10);
+        const dayKey = bostonDateKey(startMs);
         const existingHours = (data.room_bookings || [])
           .filter((b) => {
             const bRoom = (data.rooms || []).find((r) => r.id === b.room_id);
-            return b.status === 'confirmed' && bRoom && bRoom.kind === 'study_room' && b.start_at.slice(0, 10) === dayKey;
+            return b.status === 'confirmed' && bRoom && bRoom.kind === 'study_room' && bostonDateKey(Date.parse(b.start_at)) === dayKey;
           })
           .reduce((sum, b) => sum + (Date.parse(b.end_at) - Date.parse(b.start_at)) / 3600000, 0);
         const requestedHours = durationMinutes / 60;
@@ -686,14 +700,14 @@ function handleTool(ctx, data, name, args = {}) {
       }
       const bookingId = nextId(data.room_bookings, 'rmb');
       const code = `SM-${room.kind === 'museum_pass' ? 'PASS' : 'RM'}-${bookingId.split('-')[1]}`;
-      const cutoff = addHours(args.start_at, -room.free_cancel_hours_before);
+      const cutoff = addHours(startIso, -room.free_cancel_hours_before);
       const booking = {
         id: bookingId,
         room_id: room.id,
         branch_id: room.branch_id,
         card_id: card.id,
-        start_at: args.start_at,
-        end_at: args.end_at,
+        start_at: startIso,
+        end_at: endIso,
         free_cancel_cutoff_at: cutoff,
         status: 'confirmed',
         created_at: virtualNow,

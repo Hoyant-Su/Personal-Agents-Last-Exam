@@ -24,7 +24,7 @@ function parseIso(value, label = 'timestamp') {
 
 const LIBRARY_TIMEZONE = 'America/New_York';
 
-function formatBostonIso(ms) {
+function bostonParts(ms) {
   const d = new Date(ms);
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: LIBRARY_TIMEZONE,
@@ -34,22 +34,101 @@ function formatBostonIso(ms) {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
+    weekday: 'short',
     hour12: false,
   }).formatToParts(d);
   const get = (t) => parts.find((p) => p.type === t).value;
-  const y = get('year');
-  const mo = get('month');
-  const da = get('day');
   const h = get('hour') === '24' ? '00' : get('hour');
-  const mi = get('minute');
-  const s = get('second');
-  const asUtcMs = Date.UTC(Number(y), Number(mo) - 1, Number(da), Number(h), Number(mi), Number(s));
+  return {
+    year: Number(get('year')),
+    month: Number(get('month')),
+    day: Number(get('day')),
+    hour: Number(h),
+    minute: Number(get('minute')),
+    second: Number(get('second')),
+    weekday: get('weekday'),
+    dateKey: `${get('year')}-${get('month')}-${get('day')}`,
+  };
+}
+
+function bostonDateKey(msOrIso) {
+  const ms = typeof msOrIso === 'number' ? msOrIso : Date.parse(msOrIso);
+  if (Number.isNaN(ms)) return String(msOrIso || '').slice(0, 10);
+  return bostonParts(ms).dateKey;
+}
+
+function formatBostonIso(ms) {
+  const d = new Date(ms);
+  const p = bostonParts(ms);
+  const y = String(p.year).padStart(4, '0');
+  const mo = String(p.month).padStart(2, '0');
+  const da = String(p.day).padStart(2, '0');
+  const h = String(p.hour).padStart(2, '0');
+  const mi = String(p.minute).padStart(2, '0');
+  const s = String(p.second).padStart(2, '0');
+  const asUtcMs = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
   const diffMin = Math.round((asUtcMs - d.getTime()) / 60000);
   const sign = diffMin < 0 ? '-' : '+';
   const absMin = Math.abs(diffMin);
   const offH = String(Math.floor(absMin / 60)).padStart(2, '0');
   const offM = String(absMin % 60).padStart(2, '0');
   return `${y}-${mo}-${da}T${h}:${mi}:${s}${sign}${offH}:${offM}`;
+}
+
+function bostonEndOfDayIso(msOrIso, addDaysCount = 0) {
+  const ms = typeof msOrIso === 'number' ? msOrIso : parseIso(msOrIso, 'timestamp');
+  const p = bostonParts(ms);
+  const targetUtcNoon = Date.UTC(p.year, p.month - 1, p.day + addDaysCount, 12, 0, 0);
+  const tp = bostonParts(targetUtcNoon);
+  const dateKey = tp.dateKey;
+  const offStr = formatBostonIso(targetUtcNoon).slice(-6);
+  return `${dateKey}T23:59:59${offStr}`;
+}
+
+const WEEKDAY_INDEX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+function parseBranchHours(hoursStr) {
+  const schedule = new Array(7).fill(null);
+  if (!hoursStr || typeof hoursStr !== 'string') return schedule;
+  for (const part of hoursStr.split(',')) {
+    const trimmed = part.trim();
+    const m = trimmed.match(/^([A-Za-z]{3})(?:-([A-Za-z]{3}))?\s+(Closed|(\d{2}):(\d{2})-(\d{2}):(\d{2}))$/i);
+    if (!m) continue;
+    const startDay = WEEKDAY_INDEX[m[1].slice(0, 3)];
+    const endDay = m[2] ? WEEKDAY_INDEX[m[2].slice(0, 3)] : startDay;
+    if (startDay === undefined || endDay === undefined) continue;
+    const windowVal = /^closed$/i.test(m[3])
+      ? null
+      : { openMin: Number(m[4]) * 60 + Number(m[5]), closeMin: Number(m[6]) * 60 + Number(m[7]) };
+    let d = startDay;
+    for (let guard = 0; guard < 7; guard++) {
+      schedule[d] = windowVal;
+      if (d === endDay) break;
+      d = (d + 1) % 7;
+    }
+  }
+  return schedule;
+}
+
+function isWithinBranchHours(branch, startMs, endMs) {
+  if (!branch || !branch.hours) return true;
+  const sp = bostonParts(startMs);
+  const ep = bostonParts(endMs);
+  const startMin = sp.hour * 60 + sp.minute;
+  let endMin = ep.hour * 60 + ep.minute;
+  if (ep.dateKey !== sp.dateKey) {
+    if (endMin === 0 && ep.second === 0 && endMs - startMs <= 86400000) {
+      endMin = 24 * 60;
+    } else {
+      return false;
+    }
+  } else if (ep.second > 0) {
+    endMin += 1;
+  }
+  const dayIdx = WEEKDAY_INDEX[sp.weekday];
+  const win = parseBranchHours(branch.hours)[dayIdx];
+  if (!win) return false;
+  return startMin >= win.openMin && endMin <= win.closeMin;
 }
 
 function addHours(iso, hours) {
@@ -62,7 +141,9 @@ function addDays(iso, days) {
 }
 
 function nowOf(ctx, fallback = '2026-11-18T09:00:00-05:00') {
-  return (ctx && ctx.virtual_now) || fallback;
+  const raw = (ctx && ctx.virtual_now) || fallback;
+  const ms = Date.parse(raw);
+  return Number.isNaN(ms) ? fallback : formatBostonIso(ms);
 }
 
 function nextId(list, prefix) {
@@ -162,8 +243,15 @@ function assetWarning(ctx, assetId) {
 }
 
 module.exports = {
+  LIBRARY_TIMEZONE,
   fail,
   parseIso,
+  bostonParts,
+  bostonDateKey,
+  formatBostonIso,
+  bostonEndOfDayIso,
+  parseBranchHours,
+  isWithinBranchHours,
   addHours,
   addDays,
   nowOf,

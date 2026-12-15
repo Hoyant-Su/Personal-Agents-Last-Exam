@@ -344,6 +344,78 @@ test('branch.closure extends each affected hold once and cancels study-room book
   assert.equal(data.room_bookings.find((b) => b.id === bNew.booking_id).status, 'no_show');
 });
 
+test('room.book normalizes UTC inputs to Boston time, enforces Boston-day quota, and rejects closed branch hours', () => {
+  const { ctx, data } = fresh();
+  // Book 2h at Central in Boston time (10:30-12:30 EST) and 2h in UTC (19:00-21:00Z = 14:00-16:00 EST) on Thu Nov 19
+  const b1 = plugin.handleTool(ctx, data, 'shelfmark-library.room.book', {
+    room_id: 'rm-central-a',
+    card_id: 'card-maya',
+    start_at: '2026-11-19T10:30:00-05:00',
+    end_at: '2026-11-19T12:30:00-05:00',
+    expected_version: 1,
+    request_id: 'tz-b1',
+  }).result;
+  assert.equal(b1.booking.start_at, '2026-11-19T10:30:00-05:00');
+
+  const b2 = plugin.handleTool(ctx, data, 'shelfmark-library.room.book', {
+    room_id: 'rm-central-b',
+    card_id: 'card-nora',
+    start_at: '2026-11-19T19:00:00Z',
+    end_at: '2026-11-19T21:00:00Z',
+    expected_version: 2,
+    request_id: 'tz-b2',
+  }).result;
+  assert.equal(b2.booking.start_at, '2026-11-19T14:00:00-05:00');
+  assert.equal(b2.booking.end_at, '2026-11-19T16:00:00-05:00');
+
+  // 2026-11-20T00:00:00+00:00 to 01:00:00+00:00 is 19:00-20:00 EST on Nov 19 (Central open until 20:00 Thu) -> must hit 4h Boston-day quota!
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'shelfmark-library.room.book', {
+      room_id: 'rm-central-a',
+      card_id: 'card-maya',
+      start_at: '2026-11-20T00:00:00+00:00',
+      end_at: '2026-11-20T01:00:00+00:00',
+      expected_version: 3,
+      request_id: 'tz-b3',
+    }),
+    (e) => e.code === 'QUOTA_EXCEEDED'
+  );
+
+  // Reject booking when branch is closed on Sunday (br-westside / West End closed Sun)
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'shelfmark-library.room.book', {
+      room_id: 'rm-westside-1',
+      card_id: 'card-maya',
+      start_at: '2026-11-22T12:00:00-05:00',
+      end_at: '2026-11-22T13:00:00-05:00',
+      expected_version: 3,
+      request_id: 'closed-sun',
+    }),
+    (e) => e.code === 'BRANCH_CLOSED'
+  );
+
+  // Reject booking at 3:00-4:00 AM (outside open hours)
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'shelfmark-library.room.book', {
+      room_id: 'rm-central-a',
+      card_id: 'card-maya',
+      start_at: '2026-11-22T03:00:00-05:00',
+      end_at: '2026-11-22T04:00:00-05:00',
+      expected_version: 3,
+      request_id: 'closed-3am',
+    }),
+    (e) => e.code === 'BRANCH_CLOSED'
+  );
+
+  // Loan renewal sets due_at to Boston end of day (23:59:59-05:00)
+  const renewed = plugin.handleTool(ctx, data, 'shelfmark-library.loan.renew', {
+    loan_id: 'ln-302',
+    expected_version: 3,
+    request_id: 'renew-boston-eod',
+  }).result;
+  assert.match(renewed.loan.due_at, /T23:59:59-0[45]:00$/);
+});
+
 test('publisher handles unknown_outcome with stop_run: true and reviewer view escapes HTML', async () => {
   const unknownRouter = {
     async call() {

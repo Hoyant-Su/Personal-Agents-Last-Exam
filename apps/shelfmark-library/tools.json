@@ -1528,7 +1528,7 @@
   },
   {
     "name": "shelfmark-library.room.book",
-    "description": "Book an available study room or museum pass slot.",
+    "description": "Book an available study room or museum pass slot during branch open hours. Times are stored and evaluated against daily quotas and branch hours in Boston local time (America/New_York).",
     "read_only": false,
     "scope": "shelfmark-library.room.book",
     "resource_target": "rooms",

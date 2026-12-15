@@ -94,10 +94,10 @@ async function run() {
     const initSnap = await smInfra.call('env.snapshot', {});
     assert.equal((await smInfra.call('env.reset', { expected_version: initSnap.version, profile: 'sandbox' })).status, 'ready');
 
-    // A. Prepared-registry clock check (must start at 2026-11-18T09:00:00+00:00, not 1970) + hold.place
+    // A. Prepared-registry clock check (must start at 2026-11-18T09:00:00-05:00, not 1970) + hold.place
     const catCheck = await smAgent.call('shelfmark-library.catalog.search', {});
     assert.equal(catCheck.status, 'ok');
-    assert.equal(catCheck.virtual_now, '2026-11-18T09:00:00+00:00');
+    assert.equal(catCheck.virtual_now, '2026-11-18T09:00:00-05:00');
     const placed = await smAgent.call('shelfmark-library.hold.place', {
       title_id: 'ttl-907',
       card_id: 'card-maya',
@@ -106,7 +106,7 @@ async function run() {
       request_id: 'sm-int-hold-place-907',
     });
     assert.equal(placed.status, 'committed');
-    assert.equal(placed.hold.placed_at, '2026-11-18T09:00:00+00:00');
+    assert.equal(placed.hold.placed_at, '2026-11-18T09:00:00-05:00');
 
     // B. Real MCP ASSET_MISSING check via ctx.assets.read() on br-harbor
     const harborTitle = await smAgent.call('shelfmark-library.catalog.get', { title_id: 'ttl-911' });

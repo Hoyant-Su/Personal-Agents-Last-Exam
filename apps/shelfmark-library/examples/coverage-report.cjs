@@ -25,7 +25,7 @@ const runtimeDir = resolveRuntimeDir();
 const { Client } = require(path.join(runtimeDir, 'client.cjs'));
 const { prepare } = require(path.join(runtimeDir, 'prepare.cjs'));
 
-const TIMEZONE = 'UTC';
+const TIMEZONE = 'America/New_York';
 const WINDOW_START = '2025-01-01';
 const WINDOW_END = '2026-12-31';
 
@@ -33,11 +33,18 @@ function sha256File(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
 }
 
-function toUtcDate(iso) {
+function toBostonDate(iso) {
   if (!iso || typeof iso !== 'string') return null;
   const ms = Date.parse(iso);
   if (Number.isNaN(ms)) return null;
-  return new Date(ms).toISOString().slice(0, 10);
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date(ms));
+  const get = (t) => parts.find((p) => p.type === t).value;
+  return `${get('year')}-${get('month')}-${get('day')}`;
 }
 
 function analyzeDataset(relPath) {
@@ -99,7 +106,7 @@ function analyzeDataset(relPath) {
     const dates = new Set();
     const list = data[col] || [];
     for (const rec of list) {
-      const d = toUtcDate(rec[field]);
+      const d = toBostonDate(rec[field]);
       if (!d || d < WINDOW_START || d > WINDOW_END) continue;
       datedRecords++;
       dates.add(d);
