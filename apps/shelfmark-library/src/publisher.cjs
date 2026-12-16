@@ -1,5 +1,31 @@
 'use strict';
 
+const { formatBostonIso, formatBostonHuman } = require('./common.cjs');
+
+const DEFAULT_BRANCH_NAMES = {
+  'br-central': 'Central Library in Copley Square',
+  'br-westside': 'West End Branch',
+  'br-oakridge': 'Brighton Branch',
+  'br-harbor': 'East Boston Branch',
+};
+
+const DEFAULT_CARDHOLDER_NAMES = {
+  'card-maya': 'Maya Chen',
+  'card-leo': 'Leo Chen',
+  'card-sam': 'Sam Chen',
+};
+
+function normalizeNoticeTime(time) {
+  const ms = Date.parse(time);
+  return Number.isNaN(ms) ? time : formatBostonIso(ms);
+}
+
+function plainCardStatus(status) {
+  if (status === 'active') return 'active and in good standing';
+  if (status === 'blocked_fines') return 'still temporarily blocked due to remaining unpaid fines';
+  return String(status || 'updated').replace(/_/g, ' ');
+}
+
 function buildCloudEvent({ id, sourceAccount, time, subject, recipient, sourceObject, title, text }) {
   return {
     specversion: '1.0',
@@ -8,7 +34,7 @@ function buildCloudEvent({ id, sourceAccount, time, subject, recipient, sourceOb
     type: 'org.pale.mail.notification.v1',
     datacontenttype: 'application/json',
     dataschema: 'urn:pale:email-payload:1',
-    time,
+    time: normalizeNoticeTime(time),
     subject,
     data: {
       channel: 'channel.email',
@@ -25,6 +51,9 @@ function buildCloudEvent({ id, sourceAccount, time, subject, recipient, sourceOb
 }
 
 function holdReadyNotification(hold, { sourceAccount, recipient, time, noticeTag = 'v1' }) {
+  const titleName = hold.title_name || 'your requested item';
+  const branchLabel = hold.pickup_branch_name || DEFAULT_BRANCH_NAMES[hold.pickup_branch_id] || 'your pickup branch';
+  const expiresLabel = formatBostonHuman(hold.pickup_expires_at);
   return buildCloudEvent({
     id: `shelfmark-hold-ready-${hold.id}-${noticeTag}`,
     sourceAccount,
@@ -37,12 +66,22 @@ function holdReadyNotification(hold, { sourceAccount, recipient, time, noticeTag
       object_type: 'hold',
       object_id: hold.id,
     },
-    title: `ShelfMark Hold Ready at ${hold.pickup_branch_name || hold.pickup_branch_id}`,
-    text: `Your hold ${hold.id} (${hold.title_name || hold.title_id}) is ready for pickup at ${hold.pickup_branch_name || hold.pickup_branch_id} until ${hold.pickup_expires_at}.`,
+    title: `Hold Ready for Pickup: ${titleName}`,
+    text: `Your hold for "${titleName}" is ready for pickup at ${branchLabel} until ${expiresLabel}.`,
   });
 }
 
-function branchClosureNotification(branchId, { closedUntil, reason, extendedHoldIds, cancelledBookingIds, sourceAccount, recipient, time, noticeTag = 'v1' }) {
+function branchClosureNotification(branchId, { branchName, closedUntil, reason, extendedHoldIds, cancelledBookingIds, sourceAccount, recipient, time, noticeTag = 'v1' }) {
+  const branchLabel = branchName || DEFAULT_BRANCH_NAMES[branchId] || 'your library branch';
+  const untilLabel = formatBostonHuman(closedUntil);
+  const holdCount = (extendedHoldIds || []).length;
+  const bookingCount = (cancelledBookingIds || []).length;
+  const holdSentence = holdCount > 0
+    ? `${holdCount} ready pickup ${holdCount === 1 ? 'hold has' : 'holds have'} been extended by 48 hours.`
+    : 'No ready pickup holds were affected.';
+  const bookingSentence = bookingCount > 0
+    ? `${bookingCount} room ${bookingCount === 1 ? 'reservation was' : 'reservations were'} cancelled with no penalty.`
+    : 'No room reservations were affected.';
   return buildCloudEvent({
     id: `shelfmark-closure-${branchId}-${noticeTag}`,
     sourceAccount,
@@ -55,12 +94,16 @@ function branchClosureNotification(branchId, { closedUntil, reason, extendedHold
       object_type: 'branch',
       object_id: branchId,
     },
-    title: `ShelfMark Branch Closure Notice (${branchId})`,
-    text: `Branch ${branchId} is closed until ${closedUntil} (${reason}). Extended holds: ${(extendedHoldIds || []).join(', ') || 'none'}. Cancelled room bookings (penalty waived): ${(cancelledBookingIds || []).join(', ') || 'none'}.`,
+    title: `Branch Closure Notice: ${branchLabel}`,
+    text: `${branchLabel} is temporarily closed until ${untilLabel} (${reason || 'temporary closure'}). ${holdSentence} ${bookingSentence}`,
   });
 }
 
-function finePaymentNotification(receipt, { sourceAccount, recipient, time, noticeTag = 'v1' }) {
+function finePaymentNotification(receipt, { cardholderName, sourceAccount, recipient, time, noticeTag = 'v1' }) {
+  const holderLabel = cardholderName || receipt.cardholder_name || DEFAULT_CARDHOLDER_NAMES[receipt.card_id] || 'your library card';
+  const amountText = `$${(receipt.total_paid_cents / 100).toFixed(2)}`;
+  const fineCount = (receipt.paid_fine_ids || []).length;
+  const fineLabel = `${fineCount} ${fineCount === 1 ? 'fine' : 'fines'}`;
   return buildCloudEvent({
     id: `shelfmark-receipt-${receipt.payment_receipt_id}-${noticeTag}`,
     sourceAccount,
@@ -73,8 +116,8 @@ function finePaymentNotification(receipt, { sourceAccount, recipient, time, noti
       object_type: 'card',
       object_id: receipt.card_id,
     },
-    title: `ShelfMark Payment Receipt ${receipt.payment_receipt_id}`,
-    text: `Payment of $${(receipt.total_paid_cents / 100).toFixed(2)} received for card ${receipt.card_id} (fines: ${(receipt.paid_fine_ids || []).join(', ')}). Card status is now ${receipt.card_status}.`,
+    title: `Library Payment Receipt (${amountText})`,
+    text: `Payment of ${amountText} was received for ${holderLabel} (${fineLabel} paid). Your library card is now ${plainCardStatus(receipt.card_status)}.`,
   });
 }
 

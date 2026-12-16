@@ -180,9 +180,9 @@ async function run() {
       expected_version: evSnap.version,
       event: {
         event_id: 'evt-int-closure-1',
-        at: '2026-11-20T07:00:00+00:00',
+        at: '2026-11-20T09:00:00-05:00',
         operation: 'branch.closure',
-        payload: { branch_id: 'br-westside', closed_until: '2026-11-22T09:00:00+00:00', reason: 'HVAC maintenance' },
+        payload: { branch_id: 'br-westside', closed_until: '2026-11-22T09:00:00-05:00', reason: 'HVAC maintenance' },
       },
     });
     assert.equal(closureEv.status, 'committed');
@@ -190,14 +190,14 @@ async function run() {
     const p2 = await publisher.publishBranchClosureNotice({
       router,
       branchId: 'br-westside',
-      closedUntil: '2026-11-22T09:00:00+00:00',
+      closedUntil: '2026-11-22T09:00:00-05:00',
       reason: 'HVAC maintenance',
       extendedHoldIds: ['hld-401'],
       cancelledBookingIds: ['rmb-201'],
       requestId: 'sm-pub-closure-1',
       sourceAccount: 'acct-maya',
       recipient,
-      time: '2026-11-20T07:00:00+00:00',
+      time: '2026-11-20T09:00:00-05:00',
       noticeTag: 'close1',
     });
     assert.equal(p2.stage, 'delivered');
@@ -208,7 +208,7 @@ async function run() {
       requestId: 'sm-pub-receipt-1',
       sourceAccount: 'acct-maya',
       recipient,
-      time: '2026-11-20T07:05:00+00:00',
+      time: '2026-11-20T09:05:00-05:00',
       noticeTag: 'rcpt1',
     });
     assert.equal(p3.stage, 'delivered');

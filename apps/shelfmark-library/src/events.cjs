@@ -3,14 +3,15 @@
 const {
   fail,
   parseIso,
+  formatBostonIso,
   addHours,
   commitDueTransitions,
   recomputeCardStatus,
 } = require('./common.cjs');
 
 function applyEvent(ctx, data, event) {
-  const at = event.at;
-  parseIso(at, 'event.at');
+  const atMs = parseIso(event.at, 'event.at');
+  const at = formatBostonIso(atMs);
   commitDueTransitions(data, at);
   const p = event.payload || {};
 
@@ -19,7 +20,7 @@ function applyEvent(ctx, data, event) {
       if (!p.pickup_expires_at) {
         throw fail('invalid_event', 'hold.ready_for_pickup requires payload.pickup_expires_at.');
       }
-      parseIso(p.pickup_expires_at, 'payload.pickup_expires_at');
+      const pickupExpiresAt = formatBostonIso(parseIso(p.pickup_expires_at, 'payload.pickup_expires_at'));
 
       let hold = null;
       if (p.hold_id) {
@@ -64,9 +65,9 @@ function applyEvent(ctx, data, event) {
 
       hold.status = 'ready_for_pickup';
       hold.ready_at = at;
-      hold.pickup_expires_at = p.pickup_expires_at;
+      hold.pickup_expires_at = pickupExpiresAt;
       hold.history = hold.history || [];
-      hold.history.push({ at, action: 'ready_for_pickup', event_id: event.event_id, pickup_expires_at: p.pickup_expires_at });
+      hold.history.push({ at, action: 'ready_for_pickup', event_id: event.event_id, pickup_expires_at: pickupExpiresAt });
       const title = (data.titles || []).find((t) => t.id === hold.title_id);
       if (title && title.queued_patrons > 0) title.queued_patrons -= 1;
       return data;
@@ -76,7 +77,7 @@ function applyEvent(ctx, data, event) {
       if (!p.loan_id || !p.due_at) {
         throw fail('invalid_event', 'hold.checked_out requires payload.loan_id and payload.due_at.');
       }
-      parseIso(p.due_at, 'payload.due_at');
+      const dueAt = formatBostonIso(parseIso(p.due_at, 'payload.due_at'));
       if ((data.loans || []).some((l) => l.id === p.loan_id)) {
         throw fail('invalid_event', `Loan '${p.loan_id}' already exists.`);
       }
@@ -98,7 +99,7 @@ function applyEvent(ctx, data, event) {
         card_id: hold.card_id,
         branch_id: hold.pickup_branch_id,
         checked_out_at: at,
-        due_at: p.due_at,
+        due_at: dueAt,
         returned_at: null,
         returned_branch_id: null,
         status: 'active',
@@ -190,13 +191,14 @@ function applyEvent(ctx, data, event) {
         throw fail('invalid_event', 'branch.closure requires branch_id and closed_until.');
       }
       const closedUntilMs = parseIso(p.closed_until, 'payload.closed_until');
+      const closedUntil = formatBostonIso(closedUntilMs);
       const branch = (data.branches || []).find((b) => b.id === p.branch_id);
       if (!branch) throw fail('invalid_event', `Branch '${p.branch_id}' not found.`);
-      branch.closed_until = p.closed_until;
+      branch.closed_until = closedUntil;
       branch.closure_reason = p.reason || 'Temporary branch closure';
 
       const extendedHoldIds = [];
-      const newDeadline = addHours(p.closed_until, 48);
+      const newDeadline = addHours(closedUntil, 48);
       for (const hold of data.holds || []) {
         if (hold.pickup_branch_id !== branch.id || hold.status !== 'ready_for_pickup') continue;
         hold.closure_event_ids = hold.closure_event_ids || [];

@@ -85,6 +85,25 @@ function bostonEndOfDayIso(msOrIso, addDaysCount = 0) {
   return `${dateKey}T23:59:59${offStr}`;
 }
 
+function formatBostonHuman(msOrIso) {
+  const ms = typeof msOrIso === 'number' ? msOrIso : Date.parse(msOrIso);
+  if (Number.isNaN(ms)) return String(msOrIso || '');
+  const d = new Date(ms);
+  const datePart = new Intl.DateTimeFormat('en-US', {
+    timeZone: LIBRARY_TIMEZONE,
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  }).format(d);
+  const timePart = new Intl.DateTimeFormat('en-US', {
+    timeZone: LIBRARY_TIMEZONE,
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  }).format(d);
+  return `${datePart} at ${timePart}`;
+}
+
 const WEEKDAY_INDEX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 
 function parseBranchHours(hoursStr) {
@@ -250,6 +269,7 @@ module.exports = {
   bostonDateKey,
   formatBostonIso,
   bostonEndOfDayIso,
+  formatBostonHuman,
   parseBranchHours,
   isWithinBranchHours,
   addHours,

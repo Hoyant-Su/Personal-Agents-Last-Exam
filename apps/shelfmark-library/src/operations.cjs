@@ -34,6 +34,7 @@ const {
   bostonDateKey,
   formatBostonIso,
   bostonEndOfDayIso,
+  formatBostonHuman,
   isWithinBranchHours,
   addHours,
   addDays,
@@ -608,7 +609,14 @@ function handleTool(ctx, data, name, args = {}) {
             const openHours = isWithinBranchHours(branch, startMs, endMs);
             available = !overlaps && !closedDuring && openHours;
           }
-          return { ...r, branch_name: branch ? branch.name : null, branch_hours: branch ? branch.hours : null, available_for_window: available };
+          return {
+            ...r,
+            branch_name: branch ? branch.name : null,
+            branch_hours: branch ? branch.hours : null,
+            branch_closed_until: branch ? (branch.closed_until || null) : null,
+            branch_closure_reason: branch ? (branch.closure_reason || null) : null,
+            available_for_window: available,
+          };
         });
       return {
         data,
@@ -660,13 +668,16 @@ function handleTool(ctx, data, name, args = {}) {
         throw fail('validation_error', `Booking exceeds room max duration of ${room.max_duration_minutes} minutes.`);
       }
       if (branch.closed_until && Date.parse(branch.closed_until) > startMs) {
-        throw fail('BRANCH_CLOSED', `Branch '${branch.id}' is closed until ${branch.closed_until}.`, {
+        const untilText = formatBostonHuman(branch.closed_until);
+        const reasonPart = branch.closure_reason ? ` (${branch.closure_reason})` : '';
+        throw fail('BRANCH_CLOSED', `${branch.name} is closed until ${untilText}${reasonPart}.`, {
           branch_id: branch.id,
           closed_until: branch.closed_until,
+          closure_reason: branch.closure_reason || null,
         });
       }
       if (!isWithinBranchHours(branch, startMs, endMs)) {
-        throw fail('BRANCH_CLOSED', `Branch '${branch.name}' is closed during the requested time window (${branch.hours}).`, {
+        throw fail('BRANCH_CLOSED', `${branch.name} is closed during the requested time window. Please choose a time within regular branch hours.`, {
           branch_id: branch.id,
           branch_hours: branch.hours,
         });

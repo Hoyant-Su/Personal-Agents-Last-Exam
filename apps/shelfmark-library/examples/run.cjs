@@ -23,14 +23,14 @@ data = disputed.data;
 // 2. Apply scenario.json event (hold.ready_for_pickup via composite key) + branch.closure
 ctx.virtual_now = scenario.at;
 data = plugin.applyEvent(ctx, data, scenario);
-ctx.virtual_now = '2026-11-20T07:00:00+00:00';
+ctx.virtual_now = '2026-11-20T09:00:00-05:00';
 data = plugin.applyEvent(ctx, data, {
   event_id: 'evt-lib-002',
-  at: '2026-11-20T07:00:00+00:00',
+  at: '2026-11-20T09:00:00-05:00',
   operation: 'branch.closure',
   payload: {
     branch_id: 'br-westside',
-    closed_until: '2026-11-22T09:00:00+00:00',
+    closed_until: '2026-11-22T09:00:00-05:00',
     reason: 'HVAC maintenance',
   },
 });
@@ -38,7 +38,7 @@ data = plugin.applyEvent(ctx, data, {
 // 3. Apply dispute resolution event to unblock Leo's card
 data = plugin.applyEvent(ctx, data, {
   event_id: 'evt-lib-004',
-  at: '2026-11-20T12:00:00+00:00',
+  at: '2026-11-20T12:00:00-05:00',
   operation: 'fine.dispute_decided',
   payload: {
     fine_id: 'fin-201',

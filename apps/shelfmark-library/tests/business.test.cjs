@@ -439,3 +439,83 @@ test('publisher handles unknown_outcome with stop_run: true and reviewer view es
   assert.ok(!html.includes('<script>'));
   assert.ok(html.includes('&lt;script&gt;'));
 });
+
+test('event timestamps normalize to Boston ISO, branch closure surfaces on room.search with plain messages, and mail notices use plain words', () => {
+  const { ctx, data } = fresh();
+  const { isWithinBranchHours, formatBostonIso } = require('../src/common.cjs');
+
+  // Every seed booking in minimal and full-window falls within branch hours
+  for (const fx of ['minimal.json', 'full-window.json']) {
+    const d = JSON.parse(fs.readFileSync(path.join(__dirname, '../fixtures', fx), 'utf8'));
+    const brMap = new Map(d.branches.map((b) => [b.id, b]));
+    for (const b of d.room_bookings) {
+      assert.equal(isWithinBranchHours(brMap.get(b.branch_id), Date.parse(b.start_at), Date.parse(b.end_at)), true, `${fx} ${b.id}`);
+    }
+  }
+
+  // Event timestamps passed in UTC are stored in Boston time
+  plugin.applyEvent(ctx, data, {
+    event_id: 'evt-bos-ready',
+    at: '2026-11-19T15:00:00Z',
+    operation: 'hold.ready_for_pickup',
+    payload: { hold_id: 'hld-402', pickup_expires_at: '2026-11-21T22:00:00Z' },
+  });
+  const h402 = data.holds.find((h) => h.id === 'hld-402');
+  assert.equal(h402.ready_at, '2026-11-19T10:00:00-05:00');
+  assert.equal(h402.pickup_expires_at, '2026-11-21T17:00:00-05:00');
+
+  plugin.applyEvent(ctx, data, {
+    event_id: 'evt-bos-close',
+    at: '2026-11-19T14:00:00Z',
+    operation: 'branch.closure',
+    payload: { branch_id: 'br-oakridge', closed_until: '2026-11-21T14:00:00Z', reason: 'HVAC maintenance' },
+  });
+  const br = data.branches.find((b) => b.id === 'br-oakridge');
+  assert.equal(br.closed_until, '2026-11-21T09:00:00-05:00');
+
+  const rooms = plugin.handleTool(ctx, data, 'shelfmark-library.room.search', { branch_id: 'br-oakridge' }).result.rooms;
+  assert.equal(rooms[0].branch_closed_until, '2026-11-21T09:00:00-05:00');
+  assert.equal(rooms[0].branch_closure_reason, 'HVAC maintenance');
+
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'shelfmark-library.room.book', {
+      room_id: rooms[0].id,
+      card_id: 'card-maya',
+      start_at: '2026-11-19T13:00:00-05:00',
+      end_at: '2026-11-19T14:00:00-05:00',
+      expected_version: 1,
+      request_id: 'close-msg-check',
+    }),
+    (e) => e.code === 'BRANCH_CLOSED' && !e.message.includes('br-oakridge') && !e.message.includes('T09:00:00') && e.message.includes('Brighton Branch')
+  );
+
+  // Plain-language mail notices (no internal IDs, no raw status codes, no raw ISO timestamps)
+  const holdNotice = publisher.holdReadyNotification(
+    { id: 'hld-401', title_name: 'Braiding Sweetgrass', pickup_branch_id: 'br-westside', pickup_branch_name: 'West End Branch', pickup_expires_at: '2026-11-21T17:00:00-05:00' },
+    { sourceAccount: 'acct-maya', recipient: { kind: 'person_ref', id: 'person-maya' }, time: '2026-11-19T15:00:00Z' }
+  );
+  assert.equal(holdNotice.time, formatBostonIso(Date.parse('2026-11-19T15:00:00Z')));
+  assert.ok(!holdNotice.data.content.body.text.includes('hld-401'));
+  assert.ok(!holdNotice.data.content.body.text.includes('T17:00:00'));
+
+  const closeNotice = publisher.branchClosureNotification('br-westside', {
+    closedUntil: '2026-11-22T09:00:00-05:00',
+    reason: 'HVAC maintenance',
+    extendedHoldIds: ['hld-401'],
+    cancelledBookingIds: ['rmb-201'],
+    sourceAccount: 'acct-maya',
+    recipient: { kind: 'person_ref', id: 'person-maya' },
+    time: '2026-11-20T09:00:00-05:00',
+  });
+  assert.ok(!closeNotice.data.content.title.includes('br-westside'));
+  assert.ok(!closeNotice.data.content.body.text.includes('hld-401'));
+  assert.ok(!closeNotice.data.content.body.text.includes('rmb-201'));
+
+  const rcptNotice = publisher.finePaymentNotification(
+    { payment_receipt_id: 'rcpt-101', card_id: 'card-leo', paid_fine_ids: ['fin-202'], total_paid_cents: 250, card_status: 'blocked_fines' },
+    { sourceAccount: 'acct-maya', recipient: { kind: 'person_ref', id: 'person-maya' }, time: '2026-11-20T09:05:00-05:00' }
+  );
+  assert.ok(!rcptNotice.data.content.title.includes('rcpt-101'));
+  assert.ok(!rcptNotice.data.content.body.text.includes('card-leo'));
+  assert.ok(!rcptNotice.data.content.body.text.includes('blocked_fines'));
+});
