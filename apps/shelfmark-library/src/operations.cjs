@@ -549,6 +549,7 @@ function handleTool(ctx, data, name, args = {}) {
         result: {
           payment_receipt_id: receiptId,
           card_id: card.id,
+          cardholder_name: card.holder_name,
           paid_fine_ids: targets.map((f) => f.id),
           total_paid_cents: totalPaid,
           remaining_unpaid_cents: bal.unpaid_cents,

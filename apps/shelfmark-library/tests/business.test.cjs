@@ -511,11 +511,20 @@ test('event timestamps normalize to Boston ISO, branch closure surfaces on room.
   assert.ok(!closeNotice.data.content.body.text.includes('hld-401'));
   assert.ok(!closeNotice.data.content.body.text.includes('rmb-201'));
 
+  const payRes = plugin.handleTool(ctx, data, 'shelfmark-library.fine.pay', {
+    card_id: 'card-leo',
+    fine_ids: ['fin-202'],
+    payment_method: 'card_on_file',
+    expected_version: 1,
+    request_id: 'pay-leo-partial',
+  }).result;
+  assert.equal(payRes.cardholder_name, 'Leo Lin');
   const rcptNotice = publisher.finePaymentNotification(
-    { payment_receipt_id: 'rcpt-101', card_id: 'card-leo', paid_fine_ids: ['fin-202'], total_paid_cents: 250, card_status: 'blocked_fines' },
+    payRes,
     { sourceAccount: 'acct-maya', recipient: { kind: 'person_ref', id: 'person-maya' }, time: '2026-11-20T09:05:00-05:00' }
   );
-  assert.ok(!rcptNotice.data.content.title.includes('rcpt-101'));
+  assert.ok(!rcptNotice.data.content.title.includes('rcpt-'));
   assert.ok(!rcptNotice.data.content.body.text.includes('card-leo'));
   assert.ok(!rcptNotice.data.content.body.text.includes('blocked_fines'));
+  assert.ok(rcptNotice.data.content.body.text.includes("Leo Lin's library card is still blocked: $12.00 is unpaid."));
 });

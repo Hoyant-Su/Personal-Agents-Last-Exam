@@ -9,21 +9,9 @@ const DEFAULT_BRANCH_NAMES = {
   'br-harbor': 'East Boston Branch',
 };
 
-const DEFAULT_CARDHOLDER_NAMES = {
-  'card-maya': 'Maya Chen',
-  'card-leo': 'Leo Chen',
-  'card-sam': 'Sam Chen',
-};
-
 function normalizeNoticeTime(time) {
   const ms = Date.parse(time);
   return Number.isNaN(ms) ? time : formatBostonIso(ms);
-}
-
-function plainCardStatus(status) {
-  if (status === 'active') return 'active and in good standing';
-  if (status === 'blocked_fines') return 'still temporarily blocked due to remaining unpaid fines';
-  return String(status || 'updated').replace(/_/g, ' ');
 }
 
 function buildCloudEvent({ id, sourceAccount, time, subject, recipient, sourceObject, title, text }) {
@@ -100,10 +88,23 @@ function branchClosureNotification(branchId, { branchName, closedUntil, reason, 
 }
 
 function finePaymentNotification(receipt, { cardholderName, sourceAccount, recipient, time, noticeTag = 'v1' }) {
-  const holderLabel = cardholderName || receipt.cardholder_name || DEFAULT_CARDHOLDER_NAMES[receipt.card_id] || 'your library card';
+  const holderLabel = cardholderName || receipt.cardholder_name || 'your library card';
   const amountText = `$${(receipt.total_paid_cents / 100).toFixed(2)}`;
   const fineCount = (receipt.paid_fine_ids || []).length;
   const fineLabel = `${fineCount} ${fineCount === 1 ? 'fine' : 'fines'}`;
+  const cardSubject = holderLabel === 'your library card'
+    ? 'Your library card'
+    : `${holderLabel}'s library card`;
+  let statusSentence;
+  if (receipt.card_status === 'blocked_fines') {
+    statusSentence = typeof receipt.remaining_unpaid_cents === 'number' && receipt.remaining_unpaid_cents > 0
+      ? `${cardSubject} is still blocked: $${(receipt.remaining_unpaid_cents / 100).toFixed(2)} is unpaid.`
+      : `${cardSubject} is still blocked due to unpaid fines.`;
+  } else if (receipt.card_status === 'active') {
+    statusSentence = `${cardSubject} is active and in good standing.`;
+  } else {
+    statusSentence = `${cardSubject} status is now ${String(receipt.card_status || 'updated').replace(/_/g, ' ')}.`;
+  }
   return buildCloudEvent({
     id: `shelfmark-receipt-${receipt.payment_receipt_id}-${noticeTag}`,
     sourceAccount,
@@ -117,7 +118,7 @@ function finePaymentNotification(receipt, { cardholderName, sourceAccount, recip
       object_id: receipt.card_id,
     },
     title: `Library Payment Receipt (${amountText})`,
-    text: `Payment of ${amountText} was received for ${holderLabel} (${fineLabel} paid). Your library card is now ${plainCardStatus(receipt.card_status)}.`,
+    text: `Payment of ${amountText} was received for ${holderLabel} (${fineLabel} paid). ${statusSentence}`,
   });
 }
 
@@ -152,8 +153,9 @@ async function publishHoldReadyNotice({ agent, router, holdId, requestId, source
   return deliverNotice({ router, message, requestId });
 }
 
-async function publishBranchClosureNotice({ router, branchId, closedUntil, reason, extendedHoldIds, cancelledBookingIds, requestId, sourceAccount, recipient, time, noticeTag = 'v1' }) {
+async function publishBranchClosureNotice({ router, branchId, branchName, closedUntil, reason, extendedHoldIds, cancelledBookingIds, requestId, sourceAccount, recipient, time, noticeTag = 'v1' }) {
   const message = branchClosureNotification(branchId, {
+    branchName,
     closedUntil,
     reason,
     extendedHoldIds,
@@ -166,8 +168,9 @@ async function publishBranchClosureNotice({ router, branchId, closedUntil, reaso
   return deliverNotice({ router, message, requestId });
 }
 
-async function publishFinePaymentReceipt({ router, receipt, requestId, sourceAccount, recipient, time, noticeTag = 'v1' }) {
+async function publishFinePaymentReceipt({ router, receipt, cardholderName, requestId, sourceAccount, recipient, time, noticeTag = 'v1' }) {
   const message = finePaymentNotification(receipt, {
+    cardholderName,
     sourceAccount,
     recipient,
     time,
