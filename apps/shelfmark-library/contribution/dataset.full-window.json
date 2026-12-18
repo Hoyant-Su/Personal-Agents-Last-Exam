@@ -93,7 +93,7 @@
     "Normalized offset-bearing ISO-8601 timestamps in UTC across 2025-01-01..2026-12-31; verified via examples/coverage-report.cjs."
   ],
   "expected_counts": {
-    "records": 516,
+    "records": 518,
     "assets": 26
   },
   "quality_policy": {

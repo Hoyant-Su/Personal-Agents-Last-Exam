@@ -1061,6 +1061,9 @@ function formatGuiError(res) {
   if (/status 'cancelled' and cannot be cancelled/i.test(msg)) {
     return 'This reservation was already cancelled.';
   }
+  if (/already ended and cannot be cancelled/i.test(msg)) {
+    return 'This reservation has already ended and cannot be cancelled.';
+  }
   if (tag === 'version_conflict' || tag === 'stale_version' || status === 'stale_version' || /version conflict|stale_version|expected_version/i.test(msg)) {
     return 'This record was updated in another session. The page has been refreshed with the latest status.';
   }
@@ -1224,8 +1227,8 @@ function openDialog(title, contentNodes, onSubmitLabel, onSubmit) {
             class: 'primary',
             id: 'dialog-confirm-btn',
             onClick: async () => {
-              await onSubmit(dlg);
-              dlg.close();
+              const keepOpen = (await onSubmit(dlg)) === false;
+              if (!keepOpen) dlg.close();
             },
           }, onSubmitLabel)
         : null
@@ -1272,23 +1275,54 @@ function openPlaceHoldDialog(title) {
 }
 
 function openPauseHoldDialog(hold) {
+  const minResume = addBostonDays(state.virtualNow, 1);
   const defaultResume = addBostonDays(state.virtualNow, 14);
   let resumeDate = defaultResume;
+  const errEl = el('p', {
+    id: 'pause-resume-error',
+    class: 'field-error',
+    role: 'alert',
+    hidden: true,
+  });
+  const setErr = (txt) => {
+    errEl.textContent = txt || '';
+    errEl.hidden = !txt;
+  };
   openDialog(
     `Pause Hold: ${hold.title_name || hold.title_id}`,
     [
       el('label', { class: 'field' },
         el('span', {}, 'Automatically Resume On'),
-        el('input', { type: 'date', id: 'pause-resume-date', value: resumeDate, onInput: (e) => { resumeDate = e.target.value; } })
+        el('input', {
+          type: 'date',
+          id: 'pause-resume-date',
+          min: minResume,
+          value: resumeDate,
+          onInput: (e) => {
+            resumeDate = e.target.value;
+            setErr('');
+          },
+        }),
+        errEl
       ),
     ],
     'Pause Hold',
     async () => {
+      const val = String(resumeDate || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+        setErr('Please choose a resume date.');
+        return false;
+      }
+      if (val < minResume) {
+        setErr('Please choose a resume date on or after tomorrow.');
+        return false;
+      }
+      setErr('');
       await performWrite(
         `hold-suspend-${hold.id}`,
         'shelfmark-library.hold.suspend',
-        { hold_id: hold.id, resume_at: bostonIso(resumeDate, 9, 0) },
-        () => `Hold on "${hold.title_name || hold.title_id}" paused until ${formatDate(resumeDate)}.`
+        { hold_id: hold.id, resume_at: bostonIso(val, 9, 0) },
+        () => `Hold on "${hold.title_name || hold.title_id}" paused until ${formatDate(val)}.`
       );
     }
   );
@@ -1472,10 +1506,13 @@ function openBookSlotDialog(room, dateStr, startMinutes, defaultEndMinutes, dayB
     'Confirm Reservation',
     async () => {
       const endIso = toIso(chosenEndMinutes);
+      const trimmedPurpose = String(purpose || '').trim();
+      const bookArgs = { room_id: room.id, card_id: chosenCard, start_at: startIso, end_at: endIso };
+      if (trimmedPurpose) bookArgs.purpose = trimmedPurpose;
       await performWrite(
         `room-book-${room.id}-${startIso}`,
         'shelfmark-library.room.book',
-        { room_id: room.id, card_id: chosenCard, start_at: startIso, end_at: endIso, purpose },
+        bookArgs,
         (res) => `Reserved ${room.name} (${formatDate(startIso)}, ${formatTimeShort(startIso)}–${formatTimeShort(endIso)}). Confirmation: ${(res.booking && res.booking.confirmation_code) || res.confirmation_code || res.booking_id || 'confirmed'}.`
       );
     }
@@ -1608,6 +1645,13 @@ function renderCatalogView() {
                   el('span', {}, t.author),
                   el('small', {}, labelOf(t.format))
                 );
+            const isNonBook = t.format === 'library_of_things' || t.format === 'museum_pass';
+            const subtitleText = isNonBook
+              ? `${t.author} · ${labelOf(t.format)}`
+              : `${t.author} · ${labelOf(t.format)}${t.published_year ? `, ${t.published_year}` : ''}${t.isbn ? ` · ${t.isbn}` : ''}`;
+            const renewalText = t.max_renewals === 0
+              ? 'No renewals'
+              : `up to ${t.max_renewals} ${t.max_renewals === 1 ? 'renewal' : 'renewals'}`;
             return el('article', {
               class: 'record sm-bpl-row',
               'data-record-id': t.id,
@@ -1617,14 +1661,14 @@ function renderCatalogView() {
               coverNode,
               el('div', { class: 'sm-bpl-row-meta' },
                 el('span', { class: 'record-title' }, t.title),
-                el('span', { class: 'record-subtitle' }, `${t.author} · ${labelOf(t.format)}${t.published_year ? `, ${t.published_year}` : ''} · ${t.isbn}`),
+                el('span', { class: 'record-subtitle' }, subtitleText),
                 t.description ? el('p', { class: 'sm-bpl-row-desc' }, t.description) : null,
                 el('div', { class: 'tags' },
                   ...(t.subjects || []).slice(0, 3).map((s) => el('span', { class: 'tag' }, s)),
                   ...branchTags.map((bn) => el('span', { class: 'tag' }, bn))
                 ),
                 active ? el('div', { class: 'row-bottom' },
-                  el('small', { class: 'muted' }, `Loan period: ${t.loan_days} ${t.loan_days === 1 ? 'day' : 'days'} (up to ${t.max_renewals} ${t.max_renewals === 1 ? 'renewal' : 'renewals'}) · ${avail} of ${totalCopies} ${totalCopies === 1 ? 'copy' : 'copies'} available`)
+                  el('small', { class: 'muted' }, `Loan period: ${t.loan_days} ${t.loan_days === 1 ? 'day' : 'days'} (${renewalText}) · ${avail} of ${totalCopies} ${totalCopies === 1 ? 'copy' : 'copies'} available`)
                 ) : null
               ),
               el('div', { class: 'sm-bpl-row-actions' },
@@ -2052,7 +2096,7 @@ function renderRoomsView() {
           metaRow('Reserved By', cardName(selected.card_id)),
           metaRow('Date & Time', `${formatDate(selected.start_at)} · ${formatTimeShort(selected.start_at)}–${formatTimeShort(selected.end_at)}`),
           metaRow('Free Cancellation Until', formatDateTime(selected.free_cancel_cutoff_at)),
-          selected.purpose ? metaRow('Purpose', selected.purpose) : null,
+          selected.purpose && String(selected.purpose).trim() ? metaRow('Purpose', String(selected.purpose).trim()) : null,
           selected.note ? metaRow('Notes', selected.note) : null
         )
       );

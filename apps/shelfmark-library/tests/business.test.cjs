@@ -31,10 +31,10 @@ function fresh() {
   };
 }
 
-test('seed validation passes, enforces >= 2025-01-01 date floor, and counts 54 records', () => {
+test('seed validation passes, enforces >= 2025-01-01 date floor, and counts 56 records', () => {
   const { ctx, data } = fresh();
   plugin.validateSeed(ctx, data);
-  assert.equal(plugin.records(data).length, 54);
+  assert.equal(plugin.records(data).length, 56);
   const bad = structuredClone(data);
   bad.loans[0].checked_out_at = '2024-12-31T23:59:59+00:00';
   assert.throws(() => plugin.validateSeed(ctx, bad), (e) => e.code === 'validation_error');
@@ -527,4 +527,41 @@ test('event timestamps normalize to Boston ISO, branch closure surfaces on room.
   assert.ok(!rcptNotice.data.content.body.text.includes('card-leo'));
   assert.ok(!rcptNotice.data.content.body.text.includes('blocked_fines'));
   assert.ok(rcptNotice.data.content.body.text.includes("Leo Lin's library card is still blocked: $12.00 is unpaid."));
+
+  // Past booking cannot be cancelled, and whitespace-only room purpose trims to null
+  data.room_bookings.push({
+    id: 'rmb-past-test',
+    room_id: 'rm-westside-1',
+    branch_id: 'br-westside',
+    card_id: 'card-maya',
+    start_at: '2026-11-10T10:00:00-05:00',
+    end_at: '2026-11-10T11:00:00-05:00',
+    free_cancel_cutoff_at: '2026-11-10T06:00:00-05:00',
+    status: 'confirmed',
+    created_at: '2026-11-05T10:00:00-05:00',
+    confirmation_code: 'SM-PAST-01',
+    purpose: 'Study',
+    late_cancellation: false,
+    waived_by_closure: false,
+    note: null,
+    history: [{ at: '2026-11-05T10:00:00-05:00', action: 'confirmed' }],
+  });
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'shelfmark-library.room.cancel', {
+      booking_id: 'rmb-past-test',
+      expected_version: 2,
+      request_id: 'cancel-past-test',
+    }),
+    (e) => e.code === 'invalid_state_transition' && /already ended/i.test(e.message)
+  );
+  const blankPurposeRes = plugin.handleTool(ctx, data, 'shelfmark-library.room.book', {
+    room_id: 'rm-westside-1',
+    card_id: 'card-maya',
+    start_at: '2026-11-23T10:00:00-05:00',
+    end_at: '2026-11-23T11:00:00-05:00',
+    purpose: '   ',
+    expected_version: 2,
+    request_id: 'book-blank-purpose',
+  }).result;
+  assert.equal(blankPurposeRes.booking.purpose, null);
 });

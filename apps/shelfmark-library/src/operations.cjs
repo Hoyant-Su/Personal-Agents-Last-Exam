@@ -724,7 +724,7 @@ function handleTool(ctx, data, name, args = {}) {
         status: 'confirmed',
         created_at: virtualNow,
         confirmation_code: code,
-        purpose: args.purpose || null,
+        purpose: typeof args.purpose === 'string' && args.purpose.trim() ? args.purpose.trim() : null,
         late_cancellation: false,
         waived_by_closure: false,
         note: null,
@@ -748,6 +748,12 @@ function handleTool(ctx, data, name, args = {}) {
         throw fail('invalid_state_transition', `Booking '${booking.id}' is in status '${booking.status}' and cannot be cancelled.`, {
           booking_id: booking.id,
           status: booking.status,
+        });
+      }
+      if (Date.parse(booking.end_at) <= Date.parse(virtualNow)) {
+        throw fail('invalid_state_transition', `Booking '${booking.id}' has already ended and cannot be cancelled.`, {
+          booking_id: booking.id,
+          end_at: booking.end_at,
         });
       }
       const isLate = Date.parse(virtualNow) > Date.parse(booking.free_cancel_cutoff_at);

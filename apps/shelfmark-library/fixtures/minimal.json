@@ -581,7 +581,7 @@
         }
       ],
       "source_origin": "real_public",
-      "cataloged_at": "2026-11-17T11:15:49-05:00",
+      "cataloged_at": "2025-01-01T09:00:00-05:00",
       "source_url": "https://openlibrary.org/books/OL10150287M",
       "published_year": 1958,
       "description_source": "Edited bibliographic summary based on Open Library record (https://openlibrary.org/works/OL3489140W)"
@@ -641,7 +641,7 @@
       "cataloged_at": "2026-07-06T10:17:49-04:00",
       "source_url": "https://www.bpl.org/museum-passes/",
       "description_source": "Boston Public Library published Museum Passes terms (https://www.bpl.org/museum-passes/)",
-      "published_year": 2026
+      "published_year": null
     },
     {
       "id": "ttl-920",
@@ -669,7 +669,7 @@
       "cataloged_at": "2026-08-13T15:34:18-04:00",
       "source_url": "https://www.bpl.org/museum-passes/",
       "description_source": "Boston Public Library published Museum Passes terms (https://www.bpl.org/museum-passes/)",
-      "published_year": 2026
+      "published_year": null
     },
     {
       "id": "ttl-921",
@@ -697,7 +697,7 @@
       "cataloged_at": "2026-09-20T11:51:47-04:00",
       "source_url": "https://www.bpl.org/library-of-things/",
       "description_source": "Boston Public Library published Library of Things terms (https://www.bpl.org/library-of-things/)",
-      "published_year": 2026
+      "published_year": null
     },
     {
       "id": "ttl-922",
@@ -725,7 +725,7 @@
       "cataloged_at": "2026-10-02T16:08:16-04:00",
       "source_url": "https://www.bpl.org/library-of-things/",
       "description_source": "Boston Public Library published Library of Things terms (https://www.bpl.org/library-of-things/)",
-      "published_year": 2026
+      "published_year": null
     },
     {
       "id": "ttl-923",
@@ -753,7 +753,7 @@
       "cataloged_at": "2026-11-09T12:25:45-05:00",
       "source_url": "https://www.bpl.org/library-of-things/",
       "description_source": "Boston Public Library published Library of Things terms (https://www.bpl.org/library-of-things/)",
-      "published_year": 2026
+      "published_year": null
     },
     {
       "id": "ttl-924",
@@ -993,7 +993,7 @@
       "returned_branch_id": "br-westside",
       "status": "returned",
       "renewals_used": 0,
-      "note": "Checked in at Westside exterior drop box",
+      "note": "Checked in at West End Branch exterior drop box",
       "history": [
         {
           "at": "2026-09-25T15:00:00-04:00",
@@ -1067,6 +1067,56 @@
         {
           "at": "2026-10-31T09:15:00-04:00",
           "action": "renewed"
+        }
+      ],
+      "source_origin": "synthetic"
+    },
+    {
+      "id": "ln-305",
+      "title_id": "ttl-904",
+      "card_id": "card-leo",
+      "branch_id": "br-westside",
+      "checked_out_at": "2026-09-16T14:00:00-04:00",
+      "due_at": "2026-10-07T23:59:59-04:00",
+      "returned_at": "2026-10-12T10:30:00-04:00",
+      "returned_branch_id": "br-westside",
+      "status": "returned",
+      "renewals_used": 0,
+      "note": "Returned 5 days past due date at West End Branch.",
+      "history": [
+        {
+          "at": "2026-09-16T14:00:00-04:00",
+          "action": "checked_out"
+        },
+        {
+          "at": "2026-10-12T10:30:00-04:00",
+          "action": "returned",
+          "branch_id": "br-westside"
+        }
+      ],
+      "source_origin": "synthetic"
+    },
+    {
+      "id": "ln-306",
+      "title_id": "ttl-911",
+      "card_id": "card-maya",
+      "branch_id": "br-harbor",
+      "checked_out_at": "2026-02-19T15:00:00-05:00",
+      "due_at": "2026-03-12T23:59:59-04:00",
+      "returned_at": "2026-03-09T14:15:00-04:00",
+      "returned_branch_id": "br-harbor",
+      "status": "returned",
+      "renewals_used": 0,
+      "note": "Picked up from hold shelf at East Boston Branch; returned at East Boston Branch.",
+      "history": [
+        {
+          "at": "2026-02-19T15:00:00-05:00",
+          "action": "checked_out"
+        },
+        {
+          "at": "2026-03-09T14:15:00-04:00",
+          "action": "returned",
+          "branch_id": "br-harbor"
         }
       ],
       "source_origin": "synthetic"
@@ -1185,7 +1235,8 @@
         },
         {
           "at": "2026-02-19T15:00:00-05:00",
-          "action": "checked_out"
+          "action": "checked_out",
+          "loan_id": "ln-306"
         }
       ],
       "source_origin": "synthetic"
@@ -1244,11 +1295,11 @@
     {
       "id": "fin-202",
       "card_id": "card-leo",
-      "loan_id": "ln-302",
+      "loan_id": "ln-305",
       "amount_cents": 125,
-      "reason": "Overdue 5 Days",
+      "reason": "overdue_5_days",
       "status": "open",
-      "assessed_at": "2026-10-12T08:00:00-04:00",
+      "assessed_at": "2026-10-12T10:30:00-04:00",
       "paid_at": null,
       "payment_receipt_id": null,
       "dispute_reason": null,
@@ -1256,7 +1307,7 @@
       "decision_note": null,
       "history": [
         {
-          "at": "2026-10-12T08:00:00-04:00",
+          "at": "2026-10-12T10:30:00-04:00",
           "action": "assessed",
           "amount_cents": 125
         }
