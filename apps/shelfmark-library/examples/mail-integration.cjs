@@ -125,7 +125,7 @@ async function run() {
       request_id: 'sm-int-pay-202',
     });
     assert.equal(paid.status, 'committed');
-    assert.equal(paid.total_paid_cents, 250);
+    assert.equal(paid.total_paid_cents, 125);
 
     const paidRetry = await smAgent.call('shelfmark-library.fine.pay', {
       card_id: 'card-leo',

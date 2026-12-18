@@ -858,6 +858,18 @@ const state = {
   lastReceipt: null,
 };
 
+const APPEAL_REASON_LABELS = {
+  returned_in_drop_box: 'Returned in Exterior Drop Box',
+  branch_closed: 'Branch Closed on Due Date',
+  item_already_returned: 'Already Returned on Shelf',
+};
+
+function formatAppealReason(reason) {
+  if (!reason) return '—';
+  const raw = String(reason);
+  return APPEAL_REASON_LABELS[raw] || raw;
+}
+
 function labelOf(token) {
   if (!token) return '—';
   const k = String(token).toLowerCase();
@@ -1013,48 +1025,53 @@ function el(tag, attrs = {}, ...children) {
 
 function formatGuiError(res) {
   const code = String((res && res.code) || '');
+  const status = String((res && res.status) || '');
+  const tag = code || status;
   const msg = String((res && res.message) || '');
-  if (code === 'ACCOUNT_BLOCKED' || /blocked due to unpaid fines/i.test(msg)) {
-    return 'This library card is temporarily blocked because unpaid fines have reached $10.00. Please pay or appeal open fines to restore borrowing privileges.';
+  if (tag === 'ACCOUNT_BLOCKED' || /blocked due to unpaid fines/i.test(msg)) {
+    return 'This library card is temporarily blocked because unpaid fines (including any pending appeal) have reached $10.00. The card stays blocked until the balance is paid or an appeal is approved.';
   }
-  if (code === 'DUPLICATE_HOLD' || /already has an active hold/i.test(msg)) {
+  if (tag === 'DUPLICATE_HOLD' || /already has an active hold/i.test(msg)) {
     return 'This library card already has an active hold on this title.';
   }
-  if (code === 'HOLD_LIMIT_REACHED' || /hold limit/i.test(msg)) {
+  if (tag === 'HOLD_LIMIT_REACHED' || /hold limit/i.test(msg)) {
     return 'This library card has reached its maximum number of active holds.';
   }
-  if (code === 'RENEWAL_BLOCKED_BY_HOLD' || /waiting patron/i.test(msg)) {
+  if (tag === 'RENEWAL_BLOCKED_BY_HOLD' || /waiting patron/i.test(msg)) {
     return 'This item cannot be renewed because another patron is waiting in the hold queue.';
   }
-  if (code === 'RENEWAL_LIMIT_REACHED' || /maximum renewals/i.test(msg)) {
+  if (tag === 'RENEWAL_LIMIT_REACHED' || /maximum renewals/i.test(msg)) {
     return 'This item has reached the maximum number of renewals allowed.';
   }
-  if (code === 'SLOT_CONFLICT' || /already booked|overlaps/i.test(msg)) {
+  if (tag === 'SLOT_CONFLICT' || /already booked|overlaps/i.test(msg)) {
     return 'That time slot is no longer available. Please choose another open slot.';
   }
-  if (code === 'QUOTA_EXCEEDED' || /daily.*quota|hours/i.test(msg)) {
+  if (tag === 'QUOTA_EXCEEDED' || /daily.*quota|hours/i.test(msg)) {
     return 'This reservation exceeds the 4-hour daily household study-room limit.';
+  }
+  if (tag === 'PAST_SLOT' || /in the past|past slot|cannot book a room slot in the past/i.test(msg)) {
+    return 'That time slot has already passed. Please choose an upcoming time slot.';
   }
   if (/resume_at must be/i.test(msg)) {
     return 'Please choose a resume date in the future.';
   }
-  if (/inputSchema|validation_error|Additional properties/i.test(msg) || code === 'validation_error') {
-    return 'Please check the form fields and try again.';
-  }
-  if (code === 'BRANCH_CLOSED' || /branch.*closed/i.test(msg)) {
+  if (tag === 'BRANCH_CLOSED' || /branch.*closed/i.test(msg)) {
     return msg || 'That branch is closed during the requested time window.';
   }
   if (/status 'cancelled' and cannot be cancelled/i.test(msg)) {
     return 'This reservation was already cancelled.';
   }
-  if (code === 'version_conflict' || /version conflict|expected_version/i.test(msg)) {
+  if (tag === 'version_conflict' || tag === 'stale_version' || status === 'stale_version' || /version conflict|stale_version|expected_version/i.test(msg)) {
     return 'This record was updated in another session. The page has been refreshed with the latest status.';
   }
-  if (code === 'invalid_state_transition') {
+  if (tag === 'invalid_state_transition' || status === 'invalid_state_transition') {
     return 'This action is not available for the current status of the item.';
   }
-  if (code === 'not_found') {
+  if (tag === 'not_found' || status === 'not_found') {
     return 'The requested library record could not be found.';
+  }
+  if (/inputSchema|validation_error|Additional properties/i.test(msg) || tag === 'validation_error' || status === 'validation_error') {
+    return 'Please check the form fields and try again.';
   }
   return 'Unable to complete that request right now. Please refresh and try again.';
 }
@@ -1179,10 +1196,15 @@ async function refreshAll() {
   state.rooms = rooms.rooms || rooms.items || [];
   state.bookings = bookings.bookings || bookings.items || [];
 
-  // Keep roomDate anchored to virtualNow + 1 Boston day on initial load
-  if (!state._dateInit && state.virtualNow) {
-    state.roomDate = addBostonDays(state.virtualNow, 1);
-    state._dateInit = true;
+  // Keep roomDate anchored to virtualNow + 1 Boston day on initial load, and never before today
+  if (state.virtualNow) {
+    const todayKey = bostonDateKey(state.virtualNow);
+    if (!state._dateInit) {
+      state.roomDate = addBostonDays(state.virtualNow, 1);
+      state._dateInit = true;
+    } else if (!/^\d{4}-\d{2}-\d{2}$/.test(String(state.roomDate || '')) || state.roomDate < todayKey) {
+      state.roomDate = todayKey;
+    }
   }
 
   render();
@@ -1377,7 +1399,7 @@ function openAppealFineDialog(fine) {
         `fine-dispute-${fine.id}`,
         'shelfmark-library.fine.dispute',
         args,
-        () => `Appeal submitted for ${money(fine.amount_cents)} fine. Payment is paused pending staff review.`
+        () => `Appeal submitted for ${money(fine.amount_cents)} fine. Payment is paused pending staff review; cards at $10.00+ remain blocked until the balance is paid or the appeal is approved.`
       );
     }
   );
@@ -1848,7 +1870,7 @@ function renderFinesView() {
   const selected = visible.find((f) => f.id === state.selectedId) || visible[0] || null;
   if (selected && state.selectedId !== selected.id) state.selectedId = selected.id;
 
-  const openTotal = openFines.filter((f) => f.status === 'open').reduce((s, f) => s + f.amount_cents, 0);
+  const openTotal = openFines.reduce((s, f) => s + f.amount_cents, 0);
 
   const listPane = el('section', { class: 'collection', 'data-view': 'fines', 'aria-label': 'Fines and fees' },
     el('div', { class: 'collection-head' },
@@ -1929,7 +1951,7 @@ function renderFinesView() {
         metaRow('Assessed On', formatDate(selected.assessed_at)),
         selected.paid_at ? metaRow('Paid On', formatDate(selected.paid_at)) : null,
         selected.payment_receipt_id ? metaRow('Payment Status', 'Confirmed (receipt on file)') : null,
-        selected.dispute_reason ? metaRow('Appeal Reason', labelOf(selected.dispute_reason)) : null,
+        selected.dispute_reason ? metaRow('Appeal Reason', formatAppealReason(selected.dispute_reason)) : null,
         selected.dispute_note ? metaRow('Appeal Note', selected.dispute_note) : null,
         selected.decision_note ? metaRow('Staff Decision', selected.decision_note) : null
       )
@@ -2039,8 +2061,12 @@ function renderRoomsView() {
   }
 
   // LibCal-style Space × 30-minute Time Slot availability grid
+  const todayKey = bostonDateKey(state.virtualNow);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(state.roomDate || ''))) {
     state.roomDate = addBostonDays(state.virtualNow, 1);
+  }
+  if (state.roomDate < todayKey) {
+    state.roomDate = todayKey;
   }
   const rooms = state.rooms;
   let minOpen = Infinity;
@@ -2068,7 +2094,8 @@ function renderRoomsView() {
   }
 
   function shiftRoomDate(deltaDays) {
-    state.roomDate = addBostonDays(state.roomDate, deltaDays);
+    const nextDate = addBostonDays(state.roomDate, deltaDays);
+    state.roomDate = nextDate < todayKey ? todayKey : nextDate;
     render();
   }
   const dateHeading = (() => {
@@ -2125,6 +2152,19 @@ function renderRoomsView() {
       const closeMin = branchWin.closeMin;
       const bookStart = r.kind === 'museum_pass' ? Math.max(branchWin.openMin, sMin < 13 * 60 ? 9 * 60 : 13 * 60) : sMin;
       const bookEnd = r.kind === 'museum_pass' ? Math.min(closeMin, sMin < 13 * 60 ? 13 * 60 : 17 * 60) : Math.min(sMin + 120, closeMin);
+      const bookStartMs = Date.parse(bostonIso(state.roomDate, Math.floor(bookStart / 60), bookStart % 60));
+      const isPast = sMs < nowMs || bookStartMs < nowMs;
+      if (isPast) {
+        return el('td', {},
+          el('button', {
+            type: 'button',
+            class: 'sm-slot-cell sm-slot-booked',
+            disabled: true,
+            title: `${r.name} · ${fullLbl} (Past time slot)`,
+            'aria-label': `${r.name} ${fullLbl} Past`,
+          }, '—')
+        );
+      }
       return el('td', {},
         el('button', {
           type: 'button',
@@ -2194,14 +2234,14 @@ function renderRoomsView() {
         el('input', {
           type: 'date',
           id: 'room-date-input',
+          min: todayKey,
           value: state.roomDate,
           onChange: (e) => {
             const val = String(e.target.value || '').trim();
             if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
-              state.roomDate = val;
-            } else {
-              e.target.value = state.roomDate;
+              state.roomDate = val < todayKey ? todayKey : val;
             }
+            e.target.value = state.roomDate;
             render();
           },
         })
@@ -2209,7 +2249,7 @@ function renderRoomsView() {
     ),
     el('div', { class: 'sm-libcal-datebar' },
       el('div', { class: 'sm-libcal-datebar-left' },
-        el('button', { type: 'button', onClick: () => shiftRoomDate(-1) }, '‹ Prev'),
+        el('button', { type: 'button', disabled: state.roomDate <= todayKey, onClick: () => shiftRoomDate(-1) }, '‹ Prev'),
         el('button', { type: 'button', onClick: () => { state.roomDate = addBostonDays(state.virtualNow, 1); render(); } }, 'Tomorrow'),
         el('button', { type: 'button', onClick: () => shiftRoomDate(1) }, 'Next ›')
       ),

@@ -105,7 +105,7 @@
         "Behavior"
       ],
       "description": "This awe striking, almost alien trip, draws us into the otherworldly watery realm of cephalopods --- except they aren't alien. Octopuses (not octopi, as the author informs) may arguably be as intelligent, as highly curious, and absolutely more dexterous than human beings.",
-      "queued_patrons": 1,
+      "queued_patrons": 2,
       "max_renewals": 2,
       "loan_days": 21,
       "cover_asset_id": "asset-cover-ttl-902",
@@ -113,7 +113,7 @@
         {
           "copy_id": "cp-902-1",
           "branch_id": "br-westside",
-          "status": "available"
+          "status": "checked_out"
         },
         {
           "copy_id": "cp-902-2",
@@ -10285,18 +10285,18 @@
       "branch_id": "br-westside",
       "checked_out_at": "2026-01-12T11:00:00-05:00",
       "due_at": "2026-02-02T23:59:59-05:00",
-      "returned_at": "2026-01-31T16:20:00-05:00",
+      "returned_at": "2026-02-09T16:20:00-05:00",
       "returned_branch_id": "br-westside",
       "status": "returned",
       "renewals_used": 0,
-      "note": "Returned on time",
+      "note": "Returned 7 days past due date at West End Branch",
       "history": [
         {
           "at": "2026-01-12T11:00:00-05:00",
           "action": "checked_out"
         },
         {
-          "at": "2026-01-31T16:20:00-05:00",
+          "at": "2026-02-09T16:20:00-05:00",
           "action": "returned",
           "branch_id": "br-westside"
         }
@@ -10313,7 +10313,7 @@
       "returned_at": "2026-05-23T13:10:00-04:00",
       "returned_branch_id": "br-central",
       "status": "returned",
-      "renewals_used": 1,
+      "renewals_used": 0,
       "note": "Returned at Central desk",
       "history": [
         {
@@ -11588,20 +11588,16 @@
       "card_id": "card-nora",
       "branch_id": "br-central",
       "checked_out_at": "2025-10-13T13:54:00-04:00",
-      "due_at": "2025-11-03T23:59:59-05:00",
+      "due_at": "2025-10-27T23:59:59-04:00",
       "returned_at": "2025-10-25T19:28:00-04:00",
       "returned_branch_id": "br-central",
       "status": "returned",
-      "renewals_used": 1,
+      "renewals_used": 0,
       "note": null,
       "history": [
         {
           "at": "2025-10-13T13:54:00-04:00",
           "action": "checked_out"
-        },
-        {
-          "at": "2025-10-18T11:20:00-04:00",
-          "action": "renewed"
         },
         {
           "at": "2025-10-25T19:28:00-04:00",
@@ -14230,25 +14226,25 @@
       "id": "fin-101",
       "card_id": "card-maya",
       "loan_id": "ln-101",
-      "amount_cents": 350,
-      "reason": "late_return_7_days",
+      "amount_cents": 175,
+      "reason": "overdue_7_days",
       "status": "paid",
-      "assessed_at": "2026-03-04T09:00:00-05:00",
-      "paid_at": "2026-03-06T12:30:00-05:00",
-      "payment_receipt_id": "rcpt-20260306-01",
+      "assessed_at": "2026-02-09T16:20:00-05:00",
+      "paid_at": "2026-02-11T12:30:00-05:00",
+      "payment_receipt_id": "rcpt-20260211-01",
       "dispute_reason": null,
       "dispute_note": null,
       "decision_note": null,
       "history": [
         {
-          "at": "2026-03-04T09:00:00-05:00",
+          "at": "2026-02-09T16:20:00-05:00",
           "action": "assessed",
-          "amount_cents": 350
+          "amount_cents": 175
         },
         {
-          "at": "2026-03-06T12:30:00-05:00",
+          "at": "2026-02-11T12:30:00-05:00",
           "action": "paid",
-          "payment_receipt_id": "rcpt-20260306-01"
+          "payment_receipt_id": "rcpt-20260211-01"
         }
       ],
       "source_origin": "synthetic"
@@ -14278,9 +14274,9 @@
     {
       "id": "fin-202",
       "card_id": "card-leo",
-      "loan_id": null,
-      "amount_cents": 250,
-      "reason": "overdue_5_days_print",
+      "loan_id": "ln-302",
+      "amount_cents": 125,
+      "reason": "Overdue 5 Days",
       "status": "open",
       "assessed_at": "2026-10-12T08:00:00-04:00",
       "paid_at": null,
@@ -14292,7 +14288,7 @@
         {
           "at": "2026-10-12T08:00:00-04:00",
           "action": "assessed",
-          "amount_cents": 250
+          "amount_cents": 125
         }
       ],
       "source_origin": "synthetic"
@@ -14706,7 +14702,7 @@
       "status": "cancelled",
       "created_at": "2025-02-26T10:08:00-05:00",
       "confirmation_code": "SM-2025-3164",
-      "purpose": "Afternoon family visit to the Science Discovery Center",
+      "purpose": "Morning family visit to the Science Discovery Center",
       "late_cancellation": false,
       "waived_by_closure": false,
       "note": "Child had a soccer game rescheduled",
@@ -15205,7 +15201,7 @@
       "status": "confirmed",
       "created_at": "2026-07-11T14:07:00-04:00",
       "confirmation_code": "SM-2026-5234",
-      "purpose": "Afternoon exhibit tour with visiting grandparents",
+      "purpose": "Morning exhibit tour with visiting grandparents",
       "late_cancellation": false,
       "waived_by_closure": false,
       "note": null,
@@ -15324,7 +15320,7 @@
       "card_id": "card-maya",
       "start_at": "2026-12-03T18:00:00-05:00",
       "end_at": "2026-12-03T19:30:00-05:00",
-      "free_cancel_cutoff_at": "2026-12-02T18:00:00-05:00",
+      "free_cancel_cutoff_at": "2026-12-03T14:00:00-05:00",
       "status": "confirmed",
       "created_at": "2026-11-14T14:22:00-05:00",
       "confirmation_code": "SM-2026-8412",
@@ -15347,7 +15343,7 @@
       "card_id": "card-nora",
       "start_at": "2026-12-12T10:00:00-05:00",
       "end_at": "2026-12-12T14:00:00-05:00",
-      "free_cancel_cutoff_at": "2026-12-11T10:00:00-05:00",
+      "free_cancel_cutoff_at": "2026-12-11T22:00:00-05:00",
       "status": "confirmed",
       "created_at": "2026-11-16T16:40:00-05:00",
       "confirmation_code": "SM-2026-8507",

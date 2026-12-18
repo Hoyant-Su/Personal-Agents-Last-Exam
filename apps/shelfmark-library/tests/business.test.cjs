@@ -243,7 +243,7 @@ test('fine dispute, dispute_decided rejection on undisputed fine, preview_paymen
     (e) => e.code === 'invalid_event'
   );
 
-  // Dispute fin-201, then waive via fine.dispute_decided -> Leo's balance drops from 1450 to 250 (< 1000) -> unblocks card!
+  // Dispute fin-201, then waive via fine.dispute_decided -> Leo's balance drops from 1325 to 125 (< 1000) -> unblocks card!
   plugin.handleTool(ctx, data, 'shelfmark-library.fine.dispute', {
     fine_id: 'fin-201',
     reason: 'Returned via Westside drop box on 2026-10-16',
@@ -258,11 +258,11 @@ test('fine dispute, dispute_decided rejection on undisputed fine, preview_paymen
   });
   const leoAfterWaive = plugin.handleTool(ctx, data, 'shelfmark-library.card.list', { card_id: 'card-leo' }).result.cards[0];
   assert.equal(leoAfterWaive.card_status, 'active');
-  assert.equal(leoAfterWaive.open_fines_cents, 250);
+  assert.equal(leoAfterWaive.open_fines_cents, 125);
 
   // Preview and pay remaining open fine fin-202
   const preview = plugin.handleTool(ctx, data, 'shelfmark-library.fine.preview_payment', { card_id: 'card-leo' }).result;
-  assert.equal(preview.total_cents, 250);
+  assert.equal(preview.total_cents, 125);
   assert.equal(preview.will_unblock_card, true);
   const paid = plugin.handleTool(ctx, data, 'shelfmark-library.fine.pay', {
     card_id: 'card-leo',
@@ -270,7 +270,7 @@ test('fine dispute, dispute_decided rejection on undisputed fine, preview_paymen
     expected_version: 2,
     request_id: 'pay-202',
   }).result;
-  assert.equal(paid.total_paid_cents, 250);
+  assert.equal(paid.total_paid_cents, 125);
   assert.equal(paid.remaining_unpaid_cents, 0);
 
   // Paying already-paid fine with new request_id fails
