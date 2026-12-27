@@ -1253,6 +1253,8 @@ async function refreshAll() {
   render();
 }
 
+const DIALOG_CONFIRM_ARM_DELAY_MS = 500;
+
 function openDialog(title, contentNodes, onSubmitLabel, onSubmit) {
   const existing = document.querySelector('dialog.active-modal');
   if (existing) existing.remove();
@@ -1267,12 +1269,14 @@ function openDialog(title, contentNodes, onSubmitLabel, onSubmit) {
     dialogErr.hidden = !txt;
   };
   let dialogBusy = false;
+  let openedAt = Date.now();
   const confirmBtn = onSubmit
     ? el('button', {
         type: 'button',
         class: 'primary',
         id: 'dialog-confirm-btn',
         onClick: async () => {
+          if (Date.now() - openedAt < DIALOG_CONFIRM_ARM_DELAY_MS) return;
           if (dialogBusy || state.inFlightWrite) return;
           dialogBusy = true;
           confirmBtn.disabled = true;
@@ -1292,7 +1296,13 @@ function openDialog(title, contentNodes, onSubmitLabel, onSubmit) {
     el('div', { class: 'fields' }, ...contentNodes),
     dialogErr,
     el('div', { class: 'form-actions' },
-      el('button', { type: 'button', onClick: () => dlg.close() }, 'Cancel'),
+      el('button', {
+        type: 'button',
+        onClick: () => {
+          if (Date.now() - openedAt < DIALOG_CONFIRM_ARM_DELAY_MS) return;
+          dlg.close();
+        },
+      }, 'Cancel'),
       confirmBtn
     )
   );
@@ -1300,6 +1310,7 @@ function openDialog(title, contentNodes, onSubmitLabel, onSubmit) {
   dlg.addEventListener('close', () => dlg.remove());
   document.body.appendChild(dlg);
   dlg.showModal();
+  openedAt = Date.now();
   return dlg;
 }
 
@@ -2463,8 +2474,34 @@ function renderNotFoundView() {
   );
 }
 
+let lastRenderedViewKey = '';
+let lastRenderedSelectedId = null;
+
+function currentViewKey() {
+  if (state.tab === 'catalog') {
+    return `catalog:${state.catalogPage}:${state.formatFilter}:${state.branchFilter}:${state.availableOnly}:${state.cardFilter}`;
+  }
+  if (state.tab === 'borrowing') return `borrowing:${state.borrowingSubtab}:${state.cardFilter}`;
+  if (state.tab === 'fines') return `fines:${state.finesSubtab}:${state.cardFilter}`;
+  if (state.tab === 'rooms') return `rooms:${state.roomsSubtab}:${state.roomBranchFilter}:${state.roomKindFilter}:${state.cardFilter}`;
+  return String(state.tab);
+}
+
 function render() {
+  const viewKey = currentViewKey();
+  const sameView = viewKey === lastRenderedViewKey;
+  const prevScrollX = window.scrollX;
   const prevScrollY = window.scrollY;
+  const prevRecordsEl = sameView ? document.getElementById('records') : null;
+  const prevRecordsTop = prevRecordsEl ? prevRecordsEl.scrollTop : 0;
+  const prevRecordsLeft = prevRecordsEl ? prevRecordsEl.scrollLeft : 0;
+  const prevGridEl = sameView ? document.querySelector('.sm-libcal-grid-wrap') : null;
+  const prevGridLeft = prevGridEl ? prevGridEl.scrollLeft : 0;
+  const prevGridTop = prevGridEl ? prevGridEl.scrollTop : 0;
+  const prevDetailEl = (sameView && state.selectedId === lastRenderedSelectedId) ? document.querySelector('.detail') : null;
+  const prevDetailTop = prevDetailEl ? prevDetailEl.scrollTop : 0;
+  const prevNavEl = document.querySelector('.sm-nav-inner');
+  const prevNavLeft = prevNavEl ? prevNavEl.scrollLeft : 0;
   const root = document.getElementById('app');
   const activeLoansCount = filterByCard(state.loans).filter((l) => effectiveStatus(l) !== 'returned').length;
   const activeHoldsCount = filterByCard(state.holds).filter((h) => ['ready_for_pickup', 'queued', 'suspended'].includes(effectiveStatus(h))).length;
@@ -2555,7 +2592,27 @@ function render() {
       )
     )
   );
-  if (prevScrollY > 0) window.scrollTo(0, prevScrollY);
+  const nextNavEl = document.querySelector('.sm-nav-inner');
+  if (nextNavEl && prevNavLeft > 0) nextNavEl.scrollLeft = prevNavLeft;
+  if (sameView) {
+    const nextRecordsEl = document.getElementById('records');
+    if (nextRecordsEl) {
+      nextRecordsEl.scrollTop = prevRecordsTop;
+      nextRecordsEl.scrollLeft = prevRecordsLeft;
+    }
+    const nextGridEl = document.querySelector('.sm-libcal-grid-wrap');
+    if (nextGridEl) {
+      nextGridEl.scrollLeft = prevGridLeft;
+      nextGridEl.scrollTop = prevGridTop;
+    }
+    const nextDetailEl = document.querySelector('.detail');
+    if (nextDetailEl && state.selectedId === lastRenderedSelectedId) {
+      nextDetailEl.scrollTop = prevDetailTop;
+    }
+    if (prevScrollY > 0 || prevScrollX > 0) window.scrollTo(prevScrollX, prevScrollY);
+  }
+  lastRenderedViewKey = viewKey;
+  lastRenderedSelectedId = state.selectedId;
 }
 
 const initialTab = tabFromHash();

@@ -1009,3 +1009,196 @@ test('read-only catalog reflects expired ready holds, in_transit holds transitio
     assert.equal(f201.dispute_note, 'Second appeal with slip photo');
   }
 });
+
+test('GUI openDialog ignores accidental double-click confirm within 500 ms and render preserves inner scroll containers', async () => {
+  const vm = require('node:vm');
+  const appSrc = fs.readFileSync(path.join(__dirname, '../gui/src/app.js'), 'utf8');
+
+  class FakeNode {
+    constructor(tag) {
+      this.tagName = String(tag || '').toUpperCase();
+      this.children = [];
+      this.attrs = {};
+      this.listeners = {};
+      this.parentNode = null;
+      this.className = '';
+      this.value = '';
+      this.checked = false;
+      this.disabled = false;
+      this.hidden = false;
+      this.open = false;
+      this.scrollTop = 0;
+      this.scrollLeft = 0;
+      this.textContent = '';
+    }
+    get id() { return this.attrs.id || ''; }
+    set id(v) { this.attrs.id = String(v); }
+    setAttribute(k, v) {
+      this.attrs[k] = String(v);
+      if (k === 'open') this.open = true;
+    }
+    getAttribute(k) { return this.attrs[k]; }
+    append(...nodes) {
+      for (const n of nodes) {
+        if (n && typeof n === 'object') {
+          n.parentNode = this;
+          this.children.push(n);
+        }
+      }
+    }
+    appendChild(n) { this.append(n); return n; }
+    replaceChildren(...nodes) {
+      this.children = [];
+      this.append(...nodes);
+    }
+    remove() {
+      if (!this.parentNode) return;
+      this.parentNode.children = this.parentNode.children.filter((c) => c !== this);
+      this.parentNode = null;
+    }
+    addEventListener(evt, fn) {
+      (this.listeners[evt] = this.listeners[evt] || []).push(fn);
+    }
+    async click() {
+      for (const fn of (this.listeners.click || [])) await fn({ currentTarget: this, target: this, stopPropagation() {} });
+    }
+    showModal() { this.open = true; }
+    close() {
+      this.open = false;
+      for (const fn of (this.listeners.close || [])) fn({ currentTarget: this, target: this });
+    }
+    walk(fn) {
+      if (fn(this)) return this;
+      for (const ch of this.children) {
+        if (ch && typeof ch.walk === 'function') {
+          const hit = ch.walk(fn);
+          if (hit) return hit;
+        }
+      }
+      return null;
+    }
+  }
+
+  const root = new FakeNode('div');
+  root.id = 'app';
+  const body = new FakeNode('body');
+  body.append(root);
+
+  let fakeNow = 1_700_000_000_000;
+  class FakeDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [fakeNow])); }
+    static now() { return fakeNow; }
+  }
+
+  const fakeWindow = {
+    scrollX: 0,
+    scrollY: 0,
+    scrollTo(x, y) { this.scrollX = x; this.scrollY = y; },
+    addEventListener() {},
+    location: { hash: '#/catalog' },
+  };
+  const fakeDoc = {
+    body,
+    adoptedStyleSheets: [],
+    createElement: (tag) => new FakeNode(tag),
+    createTextNode: (txt) => ({ textContent: String(txt) }),
+    getElementById: (id) => body.walk((n) => n.id === id),
+    querySelector: (sel) => {
+      if (sel === 'dialog.active-modal') return body.walk((n) => n.tagName === 'DIALOG' && n.className.split(/\s+/).includes('active-modal'));
+      if (sel.startsWith('.')) {
+        const cls = sel.slice(1);
+        return body.walk((n) => n.className.split(/\s+/).includes(cls));
+      }
+      if (sel.startsWith('#')) return body.walk((n) => n.id === sel.slice(1));
+      return null;
+    },
+  };
+
+  const sandbox = {
+    window: fakeWindow,
+    document: fakeDoc,
+    location: fakeWindow.location,
+    history: { replaceState() {} },
+    URLSearchParams,
+    Intl,
+    Date: FakeDate,
+    fetch: async () => ({ ok: false, json: async () => ({}) }),
+    console,
+    setTimeout,
+    clearTimeout,
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(appSrc, sandbox);
+  // Expose internal state and functions for direct behavioral assertions
+  const api = vm.runInContext('({ state, openDialog, render, navigateTab })', sandbox);
+
+  // 1. openDialog ignores clicks on dialog actions (#dialog-confirm-btn and Cancel) for 500 ms after opening
+  let submitCalls = 0;
+  const dlg = api.openDialog('Reserve Study Room', [], 'Confirm Reservation', async () => {
+    submitCalls += 1;
+  });
+  const confirmBtn = fakeDoc.getElementById('dialog-confirm-btn');
+  const cancelBtn = dlg.walk((n) => n.tagName === 'BUTTON' && n.children.some((c) => c.textContent === 'Cancel'));
+  assert.ok(confirmBtn, 'dialog confirm button should exist');
+  assert.ok(cancelBtn, 'dialog cancel button should exist');
+  assert.equal(dlg.open, true);
+
+  // Immediate second click of a double-click (0 ms, 200 ms, 499 ms) must be ignored on both Confirm and Cancel
+  await confirmBtn.click();
+  await cancelBtn.click();
+  fakeNow += 200;
+  await confirmBtn.click();
+  await cancelBtn.click();
+  fakeNow += 299;
+  await confirmBtn.click();
+  assert.equal(submitCalls, 0, 'confirm clicks within 500 ms of dialog open must be ignored');
+  assert.equal(dlg.open, true, 'dialog must remain open waiting for a separate user decision');
+
+  // Deliberate click at 500 ms submits cleanly and closes the dialog
+  fakeNow += 1;
+  await confirmBtn.click();
+  assert.equal(submitCalls, 1, 'confirm click after 500 ms must submit');
+  assert.equal(dlg.open, false, 'dialog should close after successful submission');
+
+  // 2. render() preserves #records.scrollTop on narrow-screen list selection, and resets on subtab/tab change
+  api.state.tab = 'borrowing';
+  api.state.borrowingSubtab = 'history';
+  api.state.cards = seed.managed_cards;
+  api.state.titles = seed.titles;
+  api.state.allTitlesUnfiltered = seed.titles;
+  api.state.loans = seed.loans;
+  api.state.holds = seed.holds;
+  api.state.fines = seed.fines;
+  api.state.rooms = seed.rooms;
+  api.state.allRoomsUnfiltered = seed.rooms;
+  api.state.bookings = seed.room_bookings;
+  api.render();
+
+  const recordsBefore = fakeDoc.getElementById('records');
+  assert.ok(recordsBefore, '#records container should render in Borrowing > History');
+  recordsBefore.scrollTop = 640;
+  fakeWindow.scrollY = 95;
+  api.state.selectedId = seed.loans[0].id;
+  api.render();
+  assert.equal(fakeDoc.getElementById('records').scrollTop, 640, '#records.scrollTop must be preserved on row tap');
+  assert.equal(fakeWindow.scrollY, 95, 'window.scrollY must be preserved on row tap');
+
+  // Switching subtab resets #records.scrollTop
+  api.state.borrowingSubtab = 'current';
+  api.render();
+  assert.equal(fakeDoc.getElementById('records').scrollTop, 0, 'switching subtab should reset #records.scrollTop');
+
+  // 3. render() preserves .sm-libcal-grid-wrap.scrollLeft across "Next ›" date shifts in Rooms
+  api.state.tab = 'rooms';
+  api.state.roomsSubtab = 'availability';
+  api.state.roomDate = '2026-11-19';
+  api.render();
+  const gridBefore = fakeDoc.querySelector('.sm-libcal-grid-wrap');
+  assert.ok(gridBefore, 'rooms grid wrapper should render');
+  gridBefore.scrollLeft = 420;
+  const nextDayBtn = body.walk((n) => n.tagName === 'BUTTON' && n.children.some((c) => c.textContent === 'Next ›'));
+  assert.ok(nextDayBtn, 'Next › button should render in Rooms');
+  await nextDayBtn.click();
+  assert.equal(api.state.roomDate, '2026-11-20');
+  assert.equal(fakeDoc.querySelector('.sm-libcal-grid-wrap').scrollLeft, 420, 'rooms grid scrollLeft must be preserved after Next day');
+});
