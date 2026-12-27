@@ -569,6 +569,12 @@ function installShelfMarkStyles() {
       border-radius: 8px;
       padding: 16px 18px;
     }
+    .detail {
+      position: sticky;
+      top: 16px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+    }
     .collection-head {
       display: flex;
       justify-content: space-between;
@@ -735,6 +741,7 @@ function installShelfMarkStyles() {
     }
     @media (max-width: 900px) {
       .workspace { grid-template-columns: 1fr; }
+      .detail { position: static; max-height: none; overflow-y: visible; }
     }
     @media (max-width: 640px) {
       html, body, .app-shell { overflow-x: hidden; max-width: 100%; }
@@ -867,6 +874,8 @@ const state = {
   notice: '',
   noticeError: false,
   lastReceipt: null,
+  inFlightWrite: false,
+  pastBookingsOpen: false,
 };
 
 const APPEAL_REASON_LABELS = {
@@ -1141,6 +1150,9 @@ async function apiCall(name, args = {}) {
 }
 
 async function performWrite(opKey, toolName, args, successMsgFn) {
+  if (state.inFlightWrite) return { status: 'ignored_in_flight' };
+  state.inFlightWrite = true;
+  render();
   let meta = pendingWrites.get(opKey);
   if (!meta) {
     meta = {
@@ -1156,15 +1168,15 @@ async function performWrite(opKey, toolName, args, successMsgFn) {
       request_id: meta.request_id,
     });
     if (res.status === 'committed' || res.duplicate) {
-      pendingWrites.delete(opKey);
       state.notice = successMsgFn ? successMsgFn(res) : 'Action completed.';
       state.noticeError = false;
       if (res.payment_receipt_id) state.lastReceipt = res.payment_receipt_id;
       await refreshAll();
-    } else {
       pendingWrites.delete(opKey);
+    } else {
       let errText = formatGuiError(res);
       await refreshAll();
+      pendingWrites.delete(opKey);
       if (toolName === 'shelfmark-library.room.cancel' && args && args.booking_id) {
         const latest = (state.bookings || []).find((b) => b.id === args.booking_id);
         if (latest && latest.status === 'cancelled') {
@@ -1182,6 +1194,9 @@ async function performWrite(opKey, toolName, args, successMsgFn) {
     state.noticeError = true;
     render();
     return null;
+  } finally {
+    state.inFlightWrite = false;
+    render();
   }
 }
 
@@ -1251,23 +1266,34 @@ function openDialog(title, contentNodes, onSubmitLabel, onSubmit) {
     dialogErr.textContent = txt || '';
     dialogErr.hidden = !txt;
   };
+  let dialogBusy = false;
+  const confirmBtn = onSubmit
+    ? el('button', {
+        type: 'button',
+        class: 'primary',
+        id: 'dialog-confirm-btn',
+        onClick: async () => {
+          if (dialogBusy || state.inFlightWrite) return;
+          dialogBusy = true;
+          confirmBtn.disabled = true;
+          try {
+            const keepOpen = (await onSubmit(dlg)) === false;
+            if (!keepOpen) dlg.close();
+            else confirmBtn.disabled = false;
+          } finally {
+            dialogBusy = false;
+            if (dlg.open) confirmBtn.disabled = false;
+          }
+        },
+      }, onSubmitLabel)
+    : null;
   const dlg = el('dialog', { class: 'active-modal' },
     el('h2', {}, title),
     el('div', { class: 'fields' }, ...contentNodes),
     dialogErr,
     el('div', { class: 'form-actions' },
       el('button', { type: 'button', onClick: () => dlg.close() }, 'Cancel'),
-      onSubmit
-        ? el('button', {
-            type: 'button',
-            class: 'primary',
-            id: 'dialog-confirm-btn',
-            onClick: async () => {
-              const keepOpen = (await onSubmit(dlg)) === false;
-              if (!keepOpen) dlg.close();
-            },
-          }, onSubmitLabel)
-        : null
+      confirmBtn
     )
   );
   dlg.setError = setError;
@@ -1280,6 +1306,7 @@ function openDialog(title, contentNodes, onSubmitLabel, onSubmit) {
 async function submitDialogWrite(dlg, opKey, toolName, args, successMsgFn) {
   if (dlg && typeof dlg.setError === 'function') dlg.setError('');
   const res = await performWrite(opKey, toolName, args, successMsgFn);
+  if (res && res.status === 'ignored_in_flight') return false;
   const ok = !!(res && (res.status === 'committed' || res.duplicate));
   if (!ok) {
     if (dlg && typeof dlg.setError === 'function') {
@@ -1905,6 +1932,7 @@ function renderBorrowingView() {
         type: 'button',
         class: 'primary',
         id: 'resume-hold-btn',
+        disabled: state.inFlightWrite,
         onClick: () => performWrite(`resume-${h.id}`, 'shelfmark-library.hold.resume', { hold_id: h.id }, () => `Hold on "${h.title_name || h.title_id}" resumed in queue.`),
       }, 'Resume Hold'));
     }
@@ -1952,7 +1980,7 @@ function renderBorrowingView() {
         type: 'button',
         class: 'primary',
         id: 'renew-loan-btn',
-        disabled: l.renewals_used >= maxRen,
+        disabled: state.inFlightWrite || l.renewals_used >= maxRen,
         onClick: () => performWrite(
           `renew-${l.id}`,
           'shelfmark-library.loan.renew',
@@ -2085,7 +2113,7 @@ function renderFinesView() {
         selected.payment_receipt_id ? metaRow('Payment Status', 'Confirmed (receipt on file)') : null,
         selected.dispute_reason ? metaRow('Appeal Reason', formatAppealReason(selected.dispute_reason)) : null,
         selected.dispute_note ? metaRow('Appeal Note', selected.dispute_note) : null,
-        selected.decision_note ? metaRow('Staff Decision', selected.decision_note) : null
+        selected.status !== 'disputed' && selected.decision_note ? metaRow('Staff Decision', selected.decision_note) : null
       )
     );
   }
@@ -2136,7 +2164,11 @@ function renderRoomsView() {
           )
         ),
         pastBkgs.length
-          ? el('details', { class: 'more-actions' },
+          ? el('details', {
+              class: 'more-actions',
+              open: state.pastBookingsOpen,
+              onToggle: (e) => { state.pastBookingsOpen = Boolean(e.currentTarget.open); },
+            },
               el('summary', {}, `Past Booking History (${pastBkgs.length})`),
               ...pastBkgs.map((b) =>
                 el('button', {
@@ -2432,6 +2464,7 @@ function renderNotFoundView() {
 }
 
 function render() {
+  const prevScrollY = window.scrollY;
   const root = document.getElementById('app');
   const activeLoansCount = filterByCard(state.loans).filter((l) => effectiveStatus(l) !== 'returned').length;
   const activeHoldsCount = filterByCard(state.holds).filter((h) => ['ready_for_pickup', 'queued', 'suspended'].includes(effectiveStatus(h))).length;
@@ -2522,6 +2555,7 @@ function render() {
       )
     )
   );
+  if (prevScrollY > 0) window.scrollTo(0, prevScrollY);
 }
 
 const initialTab = tabFromHash();

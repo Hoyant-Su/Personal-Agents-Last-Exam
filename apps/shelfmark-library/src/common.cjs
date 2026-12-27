@@ -283,11 +283,40 @@ function reconcileHoldQueuePositions(data, titleId, removedPosition = null) {
   }
 }
 
-function holdDemandForTitle(data, titleId) {
+function holdDemandForTitle(data, titleId, virtualNow = null) {
   const title = (data.titles || []).find((t) => t.id === titleId);
   const queuedPatrons = title ? Math.max(0, Number(title.queued_patrons) || 0) : 0;
-  const readyHolds = (data.holds || []).filter((h) => h.title_id === titleId && h.status === 'ready_for_pickup').length;
+  const readyHolds = (data.holds || []).filter((h) => {
+    if (h.title_id !== titleId) return false;
+    const st = virtualNow ? effectiveHoldStatus(h, virtualNow) : h.status;
+    return st === 'ready_for_pickup';
+  }).length;
   return queuedPatrons + readyHolds;
+}
+
+function effectiveTitleCopies(data, title, virtualNow) {
+  const copies = (title.copies || []).map((c) => ({ ...c }));
+  if (!copies.length) return copies;
+  const demand = holdDemandForTitle(data, title.id, virtualNow);
+  const onHold = copies.filter((c) => c.status === 'on_hold_shelf');
+  let excess = onHold.length - demand;
+  if (excess <= 0) return copies;
+  const expiredBranches = new Set(
+    (data.holds || [])
+      .filter((h) => h.title_id === title.id && h.status === 'ready_for_pickup' && effectiveHoldStatus(h, virtualNow) === 'expired')
+      .map((h) => h.pickup_branch_id)
+  );
+  const ordered = onHold.slice().sort((a, b) => {
+    const aExp = expiredBranches.has(a.branch_id) ? 0 : 1;
+    const bExp = expiredBranches.has(b.branch_id) ? 0 : 1;
+    return aExp - bExp;
+  });
+  for (const copy of ordered) {
+    if (excess <= 0) break;
+    copy.status = 'available';
+    excess -= 1;
+  }
+  return copies;
 }
 
 function releaseExcessHoldShelfCopies(data, titleId, preferredBranchId = null) {
@@ -349,6 +378,7 @@ module.exports = {
   recomputeCardStatus,
   reconcileHoldQueuePositions,
   holdDemandForTitle,
+  effectiveTitleCopies,
   releaseExcessHoldShelfCopies,
   assetWarning,
 };

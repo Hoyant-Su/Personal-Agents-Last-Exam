@@ -51,6 +51,7 @@ const {
   cardUnpaidBalanceCents,
   recomputeCardStatus,
   reconcileHoldQueuePositions,
+  effectiveTitleCopies,
   releaseExcessHoldShelfCopies,
   assetWarning,
 } = require('./common.cjs');
@@ -95,24 +96,26 @@ function handleTool(ctx, data, name, args = {}) {
       const qDigits = q && /^[0-9x\-\s]+$/.test(q) ? q.replace(/[\-\s]/g, '') : '';
       const author = args.author ? args.author.toLowerCase() : null;
       const subject = args.subject ? args.subject.toLowerCase() : null;
-      const matches = (data.titles || []).filter((t) => {
-        if (q) {
-          const haystack = `${t.title} ${t.author} ${t.isbn || ''} ${t.description || ''} ${(t.subjects || []).join(' ')}`.toLowerCase();
-          const isbnNorm = t.isbn ? String(t.isbn).toLowerCase().replace(/[\-\s]/g, '') : '';
-          if (!haystack.includes(q) && !(qDigits && isbnNorm && isbnNorm.includes(qDigits))) return false;
-        }
-        if (author && !t.author.toLowerCase().includes(author)) return false;
-        if (args.isbn && t.isbn !== args.isbn) return false;
-        if (args.format && t.format !== args.format) return false;
-        if (subject && !(t.subjects || []).some((s) => s.toLowerCase().includes(subject))) return false;
-        if (args.branch_id && !(t.copies || []).some((c) => c.branch_id === args.branch_id)) return false;
-        if (args.available_only) {
-          const relevant = args.branch_id ? (t.copies || []).filter((c) => c.branch_id === args.branch_id) : (t.copies || []);
-          if (!relevant.some((c) => c.status === 'available')) return false;
-        }
-        if (typeof args.max_queue_depth === 'number' && t.queued_patrons > args.max_queue_depth) return false;
-        return true;
-      });
+      const matches = (data.titles || [])
+        .map((t) => ({ ...t, copies: effectiveTitleCopies(data, t, virtualNow) }))
+        .filter((t) => {
+          if (q) {
+            const haystack = `${t.title} ${t.author} ${t.isbn || ''} ${t.description || ''} ${(t.subjects || []).join(' ')}`.toLowerCase();
+            const isbnNorm = t.isbn ? String(t.isbn).toLowerCase().replace(/[\-\s]/g, '') : '';
+            if (!haystack.includes(q) && !(qDigits && isbnNorm && isbnNorm.includes(qDigits))) return false;
+          }
+          if (author && !t.author.toLowerCase().includes(author)) return false;
+          if (args.isbn && t.isbn !== args.isbn) return false;
+          if (args.format && t.format !== args.format) return false;
+          if (subject && !(t.subjects || []).some((s) => s.toLowerCase().includes(subject))) return false;
+          if (args.branch_id && !(t.copies || []).some((c) => c.branch_id === args.branch_id)) return false;
+          if (args.available_only) {
+            const relevant = args.branch_id ? (t.copies || []).filter((c) => c.branch_id === args.branch_id) : (t.copies || []);
+            if (!relevant.some((c) => c.status === 'available')) return false;
+          }
+          if (typeof args.max_queue_depth === 'number' && t.queued_patrons > args.max_queue_depth) return false;
+          return true;
+        });
       return {
         data,
         result: {
@@ -130,7 +133,8 @@ function handleTool(ctx, data, name, args = {}) {
     }
 
     case 'shelfmark-library.catalog.get': {
-      const title = findById(data.titles, args.title_id, 'title');
+      const rawTitle = findById(data.titles, args.title_id, 'title');
+      const title = { ...rawTitle, copies: effectiveTitleCopies(data, rawTitle, virtualNow) };
       const warnings = [];
       let coverBase64 = null;
       if (title.cover_asset_id) {
@@ -594,6 +598,7 @@ function handleTool(ctx, data, name, args = {}) {
       fine.status = 'disputed';
       fine.dispute_reason = args.reason;
       fine.dispute_note = args.evidence_note || null;
+      fine.decision_note = null;
       fine.history = fine.history || [];
       fine.history.push({ at: virtualNow, action: 'disputed', reason: args.reason, evidence_note: args.evidence_note || null });
       return {

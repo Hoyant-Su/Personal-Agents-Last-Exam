@@ -894,3 +894,118 @@ test('copy status tracks hold cancellation, hold checkout/return, multi-copy bra
     assert.equal(data.titles.find((t) => t.id === 'ttl-915').copies[0].status, 'available');
   }
 });
+
+test('read-only catalog reflects expired ready holds, in_transit holds transition cleanly, and re-appeals clear stale decision_note', () => {
+  // 1. Expired ready_for_pickup hold is reflected immediately in read-only catalog.search / catalog.get without mutating state
+  {
+    const { ctx, data } = fresh();
+    const hold = plugin.handleTool(ctx, data, 'shelfmark-library.hold.place', {
+      title_id: 'ttl-915',
+      card_id: 'card-maya',
+      pickup_branch_id: 'br-central',
+      expected_version: 1,
+      request_id: 'ro-exp-place',
+    }).result.hold;
+    plugin.applyEvent(ctx, data, {
+      event_id: 'evt-ro-ret',
+      at: '2026-11-19T10:00:00-05:00',
+      operation: 'loan.returned',
+      payload: { loan_id: 'ln-304' },
+    });
+    plugin.applyEvent(ctx, data, {
+      event_id: 'evt-ro-ready',
+      at: '2026-11-19T11:00:00-05:00',
+      operation: 'hold.ready_for_pickup',
+      payload: { hold_id: hold.id, pickup_expires_at: '2026-11-21T17:00:00-05:00' },
+    });
+    // Advance clock past deadline, perform ONLY read calls (no write/event)
+    ctx.virtual_now = '2026-11-22T10:00:00-05:00';
+    const avail = plugin.handleTool(ctx, data, 'shelfmark-library.catalog.search', { available_only: true }).result.titles;
+    assert.ok(avail.some((t) => t.id === 'ttl-915'), 'catalog.search must show ttl-915 available as soon as hold expires');
+    const detail = plugin.handleTool(ctx, data, 'shelfmark-library.catalog.get', { title_id: 'ttl-915' }).result;
+    assert.equal(detail.title.copies[0].status, 'available');
+    assert.equal(detail.branches[0].available_copies, 1);
+    // Underlying data remains unmutated on read
+    assert.equal(data.holds.find((h) => h.id === hold.id).status, 'ready_for_pickup');
+  }
+
+  // 2. Copy in_transit (hld-403 on ttl-905) moves in_transit -> on_hold_shelf -> checked_out -> available without touching West End copy
+  {
+    const { ctx, data } = fresh();
+    const t905 = data.titles.find((t) => t.id === 'ttl-905');
+    const westCopyBefore = { ...t905.copies.find((c) => c.branch_id === 'br-westside') };
+    plugin.applyEvent(ctx, data, {
+      event_id: 'evt-403-ready',
+      at: '2026-11-19T10:00:00-05:00',
+      operation: 'hold.ready_for_pickup',
+      payload: { hold_id: 'hld-403', pickup_expires_at: '2026-11-23T17:00:00-05:00' },
+    });
+    assert.equal(t905.copies.find((c) => c.copy_id === 'cp-905-1').status, 'on_hold_shelf');
+    assert.deepEqual(t905.copies.find((c) => c.copy_id === 'cp-905-2'), westCopyBefore);
+
+    plugin.applyEvent(ctx, data, {
+      event_id: 'evt-403-co',
+      at: '2026-11-19T12:00:00-05:00',
+      operation: 'hold.checked_out',
+      payload: { hold_id: 'hld-403', loan_id: 'ln-403-new', due_at: '2026-12-10T23:59:59-05:00' },
+    });
+    assert.equal(t905.copies.find((c) => c.copy_id === 'cp-905-1').status, 'checked_out');
+    assert.deepEqual(t905.copies.find((c) => c.copy_id === 'cp-905-2'), westCopyBefore);
+
+    plugin.applyEvent(ctx, data, {
+      event_id: 'evt-403-ret',
+      at: '2026-11-22T15:00:00-05:00',
+      operation: 'loan.returned',
+      payload: { loan_id: 'ln-403-new' },
+    });
+    assert.deepEqual(t905.copies.find((c) => c.copy_id === 'cp-905-1'), {
+      copy_id: 'cp-905-1',
+      branch_id: 'br-central',
+      status: 'available',
+    });
+    assert.deepEqual(t905.copies.find((c) => c.copy_id === 'cp-905-2'), westCopyBefore);
+  }
+
+  // 3. hld-402 becoming ready_for_pickup when both copies were checked_out moves one copy to on_hold_shelf
+  {
+    const { ctx, data } = fresh();
+    plugin.applyEvent(ctx, data, {
+      event_id: 'evt-402-ready',
+      at: '2026-11-19T10:00:00-05:00',
+      operation: 'hold.ready_for_pickup',
+      payload: { hold_id: 'hld-402', pickup_expires_at: '2026-11-23T17:00:00-05:00' },
+    });
+    const t902 = data.titles.find((t) => t.id === 'ttl-902');
+    assert.ok(t902.copies.some((c) => c.status === 'on_hold_shelf' && c.branch_id === 'br-westside'));
+  }
+
+  // 4. Re-appealing a previously denied fine clears stale decision_note while keeping history
+  {
+    const { ctx, data } = fresh();
+    plugin.handleTool(ctx, data, 'shelfmark-library.fine.dispute', {
+      fine_id: 'fin-201',
+      reason: 'returned_in_drop_box',
+      evidence_note: 'First appeal',
+      expected_version: 1,
+      request_id: 'reappeal-1',
+    });
+    plugin.applyEvent(ctx, data, {
+      event_id: 'evt-deny-201',
+      at: '2026-11-19T14:00:00-05:00',
+      operation: 'fine.dispute_decided',
+      payload: { fine_id: 'fin-201', decision: 'open', note: 'Book not found in drop box log' },
+    });
+    assert.equal(data.fines.find((f) => f.id === 'fin-201').decision_note, 'Book not found in drop box log');
+    plugin.handleTool(ctx, data, 'shelfmark-library.fine.dispute', {
+      fine_id: 'fin-201',
+      reason: 'item_already_returned',
+      evidence_note: 'Second appeal with slip photo',
+      expected_version: 2,
+      request_id: 'reappeal-2',
+    });
+    const f201 = data.fines.find((f) => f.id === 'fin-201');
+    assert.equal(f201.status, 'disputed');
+    assert.equal(f201.decision_note, null);
+    assert.equal(f201.dispute_note, 'Second appeal with slip photo');
+  }
+});

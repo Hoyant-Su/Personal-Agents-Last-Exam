@@ -78,12 +78,16 @@ function applyEvent(ctx, data, event) {
         const readyCount = (data.holds || []).filter((h) => h.title_id === title.id && h.status === 'ready_for_pickup').length;
         const onHoldCopies = title.copies.filter((c) => c.status === 'on_hold_shelf');
         if (onHoldCopies.length < readyCount) {
-          const availCopy =
+          const pickedCopy =
+            title.copies.find((c) => c.status === 'in_transit' && c.branch_id === hold.pickup_branch_id) ||
+            title.copies.find((c) => c.status === 'in_transit') ||
             title.copies.find((c) => c.status === 'available' && c.branch_id === hold.pickup_branch_id) ||
-            title.copies.find((c) => c.status === 'available');
-          if (availCopy) {
-            availCopy.branch_id = hold.pickup_branch_id;
-            availCopy.status = 'on_hold_shelf';
+            title.copies.find((c) => c.status === 'available') ||
+            title.copies.find((c) => c.status === 'checked_out' && c.branch_id === hold.pickup_branch_id) ||
+            title.copies.find((c) => c.status === 'checked_out');
+          if (pickedCopy) {
+            pickedCopy.branch_id = hold.pickup_branch_id;
+            pickedCopy.status = 'on_hold_shelf';
           }
         } else if (!onHoldCopies.some((c) => c.branch_id === hold.pickup_branch_id) && onHoldCopies.length === readyCount && onHoldCopies.length > 0) {
           onHoldCopies[0].branch_id = hold.pickup_branch_id;
@@ -118,6 +122,8 @@ function applyEvent(ctx, data, event) {
         const copy =
           title.copies.find((c) => c.status === 'on_hold_shelf' && c.branch_id === hold.pickup_branch_id) ||
           title.copies.find((c) => c.status === 'on_hold_shelf') ||
+          title.copies.find((c) => c.status === 'in_transit' && c.branch_id === hold.pickup_branch_id) ||
+          title.copies.find((c) => c.status === 'in_transit') ||
           title.copies.find((c) => c.status === 'available' && c.branch_id === hold.pickup_branch_id) ||
           title.copies.find((c) => c.status === 'available');
         if (copy) {
