@@ -8,6 +8,8 @@ const {
   commitDueTransitions,
   recomputeCardStatus,
   reconcileHoldQueuePositions,
+  holdDemandForTitle,
+  releaseExcessHoldShelfCopies,
 } = require('./common.cjs');
 
 function applyEvent(ctx, data, event) {
@@ -72,6 +74,21 @@ function applyEvent(ctx, data, event) {
       hold.history.push({ at, action: 'ready_for_pickup', event_id: event.event_id, pickup_expires_at: pickupExpiresAt });
       const title = (data.titles || []).find((t) => t.id === hold.title_id);
       if (title && title.queued_patrons > 0) title.queued_patrons -= 1;
+      if (title && Array.isArray(title.copies)) {
+        const readyCount = (data.holds || []).filter((h) => h.title_id === title.id && h.status === 'ready_for_pickup').length;
+        const onHoldCopies = title.copies.filter((c) => c.status === 'on_hold_shelf');
+        if (onHoldCopies.length < readyCount) {
+          const availCopy =
+            title.copies.find((c) => c.status === 'available' && c.branch_id === hold.pickup_branch_id) ||
+            title.copies.find((c) => c.status === 'available');
+          if (availCopy) {
+            availCopy.branch_id = hold.pickup_branch_id;
+            availCopy.status = 'on_hold_shelf';
+          }
+        } else if (!onHoldCopies.some((c) => c.branch_id === hold.pickup_branch_id) && onHoldCopies.length === readyCount && onHoldCopies.length > 0) {
+          onHoldCopies[0].branch_id = hold.pickup_branch_id;
+        }
+      }
       reconcileHoldQueuePositions(data, hold.title_id, removedPos);
       return data;
     }
@@ -96,6 +113,18 @@ function applyEvent(ctx, data, event) {
       hold.status = 'checked_out';
       hold.history = hold.history || [];
       hold.history.push({ at, action: 'checked_out', event_id: event.event_id, loan_id: p.loan_id });
+      const title = (data.titles || []).find((t) => t.id === hold.title_id);
+      if (title && Array.isArray(title.copies)) {
+        const copy =
+          title.copies.find((c) => c.status === 'on_hold_shelf' && c.branch_id === hold.pickup_branch_id) ||
+          title.copies.find((c) => c.status === 'on_hold_shelf') ||
+          title.copies.find((c) => c.status === 'available' && c.branch_id === hold.pickup_branch_id) ||
+          title.copies.find((c) => c.status === 'available');
+        if (copy) {
+          copy.branch_id = hold.pickup_branch_id;
+          copy.status = 'checked_out';
+        }
+      }
       const loan = {
         id: p.loan_id,
         title_id: hold.title_id,
@@ -133,8 +162,10 @@ function applyEvent(ctx, data, event) {
           title.copies.find((c) => c.status === 'checked_out' && c.branch_id === loan.branch_id) ||
           title.copies.find((c) => c.status === 'checked_out');
         if (copy) {
+          const existingOnHold = title.copies.filter((c) => c.status === 'on_hold_shelf').length;
+          const demand = holdDemandForTitle(data, title.id);
           copy.branch_id = loan.returned_branch_id;
-          copy.status = (title.queued_patrons || 0) === 0 ? 'available' : 'on_hold_shelf';
+          copy.status = existingOnHold < demand ? 'on_hold_shelf' : 'available';
         }
       }
       return data;
@@ -148,6 +179,7 @@ function applyEvent(ctx, data, event) {
       }
       title.queued_patrons = p.queued_patrons;
       reconcileHoldQueuePositions(data, title.id, null);
+      releaseExcessHoldShelfCopies(data, title.id, null);
       return data;
     }
 

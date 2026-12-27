@@ -209,6 +209,7 @@ function commitDueTransitions(data, virtualNow) {
       hold.status = 'expired';
       hold.history = hold.history || [];
       hold.history.push({ at: virtualNow, action: 'expired', reason: 'pickup_window_elapsed' });
+      releaseExcessHoldShelfCopies(data, hold.title_id, hold.pickup_branch_id);
     } else if (hold.status === 'suspended' && hold.resume_at && nowMs >= Date.parse(hold.resume_at)) {
       hold.status = 'queued';
       hold.resume_at = null;
@@ -282,6 +283,32 @@ function reconcileHoldQueuePositions(data, titleId, removedPosition = null) {
   }
 }
 
+function holdDemandForTitle(data, titleId) {
+  const title = (data.titles || []).find((t) => t.id === titleId);
+  const queuedPatrons = title ? Math.max(0, Number(title.queued_patrons) || 0) : 0;
+  const readyHolds = (data.holds || []).filter((h) => h.title_id === titleId && h.status === 'ready_for_pickup').length;
+  return queuedPatrons + readyHolds;
+}
+
+function releaseExcessHoldShelfCopies(data, titleId, preferredBranchId = null) {
+  const title = (data.titles || []).find((t) => t.id === titleId);
+  if (!title || !Array.isArray(title.copies)) return;
+  const demand = holdDemandForTitle(data, titleId);
+  const onHold = title.copies.filter((c) => c.status === 'on_hold_shelf');
+  let excess = onHold.length - demand;
+  if (excess <= 0) return;
+  const ordered = onHold.slice().sort((a, b) => {
+    const aMatch = preferredBranchId && a.branch_id === preferredBranchId ? 0 : 1;
+    const bMatch = preferredBranchId && b.branch_id === preferredBranchId ? 0 : 1;
+    return aMatch - bMatch;
+  });
+  for (const copy of ordered) {
+    if (excess <= 0) break;
+    copy.status = 'available';
+    excess -= 1;
+  }
+}
+
 function assetWarning(ctx, assetId) {
   if (!assetId || !ctx || !ctx.assets || typeof ctx.assets.read !== 'function') return null;
   try {
@@ -321,5 +348,7 @@ module.exports = {
   cardUnpaidBalanceCents,
   recomputeCardStatus,
   reconcileHoldQueuePositions,
+  holdDemandForTitle,
+  releaseExcessHoldShelfCopies,
   assetWarning,
 };

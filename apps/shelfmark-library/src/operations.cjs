@@ -51,6 +51,7 @@ const {
   cardUnpaidBalanceCents,
   recomputeCardStatus,
   reconcileHoldQueuePositions,
+  releaseExcessHoldShelfCopies,
   assetWarning,
 } = require('./common.cjs');
 
@@ -403,6 +404,7 @@ function handleTool(ctx, data, name, args = {}) {
         if (title && title.queued_patrons > 0) title.queued_patrons -= 1;
         reconcileHoldQueuePositions(data, hold.title_id, removedPos);
       }
+      releaseExcessHoldShelfCopies(data, hold.title_id, hold.pickup_branch_id);
       return {
         data,
         result: {

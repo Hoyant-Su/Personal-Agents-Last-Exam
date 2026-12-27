@@ -1615,14 +1615,14 @@ function renderCatalogView() {
           type: 'button',
           class: 'sm-filter-btn',
           'aria-pressed': !state.availableOnly ? 'true' : 'false',
-          onClick: () => { state.availableOnly = false; refreshAll(); },
+          onClick: () => { state.availableOnly = false; state.catalogPage = 1; refreshAll(); },
         }, el('span', {}, 'All Catalog Items'), el('small', {}, String(facetBase.length))),
         el('button', {
           type: 'button',
           class: 'sm-filter-btn',
           id: 'available-only-btn',
           'aria-pressed': state.availableOnly ? 'true' : 'false',
-          onClick: () => { state.availableOnly = !state.availableOnly; refreshAll(); },
+          onClick: () => { state.availableOnly = !state.availableOnly; state.catalogPage = 1; refreshAll(); },
         }, el('span', {}, state.availableOnly ? '✓ Available Now' : 'Available Now'), el('small', {}, String(facetBase.filter((t) => (t.copies || []).some((c) => c.status === 'available')).length)))
       )
     ),
@@ -1633,14 +1633,14 @@ function renderCatalogView() {
           type: 'button',
           class: 'sm-filter-btn',
           'aria-pressed': !state.formatFilter ? 'true' : 'false',
-          onClick: () => { state.formatFilter = ''; refreshAll(); },
+          onClick: () => { state.formatFilter = ''; state.catalogPage = 1; refreshAll(); },
         }, el('span', {}, 'All Formats'), el('small', {}, String(facetBase.length))),
         ...Object.entries(formatCounts).map(([fmt, cnt]) =>
           el('button', {
             type: 'button',
             class: 'sm-filter-btn',
             'aria-pressed': state.formatFilter === fmt ? 'true' : 'false',
-            onClick: () => { state.formatFilter = state.formatFilter === fmt ? '' : fmt; refreshAll(); },
+            onClick: () => { state.formatFilter = state.formatFilter === fmt ? '' : fmt; state.catalogPage = 1; refreshAll(); },
           }, el('span', {}, labelOf(fmt)), el('small', {}, String(cnt)))
         )
       )
@@ -1652,14 +1652,14 @@ function renderCatalogView() {
           type: 'button',
           class: 'sm-filter-btn',
           'aria-pressed': !state.branchFilter ? 'true' : 'false',
-          onClick: () => { state.branchFilter = ''; refreshAll(); },
+          onClick: () => { state.branchFilter = ''; state.catalogPage = 1; refreshAll(); },
         }, el('span', {}, 'All Branches'), el('small', {}, String(facetBase.length))),
         ...Object.entries(branchCounts).map(([bid, cnt]) =>
           el('button', {
             type: 'button',
             class: 'sm-filter-btn',
             'aria-pressed': state.branchFilter === bid ? 'true' : 'false',
-            onClick: () => { state.branchFilter = state.branchFilter === bid ? '' : bid; refreshAll(); },
+            onClick: () => { state.branchFilter = state.branchFilter === bid ? '' : bid; state.catalogPage = 1; refreshAll(); },
           }, el('span', {}, branchName(bid)), el('small', {}, String(cnt)))
         )
       )
@@ -2493,13 +2493,13 @@ function render() {
                 placeholder: 'Search books, authors, ISBN, or subjects…',
                 value: state.query,
                 onInput: (e) => { state.query = e.target.value; },
-                onKeydown: (e) => { if (e.key === 'Enter') { navigateTab('catalog'); refreshAll(); } },
+                onKeydown: (e) => { if (e.key === 'Enter') { state.catalogPage = 1; navigateTab('catalog'); refreshAll(); } },
               }),
               el('button', {
                 type: 'button',
                 class: 'primary',
                 id: 'catalog-search-btn',
-                onClick: () => { navigateTab('catalog'); refreshAll(); },
+                onClick: () => { state.catalogPage = 1; navigateTab('catalog'); refreshAll(); },
               }, 'Search')
             )
           )

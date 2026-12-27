@@ -744,3 +744,153 @@ test('catalog query matches ISBN, hold queues advance on cancel/ready/queue_pres
   const t902 = data.titles.find((t) => t.id === 'ttl-902');
   assert.ok(!t902.copies.some((c) => c.status === 'available'));
 });
+
+test('copy status tracks hold cancellation, hold checkout/return, multi-copy branch isolation, and ready-hold expiry', () => {
+  // 1. Returned copy held for a queued hold becomes available when that hold is cancelled
+  {
+    const { ctx, data } = fresh();
+    const hold = plugin.handleTool(ctx, data, 'shelfmark-library.hold.place', {
+      title_id: 'ttl-915',
+      card_id: 'card-maya',
+      pickup_branch_id: 'br-central',
+      expected_version: 1,
+      request_id: 'cp-cancel-place',
+    }).result.hold;
+    plugin.applyEvent(ctx, data, {
+      event_id: 'evt-cp-ret-1',
+      at: '2026-11-19T10:00:00-05:00',
+      operation: 'loan.returned',
+      payload: { loan_id: 'ln-304' },
+    });
+    assert.equal(data.titles.find((t) => t.id === 'ttl-915').copies[0].status, 'on_hold_shelf');
+    plugin.handleTool(ctx, data, 'shelfmark-library.hold.cancel', {
+      hold_id: hold.id,
+      expected_version: 2,
+      request_id: 'cp-cancel-do',
+    });
+    assert.equal(data.titles.find((t) => t.id === 'ttl-915').copies[0].status, 'available');
+    const avail = plugin.handleTool(ctx, data, 'shelfmark-library.catalog.search', { available_only: true }).result.titles;
+    assert.ok(avail.some((t) => t.id === 'ttl-915'));
+  }
+
+  // 2. Returned copy -> hold.ready_for_pickup -> hold.checked_out (checked_out) -> loan.returned (available)
+  {
+    const { ctx, data } = fresh();
+    const hold = plugin.handleTool(ctx, data, 'shelfmark-library.hold.place', {
+      title_id: 'ttl-915',
+      card_id: 'card-maya',
+      pickup_branch_id: 'br-westside',
+      expected_version: 1,
+      request_id: 'cp-flow-place',
+    }).result.hold;
+    plugin.applyEvent(ctx, data, {
+      event_id: 'evt-cp-flow-ret1',
+      at: '2026-11-19T10:00:00-05:00',
+      operation: 'loan.returned',
+      payload: { loan_id: 'ln-304' },
+    });
+    plugin.applyEvent(ctx, data, {
+      event_id: 'evt-cp-flow-ready',
+      at: '2026-11-19T11:00:00-05:00',
+      operation: 'hold.ready_for_pickup',
+      payload: { hold_id: hold.id, pickup_expires_at: '2026-11-23T17:00:00-05:00' },
+    });
+    assert.equal(data.titles.find((t) => t.id === 'ttl-915').copies[0].status, 'on_hold_shelf');
+    assert.equal(data.titles.find((t) => t.id === 'ttl-915').copies[0].branch_id, 'br-westside');
+
+    plugin.applyEvent(ctx, data, {
+      event_id: 'evt-cp-flow-co',
+      at: '2026-11-19T12:00:00-05:00',
+      operation: 'hold.checked_out',
+      payload: { hold_id: hold.id, loan_id: 'ln-915-new', due_at: '2026-12-10T23:59:59-05:00' },
+    });
+    assert.equal(data.titles.find((t) => t.id === 'ttl-915').copies[0].status, 'checked_out');
+    assert.equal(data.titles.find((t) => t.id === 'ttl-915').copies[0].branch_id, 'br-westside');
+
+    plugin.applyEvent(ctx, data, {
+      event_id: 'evt-cp-flow-ret2',
+      at: '2026-11-25T14:00:00-05:00',
+      operation: 'loan.returned',
+      payload: { loan_id: 'ln-915-new' },
+    });
+    assert.equal(data.titles.find((t) => t.id === 'ttl-915').copies[0].status, 'available');
+    const avail = plugin.handleTool(ctx, data, 'shelfmark-library.catalog.search', { available_only: true }).result.titles;
+    assert.ok(avail.some((t) => t.id === 'ttl-915'));
+  }
+
+  // 3. Checking out seeded hold hld-401 (br-westside) and returning it does not touch Central copy cp-901-1
+  {
+    const { ctx, data } = fresh();
+    plugin.applyEvent(ctx, data, {
+      event_id: 'evt-401-co',
+      at: '2026-11-19T10:00:00-05:00',
+      operation: 'hold.checked_out',
+      payload: { hold_id: 'hld-401', loan_id: 'ln-401-new', due_at: '2026-12-10T23:59:59-05:00' },
+    });
+    const t901 = data.titles.find((t) => t.id === 'ttl-901');
+    assert.deepEqual(t901.copies.find((c) => c.copy_id === 'cp-901-1'), {
+      copy_id: 'cp-901-1',
+      branch_id: 'br-central',
+      status: 'checked_out',
+    });
+    assert.deepEqual(t901.copies.find((c) => c.copy_id === 'cp-901-2'), {
+      copy_id: 'cp-901-2',
+      branch_id: 'br-westside',
+      status: 'checked_out',
+    });
+
+    plugin.applyEvent(ctx, data, {
+      event_id: 'evt-401-ret',
+      at: '2026-11-22T15:00:00-05:00',
+      operation: 'loan.returned',
+      payload: { loan_id: 'ln-401-new' },
+    });
+    assert.deepEqual(t901.copies.find((c) => c.copy_id === 'cp-901-1'), {
+      copy_id: 'cp-901-1',
+      branch_id: 'br-central',
+      status: 'checked_out',
+    });
+    assert.deepEqual(t901.copies.find((c) => c.copy_id === 'cp-901-2'), {
+      copy_id: 'cp-901-2',
+      branch_id: 'br-westside',
+      status: 'on_hold_shelf',
+    });
+  }
+
+  // 4. Expiring a ready_for_pickup hold via commitDueTransitions releases its on_hold_shelf copy when nobody else waits
+  {
+    const { ctx, data } = fresh();
+    const hold = plugin.handleTool(ctx, data, 'shelfmark-library.hold.place', {
+      title_id: 'ttl-915',
+      card_id: 'card-maya',
+      pickup_branch_id: 'br-central',
+      expected_version: 1,
+      request_id: 'cp-exp-place',
+    }).result.hold;
+    plugin.applyEvent(ctx, data, {
+      event_id: 'evt-exp-ret',
+      at: '2026-11-19T10:00:00-05:00',
+      operation: 'loan.returned',
+      payload: { loan_id: 'ln-304' },
+    });
+    plugin.applyEvent(ctx, data, {
+      event_id: 'evt-exp-ready',
+      at: '2026-11-19T11:00:00-05:00',
+      operation: 'hold.ready_for_pickup',
+      payload: { hold_id: hold.id, pickup_expires_at: '2026-11-21T17:00:00-05:00' },
+    });
+    assert.equal(data.titles.find((t) => t.id === 'ttl-915').copies[0].status, 'on_hold_shelf');
+
+    // Trigger commitDueTransitions past pickup_expires_at via any write/transition
+    ctx.virtual_now = '2026-11-22T10:00:00-05:00';
+    plugin.handleTool(ctx, data, 'shelfmark-library.hold.place', {
+      title_id: 'ttl-903',
+      card_id: 'card-nora',
+      pickup_branch_id: 'br-central',
+      expected_version: 2,
+      request_id: 'cp-exp-trigger',
+    });
+    assert.equal(data.holds.find((h) => h.id === hold.id).status, 'expired');
+    assert.equal(data.titles.find((t) => t.id === 'ttl-915').copies[0].status, 'available');
+  }
+});
