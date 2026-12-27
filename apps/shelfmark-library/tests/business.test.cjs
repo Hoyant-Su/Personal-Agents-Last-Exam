@@ -654,3 +654,93 @@ test('repeated hold place/cancel and place/suspend/cancel on the same title keep
   const cancelledForTitle = data.holds.filter((h) => h.title_id === 'ttl-903' && h.status === 'cancelled');
   assert.equal(cancelledForTitle.length, 4);
 });
+
+test('catalog query matches ISBN, hold queues advance on cancel/ready/queue_pressure, and loan.returned restores availability', () => {
+  const { ctx, data } = fresh();
+
+  // 1. Catalog query matches ISBN (raw and hyphenated)
+  const isbnRes = plugin.handleTool(ctx, data, 'shelfmark-library.catalog.search', { query: '9780190906764' }).result;
+  assert.equal(isbnRes.total, 1);
+  assert.equal(isbnRes.titles[0].id, 'ttl-901');
+  const isbnHyphenRes = plugin.handleTool(ctx, data, 'shelfmark-library.catalog.search', { query: '978-0-19-090676-4' }).result;
+  assert.equal(isbnHyphenRes.total, 1);
+  assert.equal(isbnHyphenRes.titles[0].id, 'ttl-901');
+
+  // 2. Hold queue_position moves up on cancel, ready_for_pickup, and loan.queue_pressure
+  const hMaya = plugin.handleTool(ctx, data, 'shelfmark-library.hold.place', {
+    title_id: 'ttl-903',
+    card_id: 'card-maya',
+    pickup_branch_id: 'br-central',
+    expected_version: 1,
+    request_id: 'q-place-maya',
+  }).result.hold;
+  const hNora = plugin.handleTool(ctx, data, 'shelfmark-library.hold.place', {
+    title_id: 'ttl-903',
+    card_id: 'card-nora',
+    pickup_branch_id: 'br-central',
+    expected_version: 2,
+    request_id: 'q-place-nora',
+  }).result.hold;
+  assert.equal(hMaya.queue_position, 1);
+  assert.equal(hNora.queue_position, 2);
+
+  plugin.handleTool(ctx, data, 'shelfmark-library.hold.cancel', {
+    hold_id: hMaya.id,
+    expected_version: 3,
+    request_id: 'q-cancel-maya',
+  });
+  const noraAfterCancel = plugin.handleTool(ctx, data, 'shelfmark-library.hold.get', { hold_id: hNora.id }).result.hold;
+  assert.equal(noraAfterCancel.queue_position, 1);
+  assert.equal(data.titles.find((t) => t.id === 'ttl-903').queued_patrons, 1);
+
+  // Also check ready_for_pickup shifts trailing hold up
+  const hMaya2 = plugin.handleTool(ctx, data, 'shelfmark-library.hold.place', {
+    title_id: 'ttl-903',
+    card_id: 'card-maya',
+    pickup_branch_id: 'br-central',
+    expected_version: 4,
+    request_id: 'q-place-maya-2',
+  }).result.hold;
+  assert.equal(hMaya2.queue_position, 2);
+  plugin.applyEvent(ctx, data, {
+    event_id: 'evt-ready-nora-903',
+    at: '2026-11-19T12:00:00-05:00',
+    operation: 'hold.ready_for_pickup',
+    payload: { hold_id: hNora.id, pickup_expires_at: '2026-11-23T17:00:00-05:00' },
+  });
+  assert.equal(plugin.handleTool(ctx, data, 'shelfmark-library.hold.get', { hold_id: hMaya2.id }).result.hold.queue_position, 1);
+
+  // loan.queue_pressure clamps hold queue_position <= queued_patrons (ttl-902 Maya hld-402 was #2)
+  plugin.applyEvent(ctx, data, {
+    event_id: 'evt-qp-902',
+    at: '2026-11-19T12:10:00-05:00',
+    operation: 'loan.queue_pressure',
+    payload: { title_id: 'ttl-902', queued_patrons: 1 },
+  });
+  const h402 = plugin.handleTool(ctx, data, 'shelfmark-library.hold.get', { hold_id: 'hld-402' }).result.hold;
+  assert.equal(h402.queue_position, 1);
+
+  // 3. loan.returned restores availability when nobody is waiting (ln-304 on ttl-915)
+  const beforeAvail = plugin.handleTool(ctx, data, 'shelfmark-library.catalog.search', { available_only: true }).result.titles;
+  assert.ok(!beforeAvail.some((t) => t.id === 'ttl-915'));
+  plugin.applyEvent(ctx, data, {
+    event_id: 'evt-ret-304',
+    at: '2026-11-19T13:00:00-05:00',
+    operation: 'loan.returned',
+    payload: { loan_id: 'ln-304' },
+  });
+  const t915 = data.titles.find((t) => t.id === 'ttl-915');
+  assert.equal(t915.copies[0].status, 'available');
+  const afterAvail = plugin.handleTool(ctx, data, 'shelfmark-library.catalog.search', { available_only: true }).result.titles;
+  assert.ok(afterAvail.some((t) => t.id === 'ttl-915'));
+
+  // When a hold queue exists (ln-303 on ttl-902 has queued_patrons=1), returning does NOT mark copy available for walk-in
+  plugin.applyEvent(ctx, data, {
+    event_id: 'evt-ret-303',
+    at: '2026-11-19T13:05:00-05:00',
+    operation: 'loan.returned',
+    payload: { loan_id: 'ln-303' },
+  });
+  const t902 = data.titles.find((t) => t.id === 'ttl-902');
+  assert.ok(!t902.copies.some((c) => c.status === 'available'));
+});

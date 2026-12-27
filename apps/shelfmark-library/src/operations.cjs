@@ -50,6 +50,7 @@ const {
   commitDueTransitions,
   cardUnpaidBalanceCents,
   recomputeCardStatus,
+  reconcileHoldQueuePositions,
   assetWarning,
 } = require('./common.cjs');
 
@@ -89,11 +90,16 @@ function handleTool(ctx, data, name, args = {}) {
       if (args.branch_id && !(data.branches || []).some((b) => b.id === args.branch_id)) {
         throw fail('validation_error', `Unknown branch_id '${args.branch_id}'.`, { branch_id: args.branch_id });
       }
-      const q = args.query ? args.query.toLowerCase() : null;
+      const q = args.query ? args.query.trim().toLowerCase() : null;
+      const qDigits = q && /^[0-9x\-\s]+$/.test(q) ? q.replace(/[\-\s]/g, '') : '';
       const author = args.author ? args.author.toLowerCase() : null;
       const subject = args.subject ? args.subject.toLowerCase() : null;
       const matches = (data.titles || []).filter((t) => {
-        if (q && !`${t.title} ${t.author} ${t.description || ''} ${(t.subjects || []).join(' ')}`.toLowerCase().includes(q)) return false;
+        if (q) {
+          const haystack = `${t.title} ${t.author} ${t.isbn || ''} ${t.description || ''} ${(t.subjects || []).join(' ')}`.toLowerCase();
+          const isbnNorm = t.isbn ? String(t.isbn).toLowerCase().replace(/[\-\s]/g, '') : '';
+          if (!haystack.includes(q) && !(qDigits && isbnNorm && isbnNorm.includes(qDigits))) return false;
+        }
         if (author && !t.author.toLowerCase().includes(author)) return false;
         if (args.isbn && t.isbn !== args.isbn) return false;
         if (args.format && t.format !== args.format) return false;
@@ -385,6 +391,7 @@ function handleTool(ctx, data, name, args = {}) {
         });
       }
       const wasQueued = hold.status === 'queued' || hold.status === 'suspended';
+      const removedPos = wasQueued && typeof hold.queue_position === 'number' ? hold.queue_position : null;
       hold.status = 'cancelled';
       hold.resume_at = null;
       hold.history = hold.history || [];
@@ -394,6 +401,7 @@ function handleTool(ctx, data, name, args = {}) {
       if (wasQueued) {
         const title = (data.titles || []).find((t) => t.id === hold.title_id);
         if (title && title.queued_patrons > 0) title.queued_patrons -= 1;
+        reconcileHoldQueuePositions(data, hold.title_id, removedPos);
       }
       return {
         data,

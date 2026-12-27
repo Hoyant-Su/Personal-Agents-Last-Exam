@@ -7,6 +7,7 @@ const {
   addHours,
   commitDueTransitions,
   recomputeCardStatus,
+  reconcileHoldQueuePositions,
 } = require('./common.cjs');
 
 function applyEvent(ctx, data, event) {
@@ -63,6 +64,7 @@ function applyEvent(ctx, data, event) {
         throw fail('invalid_event', 'hold.ready_for_pickup requires hold_id or {title_id, card_id, pickup_branch_id}.');
       }
 
+      const removedPos = typeof hold.queue_position === 'number' ? hold.queue_position : null;
       hold.status = 'ready_for_pickup';
       hold.ready_at = at;
       hold.pickup_expires_at = pickupExpiresAt;
@@ -70,6 +72,7 @@ function applyEvent(ctx, data, event) {
       hold.history.push({ at, action: 'ready_for_pickup', event_id: event.event_id, pickup_expires_at: pickupExpiresAt });
       const title = (data.titles || []).find((t) => t.id === hold.title_id);
       if (title && title.queued_patrons > 0) title.queued_patrons -= 1;
+      reconcileHoldQueuePositions(data, hold.title_id, removedPos);
       return data;
     }
 
@@ -124,6 +127,16 @@ function applyEvent(ctx, data, event) {
       loan.note = p.note || loan.note;
       loan.history = loan.history || [];
       loan.history.push({ at, action: 'returned', event_id: event.event_id, branch_id: loan.returned_branch_id, note: p.note || null });
+      const title = (data.titles || []).find((t) => t.id === loan.title_id);
+      if (title && Array.isArray(title.copies)) {
+        const copy =
+          title.copies.find((c) => c.status === 'checked_out' && c.branch_id === loan.branch_id) ||
+          title.copies.find((c) => c.status === 'checked_out');
+        if (copy) {
+          copy.branch_id = loan.returned_branch_id;
+          copy.status = (title.queued_patrons || 0) === 0 ? 'available' : 'on_hold_shelf';
+        }
+      }
       return data;
     }
 
@@ -134,6 +147,7 @@ function applyEvent(ctx, data, event) {
         throw fail('invalid_event', 'queued_patrons must be a non-negative integer.');
       }
       title.queued_patrons = p.queued_patrons;
+      reconcileHoldQueuePositions(data, title.id, null);
       return data;
     }
 

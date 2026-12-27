@@ -244,6 +244,44 @@ function recomputeCardStatus(data, cardId) {
   return card.card_status;
 }
 
+function reconcileHoldQueuePositions(data, titleId, removedPosition = null) {
+  const title = (data.titles || []).find((t) => t.id === titleId);
+  if (!title) return;
+  const waiting = (data.holds || [])
+    .filter((h) => h.title_id === titleId && (h.status === 'queued' || h.status === 'suspended'))
+    .sort((a, b) => {
+      const pa = typeof a.queue_position === 'number' ? a.queue_position : Number.MAX_SAFE_INTEGER;
+      const pb = typeof b.queue_position === 'number' ? b.queue_position : Number.MAX_SAFE_INTEGER;
+      if (pa !== pb) return pa - pb;
+      const ta = Date.parse(a.placed_at) || 0;
+      const tb = Date.parse(b.placed_at) || 0;
+      if (ta !== tb) return ta - tb;
+      return String(a.id).localeCompare(String(b.id));
+    });
+  if (removedPosition !== null) {
+    for (const h of waiting) {
+      if (typeof h.queue_position === 'number' && h.queue_position > removedPosition) {
+        h.queue_position = Math.max(1, h.queue_position - 1);
+      }
+    }
+  }
+  if (waiting.length === 0) return;
+  const queueDepth = Math.max(0, Number(title.queued_patrons) || 0);
+  if (queueDepth < waiting.length) {
+    for (let i = 0; i < waiting.length; i += 1) {
+      waiting[i].queue_position = i + 1;
+    }
+    return;
+  }
+  let upper = queueDepth;
+  for (let i = waiting.length - 1; i >= 0; i -= 1) {
+    const cur = typeof waiting[i].queue_position === 'number' ? waiting[i].queue_position : upper;
+    const clamped = Math.max(i + 1, Math.min(cur, upper));
+    waiting[i].queue_position = clamped;
+    upper = clamped - 1;
+  }
+}
+
 function assetWarning(ctx, assetId) {
   if (!assetId || !ctx || !ctx.assets || typeof ctx.assets.read !== 'function') return null;
   try {
@@ -282,5 +320,6 @@ module.exports = {
   commitDueTransitions,
   cardUnpaidBalanceCents,
   recomputeCardStatus,
+  reconcileHoldQueuePositions,
   assetWarning,
 };

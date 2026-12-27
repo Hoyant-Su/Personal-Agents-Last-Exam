@@ -1241,9 +1241,20 @@ async function refreshAll() {
 function openDialog(title, contentNodes, onSubmitLabel, onSubmit) {
   const existing = document.querySelector('dialog.active-modal');
   if (existing) existing.remove();
+  const dialogErr = el('p', {
+    id: 'dialog-error',
+    class: 'form-error dialog-error',
+    role: 'alert',
+    hidden: true,
+  });
+  const setError = (txt) => {
+    dialogErr.textContent = txt || '';
+    dialogErr.hidden = !txt;
+  };
   const dlg = el('dialog', { class: 'active-modal' },
     el('h2', {}, title),
     el('div', { class: 'fields' }, ...contentNodes),
+    dialogErr,
     el('div', { class: 'form-actions' },
       el('button', { type: 'button', onClick: () => dlg.close() }, 'Cancel'),
       onSubmit
@@ -1259,10 +1270,24 @@ function openDialog(title, contentNodes, onSubmitLabel, onSubmit) {
         : null
     )
   );
+  dlg.setError = setError;
   dlg.addEventListener('close', () => dlg.remove());
   document.body.appendChild(dlg);
   dlg.showModal();
   return dlg;
+}
+
+async function submitDialogWrite(dlg, opKey, toolName, args, successMsgFn) {
+  if (dlg && typeof dlg.setError === 'function') dlg.setError('');
+  const res = await performWrite(opKey, toolName, args, successMsgFn);
+  const ok = !!(res && (res.status === 'committed' || res.duplicate));
+  if (!ok) {
+    if (dlg && typeof dlg.setError === 'function') {
+      dlg.setError(state.notice || 'Unable to complete that request right now.');
+    }
+    return false;
+  }
+  return true;
 }
 
 function openPlaceHoldDialog(title) {
@@ -1285,17 +1310,16 @@ function openPlaceHoldDialog(title) {
       ),
     ],
     'Confirm Hold',
-    async () => {
-      await performWrite(
-        `hold-place-${title.id}-${chosenCard}`,
-        'shelfmark-library.hold.place',
-        { title_id: title.id, card_id: chosenCard, pickup_branch_id: chosenBranch },
-        (res) => {
-          const pos = (res.hold && res.hold.queue_position) || res.queue_position || 1;
-          return `Hold placed on "${title.title}" for pickup at ${branchName(chosenBranch)} (Position #${pos}).`;
-        }
-      );
-    }
+    async (dlg) => submitDialogWrite(
+      dlg,
+      `hold-place-${title.id}-${chosenCard}`,
+      'shelfmark-library.hold.place',
+      { title_id: title.id, card_id: chosenCard, pickup_branch_id: chosenBranch },
+      (res) => {
+        const pos = (res.hold && res.hold.queue_position) || res.queue_position || 1;
+        return `Hold placed on "${title.title}" for pickup at ${branchName(chosenBranch)} (Position #${pos}).`;
+      }
+    )
   );
 }
 
@@ -1332,7 +1356,7 @@ function openPauseHoldDialog(hold) {
       ),
     ],
     'Pause Hold',
-    async () => {
+    async (dlg) => {
       const val = String(resumeDate || '').trim();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) {
         setErr('Please choose a resume date.');
@@ -1343,7 +1367,8 @@ function openPauseHoldDialog(hold) {
         return false;
       }
       setErr('');
-      await performWrite(
+      return submitDialogWrite(
+        dlg,
         `hold-suspend-${hold.id}`,
         'shelfmark-library.hold.suspend',
         { hold_id: hold.id, resume_at: bostonIso(val, 9, 0) },
@@ -1366,14 +1391,13 @@ function openChangeBranchDialog(hold) {
       ),
     ],
     'Update Branch',
-    async () => {
-      await performWrite(
-        `hold-branch-${hold.id}`,
-        'shelfmark-library.hold.change_branch',
-        { hold_id: hold.id, pickup_branch_id: nextBranch },
-        () => `Pickup branch updated to ${branchName(nextBranch)}.`
-      );
-    }
+    async (dlg) => submitDialogWrite(
+      dlg,
+      `hold-branch-${hold.id}`,
+      'shelfmark-library.hold.change_branch',
+      { hold_id: hold.id, pickup_branch_id: nextBranch },
+      () => `Pickup branch updated to ${branchName(nextBranch)}.`
+    )
   );
 }
 
@@ -1382,14 +1406,13 @@ function openCancelHoldDialog(hold) {
     `Cancel Hold?`,
     [el('p', {}, `Cancel the hold on "${hold.title_name || hold.title_id}" at ${branchName(hold.pickup_branch_id)}? You will lose your place in the queue.`)],
     'Cancel Hold',
-    async () => {
-      await performWrite(
-        `hold-cancel-${hold.id}`,
-        'shelfmark-library.hold.cancel',
-        { hold_id: hold.id },
-        () => `Hold on "${hold.title_name || hold.title_id}" cancelled.`
-      );
-    }
+    async (dlg) => submitDialogWrite(
+      dlg,
+      `hold-cancel-${hold.id}`,
+      'shelfmark-library.hold.cancel',
+      { hold_id: hold.id },
+      () => `Hold on "${hold.title_name || hold.title_id}" cancelled.`
+    )
   );
 }
 
@@ -1415,14 +1438,13 @@ async function openPayFineDialog(fine) {
       metaRow('Card Status After Payment', statusAfterPayment),
     ],
     `Pay ${money(preview.total_cents || fine.amount_cents)}`,
-    async () => {
-      await performWrite(
-        `fine-pay-${fine.id}`,
-        'shelfmark-library.fine.pay',
-        { card_id: fine.card_id, fine_ids: [fine.id], payment_method: 'card_on_file' },
-        (res) => `Payment confirmed (${money(res.total_paid_cents || res.paid_cents || fine.amount_cents)}). Receipt recorded on your account.`
-      );
-    }
+    async (dlg) => submitDialogWrite(
+      dlg,
+      `fine-pay-${fine.id}`,
+      'shelfmark-library.fine.pay',
+      { card_id: fine.card_id, fine_ids: [fine.id], payment_method: 'card_on_file' },
+      (res) => `Payment confirmed (${money(res.total_paid_cents || res.paid_cents || fine.amount_cents)}). Receipt recorded on your account.`
+    )
   );
 }
 
@@ -1451,10 +1473,11 @@ function openAppealFineDialog(fine) {
       ),
     ],
     'Submit Appeal',
-    async () => {
+    async (dlg) => {
       const args = { fine_id: fine.id, reason };
       if (note.trim()) args.evidence_note = note.trim();
-      await performWrite(
+      return submitDialogWrite(
+        dlg,
         `fine-dispute-${fine.id}`,
         'shelfmark-library.fine.dispute',
         args,
@@ -1529,12 +1552,13 @@ function openBookSlotDialog(room, dateStr, startMinutes, defaultEndMinutes, dayB
       ),
     ],
     'Confirm Reservation',
-    async () => {
+    async (dlg) => {
       const endIso = toIso(chosenEndMinutes);
       const trimmedPurpose = String(purpose || '').trim();
       const bookArgs = { room_id: room.id, card_id: chosenCard, start_at: startIso, end_at: endIso };
       if (trimmedPurpose) bookArgs.purpose = trimmedPurpose;
-      await performWrite(
+      return submitDialogWrite(
+        dlg,
         `room-book-${room.id}-${startIso}`,
         'shelfmark-library.room.book',
         bookArgs,
@@ -1553,14 +1577,13 @@ function openCancelBookingDialog(bkg) {
       isLate ? el('p', { class: 'form-error' }, 'Note: Free cancellation window has passed; this will be recorded as a late cancellation.') : null,
     ],
     'Cancel Reservation',
-    async () => {
-      await performWrite(
-        `room-cancel-${bkg.id}`,
-        'shelfmark-library.room.cancel',
-        { booking_id: bkg.id },
-        () => `Reservation ${bkg.confirmation_code} cancelled.`
-      );
-    }
+    async (dlg) => submitDialogWrite(
+      dlg,
+      `room-cancel-${bkg.id}`,
+      'shelfmark-library.room.cancel',
+      { booking_id: bkg.id },
+      () => `Reservation ${bkg.confirmation_code} cancelled.`
+    )
   );
 }
 
