@@ -2,7 +2,7 @@
   "schema_version": "pale.dataset.v1",
   "dataset_id": "shelfmark-library-minimal",
   "version": "1.1.0",
-  "description": "Default ShelfMark seed in fixtures/minimal.json (SHA-256 dc536b0d5af76cf511b2b9a1b5a2a979a92a3468b38b6fc17826d70be09d4589): 54 records total \u2014 34 real public records (63.0%: 4/4 BPL branches, 6/6 BPL LibCal rooms & pass slots, 24/24 real Open Library English editions & BPL passes/kits) plus 20 synthetic private patron records (cards, loans, holds, fines, bookings).",
+  "description": "Default ShelfMark seed in fixtures/minimal.json (SHA-256 71ee85239f6aac4e1b10c516b92cb48109f8b118746bb89d84ab21d337ef9fba): 56 records total \u2014 34 real public records (60.7%: 4/4 BPL branches, 6/6 BPL LibCal rooms & pass slots, 24/24 real Open Library English editions & BPL passes/kits) plus 22 synthetic private patron records (3 cards, 8 loans, 5 holds, 3 fines, 3 bookings).",
   "record_source_ids": [
     "openlibrary-covers",
     "boston-public-library",
@@ -62,7 +62,7 @@
         "tool_version": "1.1.0",
         "seed": null,
         "parameters": {
-          "timezone": "UTC",
+          "timezone": "America/New_York",
           "window": "2025-01-01..2026-12-31",
           "synthetic_scope": "managed_cards, loans, holds, fines, room_bookings (private patron data)"
         }
@@ -90,7 +90,7 @@
   ],
   "transformations": [
     "Verified English ISBN-13 editions from Open Library and published BPL branch hours, museum pass terms, and Library of Things rules.",
-    "Normalized offset-bearing ISO-8601 timestamps in UTC across 2025-01-01..2026-12-31."
+    "Normalized offset-bearing ISO-8601 timestamps in America/New_York across 2025-01-01..2026-12-31."
   ],
   "expected_counts": {
     "records": 56,
@@ -104,6 +104,6 @@
   "review": {
     "status": "pending",
     "reviewer": null,
-    "notes": "Real public catalog/branches/rooms/passes/kits (63.0% real) paired with synthetic private patron records (37.0%)."
+    "notes": "Real public catalog/branches/rooms/passes/kits (60.7% real) paired with synthetic private patron records (39.3%)."
   }
 }

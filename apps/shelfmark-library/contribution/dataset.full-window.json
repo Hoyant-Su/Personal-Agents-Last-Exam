@@ -2,7 +2,7 @@
   "schema_version": "pale.dataset.v1",
   "dataset_id": "shelfmark-library-full-window",
   "version": "1.1.0",
-  "description": "Full-window ShelfMark dataset in fixtures/full-window.json (SHA-256 5b8f9b08fdbe66d60f913cb86bf6121408ad6ca550121f29b82394eb1807ab72): 516 records total \u2014 312 real public records (60.5%: 4/4 BPL branches, 8/8 BPL LibCal rooms & pass slots, 300/300 real Open Library English editions + BPL museum passes + BPL Library of Things kits across 2025-01..2026-12) plus 204 synthetic private patron records (3 cards, 109 loans, 45 holds, 13 fines, 34 bookings).",
+  "description": "Full-window ShelfMark dataset in fixtures/full-window.json (SHA-256 6d643f3987a0f6657325b3566e53540b3dd4533044de08a7243d41c60aa46b96): 518 records total \u2014 312 real public records (60.2%: 4/4 BPL branches, 8/8 BPL LibCal rooms & pass slots, 300/300 real Open Library English editions + BPL museum passes + BPL Library of Things kits across 2025-01..2026-11) plus 206 synthetic private patron records (3 cards, 111 loans, 45 holds, 13 fines, 34 bookings).",
   "record_source_ids": [
     "openlibrary-covers",
     "boston-public-library",
@@ -62,7 +62,7 @@
         "tool_version": "1.1.0",
         "seed": null,
         "parameters": {
-          "timezone": "UTC",
+          "timezone": "America/New_York",
           "window": "2025-01-01..2026-12-31",
           "synthetic_scope": "managed_cards, loans, holds, fines, room_bookings (private patron data)"
         }
@@ -90,7 +90,7 @@
   ],
   "transformations": [
     "Verified English ISBN-13 editions from Open Library and published BPL branch hours, LibCal space categories, museum pass terms, and Library of Things rules.",
-    "Normalized offset-bearing ISO-8601 timestamps in UTC across 2025-01-01..2026-12-31; verified via examples/coverage-report.cjs."
+    "Normalized offset-bearing ISO-8601 timestamps in America/New_York across 2025-01-01..2026-12-31; verified via examples/coverage-report.cjs."
   ],
   "expected_counts": {
     "records": 518,
@@ -104,6 +104,6 @@
   "review": {
     "status": "pending",
     "reviewer": null,
-    "notes": "Strictly consistent with fixtures/clock.json (2026-11-18T09:00:00+00:00): zero post-clock patron activity; 60.5% real overall (100% real public catalog/branches/rooms; only private patron histories are synthetic). Run `node apps/shelfmark-library/examples/coverage-report.cjs` for real-share by record kind and by month."
+    "notes": "Strictly consistent with fixtures/clock.json (2026-11-18T09:00:00-05:00): zero post-clock patron activity; 60.2% real overall (100% real public catalog/branches/rooms; only private patron histories are synthetic). Run `node apps/shelfmark-library/examples/coverage-report.cjs` for real-share by record kind and by month."
   }
 }

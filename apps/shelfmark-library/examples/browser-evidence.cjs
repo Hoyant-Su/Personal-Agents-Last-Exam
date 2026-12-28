@@ -219,6 +219,7 @@ async function run() {
     const holdDialogBranch = await cdp.eval(`document.querySelector('#hold-branch-select').value`);
     assert.equal(holdDialogBranch, 'br-westside', 'Place Hold branch select must display br-westside matching submitted default');
     await cdp.shot('02-hold-place-dialog.png');
+    await new Promise((r) => setTimeout(r, 320));
     await cdp.eval(`document.querySelector('#dialog-confirm-btn').click()`);
     await cdp.waitFor('document.querySelector("#status").innerText.includes("Hold placed on")');
     await cdp.shot('02b-hold-placed-result.png');
@@ -247,6 +248,7 @@ async function run() {
     await cdp.eval(`document.querySelector('#pause-hold-btn').click()`);
     await cdp.waitFor('!!document.querySelector("dialog.active-modal")');
     await cdp.shot('03b-hold-pause-dialog.png');
+    await new Promise((r) => setTimeout(r, 320));
     await cdp.eval(`document.querySelector('#dialog-confirm-btn').click()`);
     await cdp.waitFor('document.querySelector("#status").innerText.includes("paused until")');
     await cdp.shot('03c-hold-paused-state.png');
@@ -281,6 +283,7 @@ async function run() {
     const appealDefaultNote = await cdp.eval(`document.querySelector('#appeal-note-input').value`);
     assert.equal(appealDefaultNote, '', 'Appeal explanation textarea must be empty by default');
     await cdp.shot('04-fines-appeal-dialog.png');
+    await new Promise((r) => setTimeout(r, 320));
     await cdp.eval(`(() => {
       const ta = document.querySelector('#appeal-note-input');
       ta.value = 'Returned via West End book drop before closing.';
@@ -295,6 +298,7 @@ async function run() {
     await cdp.eval(`document.querySelector('#pay-fine-btn').click()`);
     await cdp.waitFor('!!document.querySelector("dialog.active-modal")');
     await cdp.shot('04b-fines-pay-preview.png');
+    await new Promise((r) => setTimeout(r, 320));
     await cdp.eval(`document.querySelector('#dialog-confirm-btn').click()`);
     await cdp.waitFor('document.querySelector("#status").innerText.includes("Payment confirmed")');
     const payStatusText = await cdp.eval(`document.querySelector('#status').innerText`);
@@ -308,6 +312,7 @@ async function run() {
     await cdp.eval(`document.querySelector('#room-slot-bar button.sm-slot-avail').click()`);
     await cdp.waitFor('!!document.querySelector("dialog.active-modal")');
     await cdp.shot('05b-rooms-book-dialog.png');
+    await new Promise((r) => setTimeout(r, 320));
     await cdp.eval(`document.querySelector('#dialog-confirm-btn').click()`);
     await cdp.waitFor('document.querySelector("#status").innerText.includes("Reserved")');
 
@@ -366,7 +371,7 @@ async function run() {
     console.log(JSON.stringify({
       passed: true,
       browser: ver.Browser,
-      dataset: 'fixtures/full-window.json (516 records, 60.5% real)',
+      dataset: 'fixtures/full-window.json (518 records, 60.2% real)',
       coverCheck,
       holdDialogBranch,
       appealDefaultNote,

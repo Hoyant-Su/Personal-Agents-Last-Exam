@@ -382,6 +382,57 @@ function installShelfMarkStyles() {
       color: var(--sm-danger);
       border-color: #f1b5b5;
     }
+    #status.sm-status-toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 60;
+      margin: 0;
+      max-width: min(520px, calc(100vw - 32px));
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+    }
+    #status.sm-status-toast .sm-status-dismiss {
+      flex: 0 0 auto;
+      padding: 2px 8px;
+      font-size: 13px;
+      line-height: 1.2;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+    }
+    .tag-warn {
+      background: #fef3c7 !important;
+      color: #92400e !important;
+      border: 1px solid #f59e0b;
+    }
+    .sm-inline-warn {
+      margin: 6px 0 0;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .field-hint {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--sm-muted);
+    }
+    @media (max-width: 640px) {
+      #status.sm-status-toast {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        max-width: none;
+      }
+    }
     button {
       font-family: inherit;
       font-size: 14px;
@@ -775,6 +826,7 @@ function tabFromHash() {
 }
 function navigateTab(tab) {
   if (!VALID_TABS.includes(tab)) return;
+  saveCurrentScrollPosition();
   state.tab = tab;
   state.selectedId = null;
   state.notice = '';
@@ -787,6 +839,7 @@ function navigateTab(tab) {
 window.addEventListener('hashchange', () => {
   const t = tabFromHash();
   if (t && t !== state.tab) {
+    saveCurrentScrollPosition();
     state.tab = t;
     state.selectedId = null;
     state.notice = '';
@@ -848,6 +901,7 @@ const state = {
   version: null,
   virtualNow: '2026-11-18T09:00:00-05:00',
   query: '',
+  appliedQuery: '',
   formatFilter: '',
   branchFilter: '',
   availableOnly: false,
@@ -861,6 +915,7 @@ const state = {
   finesSubtab: 'open', // 'open' | 'history'
   roomsSubtab: 'availability', // 'availability' | 'bookings'
   catalogPage: 1,
+  branches: [],
   titles: [],
   allTitlesUnfiltered: [],
   facetTitles: [],
@@ -876,7 +931,46 @@ const state = {
   lastReceipt: null,
   inFlightWrite: false,
   pastBookingsOpen: false,
+  pendingScrollToResults: false,
 };
+
+let roomDateTyping = false;
+const viewScrollMemory = new Map();
+
+function branchClosureInfo(branchId, hold) {
+  if (hold && hold.pickup_branch_closed_now && hold.pickup_branch_closed_until) {
+    return {
+      closedNow: true,
+      closedUntil: hold.pickup_branch_closed_until,
+      reason: hold.pickup_branch_closure_reason || '',
+    };
+  }
+  const b = (state.branches || []).find((x) => x.id === branchId);
+  if (b && b.closed_now && b.closed_until) {
+    return {
+      closedNow: true,
+      closedUntil: b.closed_until,
+      reason: b.closure_reason || '',
+    };
+  }
+  if (b && b.closed_until && Date.parse(b.closed_until) > Date.parse(state.virtualNow)) {
+    return {
+      closedNow: true,
+      closedUntil: b.closed_until,
+      reason: b.closure_reason || '',
+    };
+  }
+  return { closedNow: false, closedUntil: null, reason: '' };
+}
+
+function branchOptionLabel(branchId, fallbackName) {
+  const base = fallbackName || branchName(branchId);
+  const c = branchClosureInfo(branchId);
+  if (c.closedNow && c.closedUntil) {
+    return `${base} — Closed until ${formatDate(c.closedUntil)}`;
+  }
+  return base;
+}
 
 const APPEAL_REASON_LABELS = {
   returned_in_drop_box: 'Returned in Exterior Drop Box',
@@ -1143,14 +1237,30 @@ async function apiCall(name, args = {}) {
     headers: { 'Content-Type': 'application/json', 'x-pale-csrf': csrfToken },
     body: JSON.stringify({ name, arguments: args }),
   });
-  const data = await r.json();
+  let data;
+  try {
+    data = await r.json();
+  } catch {
+    throw new Error(`Server returned invalid response (${r.status})`);
+  }
+  if (!r.ok && !data.status && !data.code) {
+    throw new Error(data.error || `Request failed (${r.status})`);
+  }
   if (data.version) state.version = data.version;
   if (data.virtual_now) state.virtualNow = data.virtual_now;
   return data;
 }
 
-async function performWrite(opKey, toolName, args, successMsgFn) {
+function isStaleVersionResponse(res) {
+  if (!res) return false;
+  const tag = String(res.code || res.status || '');
+  const msg = String(res.message || '');
+  return tag === 'stale_version' || tag === 'version_conflict' || /stale_version|version conflict|expected_version/i.test(msg);
+}
+
+async function performWrite(opKey, toolName, args, successMsgFn, options = {}) {
   if (state.inFlightWrite) return { status: 'ignored_in_flight' };
+  const originFocus = captureFocusTarget();
   state.inFlightWrite = true;
   render();
   let meta = pendingWrites.get(opKey);
@@ -1162,20 +1272,36 @@ async function performWrite(opKey, toolName, args, successMsgFn) {
     pendingWrites.set(opKey, meta);
   }
   try {
-    const res = await apiCall(toolName, {
+    let res = await apiCall(toolName, {
       ...args,
       expected_version: meta.expected_version,
       request_id: meta.request_id,
     });
+    if (options.retryOnUnrelatedStale && isStaleVersionResponse(res)) {
+      pendingWrites.delete(opKey);
+      const refreshed = await refreshAll({ keepNotice: true });
+      if (refreshed) {
+        const retryMeta = {
+          request_id: `gui-${opKey.replace(/[^a-z0-9_-]+/gi, '-')}-${Date.now()}-r1`,
+          expected_version: state.version,
+        };
+        pendingWrites.set(opKey, retryMeta);
+        res = await apiCall(toolName, {
+          ...args,
+          expected_version: retryMeta.expected_version,
+          request_id: retryMeta.request_id,
+        });
+      }
+    }
     if (res.status === 'committed' || res.duplicate) {
       state.notice = successMsgFn ? successMsgFn(res) : 'Action completed.';
       state.noticeError = false;
       if (res.payment_receipt_id) state.lastReceipt = res.payment_receipt_id;
-      await refreshAll();
+      await refreshAll({ keepNotice: true });
       pendingWrites.delete(opKey);
     } else {
       let errText = formatGuiError(res);
-      await refreshAll();
+      await refreshAll({ keepNotice: true });
       pendingWrites.delete(opKey);
       if (toolName === 'shelfmark-library.room.cancel' && args && args.booking_id) {
         const latest = (state.bookings || []).find((b) => b.id === args.booking_id);
@@ -1197,12 +1323,16 @@ async function performWrite(opKey, toolName, args, successMsgFn) {
   } finally {
     state.inFlightWrite = false;
     render();
+    if (originFocus && (!document.activeElement || document.activeElement === document.body || document.activeElement === document.documentElement)) {
+      restoreFocusTarget(originFocus);
+    }
   }
 }
 
-async function refreshAll() {
+async function refreshAll(options = {}) {
+  const q = state.appliedQuery.trim();
   const catArgs = {};
-  if (state.query.trim()) catArgs.query = state.query.trim();
+  if (q) catArgs.query = q;
   if (state.formatFilter) catArgs.format = state.formatFilter;
   if (state.branchFilter) catArgs.branch_id = state.branchFilter;
   if (state.availableOnly) catArgs.available_only = true;
@@ -1211,46 +1341,62 @@ async function refreshAll() {
   if (state.roomBranchFilter) roomArgs.branch_id = state.roomBranchFilter;
   if (state.roomKindFilter) roomArgs.kind = state.roomKindFilter;
 
-  const [allCat, queryOnlyCat, cat, cards, holds, loans, fines, allRooms, rooms, bookings] = await Promise.all([
-    apiCall('shelfmark-library.catalog.search', {}),
-    state.query.trim()
-      ? apiCall('shelfmark-library.catalog.search', { query: state.query.trim() })
-      : Promise.resolve(null),
-    apiCall('shelfmark-library.catalog.search', catArgs),
-    apiCall('shelfmark-library.card.list', {}),
-    apiCall('shelfmark-library.hold.list', {}),
-    apiCall('shelfmark-library.loan.list', {}),
-    apiCall('shelfmark-library.fine.list', {}),
-    apiCall('shelfmark-library.room.search', {}),
-    apiCall('shelfmark-library.room.search', roomArgs),
-    apiCall('shelfmark-library.room.list_bookings', {}),
-  ]);
+  try {
+    const [allCat, queryOnlyCat, cat, cards, holds, loans, fines, allRooms, rooms, bookings] = await Promise.all([
+      apiCall('shelfmark-library.catalog.search', {}),
+      q
+        ? apiCall('shelfmark-library.catalog.search', { query: q })
+        : Promise.resolve(null),
+      apiCall('shelfmark-library.catalog.search', catArgs),
+      apiCall('shelfmark-library.card.list', {}),
+      apiCall('shelfmark-library.hold.list', {}),
+      apiCall('shelfmark-library.loan.list', {}),
+      apiCall('shelfmark-library.fine.list', {}),
+      apiCall('shelfmark-library.room.search', {}),
+      apiCall('shelfmark-library.room.search', roomArgs),
+      apiCall('shelfmark-library.room.list_bookings', {}),
+    ]);
 
-  state.allTitlesUnfiltered = allCat.titles || allCat.items || [];
-  state.facetTitles = queryOnlyCat ? (queryOnlyCat.titles || queryOnlyCat.items || []) : state.allTitlesUnfiltered;
-  state.titles = cat.titles || cat.items || [];
-  const totalPages = Math.max(1, Math.ceil(state.titles.length / 20));
-  if (state.catalogPage > totalPages) state.catalogPage = 1;
-  state.cards = cards.cards || cards.items || [];
-  state.holds = holds.holds || holds.items || [];
-  state.loans = loans.loans || loans.items || [];
-  state.fines = fines.fines || fines.items || [];
-  state.allRoomsUnfiltered = allRooms.rooms || allRooms.items || [];
-  state.rooms = rooms.rooms || rooms.items || [];
-  state.bookings = bookings.bookings || bookings.items || [];
+    state.branches = allCat.branches || [];
+    state.allTitlesUnfiltered = allCat.titles || allCat.items || [];
+    state.facetTitles = queryOnlyCat ? (queryOnlyCat.titles || queryOnlyCat.items || []) : state.allTitlesUnfiltered;
+    state.titles = cat.titles || cat.items || [];
+    const totalPages = Math.max(1, Math.ceil(state.titles.length / 20));
+    if (state.catalogPage > totalPages) state.catalogPage = 1;
+    state.cards = cards.cards || cards.items || [];
+    state.holds = holds.holds || holds.items || [];
+    state.loans = loans.loans || loans.items || [];
+    state.fines = fines.fines || fines.items || [];
+    state.allRoomsUnfiltered = allRooms.rooms || allRooms.items || [];
+    state.rooms = rooms.rooms || rooms.items || [];
+    state.bookings = bookings.bookings || bookings.items || [];
 
-  // Keep roomDate anchored to virtualNow + 1 Boston day on initial load, and never before today
-  if (state.virtualNow) {
-    const todayKey = bostonDateKey(state.virtualNow);
-    if (!state._dateInit) {
-      state.roomDate = addBostonDays(state.virtualNow, 1);
-      state._dateInit = true;
-    } else if (!/^\d{4}-\d{2}-\d{2}$/.test(String(state.roomDate || '')) || state.roomDate < todayKey) {
-      state.roomDate = todayKey;
+    // Successful refresh reflects latest server state: retire interrupted write keys and clear stale connection errors.
+    pendingWrites.clear();
+    if (!options.keepNotice && state.noticeError && /connection/i.test(state.notice)) {
+      state.notice = '';
+      state.noticeError = false;
     }
-  }
 
-  render();
+    // Keep roomDate anchored to virtualNow + 1 Boston day on initial load, and never before today
+    if (state.virtualNow) {
+      const todayKey = bostonDateKey(state.virtualNow);
+      if (!state._dateInit) {
+        state.roomDate = addBostonDays(state.virtualNow, 1);
+        state._dateInit = true;
+      } else if (!/^\d{4}-\d{2}-\d{2}$/.test(String(state.roomDate || '')) || state.roomDate < todayKey) {
+        state.roomDate = todayKey;
+      }
+    }
+
+    render();
+    return true;
+  } catch (err) {
+    state.notice = 'Connection interrupted. Unable to reach the library server. Please check your connection and try again.';
+    state.noticeError = true;
+    render();
+    return false;
+  }
 }
 
 const DIALOG_CONFIRM_ARM_DELAY_MS = 500;
@@ -1314,9 +1460,9 @@ function openDialog(title, contentNodes, onSubmitLabel, onSubmit) {
   return dlg;
 }
 
-async function submitDialogWrite(dlg, opKey, toolName, args, successMsgFn) {
+async function submitDialogWrite(dlg, opKey, toolName, args, successMsgFn, options = {}) {
   if (dlg && typeof dlg.setError === 'function') dlg.setError('');
-  const res = await performWrite(opKey, toolName, args, successMsgFn);
+  const res = await performWrite(opKey, toolName, args, successMsgFn, options);
   if (res && res.status === 'ignored_in_flight') return false;
   const ok = !!(res && (res.status === 'committed' || res.duplicate));
   if (!ok) {
@@ -1331,6 +1477,19 @@ async function submitDialogWrite(dlg, opKey, toolName, args, successMsgFn) {
 function openPlaceHoldDialog(title) {
   let chosenCard = state.cardFilter || (state.cards[0] ? state.cards[0].id : 'card-maya');
   let chosenBranch = 'br-westside';
+  const branchWarnEl = el('p', { id: 'hold-branch-closure-warn', class: 'sm-inline-warn', hidden: true });
+  const updateBranchWarn = () => {
+    const c = branchClosureInfo(chosenBranch);
+    if (c.closedNow && c.closedUntil) {
+      const reasonText = c.reason ? ` (${c.reason})` : '';
+      branchWarnEl.textContent = `${branchName(chosenBranch)} is currently closed until ${formatDateTime(c.closedUntil)}${reasonText}. Pickups will wait until the branch reopens.`;
+      branchWarnEl.hidden = false;
+    } else {
+      branchWarnEl.textContent = '';
+      branchWarnEl.hidden = true;
+    }
+  };
+  updateBranchWarn();
   openDialog(
     `Place Hold: ${title.title}`,
     [
@@ -1342,9 +1501,14 @@ function openPlaceHoldDialog(title) {
       ),
       el('label', { class: 'field' },
         el('span', {}, 'Pickup Branch'),
-        el('select', { id: 'hold-branch-select', value: chosenBranch, onChange: (e) => { chosenBranch = e.target.value; } },
-          ...Object.entries(BRANCH_NAMES).map(([id, name]) => el('option', { value: id }, name))
-        )
+        el('select', {
+          id: 'hold-branch-select',
+          value: chosenBranch,
+          onChange: (e) => { chosenBranch = e.target.value; updateBranchWarn(); },
+        },
+          ...Object.entries(BRANCH_NAMES).map(([id, name]) => el('option', { value: id }, branchOptionLabel(id, name)))
+        ),
+        branchWarnEl
       ),
     ],
     'Confirm Hold',
@@ -1418,14 +1582,32 @@ function openPauseHoldDialog(hold) {
 
 function openChangeBranchDialog(hold) {
   let nextBranch = hold.pickup_branch_id === 'br-central' ? 'br-westside' : 'br-central';
+  const branchWarnEl = el('p', { id: 'change-branch-closure-warn', class: 'sm-inline-warn', hidden: true });
+  const updateBranchWarn = () => {
+    const c = branchClosureInfo(nextBranch);
+    if (c.closedNow && c.closedUntil) {
+      const reasonText = c.reason ? ` (${c.reason})` : '';
+      branchWarnEl.textContent = `${branchName(nextBranch)} is currently closed until ${formatDateTime(c.closedUntil)}${reasonText}.`;
+      branchWarnEl.hidden = false;
+    } else {
+      branchWarnEl.textContent = '';
+      branchWarnEl.hidden = true;
+    }
+  };
+  updateBranchWarn();
   openDialog(
     `Change Pickup Branch`,
     [
       el('label', { class: 'field' },
         el('span', {}, 'New Pickup Branch'),
-        el('select', { id: 'change-branch-select', value: nextBranch, onChange: (e) => { nextBranch = e.target.value; } },
-          ...Object.entries(BRANCH_NAMES).map(([id, name]) => el('option', { value: id }, name))
-        )
+        el('select', {
+          id: 'change-branch-select',
+          value: nextBranch,
+          onChange: (e) => { nextBranch = e.target.value; updateBranchWarn(); },
+        },
+          ...Object.entries(BRANCH_NAMES).map(([id, name]) => el('option', { value: id }, branchOptionLabel(id, name)))
+        ),
+        branchWarnEl
       ),
     ],
     'Update Branch',
@@ -1455,10 +1637,35 @@ function openCancelHoldDialog(hold) {
 }
 
 async function openPayFineDialog(fine) {
-  const preview = await apiCall('shelfmark-library.fine.preview_payment', {
-    card_id: fine.card_id,
-    fine_ids: [fine.id],
-  });
+  let preview;
+  try {
+    preview = await apiCall('shelfmark-library.fine.preview_payment', {
+      card_id: fine.card_id,
+      fine_ids: [fine.id],
+    });
+  } catch (err) {
+    state.notice = 'Connection interrupted. Unable to load payment preview. Please check your connection and try again.';
+    state.noticeError = true;
+    render();
+    return;
+  }
+  if (!preview || typeof preview.total_cents !== 'number' || preview.code || (preview.status && preview.status !== 'ok')) {
+    const rawMsg = String((preview && preview.message) || '');
+    let noticeMsg;
+    if (/status 'paid'/i.test(rawMsg)) {
+      noticeMsg = 'This fine has already been paid. Your account has been refreshed.';
+    } else if (/status 'waived'/i.test(rawMsg)) {
+      noticeMsg = 'This fine has already been waived. Your account has been refreshed.';
+    } else if (/status 'disputed'/i.test(rawMsg)) {
+      noticeMsg = 'This fine is currently under appeal and cannot be paid right now. Your account has been refreshed.';
+    } else {
+      noticeMsg = formatGuiError(preview);
+    }
+    state.notice = noticeMsg;
+    state.noticeError = true;
+    await refreshAll({ keepNotice: true });
+    return;
+  }
   const remainingCents = typeof preview.remaining_unpaid_cents === 'number' ? preview.remaining_unpaid_cents : 0;
   const statusAfterPayment = preview.will_unblock_card
     ? (preview.current_card_status === 'blocked_fines' ? 'Card will be unblocked immediately' : 'Remains active')
@@ -1472,10 +1679,10 @@ async function openPayFineDialog(fine) {
     [
       metaRow('Cardholder', cardName(fine.card_id)),
       metaRow('Reason', labelOf(fine.reason)),
-      metaRow('Amount Due', money(preview.total_cents || fine.amount_cents)),
+      metaRow('Amount Due', money(preview.total_cents)),
       metaRow('Card Status After Payment', statusAfterPayment),
     ],
-    `Pay ${money(preview.total_cents || fine.amount_cents)}`,
+    `Pay ${money(preview.total_cents)}`,
     async (dlg) => submitDialogWrite(
       dlg,
       `fine-pay-${fine.id}`,
@@ -1489,6 +1696,7 @@ async function openPayFineDialog(fine) {
 function openAppealFineDialog(fine) {
   let reason = 'returned_in_drop_box';
   let note = '';
+  const APPEAL_NOTE_MAX = 500;
   openDialog(
     'Appeal / Dispute Fine',
     [
@@ -1507,13 +1715,20 @@ function openAppealFineDialog(fine) {
           placeholder: 'Describe when and where the item was returned, or any supporting details…',
           value: note,
           onInput: (e) => { note = e.target.value; },
-        })
+        }),
+        el('small', { class: 'field-hint' }, `Maximum ${APPEAL_NOTE_MAX} characters.`)
       ),
     ],
     'Submit Appeal',
     async (dlg) => {
+      const trimmedNote = String(note || '').trim();
+      if (trimmedNote.length > APPEAL_NOTE_MAX) {
+        const msg = `Explanation must be ${APPEAL_NOTE_MAX} characters or fewer (currently ${trimmedNote.length}).`;
+        if (dlg && typeof dlg.setError === 'function') dlg.setError(msg);
+        return false;
+      }
       const args = { fine_id: fine.id, reason };
-      if (note.trim()) args.evidence_note = note.trim();
+      if (trimmedNote) args.evidence_note = trimmedNote;
       return submitDialogWrite(
         dlg,
         `fine-dispute-${fine.id}`,
@@ -1586,13 +1801,19 @@ function openBookSlotDialog(room, dateStr, startMinutes, defaultEndMinutes, dayB
       ),
       el('label', { class: 'field' },
         el('span', {}, 'Purpose'),
-        el('input', { type: 'text', id: 'room-purpose-input', value: purpose, onInput: (e) => { purpose = e.target.value; } })
+        el('input', { type: 'text', id: 'room-purpose-input', value: purpose, onInput: (e) => { purpose = e.target.value; } }),
+        el('small', { class: 'field-hint' }, 'Maximum 300 characters.')
       ),
     ],
     'Confirm Reservation',
     async (dlg) => {
       const endIso = toIso(chosenEndMinutes);
       const trimmedPurpose = String(purpose || '').trim();
+      if (trimmedPurpose.length > 300) {
+        const msg = `Purpose must be 300 characters or fewer (currently ${trimmedPurpose.length}).`;
+        if (dlg && typeof dlg.setError === 'function') dlg.setError(msg);
+        return false;
+      }
       const bookArgs = { room_id: room.id, card_id: chosenCard, start_at: startIso, end_at: endIso };
       if (trimmedPurpose) bookArgs.purpose = trimmedPurpose;
       return submitDialogWrite(
@@ -1600,7 +1821,8 @@ function openBookSlotDialog(room, dateStr, startMinutes, defaultEndMinutes, dayB
         `room-book-${room.id}-${startIso}`,
         'shelfmark-library.room.book',
         bookArgs,
-        (res) => `Reserved ${room.name} (${formatDate(startIso)}, ${formatTimeShort(startIso)}–${formatTimeShort(endIso)}). Confirmation: ${(res.booking && res.booking.confirmation_code) || res.confirmation_code || res.booking_id || 'confirmed'}.`
+        (res) => `Reserved ${room.name} (${formatDate(startIso)}, ${formatTimeShort(startIso)}–${formatTimeShort(endIso)}). Confirmation: ${(res.booking && res.booking.confirmation_code) || res.confirmation_code || res.booking_id || 'confirmed'}.`,
+        { retryOnUnrelatedStale: true }
       );
     }
   );
@@ -1652,6 +1874,7 @@ function renderCatalogView() {
         el('button', {
           type: 'button',
           class: 'sm-filter-btn',
+          'data-focus-key': 'filter-avail-all',
           'aria-pressed': !state.availableOnly ? 'true' : 'false',
           onClick: () => { state.availableOnly = false; state.catalogPage = 1; refreshAll(); },
         }, el('span', {}, 'All Catalog Items'), el('small', {}, String(facetBase.length))),
@@ -1659,6 +1882,7 @@ function renderCatalogView() {
           type: 'button',
           class: 'sm-filter-btn',
           id: 'available-only-btn',
+          'data-focus-key': 'filter-avail-now',
           'aria-pressed': state.availableOnly ? 'true' : 'false',
           onClick: () => { state.availableOnly = !state.availableOnly; state.catalogPage = 1; refreshAll(); },
         }, el('span', {}, state.availableOnly ? '✓ Available Now' : 'Available Now'), el('small', {}, String(facetBase.filter((t) => (t.copies || []).some((c) => c.status === 'available')).length)))
@@ -1670,6 +1894,7 @@ function renderCatalogView() {
         el('button', {
           type: 'button',
           class: 'sm-filter-btn',
+          'data-focus-key': 'filter-format-all',
           'aria-pressed': !state.formatFilter ? 'true' : 'false',
           onClick: () => { state.formatFilter = ''; state.catalogPage = 1; refreshAll(); },
         }, el('span', {}, 'All Formats'), el('small', {}, String(facetBase.length))),
@@ -1677,6 +1902,7 @@ function renderCatalogView() {
           el('button', {
             type: 'button',
             class: 'sm-filter-btn',
+            'data-focus-key': `filter-format-${fmt}`,
             'aria-pressed': state.formatFilter === fmt ? 'true' : 'false',
             onClick: () => { state.formatFilter = state.formatFilter === fmt ? '' : fmt; state.catalogPage = 1; refreshAll(); },
           }, el('span', {}, labelOf(fmt)), el('small', {}, String(cnt)))
@@ -1689,6 +1915,7 @@ function renderCatalogView() {
         el('button', {
           type: 'button',
           class: 'sm-filter-btn',
+          'data-focus-key': 'filter-branch-all',
           'aria-pressed': !state.branchFilter ? 'true' : 'false',
           onClick: () => { state.branchFilter = ''; state.catalogPage = 1; refreshAll(); },
         }, el('span', {}, 'All Branches'), el('small', {}, String(facetBase.length))),
@@ -1696,6 +1923,7 @@ function renderCatalogView() {
           el('button', {
             type: 'button',
             class: 'sm-filter-btn',
+            'data-focus-key': `filter-branch-${bid}`,
             'aria-pressed': state.branchFilter === bid ? 'true' : 'false',
             onClick: () => { state.branchFilter = state.branchFilter === bid ? '' : bid; state.catalogPage = 1; refreshAll(); },
           }, el('span', {}, branchName(bid)), el('small', {}, String(cnt)))
@@ -1734,9 +1962,18 @@ function renderCatalogView() {
               : `up to ${t.max_renewals} ${t.max_renewals === 1 ? 'renewal' : 'renewals'}`;
             return el('article', {
               class: 'record sm-bpl-row',
+              tabindex: '0',
               'data-record-id': t.id,
+              'data-focus-key': `cat-row-${t.id}`,
               'aria-pressed': active ? 'true' : 'false',
               onClick: () => { state.selectedId = t.id; render(); },
+              onKeydown: (ev) => {
+                if (ev.target === ev.currentTarget && (ev.key === 'Enter' || ev.key === ' ')) {
+                  ev.preventDefault();
+                  state.selectedId = t.id;
+                  render();
+                }
+              },
             },
               coverNode,
               el('div', { class: 'sm-bpl-row-meta' },
@@ -1772,14 +2009,16 @@ function renderCatalogView() {
       ? el('div', { class: 'sm-pager', 'aria-label': 'Catalog pagination' },
           el('button', {
             type: 'button',
+            'data-focus-key': 'catalog-page-prev',
             disabled: curPage <= 1,
-            onClick: () => { state.catalogPage = curPage - 1; render(); window.scrollTo(0, 0); },
+            onClick: () => { state.catalogPage = curPage - 1; render({ resetScroll: true }); },
           }, 'Previous'),
           el('span', {}, `Page ${curPage} of ${totalPages} (${rangeText})`),
           el('button', {
             type: 'button',
+            'data-focus-key': 'catalog-page-next',
             disabled: curPage >= totalPages,
-            onClick: () => { state.catalogPage = curPage + 1; render(); window.scrollTo(0, 0); },
+            onClick: () => { state.catalogPage = curPage + 1; render({ resetScroll: true }); },
           }, 'Next')
         )
       : null
@@ -1813,7 +2052,13 @@ function renderBorrowingView() {
     .sort((a, b) => Date.parse(b.placed_at) - Date.parse(a.placed_at));
 
   const readyCount = currentHolds.filter((h) => effectiveStatus(h) === 'ready_for_pickup').length;
-  const dueSoonCount = currentLoans.filter((l) => Date.parse(l.due_at) - Date.parse(state.virtualNow) <= 4 * 86400000).length;
+  const nowBorrowMs = Date.parse(state.virtualNow);
+  const overdueCount = currentLoans.filter((l) => effectiveStatus(l) === 'overdue' || Date.parse(l.due_at) < nowBorrowMs).length;
+  const dueSoonCount = currentLoans.filter((l) => {
+    if (effectiveStatus(l) === 'overdue') return false;
+    const diff = Date.parse(l.due_at) - nowBorrowMs;
+    return diff >= 0 && diff <= 4 * 86400000;
+  }).length;
 
   const currentItems = [
     ...currentHolds.map((h) => ({ kind: 'hold', id: `h:${h.id}`, data: h })),
@@ -1848,6 +2093,7 @@ function renderBorrowingView() {
           onClick: () => { state.borrowingSubtab = 'history'; state.selectedId = null; render(); },
         }, `History (${historyItems.length})`),
         el('span', { class: 'tag' }, `${dueSoonCount} due soon`),
+        overdueCount > 0 ? el('span', { class: 'tag tag-warn' }, `${overdueCount} overdue`) : null,
         el('span', { class: 'tag' }, `${readyCount} ready for pickup`)
       )
     ),
@@ -1858,6 +2104,8 @@ function renderBorrowingView() {
             if (item.kind === 'hold') {
               const h = item.data;
               const hStatus = effectiveStatus(h);
+              const hClosure = branchClosureInfo(h.pickup_branch_id, h);
+              const showClosure = hClosure.closedNow && ['ready_for_pickup', 'queued', 'suspended'].includes(hStatus);
               const dateLabel = hStatus === 'ready_for_pickup' && h.pickup_expires_at
                 ? `Pick up by ${formatDate(h.pickup_expires_at)}`
                 : `Placed ${formatDate(h.placed_at)}`;
@@ -1865,6 +2113,7 @@ function renderBorrowingView() {
                 class: 'record sm-borrowing-row',
                 type: 'button',
                 'data-record-id': h.id,
+                'data-focus-key': `borrow-h-${h.id}`,
                 'aria-pressed': active ? 'true' : 'false',
                 onClick: () => { state.selectedId = item.id; render(); },
               },
@@ -1881,9 +2130,10 @@ function renderBorrowingView() {
                     el('time', {}, dateLabel)
                   ),
                   el('span', { class: 'record-title' }, h.title_name || h.title_id),
-                  el('span', { class: 'record-subtitle' }, branchName(h.pickup_branch_id)),
+                  el('span', { class: 'record-subtitle' }, showClosure ? `${branchName(h.pickup_branch_id)} · Closed until ${formatDate(hClosure.closedUntil)}` : branchName(h.pickup_branch_id)),
                   el('div', { class: 'row-bottom' },
                     el('span', { class: 'tag' }, labelOf(hStatus)),
+                    showClosure ? el('span', { class: 'tag tag-warn' }, `Branch closed until ${formatDate(hClosure.closedUntil)}`) : null,
                     hStatus === 'queued' ? el('span', { class: 'tag' }, `Queue #${h.queue_position}`) : null
                   )
                 )
@@ -1896,6 +2146,7 @@ function renderBorrowingView() {
               class: 'record sm-borrowing-row',
               type: 'button',
               'data-record-id': l.id,
+              'data-focus-key': `borrow-l-${l.id}`,
               'aria-pressed': active ? 'true' : 'false',
               onClick: () => { state.selectedId = item.id; render(); },
             },
@@ -1950,6 +2201,10 @@ function renderBorrowingView() {
     if (['queued', 'suspended', 'ready_for_pickup'].includes(hStatus)) {
       actions.push(el('button', { type: 'button', id: 'cancel-hold-btn', onClick: () => openCancelHoldDialog(h) }, 'Cancel Hold'));
     }
+    const hClosure = branchClosureInfo(h.pickup_branch_id, h);
+    const showHoldClosure = hClosure.closedNow && ['ready_for_pickup', 'queued', 'suspended'].includes(hStatus);
+    const closureReasonSuffix = hClosure.reason ? ` (${hClosure.reason})` : '';
+    const pickupExtendedByClosure = Array.isArray(h.closure_event_ids) && h.closure_event_ids.length > 0;
     detailPane = el('section', { class: 'detail', 'aria-label': 'Hold details' },
       el('div', { class: 'detail-actions' }, el('div', { class: 'actions' }, ...actions)),
       el('article', {},
@@ -1966,15 +2221,21 @@ function renderBorrowingView() {
             el('h2', {}, h.title_name || h.title_id),
             el('div', { class: 'tags' },
               el('span', { class: 'tag' }, labelOf(hStatus)),
-              el('span', { class: 'tag' }, branchName(h.pickup_branch_id))
+              el('span', { class: 'tag' }, branchName(h.pickup_branch_id)),
+              showHoldClosure ? el('span', { class: 'tag tag-warn' }, `Closed until ${formatDate(hClosure.closedUntil)}`) : null
             )
           )
         ),
+        showHoldClosure
+          ? el('p', { class: 'sm-inline-warn', id: 'hold-branch-closure-banner' },
+              `${branchName(h.pickup_branch_id)} is temporarily closed until ${formatDateTime(hClosure.closedUntil)}${closureReasonSuffix}.${pickupExtendedByClosure ? ' Your pickup deadline has been extended accordingly.' : ''}`
+            )
+          : null,
         metaRow('Cardholder', cardName(h.card_id)),
-        metaRow('Pickup Branch', branchName(h.pickup_branch_id)),
+        metaRow('Pickup Branch', showHoldClosure ? `${branchName(h.pickup_branch_id)} (Closed until ${formatDateTime(hClosure.closedUntil)}${closureReasonSuffix})` : branchName(h.pickup_branch_id)),
         metaRow('Placed On', formatDate(h.placed_at)),
         h.ready_at ? metaRow('Ready Since', formatDate(h.ready_at)) : null,
-        h.pickup_expires_at ? metaRow('Pickup Deadline', formatDateTime(h.pickup_expires_at)) : null,
+        h.pickup_expires_at ? metaRow('Pickup Deadline', pickupExtendedByClosure ? `${formatDateTime(h.pickup_expires_at)} (extended due to branch closure)` : formatDateTime(h.pickup_expires_at)) : null,
         hStatus === 'suspended' && h.resume_at ? metaRow('Scheduled Resume', formatDate(h.resume_at)) : null
       )
     );
@@ -2052,11 +2313,13 @@ function renderFinesView() {
       el('div', { class: 'actions' },
         el('button', {
           type: 'button',
+          id: 'fines-open-btn',
           class: state.finesSubtab === 'open' ? 'primary' : '',
           onClick: () => { state.finesSubtab = 'open'; state.selectedId = null; render(); },
         }, `Unpaid & Disputed (${openFines.length})`),
         el('button', {
           type: 'button',
+          id: 'fines-history-btn',
           class: state.finesSubtab === 'history' ? 'primary' : '',
           onClick: () => { state.finesSubtab = 'history'; state.selectedId = null; render(); },
         }, `Paid & Waived (${historyFines.length})`)
@@ -2135,10 +2398,10 @@ function renderRoomsView() {
   const allBkgs = filterByCard(state.bookings);
   const nowMs = Date.parse(state.virtualNow);
   const upcomingBkgs = allBkgs
-    .filter((b) => b.status === 'confirmed' && Date.parse(b.end_at) >= nowMs)
+    .filter((b) => b.status === 'confirmed' && Date.parse(b.end_at) > nowMs)
     .sort((a, b) => Date.parse(a.start_at) - Date.parse(b.start_at));
   const pastBkgs = allBkgs
-    .filter((b) => !(b.status === 'confirmed' && Date.parse(b.end_at) >= nowMs))
+    .filter((b) => !(b.status === 'confirmed' && Date.parse(b.end_at) > nowMs))
     .sort((a, b) => Date.parse(b.start_at) - Date.parse(a.start_at));
 
   if (state.roomsSubtab === 'bookings') {
@@ -2208,7 +2471,7 @@ function renderRoomsView() {
     if (!selected) {
       detailPane = el('section', { class: 'detail' }, el('div', { class: 'empty' }, el('h3', {}, 'No bookings found')));
     } else {
-      const isUpcoming = selected.status === 'confirmed' && Date.parse(selected.end_at) >= nowMs;
+      const isUpcoming = selected.status === 'confirmed' && Date.parse(selected.end_at) > nowMs;
       detailPane = el('section', { class: 'detail', 'aria-label': 'Booking details' },
         el('div', { class: 'detail-actions' },
           el('div', { class: 'actions' },
@@ -2424,22 +2687,51 @@ function renderRoomsView() {
           id: 'room-date-input',
           min: todayKey,
           value: state.roomDate,
-          onChange: (e) => {
-            const val = String(e.target.value || '').trim();
-            if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
-              state.roomDate = val < todayKey ? todayKey : val;
+          onKeydown: (e) => {
+            if (/^[0-9]$/.test(e.key) || e.key === 'Backspace' || e.key === 'Delete' || e.key.startsWith('Arrow')) {
+              roomDateTyping = true;
+            } else if (e.key === 'Enter') {
+              roomDateTyping = false;
+              const val = String(e.target.value || '').trim();
+              if (/^(202[5-9]|20[3-9]\d)-\d{2}-\d{2}$/.test(val)) {
+                state.roomDate = val < todayKey ? todayKey : val;
+                e.target.value = state.roomDate;
+                render();
+              }
             }
-            e.target.value = state.roomDate;
-            render();
+          },
+          onBlur: (e) => {
+            const wasTyping = roomDateTyping;
+            roomDateTyping = false;
+            const val = String(e.target.value || '').trim();
+            if (/^(202[5-9]|20[3-9]\d)-\d{2}-\d{2}$/.test(val)) {
+              const clamped = val < todayKey ? todayKey : val;
+              if (clamped !== state.roomDate || wasTyping) {
+                state.roomDate = clamped;
+                e.target.value = state.roomDate;
+                render();
+              }
+            } else {
+              e.target.value = state.roomDate;
+            }
+          },
+          onChange: (e) => {
+            if (roomDateTyping) return;
+            const val = String(e.target.value || '').trim();
+            if (/^(202[5-9]|20[3-9]\d)-\d{2}-\d{2}$/.test(val)) {
+              state.roomDate = val < todayKey ? todayKey : val;
+              e.target.value = state.roomDate;
+              render();
+            }
           },
         })
       )
     ),
     el('div', { class: 'sm-libcal-datebar' },
       el('div', { class: 'sm-libcal-datebar-left' },
-        el('button', { type: 'button', disabled: state.roomDate <= todayKey, onClick: () => shiftRoomDate(-1) }, '‹ Prev'),
-        el('button', { type: 'button', onClick: () => { state.roomDate = addBostonDays(state.virtualNow, 1); render(); } }, 'Tomorrow'),
-        el('button', { type: 'button', onClick: () => shiftRoomDate(1) }, 'Next ›')
+        el('button', { type: 'button', 'data-focus-key': 'rooms-date-prev', disabled: state.roomDate <= todayKey, onClick: () => shiftRoomDate(-1) }, '‹ Prev'),
+        el('button', { type: 'button', 'data-focus-key': 'rooms-date-tomorrow', onClick: () => { state.roomDate = addBostonDays(state.virtualNow, 1); render(); } }, 'Tomorrow'),
+        el('button', { type: 'button', 'data-focus-key': 'rooms-date-next', onClick: () => shiftRoomDate(1) }, 'Next ›')
       ),
       el('h3', {}, dateHeading)
     ),
@@ -2479,7 +2771,7 @@ let lastRenderedSelectedId = null;
 
 function currentViewKey() {
   if (state.tab === 'catalog') {
-    return `catalog:${state.catalogPage}:${state.formatFilter}:${state.branchFilter}:${state.availableOnly}:${state.cardFilter}`;
+    return `catalog:${state.appliedQuery}:${state.catalogPage}:${state.formatFilter}:${state.branchFilter}:${state.availableOnly}:${state.cardFilter}`;
   }
   if (state.tab === 'borrowing') return `borrowing:${state.borrowingSubtab}:${state.cardFilter}`;
   if (state.tab === 'fines') return `fines:${state.finesSubtab}:${state.cardFilter}`;
@@ -2487,17 +2779,100 @@ function currentViewKey() {
   return String(state.tab);
 }
 
-function render() {
+function saveCurrentScrollPosition() {
+  if (!lastRenderedViewKey) return;
+  const rec = document.getElementById('records');
+  const grid = document.querySelector('.sm-libcal-grid-wrap');
+  viewScrollMemory.set(lastRenderedViewKey, {
+    winX: window.scrollX,
+    winY: window.scrollY,
+    recordsTop: rec ? rec.scrollTop : 0,
+    recordsLeft: rec ? rec.scrollLeft : 0,
+    gridLeft: grid ? grid.scrollLeft : 0,
+    gridTop: grid ? grid.scrollTop : 0,
+  });
+}
+
+function captureFocusTarget() {
+  const active = document.activeElement;
+  if (!active || active === document.body || active === document.documentElement) return null;
+  if (active.closest && active.closest('dialog.active-modal')) return null;
+  let selectionStart = null;
+  let selectionEnd = null;
+  const tag = active.tagName ? active.tagName.toLowerCase() : '';
+  const type = (active.type || '').toLowerCase();
+  if (tag === 'textarea' || (tag === 'input' && ['text', 'search', 'url', 'tel', 'password'].includes(type))) {
+    try {
+      if (typeof active.selectionStart === 'number') {
+        selectionStart = active.selectionStart;
+        selectionEnd = active.selectionEnd;
+      }
+    } catch {}
+  }
+  const desc = {
+    id: active.id || null,
+    focusKey: active.getAttribute ? active.getAttribute('data-focus-key') : null,
+    tab: active.getAttribute ? active.getAttribute('data-tab') : null,
+    recordId: active.getAttribute ? active.getAttribute('data-record-id') : null,
+    action: active.getAttribute ? active.getAttribute('data-action') : null,
+    titleId: active.getAttribute ? active.getAttribute('data-title-id') : null,
+    slotHour: active.getAttribute ? active.getAttribute('data-slot-hour') : null,
+    selectionStart,
+    selectionEnd,
+  };
+  if (!desc.id && !desc.focusKey && !desc.tab && !desc.recordId && !desc.action) return null;
+  return desc;
+}
+
+function restoreFocusTarget(desc) {
+  if (!desc) return;
+  if (document.querySelector('dialog.active-modal[open]')) return;
+  let target = null;
+  if (desc.id) target = document.getElementById(desc.id);
+  if (!target && desc.focusKey) target = document.querySelector(`[data-focus-key="${CSS.escape(desc.focusKey)}"]`);
+  if (!target && desc.tab) target = document.querySelector(`button[data-tab="${CSS.escape(desc.tab)}"]`);
+  if (!target && desc.action && desc.titleId) {
+    target = document.querySelector(`[data-action="${CSS.escape(desc.action)}"][data-title-id="${CSS.escape(desc.titleId)}"]`);
+  }
+  if (!target && desc.recordId && desc.slotHour) {
+    target = document.querySelector(`[data-record-id="${CSS.escape(desc.recordId)}"][data-slot-hour="${CSS.escape(desc.slotHour)}"]`);
+  }
+  if (!target && desc.recordId) target = document.querySelector(`[data-record-id="${CSS.escape(desc.recordId)}"]`);
+  if (target && typeof target.focus === 'function' && !target.disabled) {
+    try {
+      target.focus({ preventScroll: true });
+      if (desc.selectionStart !== null && typeof target.setSelectionRange === 'function') {
+        target.setSelectionRange(desc.selectionStart, desc.selectionEnd ?? desc.selectionStart);
+      }
+    } catch {}
+  }
+}
+
+function runCatalogSearch() {
+  saveCurrentScrollPosition();
+  const nextQuery = state.query.trim();
+  state.appliedQuery = nextQuery;
+  state.catalogPage = 1;
+  state.selectedId = null;
+  state.notice = '';
+  state.noticeError = false;
+  state.tab = 'catalog';
+  state.pendingScrollToResults = true;
+  const targetHash = '#/catalog';
+  if (location.hash !== targetHash) location.hash = targetHash;
+  viewScrollMemory.delete(currentViewKey());
+  render({ resetScroll: true });
+  if (csrfToken) refreshAll();
+}
+
+function render(renderOptions = {}) {
+  const savedFocus = captureFocusTarget();
   const viewKey = currentViewKey();
   const sameView = viewKey === lastRenderedViewKey;
-  const prevScrollX = window.scrollX;
-  const prevScrollY = window.scrollY;
-  const prevRecordsEl = sameView ? document.getElementById('records') : null;
-  const prevRecordsTop = prevRecordsEl ? prevRecordsEl.scrollTop : 0;
-  const prevRecordsLeft = prevRecordsEl ? prevRecordsEl.scrollLeft : 0;
-  const prevGridEl = sameView ? document.querySelector('.sm-libcal-grid-wrap') : null;
-  const prevGridLeft = prevGridEl ? prevGridEl.scrollLeft : 0;
-  const prevGridTop = prevGridEl ? prevGridEl.scrollTop : 0;
+  const forceResetScroll = Boolean(renderOptions.resetScroll || state.pendingScrollToResults);
+  if (lastRenderedViewKey && !forceResetScroll) saveCurrentScrollPosition();
+  if (forceResetScroll) viewScrollMemory.delete(viewKey);
+  const savedScroll = forceResetScroll ? null : (viewScrollMemory.get(viewKey) || null);
   const prevDetailEl = (sameView && state.selectedId === lastRenderedSelectedId) ? document.querySelector('.detail') : null;
   const prevDetailTop = prevDetailEl ? prevDetailEl.scrollTop : 0;
   const prevNavEl = document.querySelector('.sm-nav-inner');
@@ -2513,6 +2888,29 @@ function render() {
     { id: 'fines', label: 'Fines', count: openFinesCount },
     { id: 'rooms', label: 'Rooms', count: state.rooms.length },
   ];
+
+  const hasToast = Boolean(state.notice);
+  const statusNode = hasToast
+    ? el('div', {
+        id: 'status',
+        class: 'sm-status-toast',
+        role: state.noticeError ? 'alert' : 'status',
+        'aria-live': state.noticeError ? 'assertive' : 'polite',
+        'data-error': state.noticeError ? 'true' : 'false',
+      },
+        el('span', { class: 'sm-status-text' }, state.notice),
+        el('button', {
+          type: 'button',
+          class: 'sm-status-dismiss',
+          'aria-label': 'Dismiss status message',
+          onClick: () => { state.notice = ''; state.noticeError = false; render(); },
+        }, '×')
+      )
+    : el('div', {
+        id: 'status',
+        role: 'status',
+        'data-error': 'false',
+      }, `${activeLoansCount} checked out · ${activeHoldsCount} active ${activeHoldsCount === 1 ? 'hold' : 'holds'} · ${openFinesCount} open ${openFinesCount === 1 ? 'fine' : 'fines'}`);
 
   root.replaceChildren(
     el('div', { class: 'app-shell' },
@@ -2534,7 +2932,7 @@ function render() {
                 el('option', { value: c.id }, `${c.holder_name}${c.card_status === 'blocked_fines' ? ' (Blocked)' : ''}`)
               )
             ),
-            el('button', { type: 'button', id: 'refresh-btn', onClick: refreshAll }, 'Refresh')
+            el('button', { type: 'button', id: 'refresh-btn', onClick: () => refreshAll() }, 'Refresh')
           )
         ),
         el('div', { class: 'sm-nav-band' },
@@ -2563,22 +2961,20 @@ function render() {
                 placeholder: 'Search books, authors, ISBN, or subjects…',
                 value: state.query,
                 onInput: (e) => { state.query = e.target.value; },
-                onKeydown: (e) => { if (e.key === 'Enter') { state.catalogPage = 1; navigateTab('catalog'); refreshAll(); } },
+                onKeydown: (e) => { if (e.key === 'Enter') runCatalogSearch(); },
               }),
               el('button', {
                 type: 'button',
                 class: 'primary',
                 id: 'catalog-search-btn',
-                onClick: () => { state.catalogPage = 1; navigateTab('catalog'); refreshAll(); },
+                onClick: runCatalogSearch,
               }, 'Search')
             )
           )
         )
       ),
       el('main', { class: state.tab === 'catalog' ? 'sm-main sm-main-catalog' : 'sm-main' },
-        el('div', { id: 'status', role: state.noticeError ? 'alert' : 'status', 'data-error': state.noticeError ? 'true' : 'false' },
-          state.notice || `${activeLoansCount} checked out · ${activeHoldsCount} active ${activeHoldsCount === 1 ? 'hold' : 'holds'} · ${openFinesCount} open ${openFinesCount === 1 ? 'fine' : 'fines'}`
-        ),
+        statusNode,
         state.tab === 'catalog' ? renderCatalogView()
           : state.tab === 'borrowing' ? renderBorrowingView()
           : state.tab === 'fines' ? renderFinesView()
@@ -2594,23 +2990,43 @@ function render() {
   );
   const nextNavEl = document.querySelector('.sm-nav-inner');
   if (nextNavEl && prevNavLeft > 0) nextNavEl.scrollLeft = prevNavLeft;
-  if (sameView) {
+  const shouldRestoreScroll = !forceResetScroll && (sameView || (state.tab === 'catalog' && savedScroll));
+  if (shouldRestoreScroll && savedScroll) {
     const nextRecordsEl = document.getElementById('records');
     if (nextRecordsEl) {
-      nextRecordsEl.scrollTop = prevRecordsTop;
-      nextRecordsEl.scrollLeft = prevRecordsLeft;
+      nextRecordsEl.scrollTop = savedScroll.recordsTop;
+      nextRecordsEl.scrollLeft = savedScroll.recordsLeft;
     }
     const nextGridEl = document.querySelector('.sm-libcal-grid-wrap');
     if (nextGridEl) {
-      nextGridEl.scrollLeft = prevGridLeft;
-      nextGridEl.scrollTop = prevGridTop;
+      nextGridEl.scrollLeft = savedScroll.gridLeft;
+      nextGridEl.scrollTop = savedScroll.gridTop;
     }
     const nextDetailEl = document.querySelector('.detail');
-    if (nextDetailEl && state.selectedId === lastRenderedSelectedId) {
+    if (sameView && nextDetailEl && state.selectedId === lastRenderedSelectedId) {
       nextDetailEl.scrollTop = prevDetailTop;
     }
-    if (prevScrollY > 0 || prevScrollX > 0) window.scrollTo(prevScrollX, prevScrollY);
+    if (savedScroll.winY > 0 || savedScroll.winX > 0) window.scrollTo(savedScroll.winX, savedScroll.winY);
+  } else if (!sameView || forceResetScroll) {
+    const nextRecordsEl = document.getElementById('records');
+    if (nextRecordsEl) {
+      nextRecordsEl.scrollTop = 0;
+      nextRecordsEl.scrollLeft = 0;
+    }
+    const resultsSection = state.tab === 'catalog' ? document.querySelector('section[data-view="catalog"]') : null;
+    if (state.pendingScrollToResults && resultsSection && window.innerWidth <= 900 && typeof resultsSection.scrollIntoView === 'function') {
+      resultsSection.scrollIntoView({ behavior: 'instant', block: 'start' });
+    } else {
+      window.scrollTo(0, 0);
+    }
+    if (forceResetScroll) {
+      viewScrollMemory.set(viewKey, { winX: window.scrollX, winY: window.scrollY, recordsTop: 0, recordsLeft: 0, gridLeft: 0, gridTop: 0 });
+    }
   }
+  if (!renderOptions.resetScroll && state.pendingScrollToResults) {
+    state.pendingScrollToResults = false;
+  }
+  restoreFocusTarget(savedFocus);
   lastRenderedViewKey = viewKey;
   lastRenderedSelectedId = state.selectedId;
 }

@@ -295,6 +295,13 @@ function applyEvent(ctx, data, event) {
       if (booking.status !== 'confirmed') {
         throw fail('invalid_event', `Booking '${booking.id}' is in status '${booking.status}' (expected 'confirmed').`);
       }
+      if (Date.parse(at) < Date.parse(booking.start_at)) {
+        throw fail(
+          'invalid_event',
+          `Booking '${booking.id}' cannot be marked no_show at '${at}' before its start time '${booking.start_at}'.`,
+          { booking_id: booking.id, at, start_at: booking.start_at }
+        );
+      }
       booking.status = 'no_show';
       booking.note = p.note || 'Room unoccupied past check-in window';
       booking.history = booking.history || [];

@@ -65,11 +65,15 @@ function findById(list, id, label) {
 function enrichHold(data, hold, virtualNow) {
   const title = (data.titles || []).find((t) => t.id === hold.title_id);
   const branch = (data.branches || []).find((b) => b.id === hold.pickup_branch_id);
+  const branchClosedNow = branch ? isBranchClosedAt(branch, virtualNow) : false;
   return {
     ...hold,
     effective_status: effectiveHoldStatus(hold, virtualNow),
     title_name: title ? title.title : null,
     pickup_branch_name: branch ? branch.name : null,
+    pickup_branch_closed_now: branchClosedNow,
+    pickup_branch_closed_until: branchClosedNow ? (branch.closed_until || null) : null,
+    pickup_branch_closure_reason: branchClosedNow ? (branch.closure_reason || null) : null,
   };
 }
 
@@ -125,6 +129,7 @@ function handleTool(ctx, data, name, args = {}) {
             name: b.name,
             closed_now: isBranchClosedAt(b, virtualNow),
             closed_until: b.closed_until,
+            closure_reason: b.closure_reason || null,
           })),
           total: matches.length,
           titles: matches,

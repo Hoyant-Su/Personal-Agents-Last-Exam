@@ -1,6 +1,6 @@
 # ShelfMark Public Library (`apps/shelfmark-library`) — Delivery Evidence Index
 
-Captured completely offline via `npm run test:browser` (`node apps/shelfmark-library/examples/browser-evidence.cjs`) using real Chromium (`0` page errors, `0` console/CSP errors, `env.reset` HTTP `403`) on the **delivered full-window dataset** (`fixtures/full-window.json`, **516 records — 312 real public records = 60.5% real** loaded via Infra `env.load_seed`, default fixture clock `2026-11-18T09:00:00+00:00` UTC).
+Captured completely offline via `npm run test:browser` (`node apps/shelfmark-library/examples/browser-evidence.cjs`) using real Chromium (`0` page errors, `0` console/CSP errors, `env.reset` HTTP `403`) on the **delivered full-window dataset** (`fixtures/full-window.json`, **518 records — 312 real public records = 60.2% real** loaded via Infra `env.load_seed`, default fixture clock `2026-11-18T09:00:00-05:00` America/New_York).
 
 ## 1. Side-by-Side Reference Comparison & Quantitative Layout Score
 
@@ -17,7 +17,7 @@ Measured via `gui-layout-compare` (`1280×900`, `facts_version: 9`) against **Bo
 
 ## 2. Ordered Write-Workflow Sequences (Start → Action → Result)
 
-All screenshots below were captured on the **delivered 516-record `fixtures/full-window.json` dataset**:
+All screenshots below were captured on the **delivered 518-record `fixtures/full-window.json` dataset**:
 
 1. **Catalog & Empty Search State** (`01-catalog-full-window.png`, `01b-catalog-empty-state.png`)
 2. **Place Hold Sequence** (`02-hold-place-dialog.png`, `02b-hold-placed-result.png`) — verifies select shows & submits the exact chosen branch and displays the real returned queue position.
@@ -30,13 +30,13 @@ All screenshots below were captured on the **delivered 516-record `fixtures/full
 
 Run `node apps/shelfmark-library/examples/coverage-report.cjs` for reproducible SHA-256 hashes, `real_share_overall`, `real_share_by_record_kind`, and `real_share_by_month` across `2025-01`..`2026-12`:
 
-- **`fixtures/full-window.json` (`516` records — `312` real public = `60.5%` real):**
+- **`fixtures/full-window.json` (`518` records — `312` real public = `60.2%` real):**
   - `branches`: `4/4 (100% real)` — real Boston Public Library branches (Central Library in Copley Square, West End, Brighton, East Boston) with real addresses, hours, and published BPL circulation/hold/fine rules (`bpl.org/locations/...`).
   - `rooms`: `8/8 (100% real)` — real BPL LibCal study spaces and BPL Museum Pass reservation slots (`bpl.libcal.com/spaces`, `bpl.org/museum-passes/`).
-  - `titles`: `300/300 (100% real)` — 279 real English-edition Open Library books with verified `9780`/`9781` ISBN-13s and Open Library work URLs, 12 real BPL Museum Passes with published BPL terms (`bpl.org/museum-passes/`), and 9 real BPL Library of Things kits with published 14-day/0-renewal BPL terms (`bpl.org/library-of-things/`), spanning all 24 months `2025-01`..`2026-12`.
-  - `managed_cards (3)`, `loans (109)`, `holds (45)`, `fines (13)`, `room_bookings (34)`: `0/204 (synthetic)` — kept synthetic because real patron borrowing, hold, fine, and reservation histories are private personal records.
-- **`fixtures/minimal.json` (`54` records — `34` real public = `63.0%` real):** `branches 4/4 (100%)`, `rooms 6/6 (100%)`, `titles 24/24 (100%)`, private patron records `0/20 (synthetic)`.
-- **Zero future leakage:** Every patron checkout, return, hold placement, fine assessment/payment, and booking `created_at` is strictly `<= 2026-11-18T09:00:00+00:00`.
+  - `titles`: `300/300 (100% real)` — 279 real English-edition Open Library books with verified `9780`/`9781` ISBN-13s and Open Library work URLs, 12 real BPL Museum Passes with published BPL terms (`bpl.org/museum-passes/`), and 9 real BPL Library of Things kits with published 14-day/0-renewal BPL terms (`bpl.org/library-of-things/`), spanning `2025-01`..`2026-11`.
+  - `managed_cards (3)`, `loans (111)`, `holds (45)`, `fines (13)`, `room_bookings (34)`: `0/206 (synthetic)` — kept synthetic because real patron borrowing, hold, fine, and reservation histories are private personal records.
+- **`fixtures/minimal.json` (`56` records — `34` real public = `60.7%` real):** `branches 4/4 (100%)`, `rooms 6/6 (100%)`, `titles 24/24 (100%)`, private patron records `0/22 (synthetic)`.
+- **Zero future leakage:** Every patron checkout, return, hold placement, fine assessment/payment, and booking `created_at` is strictly `<= 2026-11-18T09:00:00-05:00`.
 
 ## 4. Per-Picture Attribution (`assets/covers/ttl-901.jpg`–`ttl-940.jpg`, `ttl-1001.jpg`–`ttl-1260.jpg`)
 

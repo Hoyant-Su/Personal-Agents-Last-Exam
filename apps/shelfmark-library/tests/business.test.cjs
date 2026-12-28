@@ -1202,3 +1202,96 @@ test('GUI openDialog ignores accidental double-click confirm within 500 ms and r
   assert.equal(api.state.roomDate, '2026-11-20');
   assert.equal(fakeDoc.querySelector('.sm-libcal-grid-wrap').scrollLeft, 420, 'rooms grid scrollLeft must be preserved after Next day');
 });
+
+test('room_booking.no_show rejects events before start_at, hold reads expose branch closure, and dataset docs match fixtures', () => {
+  const crypto = require('node:crypto');
+  const { ctx, data } = fresh();
+
+  // 1. room_booking.no_show before booking start_at must be rejected
+  const targetBooking = data.room_bookings.find((b) => b.id === 'rmb-201');
+  assert.ok(targetBooking && targetBooking.status === 'confirmed');
+  const beforeStartIso = new Date(Date.parse(targetBooking.start_at) - 60_000).toISOString();
+  assert.throws(
+    () => plugin.applyEvent(ctx, data, {
+      event_id: 'evt-noshow-early',
+      at: beforeStartIso,
+      operation: 'room_booking.no_show',
+      payload: { booking_id: 'rmb-201', note: 'Premature no-show' },
+    }),
+    (e) => e.code === 'invalid_event' && /before its start time/i.test(e.message)
+  );
+  assert.equal(data.room_bookings.find((b) => b.id === 'rmb-201').status, 'confirmed');
+
+  // At or after booking start_at succeeds
+  const afterStartIso = new Date(Date.parse(targetBooking.start_at) + 15 * 60_000).toISOString();
+  plugin.applyEvent(ctx, data, {
+    event_id: 'evt-noshow-valid',
+    at: afterStartIso,
+    operation: 'room_booking.no_show',
+    payload: { booking_id: 'rmb-201', note: 'Did not check in within 15 minutes' },
+  });
+  assert.equal(data.room_bookings.find((b) => b.id === 'rmb-201').status, 'no_show');
+
+  // 2. branch.closure surfaces closure_reason in catalog.search and closure fields in hold.list / hold.get
+  plugin.applyEvent(ctx, data, {
+    event_id: 'evt-close-westside-holds',
+    at: '2026-11-18T10:00:00-05:00',
+    operation: 'branch.closure',
+    payload: { branch_id: 'br-westside', closed_until: '2026-11-22T09:00:00-05:00', reason: 'Roof repair' },
+  });
+  const catRes = plugin.handleTool(ctx, data, 'shelfmark-library.catalog.search', {}).result;
+  const westBranch = catRes.branches.find((b) => b.id === 'br-westside');
+  assert.equal(westBranch.closed_now, true);
+  assert.equal(westBranch.closed_until, '2026-11-22T09:00:00-05:00');
+  assert.equal(westBranch.closure_reason, 'Roof repair');
+
+  const holdsRes = plugin.handleTool(ctx, data, 'shelfmark-library.hold.list', {}).result;
+  const h401 = holdsRes.holds.find((h) => h.id === 'hld-401');
+  assert.equal(h401.pickup_branch_closed_now, true);
+  assert.equal(h401.pickup_branch_closed_until, '2026-11-22T09:00:00-05:00');
+  assert.equal(h401.pickup_branch_closure_reason, 'Roof repair');
+
+  // 3. fine.preview_payment rejects already-paid fines
+  plugin.handleTool(ctx, data, 'shelfmark-library.fine.pay', {
+    card_id: 'card-leo',
+    fine_ids: ['fin-202'],
+    payment_method: 'card_on_file',
+    expected_version: 1,
+    request_id: 'pay-fin-202-preview-check',
+  });
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'shelfmark-library.fine.preview_payment', {
+      card_id: 'card-leo',
+      fine_ids: ['fin-202'],
+    }),
+    (e) => e.code === 'invalid_state_transition' && /status 'paid'/i.test(e.message)
+  );
+
+  // 4. room.cancel rejects cancellation at exact booking end_at
+  const b202 = data.room_bookings.find((b) => b.id === 'rmb-202');
+  const endCtx = { ...ctx, virtual_now: b202.end_at };
+  assert.throws(
+    () => plugin.handleTool(endCtx, data, 'shelfmark-library.room.cancel', {
+      booking_id: 'rmb-202',
+      expected_version: 2,
+      request_id: 'cancel-at-exact-end',
+    }),
+    (e) => e.code === 'invalid_state_transition' && /already ended/i.test(e.message)
+  );
+
+  // 5. Dataset manifests match actual fixture SHA-256 digests and record counts
+  const appRoot = path.resolve(__dirname, '..');
+  for (const [fxName, dsName] of [
+    ['fixtures/minimal.json', 'contribution/dataset.json'],
+    ['fixtures/full-window.json', 'contribution/dataset.full-window.json'],
+  ]) {
+    const rawFx = fs.readFileSync(path.join(appRoot, fxName));
+    const digest = crypto.createHash('sha256').update(rawFx).digest('hex');
+    const fx = JSON.parse(rawFx.toString('utf8'));
+    const ds = JSON.parse(fs.readFileSync(path.join(appRoot, dsName), 'utf8'));
+    const total = plugin.records(fx).length;
+    assert.equal(ds.expected_counts.records, total, `${dsName} expected_counts.records`);
+    assert.ok(ds.description.includes(digest), `${dsName} description must contain exact SHA-256 ${digest}`);
+    assert.ok(ds.description.includes(`${total} records total`), `${dsName} description must contain ${total} records total`);
+  }
+});
