@@ -323,11 +323,40 @@ function installShelfMarkStyles() {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 10px 12px;
       padding-top: 12px;
       margin-top: 8px;
       border-top: 1px solid var(--sm-border);
       font-size: 14px;
+    }
+    .sm-pager button {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      width: auto;
+    }
+    .sm-pager span {
+      flex: 1 1 auto;
+      text-align: center;
+      min-width: 140px;
+    }
+    .sm-collection-head-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .sm-clear-search-btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .field-error, .dialog-error {
+      margin: 4px 0 0;
+      color: var(--sm-danger);
+      font-size: 13px;
+      font-weight: 600;
     }
     .sm-bpl-row-meta {
       display: flex;
@@ -826,11 +855,17 @@ function tabFromHash() {
 }
 function navigateTab(tab) {
   if (!VALID_TABS.includes(tab)) return;
-  saveCurrentScrollPosition();
+  if (state.tab === 'catalog' && tab !== 'catalog') {
+    saveCatalogReturnScroll();
+  }
+  const returningToCatalog = state.tab !== 'catalog' && tab === 'catalog';
   state.tab = tab;
   state.selectedId = null;
   state.notice = '';
   state.noticeError = false;
+  if (returningToCatalog && savedCatalogReturnScroll) {
+    state.pendingRestoreCatalogScroll = true;
+  }
   const targetHash = `#/${tab}`;
   if (location.hash !== targetHash) location.hash = targetHash;
   render();
@@ -839,11 +874,17 @@ function navigateTab(tab) {
 window.addEventListener('hashchange', () => {
   const t = tabFromHash();
   if (t && t !== state.tab) {
-    saveCurrentScrollPosition();
+    if (state.tab === 'catalog' && t !== 'catalog') {
+      saveCatalogReturnScroll();
+    }
+    const returningToCatalog = state.tab !== 'catalog' && t === 'catalog';
     state.tab = t;
     state.selectedId = null;
     state.notice = '';
     state.noticeError = false;
+    if (returningToCatalog && savedCatalogReturnScroll) {
+      state.pendingRestoreCatalogScroll = true;
+    }
     render();
     if (csrfToken && VALID_TABS.includes(t)) refreshAll();
   }
@@ -932,10 +973,26 @@ const state = {
   inFlightWrite: false,
   pastBookingsOpen: false,
   pendingScrollToResults: false,
+  pendingRestoreCatalogScroll: false,
+  roomDateError: '',
 };
 
 let roomDateTyping = false;
-const viewScrollMemory = new Map();
+let pendingRenderAfterDateTyping = false;
+let refreshSeq = 0;
+let savedCatalogReturnScroll = null;
+let lastDialogReturnFocus = null;
+let lastNonToastFocus = null;
+
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  document.addEventListener('focusin', (e) => {
+    const t = e && e.target;
+    if (!t || t === document.body || t === document.documentElement) return;
+    if (t.closest && (t.closest('#status') || t.closest('dialog.active-modal'))) return;
+    const desc = describeFocusNode(t);
+    if (desc) lastNonToastFocus = desc;
+  });
+}
 
 function branchClosureInfo(branchId, hold) {
   if (hold && hold.pickup_branch_closed_now && hold.pickup_branch_closed_until) {
@@ -1258,9 +1315,72 @@ function isStaleVersionResponse(res) {
   return tag === 'stale_version' || tag === 'version_conflict' || /stale_version|version conflict|expected_version/i.test(msg);
 }
 
+function snapshotWriteTarget(toolName, args) {
+  if (!args) return null;
+  if (toolName === 'shelfmark-library.loan.renew' && args.loan_id) {
+    const l = (state.loans || []).find((x) => x.id === args.loan_id);
+    return l ? { kind: 'loan', id: l.id, renewals_used: l.renewals_used, status: effectiveStatus(l), due_at: l.due_at } : null;
+  }
+  if (/^shelfmark-library\.hold\.(suspend|resume|change_branch|cancel)$/.test(toolName) && args.hold_id) {
+    const h = (state.holds || []).find((x) => x.id === args.hold_id);
+    return h ? { kind: 'hold', id: h.id, status: effectiveStatus(h), pickup_branch_id: h.pickup_branch_id } : null;
+  }
+  if (toolName === 'shelfmark-library.fine.pay' && Array.isArray(args.fine_ids)) {
+    const snap = args.fine_ids.map((id) => {
+      const f = (state.fines || []).find((x) => x.id === id);
+      return f ? `${f.id}:${f.status}:${f.amount_cents}` : `${id}:missing`;
+    });
+    return { kind: 'fines', fine_ids: args.fine_ids.slice(), sig: snap.join('|') };
+  }
+  if (toolName === 'shelfmark-library.fine.dispute' && args.fine_id) {
+    const f = (state.fines || []).find((x) => x.id === args.fine_id);
+    return f ? { kind: 'fine', id: f.id, status: f.status, amount_cents: f.amount_cents } : null;
+  }
+  if (toolName === 'shelfmark-library.room.cancel' && args.booking_id) {
+    const b = (state.bookings || []).find((x) => x.id === args.booking_id);
+    return b ? { kind: 'booking', id: b.id, status: b.status, end_at: b.end_at } : null;
+  }
+  if (toolName === 'shelfmark-library.hold.place' || toolName === 'shelfmark-library.room.book') {
+    return { kind: 'create' };
+  }
+  return null;
+}
+
+function writeTargetUnchangedAfterRefresh(snap) {
+  if (!snap) return false;
+  if (snap.kind === 'create') return true;
+  if (snap.kind === 'loan') {
+    const l = (state.loans || []).find((x) => x.id === snap.id);
+    return Boolean(l && l.renewals_used === snap.renewals_used && effectiveStatus(l) === snap.status && l.due_at === snap.due_at);
+  }
+  if (snap.kind === 'hold') {
+    const h = (state.holds || []).find((x) => x.id === snap.id);
+    return Boolean(h && effectiveStatus(h) === snap.status && h.pickup_branch_id === snap.pickup_branch_id);
+  }
+  if (snap.kind === 'fines') {
+    const sig = snap.fine_ids.map((id) => {
+      const f = (state.fines || []).find((x) => x.id === id);
+      return f ? `${f.id}:${f.status}:${f.amount_cents}` : `${id}:missing`;
+    }).join('|');
+    return sig === snap.sig;
+  }
+  if (snap.kind === 'fine') {
+    const f = (state.fines || []).find((x) => x.id === snap.id);
+    return Boolean(f && f.status === snap.status && f.amount_cents === snap.amount_cents);
+  }
+  if (snap.kind === 'booking') {
+    const b = (state.bookings || []).find((x) => x.id === snap.id);
+    return Boolean(b && b.status === snap.status && b.end_at === snap.end_at && Date.parse(b.end_at) > Date.parse(state.virtualNow));
+  }
+  return false;
+}
+
 async function performWrite(opKey, toolName, args, successMsgFn, options = {}) {
   if (state.inFlightWrite) return { status: 'ignored_in_flight' };
-  const originFocus = captureFocusTarget();
+  const originFocus = captureFocusTarget() || lastDialogReturnFocus;
+  const targetSnap = snapshotWriteTarget(toolName, args);
+  const allowRetryOnStale = options.retryOnUnrelatedStale !== false;
+  refreshSeq += 1; // invalidate any earlier in-flight refreshAll so it cannot clobber pendingWrites or newer state
   state.inFlightWrite = true;
   render();
   let meta = pendingWrites.get(opKey);
@@ -1277,10 +1397,10 @@ async function performWrite(opKey, toolName, args, successMsgFn, options = {}) {
       expected_version: meta.expected_version,
       request_id: meta.request_id,
     });
-    if (options.retryOnUnrelatedStale && isStaleVersionResponse(res)) {
+    if (allowRetryOnStale && isStaleVersionResponse(res)) {
       pendingWrites.delete(opKey);
-      const refreshed = await refreshAll({ keepNotice: true });
-      if (refreshed) {
+      const refreshed = await refreshAll({ keepNotice: true, suppressErrorNotice: true });
+      if (refreshed && writeTargetUnchangedAfterRefresh(targetSnap)) {
         const retryMeta = {
           request_id: `gui-${opKey.replace(/[^a-z0-9_-]+/gi, '-')}-${Date.now()}-r1`,
           expected_version: state.version,
@@ -1294,20 +1414,38 @@ async function performWrite(opKey, toolName, args, successMsgFn, options = {}) {
       }
     }
     if (res.status === 'committed' || res.duplicate) {
-      state.notice = successMsgFn ? successMsgFn(res) : 'Action completed.';
-      state.noticeError = false;
+      const successMsg = successMsgFn ? successMsgFn(res) : 'Action completed.';
       if (res.payment_receipt_id) state.lastReceipt = res.payment_receipt_id;
-      await refreshAll({ keepNotice: true });
-      pendingWrites.delete(opKey);
+      const refreshed = await refreshAll({ keepNotice: true, suppressErrorNotice: true });
+      if (refreshed) {
+        state.notice = successMsg;
+        state.noticeError = false;
+        pendingWrites.delete(opKey);
+        render();
+      } else {
+        // Write succeeded on the server, only the reload failed: keep pendingWrites so a retry is an idempotent replay,
+        // and clearly report that the action itself succeeded.
+        state.notice = `${successMsg} Connection was interrupted before the page could reload; click Refresh to view the updated status.`;
+        state.noticeError = true;
+        render();
+      }
     } else {
       let errText = formatGuiError(res);
-      await refreshAll({ keepNotice: true });
+      const refreshed = await refreshAll({ keepNotice: true, suppressErrorNotice: true });
       pendingWrites.delete(opKey);
       if (toolName === 'shelfmark-library.room.cancel' && args && args.booking_id) {
         const latest = (state.bookings || []).find((b) => b.id === args.booking_id);
         if (latest && latest.status === 'cancelled') {
           errText = 'This reservation was already cancelled.';
         }
+      }
+      if (toolName === 'shelfmark-library.fine.pay' && Array.isArray(args && args.fine_ids) && args.fine_ids.length === 1) {
+        const latest = (state.fines || []).find((f) => f.id === args.fine_ids[0]);
+        if (latest && latest.status === 'paid') errText = 'This fine has already been paid. Your account has been refreshed.';
+        else if (latest && latest.status === 'waived') errText = 'This fine has already been waived. Your account has been refreshed.';
+      }
+      if (!refreshed) {
+        errText = `${errText} Unable to reload updated data; click Refresh once reconnected.`;
       }
       state.notice = errText;
       state.noticeError = true;
@@ -1323,13 +1461,14 @@ async function performWrite(opKey, toolName, args, successMsgFn, options = {}) {
   } finally {
     state.inFlightWrite = false;
     render();
-    if (originFocus && (!document.activeElement || document.activeElement === document.body || document.activeElement === document.documentElement)) {
+    if (!document.querySelector('dialog.active-modal[open]') && originFocus && (!document.activeElement || document.activeElement === document.body || document.activeElement === document.documentElement)) {
       restoreFocusTarget(originFocus);
     }
   }
 }
 
 async function refreshAll(options = {}) {
+  const mySeq = ++refreshSeq;
   const q = state.appliedQuery.trim();
   const catArgs = {};
   if (q) catArgs.query = q;
@@ -1356,6 +1495,8 @@ async function refreshAll(options = {}) {
       apiCall('shelfmark-library.room.search', roomArgs),
       apiCall('shelfmark-library.room.list_bookings', {}),
     ]);
+
+    if (mySeq !== refreshSeq) return false;
 
     state.branches = allCat.branches || [];
     state.allTitlesUnfiltered = allCat.titles || allCat.items || [];
@@ -1389,12 +1530,18 @@ async function refreshAll(options = {}) {
       }
     }
 
-    render();
+    if (roomDateTyping && state.tab === 'rooms' && state.roomsSubtab === 'availability') {
+      pendingRenderAfterDateTyping = true;
+    } else {
+      render(options.preserveWindowScroll ? { preserveWindowScroll: true } : {});
+    }
     return true;
   } catch (err) {
-    state.notice = 'Connection interrupted. Unable to reach the library server. Please check your connection and try again.';
-    state.noticeError = true;
-    render();
+    if (!options.suppressErrorNotice) {
+      state.notice = 'Connection interrupted. Unable to reach the library server. Please check your connection and try again.';
+      state.noticeError = true;
+      render();
+    }
     return false;
   }
 }
@@ -1404,6 +1551,8 @@ const DIALOG_CONFIRM_ARM_DELAY_MS = 500;
 function openDialog(title, contentNodes, onSubmitLabel, onSubmit) {
   const existing = document.querySelector('dialog.active-modal');
   if (existing) existing.remove();
+  const returnFocus = captureFocusTarget() || lastNonToastFocus;
+  lastDialogReturnFocus = returnFocus;
   const dialogErr = el('p', {
     id: 'dialog-error',
     class: 'form-error dialog-error',
@@ -1453,7 +1602,12 @@ function openDialog(title, contentNodes, onSubmitLabel, onSubmit) {
     )
   );
   dlg.setError = setError;
-  dlg.addEventListener('close', () => dlg.remove());
+  dlg.addEventListener('close', () => {
+    dlg.remove();
+    const targetToRestore = returnFocus || lastDialogReturnFocus;
+    lastDialogReturnFocus = null;
+    if (targetToRestore) restoreFocusTarget(targetToRestore);
+  });
   document.body.appendChild(dlg);
   dlg.showModal();
   openedAt = Date.now();
@@ -1866,6 +2020,16 @@ function renderCatalogView() {
     for (const b of branches) branchCounts[b] = (branchCounts[b] || 0) + 1;
   }
 
+  const applyCatalogFilter = (mutateFn) => {
+    savedCatalogReturnScroll = null;
+    state.pendingRestoreCatalogScroll = false;
+    state.pendingScrollToResults = false;
+    mutateFn();
+    state.catalogPage = 1;
+    state.selectedId = null;
+    refreshAll({ preserveWindowScroll: true });
+  };
+
   const filterSidebar = el('aside', { class: 'sm-filters', 'aria-label': 'Filter catalog results' },
     el('h3', {}, 'Filter your results'),
     el('div', { class: 'sm-filter-group' },
@@ -1876,7 +2040,7 @@ function renderCatalogView() {
           class: 'sm-filter-btn',
           'data-focus-key': 'filter-avail-all',
           'aria-pressed': !state.availableOnly ? 'true' : 'false',
-          onClick: () => { state.availableOnly = false; state.catalogPage = 1; refreshAll(); },
+          onClick: () => applyCatalogFilter(() => { state.availableOnly = false; }),
         }, el('span', {}, 'All Catalog Items'), el('small', {}, String(facetBase.length))),
         el('button', {
           type: 'button',
@@ -1884,7 +2048,7 @@ function renderCatalogView() {
           id: 'available-only-btn',
           'data-focus-key': 'filter-avail-now',
           'aria-pressed': state.availableOnly ? 'true' : 'false',
-          onClick: () => { state.availableOnly = !state.availableOnly; state.catalogPage = 1; refreshAll(); },
+          onClick: () => applyCatalogFilter(() => { state.availableOnly = !state.availableOnly; }),
         }, el('span', {}, state.availableOnly ? '✓ Available Now' : 'Available Now'), el('small', {}, String(facetBase.filter((t) => (t.copies || []).some((c) => c.status === 'available')).length)))
       )
     ),
@@ -1896,7 +2060,7 @@ function renderCatalogView() {
           class: 'sm-filter-btn',
           'data-focus-key': 'filter-format-all',
           'aria-pressed': !state.formatFilter ? 'true' : 'false',
-          onClick: () => { state.formatFilter = ''; state.catalogPage = 1; refreshAll(); },
+          onClick: () => applyCatalogFilter(() => { state.formatFilter = ''; }),
         }, el('span', {}, 'All Formats'), el('small', {}, String(facetBase.length))),
         ...Object.entries(formatCounts).map(([fmt, cnt]) =>
           el('button', {
@@ -1904,7 +2068,7 @@ function renderCatalogView() {
             class: 'sm-filter-btn',
             'data-focus-key': `filter-format-${fmt}`,
             'aria-pressed': state.formatFilter === fmt ? 'true' : 'false',
-            onClick: () => { state.formatFilter = state.formatFilter === fmt ? '' : fmt; state.catalogPage = 1; refreshAll(); },
+            onClick: () => applyCatalogFilter(() => { state.formatFilter = state.formatFilter === fmt ? '' : fmt; }),
           }, el('span', {}, labelOf(fmt)), el('small', {}, String(cnt)))
         )
       )
@@ -1917,7 +2081,7 @@ function renderCatalogView() {
           class: 'sm-filter-btn',
           'data-focus-key': 'filter-branch-all',
           'aria-pressed': !state.branchFilter ? 'true' : 'false',
-          onClick: () => { state.branchFilter = ''; state.catalogPage = 1; refreshAll(); },
+          onClick: () => applyCatalogFilter(() => { state.branchFilter = ''; }),
         }, el('span', {}, 'All Branches'), el('small', {}, String(facetBase.length))),
         ...Object.entries(branchCounts).map(([bid, cnt]) =>
           el('button', {
@@ -1925,7 +2089,7 @@ function renderCatalogView() {
             class: 'sm-filter-btn',
             'data-focus-key': `filter-branch-${bid}`,
             'aria-pressed': state.branchFilter === bid ? 'true' : 'false',
-            onClick: () => { state.branchFilter = state.branchFilter === bid ? '' : bid; state.catalogPage = 1; refreshAll(); },
+            onClick: () => applyCatalogFilter(() => { state.branchFilter = state.branchFilter === bid ? '' : bid; }),
           }, el('span', {}, branchName(bid)), el('small', {}, String(cnt)))
         )
       )
@@ -1938,11 +2102,28 @@ function renderCatalogView() {
   const startIdx = (curPage - 1) * PAGE_SIZE;
   const pageItems = items.slice(startIdx, startIdx + PAGE_SIZE);
   const rangeText = items.length ? `${startIdx + 1} to ${Math.min(startIdx + PAGE_SIZE, items.length)} of ${items.length}` : '0 titles';
+  const activeSearchTerm = state.appliedQuery.trim();
 
   const listPane = el('section', { class: 'collection', 'data-view': 'catalog', 'aria-label': 'Library catalog results' },
     el('div', { class: 'collection-head' },
-      el('h2', { class: 'section-title' }, `Catalog Results`),
-      el('span', { class: 'collection-count' }, rangeText)
+      el('h2', { class: 'section-title' }, activeSearchTerm ? `Catalog Results for "${activeSearchTerm}"` : 'Catalog Results'),
+      el('div', { class: 'sm-collection-head-right' },
+        activeSearchTerm
+          ? el('button', {
+              type: 'button',
+              id: 'clear-search-btn',
+              class: 'sm-clear-search-btn',
+              onClick: () => {
+                state.query = '';
+                state.appliedQuery = '';
+                state.catalogPage = 1;
+                savedCatalogReturnScroll = null;
+                refreshAll({ preserveWindowScroll: true });
+              },
+            }, 'Clear search')
+          : null,
+        el('span', { class: 'collection-count' }, rangeText)
+      )
     ),
     el('div', { id: 'records' },
       pageItems.length
@@ -2507,139 +2688,205 @@ function renderRoomsView() {
     state.roomDate = todayKey;
   }
   const rooms = state.rooms;
-  let minOpen = Infinity;
-  let maxClose = -Infinity;
-  for (const r of rooms) {
-    const win = branchHoursForDate(r.branch_hours, state.roomDate);
-    if (win) {
-      if (win.openMin < minOpen) minOpen = win.openMin;
-      if (win.closeMin > maxClose) maxClose = win.closeMin;
+
+  function formatRoomDateHeading(dateStr) {
+    const d = new Date(`${dateStr}T12:00:00Z`);
+    return Number.isNaN(d.getTime())
+      ? dateStr
+      : d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: BOSTON_TZ });
+  }
+
+  function buildRoomsGridTable(dateStr) {
+    let minOpen = Infinity;
+    let maxClose = -Infinity;
+    for (const r of rooms) {
+      const win = branchHoursForDate(r.branch_hours, dateStr);
+      if (win) {
+        if (win.openMin < minOpen) minOpen = win.openMin;
+        if (win.closeMin > maxClose) maxClose = win.closeMin;
+      }
+    }
+    if (!Number.isFinite(minOpen) || !Number.isFinite(maxClose) || maxClose <= minOpen) {
+      minOpen = 9 * 60;
+      maxClose = 18 * 60;
+    }
+    const gridSlots = [];
+    for (let mins = minOpen; mins < maxClose; mins += 30) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      const ampm = h < 12 ? 'am' : 'pm';
+      const lbl = m === 0 ? `${h12}${ampm}` : ':30';
+      const fullLbl = `${h12}:${String(m).padStart(2, '0')} ${ampm.toUpperCase()}`;
+      gridSlots.push([mins, mins + 30, lbl, fullLbl]);
+    }
+
+    const gridRows = rooms.map((r) => {
+      const dayBkgs = state.bookings.filter(
+        (b) => b.room_id === r.id && b.status === 'confirmed' && bostonDateKey(b.start_at) === dateStr
+      );
+      const branchWin = branchHoursForDate(r.branch_hours, dateStr);
+      const closureUntilMs = r.branch_closed_until ? Date.parse(r.branch_closed_until) : NaN;
+      let rowHasClosure = false;
+      const cells = gridSlots.map(([sMin, eMin, , fullLbl]) => {
+        const sh = Math.floor(sMin / 60);
+        const sm = sMin % 60;
+        const eh = Math.floor(eMin / 60);
+        const em = eMin % 60;
+        const sMs = Date.parse(bostonIso(dateStr, sh, sm));
+        const eMs = Date.parse(bostonIso(dateStr, eh, em));
+        const isBranchClosure = Number.isFinite(closureUntilMs) && sMs < closureUntilMs;
+        if (isBranchClosure) {
+          rowHasClosure = true;
+          const reasonSuffix = r.branch_closure_reason ? ` — ${r.branch_closure_reason}` : '';
+          return el('td', {},
+            el('button', {
+              type: 'button',
+              class: 'sm-slot-cell sm-slot-booked',
+              disabled: true,
+              title: `${r.name} · ${fullLbl} (${branchName(r.branch_id)} closed until ${formatDateTime(r.branch_closed_until)}${reasonSuffix})`,
+              'aria-label': `${r.name} ${fullLbl} Closed (${r.branch_closure_reason || 'Branch closure'})`,
+            }, '—')
+          );
+        }
+        if (r.kind === 'museum_pass' && sMin >= 17 * 60) {
+          return el('td', {}, el('span', { class: 'muted' }, '—'));
+        }
+        const isClosed = !branchWin || sMin < branchWin.openMin || eMin > branchWin.closeMin;
+        if (isClosed) {
+          return el('td', {},
+            el('button', {
+              type: 'button',
+              class: 'sm-slot-cell sm-slot-booked',
+              disabled: true,
+              title: `${r.name} · ${fullLbl} (Branch closed)`,
+              'aria-label': `${r.name} ${fullLbl} Closed`,
+            }, '—')
+          );
+        }
+        const isSquareBooked = dayBkgs.some((b) => Date.parse(b.start_at) < eMs && Date.parse(b.end_at) > sMs);
+        const closeMin = branchWin.closeMin;
+        const bookStart = r.kind === 'museum_pass' ? Math.max(branchWin.openMin, sMin < 13 * 60 ? 9 * 60 : 13 * 60) : sMin;
+        const bookEnd = r.kind === 'museum_pass' ? Math.min(closeMin, sMin < 13 * 60 ? 13 * 60 : 17 * 60) : Math.min(sMin + 120, closeMin);
+        const bookStartMs = Date.parse(bostonIso(dateStr, Math.floor(bookStart / 60), bookStart % 60));
+        const bookEndMs = Date.parse(bostonIso(dateStr, Math.floor(bookEnd / 60), bookEnd % 60));
+        const isPast = sMs < nowMs || bookStartMs < nowMs;
+        if (isPast) {
+          return el('td', {},
+            el('button', {
+              type: 'button',
+              class: 'sm-slot-cell sm-slot-booked',
+              disabled: true,
+              title: `${r.name} · ${fullLbl} (Past time slot)`,
+              'aria-label': `${r.name} ${fullLbl} Past`,
+            }, '—')
+          );
+        }
+        const isBlockUnavailable = r.kind === 'museum_pass'
+          ? (bookEnd <= bookStart
+            || dayBkgs.some((b) => Date.parse(b.start_at) < bookEndMs && Date.parse(b.end_at) > bookStartMs)
+            || (Number.isFinite(closureUntilMs) && bookStartMs < closureUntilMs))
+          : isSquareBooked;
+        const isUnavailable = isSquareBooked || isBlockUnavailable;
+        const statusTitle = isSquareBooked
+          ? 'Booked'
+          : (isBlockUnavailable ? 'Unavailable — pass block already booked' : 'Available — click to reserve');
+        const statusAria = isSquareBooked
+          ? 'Booked'
+          : (isBlockUnavailable ? 'Unavailable' : 'Available');
+        return el('td', {},
+          el('button', {
+            type: 'button',
+            class: isUnavailable ? 'sm-slot-cell sm-slot-booked' : 'sm-slot-cell sm-slot-avail',
+            disabled: isUnavailable,
+            title: `${r.name} · ${fullLbl} (${statusTitle})`,
+            'aria-label': `${r.name} ${fullLbl} ${statusAria}`,
+            'data-record-id': r.id,
+            'data-slot-hour': String(sh),
+            onClick: () => openBookSlotDialog(r, dateStr, bookStart, bookEnd, dayBkgs, closeMin),
+          }, isSquareBooked ? '×' : (isBlockUnavailable ? '—' : ''))
+        );
+      });
+      const closureNote = rowHasClosure
+        ? ` · Closed until ${formatDateTime(r.branch_closed_until)}${r.branch_closure_reason ? ` (${r.branch_closure_reason})` : ''}`
+        : '';
+      return el('tr', { 'data-room-id': r.id },
+        el('th', { scope: 'row', class: 'sm-space-col' },
+          el('span', { class: 'sm-space-name' }, r.name),
+          el('span', { class: 'sm-space-meta' }, `${branchName(r.branch_id)} · ${labelOf(r.kind)} · Cap. ${r.capacity}${closureNote}`)
+        ),
+        ...cells
+      );
+    });
+
+    return el('table', { class: 'sm-libcal-grid', id: 'room-slot-bar' },
+      el('thead', {},
+        el('tr', {},
+          el('th', { class: 'sm-space-col' }, 'Space'),
+          ...gridSlots.map(([, , lbl]) => el('th', {}, lbl))
+        )
+      ),
+      el('tbody', {}, ...gridRows)
+    );
+  }
+
+  function syncRoomsDateInPlace() {
+    const headingEl = document.getElementById('room-date-heading');
+    if (headingEl) headingEl.textContent = formatRoomDateHeading(state.roomDate);
+    const prevBtn = document.querySelector('[data-focus-key="rooms-date-prev"]');
+    if (prevBtn) prevBtn.disabled = state.roomDate <= todayKey;
+    const errEl = document.getElementById('room-date-error');
+    if (errEl) {
+      errEl.textContent = state.roomDateError || '';
+      errEl.hidden = !state.roomDateError;
+    }
+    const gridWrap = document.querySelector('.sm-libcal-grid-wrap');
+    if (gridWrap && rooms.length) {
+      const savedLeft = gridWrap.scrollLeft;
+      gridWrap.replaceChildren(buildRoomsGridTable(state.roomDate));
+      gridWrap.scrollLeft = savedLeft;
     }
   }
-  if (!Number.isFinite(minOpen) || !Number.isFinite(maxClose) || maxClose <= minOpen) {
-    minOpen = 9 * 60;
-    maxClose = 18 * 60;
-  }
-  const gridSlots = [];
-  for (let mins = minOpen; mins < maxClose; mins += 30) {
-    const h = Math.floor(mins / 60);
-    const m = mins % 60;
-    const h12 = h % 12 === 0 ? 12 : h % 12;
-    const ampm = h < 12 ? 'am' : 'pm';
-    const lbl = m === 0 ? `${h12}${ampm}` : ':30';
-    const fullLbl = `${h12}:${String(m).padStart(2, '0')} ${ampm.toUpperCase()}`;
-    gridSlots.push([mins, mins + 30, lbl, fullLbl]);
+
+  function commitRoomDateInput(inputEl, finalize = false) {
+    const badInput = Boolean(inputEl.validity && inputEl.validity.badInput);
+    const val = String(inputEl.value || '').trim();
+    const isFullDate = /^\d{4}-\d{2}-\d{2}$/.test(val) && Number(val.slice(0, 4)) >= 1000;
+    if (!finalize) {
+      if (isFullDate && val >= todayKey) {
+        state.roomDate = val;
+        state.roomDateError = '';
+        syncRoomsDateInPlace();
+      }
+      return;
+    }
+    if (badInput || !isFullDate) {
+      inputEl.value = state.roomDate;
+      state.roomDateError = `Please enter a valid calendar date. Showing ${formatDate(state.roomDate)}.`;
+      syncRoomsDateInPlace();
+      return;
+    }
+    if (val < todayKey) {
+      state.roomDate = todayKey;
+      inputEl.value = todayKey;
+      state.roomDateError = `Past dates cannot be reserved. Showing ${formatDate(todayKey)} instead.`;
+      syncRoomsDateInPlace();
+      return;
+    }
+    if (val === state.roomDate && !state.roomDateError) return;
+    state.roomDate = val;
+    state.roomDateError = '';
+    inputEl.value = val;
+    syncRoomsDateInPlace();
   }
 
   function shiftRoomDate(deltaDays) {
     const nextDate = addBostonDays(state.roomDate, deltaDays);
     state.roomDate = nextDate < todayKey ? todayKey : nextDate;
+    state.roomDateError = '';
     render();
   }
-  const dateHeading = (() => {
-    const d = new Date(`${state.roomDate}T12:00:00Z`);
-    return Number.isNaN(d.getTime())
-      ? state.roomDate
-      : d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: BOSTON_TZ });
-  })();
-
-  const gridRows = rooms.map((r) => {
-    const dayBkgs = state.bookings.filter(
-      (b) => b.room_id === r.id && b.status === 'confirmed' && bostonDateKey(b.start_at) === state.roomDate
-    );
-    const branchWin = branchHoursForDate(r.branch_hours, state.roomDate);
-    const closureUntilMs = r.branch_closed_until ? Date.parse(r.branch_closed_until) : NaN;
-    let rowHasClosure = false;
-    const cells = gridSlots.map(([sMin, eMin, , fullLbl]) => {
-      const sh = Math.floor(sMin / 60);
-      const sm = sMin % 60;
-      const eh = Math.floor(eMin / 60);
-      const em = eMin % 60;
-      const sMs = Date.parse(bostonIso(state.roomDate, sh, sm));
-      const eMs = Date.parse(bostonIso(state.roomDate, eh, em));
-      const isBranchClosure = Number.isFinite(closureUntilMs) && sMs < closureUntilMs;
-      if (isBranchClosure) {
-        rowHasClosure = true;
-        const reasonSuffix = r.branch_closure_reason ? ` — ${r.branch_closure_reason}` : '';
-        return el('td', {},
-          el('button', {
-            type: 'button',
-            class: 'sm-slot-cell sm-slot-booked',
-            disabled: true,
-            title: `${r.name} · ${fullLbl} (${branchName(r.branch_id)} closed until ${formatDateTime(r.branch_closed_until)}${reasonSuffix})`,
-            'aria-label': `${r.name} ${fullLbl} Closed (${r.branch_closure_reason || 'Branch closure'})`,
-          }, '—')
-        );
-      }
-      if (r.kind === 'museum_pass' && sMin >= 17 * 60) {
-        return el('td', {}, el('span', { class: 'muted' }, '—'));
-      }
-      const isClosed = !branchWin || sMin < branchWin.openMin || eMin > branchWin.closeMin;
-      if (isClosed) {
-        return el('td', {},
-          el('button', {
-            type: 'button',
-            class: 'sm-slot-cell sm-slot-booked',
-            disabled: true,
-            title: `${r.name} · ${fullLbl} (Branch closed)`,
-            'aria-label': `${r.name} ${fullLbl} Closed`,
-          }, '—')
-        );
-      }
-      const isSquareBooked = dayBkgs.some((b) => Date.parse(b.start_at) < eMs && Date.parse(b.end_at) > sMs);
-      const closeMin = branchWin.closeMin;
-      const bookStart = r.kind === 'museum_pass' ? Math.max(branchWin.openMin, sMin < 13 * 60 ? 9 * 60 : 13 * 60) : sMin;
-      const bookEnd = r.kind === 'museum_pass' ? Math.min(closeMin, sMin < 13 * 60 ? 13 * 60 : 17 * 60) : Math.min(sMin + 120, closeMin);
-      const bookStartMs = Date.parse(bostonIso(state.roomDate, Math.floor(bookStart / 60), bookStart % 60));
-      const bookEndMs = Date.parse(bostonIso(state.roomDate, Math.floor(bookEnd / 60), bookEnd % 60));
-      const isPast = sMs < nowMs || bookStartMs < nowMs;
-      if (isPast) {
-        return el('td', {},
-          el('button', {
-            type: 'button',
-            class: 'sm-slot-cell sm-slot-booked',
-            disabled: true,
-            title: `${r.name} · ${fullLbl} (Past time slot)`,
-            'aria-label': `${r.name} ${fullLbl} Past`,
-          }, '—')
-        );
-      }
-      const isBlockUnavailable = r.kind === 'museum_pass'
-        ? (bookEnd <= bookStart
-          || dayBkgs.some((b) => Date.parse(b.start_at) < bookEndMs && Date.parse(b.end_at) > bookStartMs)
-          || (Number.isFinite(closureUntilMs) && bookStartMs < closureUntilMs))
-        : isSquareBooked;
-      const isUnavailable = isSquareBooked || isBlockUnavailable;
-      const statusTitle = isSquareBooked
-        ? 'Booked'
-        : (isBlockUnavailable ? 'Unavailable — pass block already booked' : 'Available — click to reserve');
-      const statusAria = isSquareBooked
-        ? 'Booked'
-        : (isBlockUnavailable ? 'Unavailable' : 'Available');
-      return el('td', {},
-        el('button', {
-          type: 'button',
-          class: isUnavailable ? 'sm-slot-cell sm-slot-booked' : 'sm-slot-cell sm-slot-avail',
-          disabled: isUnavailable,
-          title: `${r.name} · ${fullLbl} (${statusTitle})`,
-          'aria-label': `${r.name} ${fullLbl} ${statusAria}`,
-          'data-record-id': r.id,
-          'data-slot-hour': String(sh),
-          onClick: () => openBookSlotDialog(r, state.roomDate, bookStart, bookEnd, dayBkgs, closeMin),
-        }, isSquareBooked ? '×' : (isBlockUnavailable ? '—' : ''))
-      );
-    });
-    const closureNote = rowHasClosure
-      ? ` · Closed until ${formatDateTime(r.branch_closed_until)}${r.branch_closure_reason ? ` (${r.branch_closure_reason})` : ''}`
-      : '';
-    return el('tr', { 'data-room-id': r.id },
-      el('th', { scope: 'row', class: 'sm-space-col' },
-        el('span', { class: 'sm-space-name' }, r.name),
-        el('span', { class: 'sm-space-meta' }, `${branchName(r.branch_id)} · ${labelOf(r.kind)} · Cap. ${r.capacity}${closureNote}`)
-      ),
-      ...cells
-    );
-  });
+  const dateHeading = formatRoomDateHeading(state.roomDate);
 
   return el('section', { class: 'collection', 'data-view': 'rooms', 'aria-label': 'Study rooms and museum passes availability grid' },
     el('p', { class: 'sm-libcal-breadcrumb' }, 'ShelfMark Public Library / Reserve a Space / Study Rooms & Museum Passes'),
@@ -2692,61 +2939,44 @@ function renderRoomsView() {
               roomDateTyping = true;
             } else if (e.key === 'Enter') {
               roomDateTyping = false;
-              const val = String(e.target.value || '').trim();
-              if (/^(202[5-9]|20[3-9]\d)-\d{2}-\d{2}$/.test(val)) {
-                state.roomDate = val < todayKey ? todayKey : val;
-                e.target.value = state.roomDate;
-                render();
-              }
+              commitRoomDateInput(e.target, true);
             }
           },
-          onBlur: (e) => {
-            const wasTyping = roomDateTyping;
-            roomDateTyping = false;
-            const val = String(e.target.value || '').trim();
-            if (/^(202[5-9]|20[3-9]\d)-\d{2}-\d{2}$/.test(val)) {
-              const clamped = val < todayKey ? todayKey : val;
-              if (clamped !== state.roomDate || wasTyping) {
-                state.roomDate = clamped;
-                e.target.value = state.roomDate;
-                render();
-              }
-            } else {
-              e.target.value = state.roomDate;
-            }
+          onInput: (e) => {
+            commitRoomDateInput(e.target, false);
           },
           onChange: (e) => {
-            if (roomDateTyping) return;
-            const val = String(e.target.value || '').trim();
-            if (/^(202[5-9]|20[3-9]\d)-\d{2}-\d{2}$/.test(val)) {
-              state.roomDate = val < todayKey ? todayKey : val;
-              e.target.value = state.roomDate;
-              render();
+            commitRoomDateInput(e.target, !roomDateTyping);
+          },
+          onBlur: (e) => {
+            roomDateTyping = false;
+            commitRoomDateInput(e.target, true);
+            if (pendingRenderAfterDateTyping) {
+              pendingRenderAfterDateTyping = false;
+              const rel = e.relatedTarget;
+              const clickedInsideGrid = Boolean(rel && rel.closest && rel.closest('.sm-libcal-grid-wrap'));
+              if (!clickedInsideGrid) syncRoomsDateInPlace();
             }
           },
-        })
+        }),
+        el('p', {
+          id: 'room-date-error',
+          class: 'field-error',
+          role: 'alert',
+          hidden: !state.roomDateError,
+        }, state.roomDateError || '')
       )
     ),
     el('div', { class: 'sm-libcal-datebar' },
       el('div', { class: 'sm-libcal-datebar-left' },
         el('button', { type: 'button', 'data-focus-key': 'rooms-date-prev', disabled: state.roomDate <= todayKey, onClick: () => shiftRoomDate(-1) }, '‹ Prev'),
-        el('button', { type: 'button', 'data-focus-key': 'rooms-date-tomorrow', onClick: () => { state.roomDate = addBostonDays(state.virtualNow, 1); render(); } }, 'Tomorrow'),
+        el('button', { type: 'button', 'data-focus-key': 'rooms-date-tomorrow', onClick: () => { state.roomDate = addBostonDays(state.virtualNow, 1); state.roomDateError = ''; render(); } }, 'Tomorrow'),
         el('button', { type: 'button', 'data-focus-key': 'rooms-date-next', onClick: () => shiftRoomDate(1) }, 'Next ›')
       ),
-      el('h3', {}, dateHeading)
+      el('h3', { id: 'room-date-heading' }, dateHeading)
     ),
     rooms.length
-      ? el('div', { class: 'sm-libcal-grid-wrap' },
-          el('table', { class: 'sm-libcal-grid', id: 'room-slot-bar' },
-            el('thead', {},
-              el('tr', {},
-                el('th', { class: 'sm-space-col' }, 'Space'),
-                ...gridSlots.map(([, , lbl]) => el('th', {}, lbl))
-              )
-            ),
-            el('tbody', {}, ...gridRows)
-          )
-        )
+      ? el('div', { class: 'sm-libcal-grid-wrap' }, buildRoomsGridTable(state.roomDate))
       : el('div', { class: 'empty', 'data-empty': 'rooms' },
           el('h3', {}, 'No matching spaces found'),
           el('p', {}, 'Try choosing a different location or category.')
@@ -2779,44 +3009,40 @@ function currentViewKey() {
   return String(state.tab);
 }
 
-function saveCurrentScrollPosition() {
-  if (!lastRenderedViewKey) return;
+function saveCatalogReturnScroll() {
   const rec = document.getElementById('records');
-  const grid = document.querySelector('.sm-libcal-grid-wrap');
-  viewScrollMemory.set(lastRenderedViewKey, {
+  savedCatalogReturnScroll = {
     winX: window.scrollX,
     winY: window.scrollY,
     recordsTop: rec ? rec.scrollTop : 0,
     recordsLeft: rec ? rec.scrollLeft : 0,
-    gridLeft: grid ? grid.scrollLeft : 0,
-    gridTop: grid ? grid.scrollTop : 0,
-  });
+  };
 }
 
-function captureFocusTarget() {
-  const active = document.activeElement;
-  if (!active || active === document.body || active === document.documentElement) return null;
-  if (active.closest && active.closest('dialog.active-modal')) return null;
+function describeFocusNode(node) {
+  if (!node || node === document.body || node === document.documentElement) return null;
+  if (node.closest && node.closest('dialog.active-modal')) return null;
   let selectionStart = null;
   let selectionEnd = null;
-  const tag = active.tagName ? active.tagName.toLowerCase() : '';
-  const type = (active.type || '').toLowerCase();
+  const tag = node.tagName ? node.tagName.toLowerCase() : '';
+  const type = (node.type || '').toLowerCase();
   if (tag === 'textarea' || (tag === 'input' && ['text', 'search', 'url', 'tel', 'password'].includes(type))) {
     try {
-      if (typeof active.selectionStart === 'number') {
-        selectionStart = active.selectionStart;
-        selectionEnd = active.selectionEnd;
+      if (typeof node.selectionStart === 'number') {
+        selectionStart = node.selectionStart;
+        selectionEnd = node.selectionEnd;
       }
     } catch {}
   }
   const desc = {
-    id: active.id || null,
-    focusKey: active.getAttribute ? active.getAttribute('data-focus-key') : null,
-    tab: active.getAttribute ? active.getAttribute('data-tab') : null,
-    recordId: active.getAttribute ? active.getAttribute('data-record-id') : null,
-    action: active.getAttribute ? active.getAttribute('data-action') : null,
-    titleId: active.getAttribute ? active.getAttribute('data-title-id') : null,
-    slotHour: active.getAttribute ? active.getAttribute('data-slot-hour') : null,
+    id: node.id || null,
+    focusKey: node.getAttribute ? node.getAttribute('data-focus-key') : null,
+    tab: node.getAttribute ? node.getAttribute('data-tab') : null,
+    recordId: node.getAttribute ? node.getAttribute('data-record-id') : null,
+    action: node.getAttribute ? node.getAttribute('data-action') : null,
+    titleId: node.getAttribute ? node.getAttribute('data-title-id') : null,
+    slotHour: node.getAttribute ? node.getAttribute('data-slot-hour') : null,
+    selectedRecordId: state.selectedId ? String(state.selectedId).replace(/^[hl]:/, '') : null,
     selectionStart,
     selectionEnd,
   };
@@ -2824,20 +3050,49 @@ function captureFocusTarget() {
   return desc;
 }
 
+function captureFocusTarget() {
+  return describeFocusNode(document.activeElement);
+}
+
 function restoreFocusTarget(desc) {
   if (!desc) return;
   if (document.querySelector('dialog.active-modal[open]')) return;
+  const esc = (v) => (typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(v) : String(v).replace(/"/g, '\\"'));
   let target = null;
   if (desc.id) target = document.getElementById(desc.id);
-  if (!target && desc.focusKey) target = document.querySelector(`[data-focus-key="${CSS.escape(desc.focusKey)}"]`);
-  if (!target && desc.tab) target = document.querySelector(`button[data-tab="${CSS.escape(desc.tab)}"]`);
+  if (!target && desc.focusKey) target = document.querySelector(`[data-focus-key="${esc(desc.focusKey)}"]`);
+  if (!target && desc.tab) target = document.querySelector(`button[data-tab="${esc(desc.tab)}"]`);
   if (!target && desc.action && desc.titleId) {
-    target = document.querySelector(`[data-action="${CSS.escape(desc.action)}"][data-title-id="${CSS.escape(desc.titleId)}"]`);
+    target = document.querySelector(`[data-action="${esc(desc.action)}"][data-title-id="${esc(desc.titleId)}"]`);
   }
   if (!target && desc.recordId && desc.slotHour) {
-    target = document.querySelector(`[data-record-id="${CSS.escape(desc.recordId)}"][data-slot-hour="${CSS.escape(desc.slotHour)}"]`);
+    target = document.querySelector(`[data-record-id="${esc(desc.recordId)}"][data-slot-hour="${esc(desc.slotHour)}"]`);
   }
-  if (!target && desc.recordId) target = document.querySelector(`[data-record-id="${CSS.escape(desc.recordId)}"]`);
+  if (!target && desc.recordId) target = document.querySelector(`[data-record-id="${esc(desc.recordId)}"]`);
+  // If the original control was removed or disabled (e.g. Resume Hold, Pay Fine, Cancel, or a booked slot),
+  // move focus cleanly to the record row, first available room slot, or active tab instead of falling back to body.
+  if (!target || target.disabled) {
+    target = null;
+    if (desc.recordId && desc.slotHour) {
+      target = document.querySelector(`tr[data-room-id="${esc(desc.recordId)}"] .sm-slot-avail:not([disabled])`);
+    }
+    if (!target && desc.selectedRecordId) {
+      const rec = document.querySelector(`#records [data-record-id="${esc(desc.selectedRecordId)}"]`);
+      if (rec && !rec.disabled) target = rec;
+    }
+    if (!target && state.selectedId) {
+      const curId = String(state.selectedId).replace(/^[hl]:/, '');
+      const rec = document.querySelector(`#records [data-record-id="${esc(curId)}"]`);
+      if (rec && !rec.disabled) target = rec;
+    }
+    if (!target) {
+      const firstRec = document.querySelector('#records [data-record-id]');
+      if (firstRec && !firstRec.disabled) target = firstRec;
+    }
+    if (!target) {
+      target = document.querySelector(`button[data-tab="${esc(state.tab)}"]`);
+    }
+  }
   if (target && typeof target.focus === 'function' && !target.disabled) {
     try {
       target.focus({ preventScroll: true });
@@ -2849,7 +3104,8 @@ function restoreFocusTarget(desc) {
 }
 
 function runCatalogSearch() {
-  saveCurrentScrollPosition();
+  savedCatalogReturnScroll = null;
+  state.pendingRestoreCatalogScroll = false;
   const nextQuery = state.query.trim();
   state.appliedQuery = nextQuery;
   state.catalogPage = 1;
@@ -2860,19 +3116,22 @@ function runCatalogSearch() {
   state.pendingScrollToResults = true;
   const targetHash = '#/catalog';
   if (location.hash !== targetHash) location.hash = targetHash;
-  viewScrollMemory.delete(currentViewKey());
   render({ resetScroll: true });
   if (csrfToken) refreshAll();
 }
 
 function render(renderOptions = {}) {
-  const savedFocus = captureFocusTarget();
+  const savedFocus = renderOptions.restoreFocus || captureFocusTarget();
   const viewKey = currentViewKey();
   const sameView = viewKey === lastRenderedViewKey;
-  const forceResetScroll = Boolean(renderOptions.resetScroll || state.pendingScrollToResults);
-  if (lastRenderedViewKey && !forceResetScroll) saveCurrentScrollPosition();
-  if (forceResetScroll) viewScrollMemory.delete(viewKey);
-  const savedScroll = forceResetScroll ? null : (viewScrollMemory.get(viewKey) || null);
+  const prevWinX = window.scrollX;
+  const prevWinY = window.scrollY;
+  const prevRecEl = document.getElementById('records');
+  const prevRecTop = prevRecEl ? prevRecEl.scrollTop : 0;
+  const prevRecLeft = prevRecEl ? prevRecEl.scrollLeft : 0;
+  const prevGridEl = document.querySelector('.sm-libcal-grid-wrap');
+  const prevGridLeft = prevGridEl ? prevGridEl.scrollLeft : 0;
+  const prevGridTop = prevGridEl ? prevGridEl.scrollTop : 0;
   const prevDetailEl = (sameView && state.selectedId === lastRenderedSelectedId) ? document.querySelector('.detail') : null;
   const prevDetailTop = prevDetailEl ? prevDetailEl.scrollTop : 0;
   const prevNavEl = document.querySelector('.sm-nav-inner');
@@ -2903,7 +3162,12 @@ function render(renderOptions = {}) {
           type: 'button',
           class: 'sm-status-dismiss',
           'aria-label': 'Dismiss status message',
-          onClick: () => { state.notice = ''; state.noticeError = false; render(); },
+          onClick: () => {
+            state.notice = '';
+            state.noticeError = false;
+            const fallback = lastNonToastFocus || { tab: state.tab };
+            render({ restoreFocus: fallback });
+          },
         }, '×')
       )
     : el('div', {
@@ -2960,7 +3224,15 @@ function render(renderOptions = {}) {
                 id: 'catalog-search-input',
                 placeholder: 'Search books, authors, ISBN, or subjects…',
                 value: state.query,
-                onInput: (e) => { state.query = e.target.value; },
+                onInput: (e) => {
+                  state.query = e.target.value;
+                  if (state.query.trim() === '' && state.appliedQuery !== '') {
+                    state.appliedQuery = '';
+                    state.catalogPage = 1;
+                    savedCatalogReturnScroll = null;
+                    if (csrfToken) refreshAll({ preserveWindowScroll: true });
+                  }
+                },
                 onKeydown: (e) => { if (e.key === 'Enter') runCatalogSearch(); },
               }),
               el('button', {
@@ -2990,25 +3262,28 @@ function render(renderOptions = {}) {
   );
   const nextNavEl = document.querySelector('.sm-nav-inner');
   if (nextNavEl && prevNavLeft > 0) nextNavEl.scrollLeft = prevNavLeft;
-  const shouldRestoreScroll = !forceResetScroll && (sameView || (state.tab === 'catalog' && savedScroll));
-  if (shouldRestoreScroll && savedScroll) {
-    const nextRecordsEl = document.getElementById('records');
+
+  const nextRecordsEl = document.getElementById('records');
+  const nextGridEl = document.querySelector('.sm-libcal-grid-wrap');
+  const nextDetailEl = document.querySelector('.detail');
+
+  if (state.tab === 'catalog' && state.pendingRestoreCatalogScroll && savedCatalogReturnScroll) {
     if (nextRecordsEl) {
-      nextRecordsEl.scrollTop = savedScroll.recordsTop;
-      nextRecordsEl.scrollLeft = savedScroll.recordsLeft;
+      nextRecordsEl.scrollTop = savedCatalogReturnScroll.recordsTop;
+      nextRecordsEl.scrollLeft = savedCatalogReturnScroll.recordsLeft;
     }
-    const nextGridEl = document.querySelector('.sm-libcal-grid-wrap');
-    if (nextGridEl) {
-      nextGridEl.scrollLeft = savedScroll.gridLeft;
-      nextGridEl.scrollTop = savedScroll.gridTop;
+    window.scrollTo(savedCatalogReturnScroll.winX, savedCatalogReturnScroll.winY);
+    if (sameView) {
+      state.pendingRestoreCatalogScroll = false;
+      savedCatalogReturnScroll = null;
     }
-    const nextDetailEl = document.querySelector('.detail');
-    if (sameView && nextDetailEl && state.selectedId === lastRenderedSelectedId) {
-      nextDetailEl.scrollTop = prevDetailTop;
+  } else if (renderOptions.preserveWindowScroll) {
+    if (nextRecordsEl) {
+      nextRecordsEl.scrollTop = 0;
+      nextRecordsEl.scrollLeft = 0;
     }
-    if (savedScroll.winY > 0 || savedScroll.winX > 0) window.scrollTo(savedScroll.winX, savedScroll.winY);
-  } else if (!sameView || forceResetScroll) {
-    const nextRecordsEl = document.getElementById('records');
+    window.scrollTo(prevWinX, prevWinY);
+  } else if (renderOptions.resetScroll || state.pendingScrollToResults) {
     if (nextRecordsEl) {
       nextRecordsEl.scrollTop = 0;
       nextRecordsEl.scrollLeft = 0;
@@ -3019,12 +3294,28 @@ function render(renderOptions = {}) {
     } else {
       window.scrollTo(0, 0);
     }
-    if (forceResetScroll) {
-      viewScrollMemory.set(viewKey, { winX: window.scrollX, winY: window.scrollY, recordsTop: 0, recordsLeft: 0, gridLeft: 0, gridTop: 0 });
+    if (!renderOptions.resetScroll && state.pendingScrollToResults) {
+      state.pendingScrollToResults = false;
     }
-  }
-  if (!renderOptions.resetScroll && state.pendingScrollToResults) {
-    state.pendingScrollToResults = false;
+  } else if (sameView) {
+    if (nextRecordsEl) {
+      nextRecordsEl.scrollTop = prevRecTop;
+      nextRecordsEl.scrollLeft = prevRecLeft;
+    }
+    if (nextGridEl) {
+      nextGridEl.scrollLeft = prevGridLeft;
+      nextGridEl.scrollTop = prevGridTop;
+    }
+    if (nextDetailEl && state.selectedId === lastRenderedSelectedId) {
+      nextDetailEl.scrollTop = prevDetailTop;
+    }
+    if (prevWinY > 0 || prevWinX > 0) window.scrollTo(prevWinX, prevWinY);
+  } else {
+    if (nextRecordsEl) {
+      nextRecordsEl.scrollTop = 0;
+      nextRecordsEl.scrollLeft = 0;
+    }
+    window.scrollTo(0, 0);
   }
   restoreFocusTarget(savedFocus);
   lastRenderedViewKey = viewKey;
