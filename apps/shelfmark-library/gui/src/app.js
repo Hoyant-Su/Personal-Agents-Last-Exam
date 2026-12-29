@@ -2192,14 +2192,14 @@ function renderCatalogView() {
             type: 'button',
             'data-focus-key': 'catalog-page-prev',
             disabled: curPage <= 1,
-            onClick: () => { state.catalogPage = curPage - 1; render({ resetScroll: true }); },
+            onClick: () => { state.catalogPage = curPage - 1; state.pendingScrollToResults = true; render({ resetScroll: true, scrollToResults: true }); },
           }, 'Previous'),
           el('span', {}, `Page ${curPage} of ${totalPages} (${rangeText})`),
           el('button', {
             type: 'button',
             'data-focus-key': 'catalog-page-next',
             disabled: curPage >= totalPages,
-            onClick: () => { state.catalogPage = curPage + 1; render({ resetScroll: true }); },
+            onClick: () => { state.catalogPage = curPage + 1; state.pendingScrollToResults = true; render({ resetScroll: true, scrollToResults: true }); },
           }, 'Next')
         )
       : null
@@ -3054,46 +3054,67 @@ function captureFocusTarget() {
   return describeFocusNode(document.activeElement);
 }
 
+function isFocusableVisible(node) {
+  if (!node || typeof node.focus !== 'function' || node.disabled) return false;
+  const closedDetails = typeof node.closest === 'function' ? node.closest('details:not([open])') : null;
+  if (closedDetails) {
+    const ownSummary = node.closest('summary');
+    if (!ownSummary || ownSummary.parentElement !== closedDetails) return false;
+  }
+  if (typeof node.getClientRects === 'function' && node.getClientRects().length === 0) return false;
+  return true;
+}
+
 function restoreFocusTarget(desc) {
   if (!desc) return;
   if (document.querySelector('dialog.active-modal[open]')) return;
   const esc = (v) => (typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(v) : String(v).replace(/"/g, '\\"'));
   let target = null;
   if (desc.id) target = document.getElementById(desc.id);
-  if (!target && desc.focusKey) target = document.querySelector(`[data-focus-key="${esc(desc.focusKey)}"]`);
-  if (!target && desc.tab) target = document.querySelector(`button[data-tab="${esc(desc.tab)}"]`);
-  if (!target && desc.action && desc.titleId) {
+  if (!isFocusableVisible(target) && desc.focusKey) target = document.querySelector(`[data-focus-key="${esc(desc.focusKey)}"]`);
+  if (!isFocusableVisible(target) && desc.tab) target = document.querySelector(`button[data-tab="${esc(desc.tab)}"]`);
+  if (!isFocusableVisible(target) && desc.action && desc.titleId) {
     target = document.querySelector(`[data-action="${esc(desc.action)}"][data-title-id="${esc(desc.titleId)}"]`);
   }
-  if (!target && desc.recordId && desc.slotHour) {
+  if (!isFocusableVisible(target) && desc.recordId && desc.slotHour) {
     target = document.querySelector(`[data-record-id="${esc(desc.recordId)}"][data-slot-hour="${esc(desc.slotHour)}"]`);
   }
-  if (!target && desc.recordId) target = document.querySelector(`[data-record-id="${esc(desc.recordId)}"]`);
-  // If the original control was removed or disabled (e.g. Resume Hold, Pay Fine, Cancel, or a booked slot),
-  // move focus cleanly to the record row, first available room slot, or active tab instead of falling back to body.
-  if (!target || target.disabled) {
+  if (!isFocusableVisible(target) && desc.recordId) target = document.querySelector(`[data-record-id="${esc(desc.recordId)}"]`);
+  // If the original control was removed, disabled, or moved inside a closed <details> disclosure,
+  // move focus cleanly to a visible record row, first available room slot, My Bookings tab, or active tab.
+  if (!isFocusableVisible(target)) {
     target = null;
     if (desc.recordId && desc.slotHour) {
-      target = document.querySelector(`tr[data-room-id="${esc(desc.recordId)}"] .sm-slot-avail:not([disabled])`);
+      const slot = document.querySelector(`tr[data-room-id="${esc(desc.recordId)}"] .sm-slot-avail:not([disabled])`);
+      if (isFocusableVisible(slot)) target = slot;
     }
     if (!target && desc.selectedRecordId) {
       const rec = document.querySelector(`#records [data-record-id="${esc(desc.selectedRecordId)}"]`);
-      if (rec && !rec.disabled) target = rec;
+      if (isFocusableVisible(rec)) target = rec;
     }
     if (!target && state.selectedId) {
       const curId = String(state.selectedId).replace(/^[hl]:/, '');
       const rec = document.querySelector(`#records [data-record-id="${esc(curId)}"]`);
-      if (rec && !rec.disabled) target = rec;
+      if (isFocusableVisible(rec)) target = rec;
     }
     if (!target) {
-      const firstRec = document.querySelector('#records [data-record-id]');
-      if (firstRec && !firstRec.disabled) target = firstRec;
+      const allRecs = document.querySelectorAll('#records [data-record-id]');
+      for (const rec of allRecs) {
+        if (isFocusableVisible(rec)) {
+          target = rec;
+          break;
+        }
+      }
+    }
+    if (!target && state.tab === 'rooms' && state.roomsSubtab === 'bookings') {
+      const myTabBtn = document.getElementById('rooms-my-tab-btn');
+      if (isFocusableVisible(myTabBtn)) target = myTabBtn;
     }
     if (!target) {
       target = document.querySelector(`button[data-tab="${esc(state.tab)}"]`);
     }
   }
-  if (target && typeof target.focus === 'function' && !target.disabled) {
+  if (isFocusableVisible(target)) {
     try {
       target.focus({ preventScroll: true });
       if (desc.selectionStart !== null && typeof target.setSelectionRange === 'function') {
@@ -3289,13 +3310,16 @@ function render(renderOptions = {}) {
       nextRecordsEl.scrollLeft = 0;
     }
     const resultsSection = state.tab === 'catalog' ? document.querySelector('section[data-view="catalog"]') : null;
-    if (state.pendingScrollToResults && resultsSection && window.innerWidth <= 900 && typeof resultsSection.scrollIntoView === 'function') {
+    if ((state.pendingScrollToResults || renderOptions.scrollToResults) && resultsSection && window.innerWidth <= 900 && typeof resultsSection.scrollIntoView === 'function') {
       resultsSection.scrollIntoView({ behavior: 'instant', block: 'start' });
+      if (renderOptions.scrollToResults || !renderOptions.resetScroll) {
+        state.pendingScrollToResults = false;
+      }
     } else {
       window.scrollTo(0, 0);
-    }
-    if (!renderOptions.resetScroll && state.pendingScrollToResults) {
-      state.pendingScrollToResults = false;
+      if (renderOptions.scrollToResults || (!renderOptions.resetScroll && state.pendingScrollToResults)) {
+        state.pendingScrollToResults = false;
+      }
     }
   } else if (sameView) {
     if (nextRecordsEl) {
