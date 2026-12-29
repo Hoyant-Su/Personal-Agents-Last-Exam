@@ -1,0 +1,203 @@
+{
+ "home": {
+  "facts_version": 9,
+  "url": "http://127.0.0.1:46223/",
+  "viewport": 1336,
+  "scroll_h": 1655,
+  "top": {
+   "h": 102,
+   "bg": "rgb(22, 92, 150)"
+  },
+  "side": {
+   "w": 0
+  },
+  "columns": {
+   "n": 1,
+   "w": 916
+  },
+  "content": {
+   "x": 198,
+   "w": 916
+  },
+  "cards": {
+   "cols": 2,
+   "w": 470,
+   "h": 190
+  },
+  "rows": {
+   "w": 956,
+   "h": 62,
+   "cells": 3
+  },
+  "pictures": 0.089,
+  "type": {
+   "body_px": 16,
+   "heading_px": 30
+  },
+  "palette": {
+   "page_bg": "rgb(255, 255, 255)",
+   "text": "rgb(27, 36, 48)"
+  },
+  "shot": "shots/cand-home-9f9deb86.jpg"
+ },
+ "schedules": {
+  "facts_version": 9,
+  "url": "http://127.0.0.1:46223/",
+  "viewport": 1336,
+  "scroll_h": 1948,
+  "top": {
+   "h": 102,
+   "bg": "rgb(22, 92, 150)"
+  },
+  "side": {
+   "w": 0
+  },
+  "columns": {
+   "n": 2,
+   "w": 608
+  },
+  "content": {
+   "x": 200,
+   "w": 764
+  },
+  "cards": {
+   "cols": 1,
+   "w": 304,
+   "h": 188
+  },
+  "rows": {
+   "w": 559,
+   "h": 52,
+   "cells": 3
+  },
+  "pictures": 0.088,
+  "type": {
+   "body_px": 16,
+   "heading_px": 22
+  },
+  "palette": {
+   "page_bg": "rgb(255, 255, 255)",
+   "text": "rgb(27, 36, 48)"
+  },
+  "shot": "shots/cand-schedules-7cf3f00e.jpg"
+ },
+ "alerts": {
+  "facts_version": 9,
+  "url": "http://127.0.0.1:46223/",
+  "viewport": 1336,
+  "scroll_h": 3824,
+  "top": {
+   "h": 102,
+   "bg": "rgb(22, 92, 150)"
+  },
+  "side": {
+   "w": 0
+  },
+  "columns": {
+   "n": 2,
+   "w": 636
+  },
+  "content": {
+   "x": 280,
+   "w": 827
+  },
+  "cards": null,
+  "rows": {
+   "w": 636,
+   "h": 128,
+   "cells": 4
+  },
+  "pictures": 0,
+  "type": {
+   "body_px": 16,
+   "heading_px": 22
+  },
+  "palette": {
+   "page_bg": "rgb(255, 255, 255)",
+   "text": "rgb(27, 36, 48)"
+  },
+  "shot": "shots/cand-alerts-7ae2f217.jpg"
+ },
+ "fares": {
+  "facts_version": 9,
+  "url": "http://127.0.0.1:46223/",
+  "viewport": 1336,
+  "scroll_h": 1207,
+  "top": {
+   "h": 102,
+   "bg": "rgb(22, 92, 150)"
+  },
+  "side": {
+   "w": 0
+  },
+  "columns": {
+   "n": 2,
+   "w": 608
+  },
+  "content": {
+   "x": 198,
+   "w": 884
+  },
+  "cards": {
+   "cols": 1,
+   "w": 304,
+   "h": 188
+  },
+  "rows": {
+   "w": 548,
+   "h": 39,
+   "cells": 1
+  },
+  "pictures": 0,
+  "type": {
+   "body_px": 16,
+   "heading_px": 22
+  },
+  "palette": {
+   "page_bg": "rgb(255, 255, 255)",
+   "text": "rgb(27, 36, 48)"
+  },
+  "shot": "shots/cand-fares-29fca83f.jpg"
+ },
+ "claims": {
+  "facts_version": 9,
+  "url": "http://127.0.0.1:46223/",
+  "viewport": 1336,
+  "scroll_h": 1478,
+  "top": {
+   "h": 102,
+   "bg": "rgb(22, 92, 150)"
+  },
+  "side": {
+   "w": 0
+  },
+  "columns": {
+   "n": 2,
+   "w": 608
+  },
+  "content": {
+   "x": 200,
+   "w": 823
+  },
+  "cards": {
+   "cols": 1,
+   "w": 304,
+   "h": 188
+  },
+  "rows": {
+   "w": 574,
+   "h": 52,
+   "cells": 3
+  },
+  "pictures": 0,
+  "type": {
+   "body_px": 16,
+   "heading_px": 22
+  },
+  "palette": {
+   "page_bg": "rgb(255, 255, 255)",
+   "text": "rgb(27, 36, 48)"
+  },
+  "shot": "shots/cand-claims-df5870f2.jpg"
+ }
+}

@@ -1,0 +1,1453 @@
+{
+  "account_id": "acct-alex",
+  "owner_person_id": "person-alex",
+  "routes": [
+    {
+      "id": "Red",
+      "short_name": "Red",
+      "long_name": "Red Line",
+      "mode": "subway",
+      "color": "#DA291C",
+      "text_color": "#FFFFFF",
+      "description": "Rapid Transit",
+      "direction_names": [
+        "South",
+        "North"
+      ],
+      "direction_destinations": [
+        "Ashmont/Braintree",
+        "Alewife"
+      ],
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "Orange",
+      "short_name": "Orange",
+      "long_name": "Orange Line",
+      "mode": "subway",
+      "color": "#ED8B00",
+      "text_color": "#FFFFFF",
+      "description": "Rapid Transit",
+      "direction_names": [
+        "South",
+        "North"
+      ],
+      "direction_destinations": [
+        "Forest Hills",
+        "Oak Grove"
+      ],
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "Green-D",
+      "short_name": "D",
+      "long_name": "Green Line D",
+      "mode": "light_rail",
+      "color": "#00843D",
+      "text_color": "#FFFFFF",
+      "description": "Rapid Transit",
+      "direction_names": [
+        "West",
+        "East"
+      ],
+      "direction_destinations": [
+        "Riverside",
+        "Union Square"
+      ],
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "Blue",
+      "short_name": "Blue",
+      "long_name": "Blue Line",
+      "mode": "subway",
+      "color": "#003DA5",
+      "text_color": "#FFFFFF",
+      "description": "Rapid Transit",
+      "direction_names": [
+        "West",
+        "East"
+      ],
+      "direction_destinations": [
+        "Bowdoin",
+        "Wonderland"
+      ],
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "CR-Fitchburg",
+      "short_name": "CR-Fitchburg",
+      "long_name": "Fitchburg Line",
+      "mode": "commuter_rail",
+      "color": "#80276C",
+      "text_color": "#FFFFFF",
+      "description": "Regional Rail",
+      "direction_names": [
+        "Outbound",
+        "Inbound"
+      ],
+      "direction_destinations": [
+        "Wachusett",
+        "North Station"
+      ],
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "CR-Worcester",
+      "short_name": "CR-Worcester",
+      "long_name": "Framingham/Worcester Line",
+      "mode": "commuter_rail",
+      "color": "#80276C",
+      "text_color": "#FFFFFF",
+      "description": "Regional Rail",
+      "direction_names": [
+        "Outbound",
+        "Inbound"
+      ],
+      "direction_destinations": [
+        "Worcester",
+        "South Station"
+      ],
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "CR-Providence",
+      "short_name": "CR-Providence",
+      "long_name": "Providence/Stoughton Line",
+      "mode": "commuter_rail",
+      "color": "#80276C",
+      "text_color": "#FFFFFF",
+      "description": "Regional Rail",
+      "direction_names": [
+        "Outbound",
+        "Inbound"
+      ],
+      "direction_destinations": [
+        "Stoughton or Wickford Junction",
+        "South Station"
+      ],
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "Boat-F4",
+      "short_name": "Boat-F4",
+      "long_name": "Charlestown Ferry",
+      "mode": "ferry",
+      "color": "#008EAA",
+      "text_color": "#FFFFFF",
+      "description": "Ferry",
+      "direction_names": [
+        "Outbound",
+        "Inbound"
+      ],
+      "direction_destinations": [
+        "Charlestown",
+        "Long Wharf"
+      ],
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "1",
+      "short_name": "1",
+      "long_name": "Harvard Square - Nubian Station",
+      "mode": "bus",
+      "color": "#FFC72C",
+      "text_color": "#000000",
+      "description": "Frequent Bus",
+      "direction_names": [
+        "Outbound",
+        "Inbound"
+      ],
+      "direction_destinations": [
+        "Harvard Square",
+        "Nubian Station"
+      ],
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "504",
+      "short_name": "504",
+      "long_name": "Watertown Yard - Federal Street & Franklin Street",
+      "mode": "express_bus",
+      "color": "#FFC72C",
+      "text_color": "#000000",
+      "description": "Commuter Bus",
+      "direction_names": [
+        "Outbound",
+        "Inbound"
+      ],
+      "direction_destinations": [
+        "Watertown Yard",
+        "Federal Street & Franklin Street"
+      ],
+      "data_source": "mbta_v3_api"
+    }
+  ],
+  "stops": [
+    {
+      "id": "place-FR-0132",
+      "name": "Kendal Green",
+      "municipality": "Weston",
+      "latitude": 42.37897,
+      "longitude": -71.282411,
+      "wheelchair_accessible": false,
+      "zone": "3",
+      "route_ids": [
+        "CR-Fitchburg"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-NEC-1851",
+      "name": "Providence",
+      "municipality": "Providence",
+      "latitude": 41.829293,
+      "longitude": -71.413301,
+      "wheelchair_accessible": true,
+      "zone": "8",
+      "route_ids": [
+        "CR-Providence"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-WML-0214",
+      "name": "Framingham",
+      "municipality": "Framingham",
+      "latitude": 42.276108,
+      "longitude": -71.420055,
+      "wheelchair_accessible": true,
+      "zone": "5",
+      "route_ids": [
+        "CR-Worcester"
+      ],
+      "facilities": [
+        {
+          "id": "50",
+          "type": "ELEVATOR",
+          "name": "Track 1 (outbound platform) to pedestrian bridge"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-dwnxg",
+      "name": "Downtown Crossing",
+      "municipality": "Boston",
+      "latitude": 42.355518,
+      "longitude": -71.060225,
+      "wheelchair_accessible": true,
+      "zone": "1A",
+      "route_ids": [
+        "Orange",
+        "Red"
+      ],
+      "facilities": [
+        {
+          "id": "365",
+          "type": "ESCALATOR",
+          "name": "Forest Hills platform to Washington Street, Winter Street"
+        },
+        {
+          "id": "331",
+          "type": "ESCALATOR",
+          "name": "Ashmont/Braintree platform to Oak Grove platform"
+        },
+        {
+          "id": "998",
+          "type": "ELEVATOR",
+          "name": "Oak Grove platform to Alewife platform"
+        },
+        {
+          "id": "999",
+          "type": "ELEVATOR",
+          "name": "Oak Grove platform to Alewife platform"
+        }
+      ],
+      "photo_asset_id": "station-downtown-crossing",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-harsq",
+      "name": "Harvard",
+      "municipality": "Cambridge",
+      "latitude": 42.373362,
+      "longitude": -71.118956,
+      "wheelchair_accessible": true,
+      "zone": "1A",
+      "route_ids": [
+        "1",
+        "66",
+        "71",
+        "73",
+        "77",
+        "86",
+        "Red"
+      ],
+      "facilities": [
+        {
+          "id": "512",
+          "type": "ESCALATOR",
+          "name": "Mezzanine to Harvard Square"
+        },
+        {
+          "id": "513",
+          "type": "ESCALATOR",
+          "name": "Harvard Square to mezzanine"
+        },
+        {
+          "id": "514",
+          "type": "ESCALATOR",
+          "name": "Main lobby to Harvard Square mezzanine"
+        },
+        {
+          "id": "515",
+          "type": "ESCALATOR",
+          "name": "Harvard Square mezzanine to main lobby"
+        }
+      ],
+      "photo_asset_id": "station-harvard",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-kencl",
+      "name": "Kenmore",
+      "municipality": "Boston",
+      "latitude": 42.348949,
+      "longitude": -71.095169,
+      "wheelchair_accessible": true,
+      "zone": "1A",
+      "route_ids": [
+        "57",
+        "Green-B",
+        "Green-C",
+        "Green-D"
+      ],
+      "facilities": [
+        {
+          "id": "948",
+          "type": "ELEVATOR",
+          "name": "Lobby to Commonwealth Avenue"
+        },
+        {
+          "id": "971",
+          "type": "ELEVATOR",
+          "name": "Westbound platform to lobby"
+        },
+        {
+          "id": "972",
+          "type": "ELEVATOR",
+          "name": "Park Street & North platform to lobby, busway"
+        },
+        {
+          "id": "430",
+          "type": "ESCALATOR",
+          "name": "Lobby to busway, street"
+        },
+        {
+          "id": "432",
+          "type": "ESCALATOR",
+          "name": "Park Street & North platform to lobby"
+        }
+      ],
+      "photo_asset_id": "station-kenmore",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-knncl",
+      "name": "Kendall/MIT",
+      "municipality": "Cambridge",
+      "latitude": 42.362491,
+      "longitude": -71.086176,
+      "wheelchair_accessible": true,
+      "zone": "1A",
+      "route_ids": [
+        "Red"
+      ],
+      "facilities": [
+        {
+          "id": "362",
+          "type": "ESCALATOR",
+          "name": "Alewife platform to street"
+        },
+        {
+          "id": "450",
+          "type": "ESCALATOR",
+          "name": "Ashmont/Braintree platform to Carleton St"
+        }
+      ],
+      "photo_asset_id": "station-kendall-mit",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-north",
+      "name": "North Station",
+      "municipality": "Boston",
+      "latitude": 42.365577,
+      "longitude": -71.06129,
+      "wheelchair_accessible": true,
+      "zone": "1A",
+      "route_ids": [
+        "CR-Fitchburg",
+        "CR-Haverhill",
+        "CR-Lowell",
+        "CR-Newburyport",
+        "Green-D",
+        "Green-E",
+        "Orange"
+      ],
+      "facilities": [
+        {
+          "id": "731",
+          "type": "ELEVATOR",
+          "name": "Passageway to Causeway Street"
+        },
+        {
+          "id": "910",
+          "type": "ELEVATOR",
+          "name": "Lobby to Forest Hills, Copley & West platform"
+        },
+        {
+          "id": "392",
+          "type": "ESCALATOR",
+          "name": "Forest Hills, Copley & West platform to Causeway Street lobby"
+        },
+        {
+          "id": "385",
+          "type": "ESCALATOR",
+          "name": "Valenti Way to Orange Line, Green Line lobby"
+        },
+        {
+          "id": "912",
+          "type": "ELEVATOR",
+          "name": "Orange Line, Green Line lobby to Causeway Street"
+        },
+        {
+          "id": "304",
+          "type": "ESCALATOR",
+          "name": "Oak Grove platform to Valenti Way lobby"
+        }
+      ],
+      "photo_asset_id": "station-north-station",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-pktrm",
+      "name": "Park Street",
+      "municipality": "Boston",
+      "latitude": 42.356395,
+      "longitude": -71.062424,
+      "wheelchair_accessible": true,
+      "zone": "1A",
+      "route_ids": [
+        "Green-B",
+        "Green-C",
+        "Green-D",
+        "Green-E",
+        "Red"
+      ],
+      "facilities": [
+        {
+          "id": "978",
+          "type": "ELEVATOR",
+          "name": "Copley & West platform to Boston Common"
+        },
+        {
+          "id": "812",
+          "type": "ELEVATOR",
+          "name": "Green Line underpass to Government Center & North platform"
+        },
+        {
+          "id": "375",
+          "type": "ESCALATOR",
+          "name": "Ashmont/Braintree platform to Tremont Street"
+        },
+        {
+          "id": "808",
+          "type": "ELEVATOR",
+          "name": "Red Line center platform to Government Center & North platform, Winter Street Concourse"
+        },
+        {
+          "id": "823",
+          "type": "ELEVATOR",
+          "name": "Green Line underpass to Copley & West platform"
+        },
+        {
+          "id": "804",
+          "type": "ELEVATOR",
+          "name": "Government Center & North lobby to Tremont Street, Winter Street"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-sstat",
+      "name": "South Station",
+      "municipality": "Boston",
+      "latitude": 42.352271,
+      "longitude": -71.055242,
+      "wheelchair_accessible": true,
+      "zone": "1A",
+      "route_ids": [
+        "CR-Fairmount",
+        "CR-Franklin",
+        "CR-Greenbush",
+        "CR-Kingston",
+        "CR-Needham",
+        "CR-Providence",
+        "CR-Worcester",
+        "Red"
+      ],
+      "facilities": [
+        {
+          "id": "927",
+          "type": "ELEVATOR",
+          "name": "Alewife platform to Silver Line Drop-off platform"
+        },
+        {
+          "id": "400",
+          "type": "ESCALATOR",
+          "name": "Ashmont/Braintree platform to South Station platform"
+        },
+        {
+          "id": "390",
+          "type": "ESCALATOR",
+          "name": "Ashmont/Braintree platform to Airport/Design Center platform"
+        },
+        {
+          "id": "420",
+          "type": "ESCALATOR",
+          "name": "Alewife platform to South Station platform"
+        },
+        {
+          "id": "382",
+          "type": "ESCALATOR",
+          "name": "Alewife platform to lobby"
+        },
+        {
+          "id": "949",
+          "type": "ELEVATOR",
+          "name": "Lobby to Dewey Square"
+        }
+      ],
+      "photo_asset_id": "station-south-station",
+      "data_source": "mbta_v3_api"
+    }
+  ],
+  "schedules": [
+    {
+      "id": "sch-0001",
+      "route_id": "Red",
+      "stop_id": "place-dwnxg",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "07:00",
+      "arrival_time": "07:00",
+      "stop_sequence": 140,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0002",
+      "route_id": "Red",
+      "stop_id": "place-pktrm",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "07:02",
+      "arrival_time": "07:02",
+      "stop_sequence": 150,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0004",
+      "route_id": "Red",
+      "stop_id": "place-knncl",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "07:06",
+      "arrival_time": "07:06",
+      "stop_sequence": 170,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0006",
+      "route_id": "Red",
+      "stop_id": "place-harsq",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "07:12",
+      "arrival_time": "07:12",
+      "stop_sequence": 190,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0017",
+      "route_id": "Red",
+      "stop_id": "place-sstat",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "08:27",
+      "arrival_time": "08:27",
+      "stop_sequence": 130,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0018",
+      "route_id": "Red",
+      "stop_id": "place-dwnxg",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "08:29",
+      "arrival_time": "08:29",
+      "stop_sequence": 140,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0019",
+      "route_id": "Red",
+      "stop_id": "place-pktrm",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "08:31",
+      "arrival_time": "08:31",
+      "stop_sequence": 150,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0021",
+      "route_id": "Red",
+      "stop_id": "place-knncl",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "08:35",
+      "arrival_time": "08:35",
+      "stop_sequence": 170,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0023",
+      "route_id": "Red",
+      "stop_id": "place-harsq",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "08:41",
+      "arrival_time": "08:41",
+      "stop_sequence": 190,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0039",
+      "route_id": "Orange",
+      "stop_id": "place-north",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "07:02",
+      "arrival_time": "07:02",
+      "stop_sequence": 130,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0048",
+      "route_id": "Orange",
+      "stop_id": "place-dwnxg",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "07:03",
+      "arrival_time": "07:03",
+      "stop_sequence": 100,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0082",
+      "route_id": "Green-D",
+      "stop_id": "place-north",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "07:05",
+      "arrival_time": "07:05",
+      "stop_sequence": 630,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0089",
+      "route_id": "Green-D",
+      "stop_id": "place-pktrm",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "07:07",
+      "arrival_time": "07:07",
+      "stop_sequence": 600,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0092",
+      "route_id": "Green-D",
+      "stop_id": "place-north",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "07:14",
+      "arrival_time": "07:14",
+      "stop_sequence": 630,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0106",
+      "route_id": "CR-Worcester",
+      "stop_id": "place-WML-0214",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "08:50",
+      "arrival_time": "08:50",
+      "stop_sequence": 50,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0117",
+      "route_id": "CR-Worcester",
+      "stop_id": "place-WML-0214",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "07:11",
+      "arrival_time": "07:11",
+      "stop_sequence": 50,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0122",
+      "route_id": "CR-Worcester",
+      "stop_id": "place-sstat",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "07:54",
+      "arrival_time": "07:54",
+      "stop_sequence": 100,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0124",
+      "route_id": "CR-Worcester",
+      "stop_id": "place-sstat",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "07:11",
+      "arrival_time": "07:11",
+      "stop_sequence": 100,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0133",
+      "route_id": "CR-Providence",
+      "stop_id": "place-sstat",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "07:57",
+      "arrival_time": "07:57",
+      "stop_sequence": 70,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0146",
+      "route_id": "CR-Providence",
+      "stop_id": "place-sstat",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "08:52",
+      "arrival_time": "08:52",
+      "stop_sequence": 70,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0147",
+      "route_id": "CR-Providence",
+      "stop_id": "place-sstat",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "07:00",
+      "arrival_time": "07:00",
+      "stop_sequence": 80,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0150",
+      "route_id": "CR-Providence",
+      "stop_id": "place-NEC-1851",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "09:08",
+      "arrival_time": "09:07",
+      "stop_sequence": 20,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0161",
+      "route_id": "CR-Fitchburg",
+      "stop_id": "place-FR-0132",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "09:22",
+      "arrival_time": "09:22",
+      "stop_sequence": 100,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0175",
+      "route_id": "CR-Fitchburg",
+      "stop_id": "place-FR-0132",
+      "direction_id": 1,
+      "service_day": "weekday",
+      "departure_time": "08:18",
+      "arrival_time": "08:18",
+      "stop_sequence": 110,
+      "data_source": "mbta_v3_api"
+    }
+  ],
+  "alerts": [
+    {
+      "id": "alrt-v3-1041722",
+      "source_alert_id": "1041722",
+      "route_id": "Boat-F6",
+      "stop_ids": [],
+      "effect": "EXTRA_SERVICE",
+      "severity": "info",
+      "accessibility_related": false,
+      "header": "Lynn Ferry, Quincy Ferry, and Winthrop Ferry weekday service will be operating through Thu, Dec 31. Ferry schedules are available here: MBTA.com/Ferry",
+      "description": "",
+      "status": "active",
+      "created_at": "2026-10-28T09:49:41-04:00",
+      "active_from": "2026-10-28T09:49:00-04:00",
+      "active_until": "2027-01-01T03:00:00-05:00",
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1041723",
+      "source_alert_id": "1041723",
+      "route_id": "Boat-EastBoston",
+      "stop_ids": [],
+      "effect": "EXTRA_SERVICE",
+      "severity": "info",
+      "accessibility_related": false,
+      "header": "East Boston weekday and weekend service will be operating through Thu, Dec 31. Ferry schedules are available here: MBTA.com/Ferry",
+      "description": "",
+      "status": "active",
+      "created_at": "2026-10-28T09:50:36-04:00",
+      "active_from": "2026-10-28T09:50:00-04:00",
+      "active_until": "2027-01-01T03:00:00-05:00",
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1036024",
+      "source_alert_id": "1036024",
+      "route_id": "CR-Worcester",
+      "stop_ids": [
+        "place-WML-0177"
+      ],
+      "effect": "ELEVATOR_CLOSURE",
+      "severity": "info",
+      "accessibility_related": true,
+      "header": "Natick Center Elevator 751 (Track 2 to street) is unavailable until further notice.",
+      "description": "To exit: Go to the east end of the platform. Take the ramp to Washington St.\\nTo board: Go south on Main St. Turn left on South Ave and go one block. Turn left on Washington St. Take the ramp to the Track 2 platform.",
+      "status": "active",
+      "created_at": "2026-10-01T08:08:25-04:00",
+      "active_from": "2026-10-01T08:08:00-04:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1037418",
+      "source_alert_id": "1037418",
+      "route_id": "Red",
+      "stop_ids": [
+        "place-brntn"
+      ],
+      "effect": "NOTICE",
+      "severity": "info",
+      "accessibility_related": false,
+      "header": "Braintree Station notice: Premium parking is available at this location. You can buy premium passes and permits using SpotHero.",
+      "description": "Affected stations: Braintree",
+      "status": "active",
+      "created_at": "2026-10-07T15:03:54-04:00",
+      "active_from": "2026-10-07T15:03:54-04:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1037421",
+      "source_alert_id": "1037421",
+      "route_id": "CR-Providence",
+      "stop_ids": [
+        "place-NEC-2173"
+      ],
+      "effect": "NOTICE",
+      "severity": "info",
+      "accessibility_related": false,
+      "header": "Route 128 Station notice: Premium parking is available at this location. You can buy premium passes and permits using SpotHero.",
+      "description": "",
+      "status": "active",
+      "created_at": "2026-10-07T15:09:37-04:00",
+      "active_from": "2026-10-07T15:09:37-04:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1037420",
+      "source_alert_id": "1037420",
+      "route_id": "Green-D",
+      "stop_ids": [
+        "place-river"
+      ],
+      "effect": "NOTICE",
+      "severity": "info",
+      "accessibility_related": false,
+      "header": "Riverside Station notice: Premium parking is available at this location. You can buy premium passes and permits using SpotHero.",
+      "description": "Affected stations: Riverside",
+      "status": "active",
+      "created_at": "2026-10-07T15:07:07-04:00",
+      "active_from": "2026-10-07T15:05:00-04:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1042451",
+      "source_alert_id": "1042451",
+      "route_id": "Red",
+      "stop_ids": [
+        "place-qamnl"
+      ],
+      "effect": "PARKING_ISSUE",
+      "severity": "info",
+      "accessibility_related": true,
+      "header": "Quincy Adams Garage Notice: Beginning Tuesday, November 3, MBTA parking at Quincy Adams will be limited to the A side of the Garage. The B side of the garage will be reserved for Logan Express Braintree.",
+      "description": "Affected stations: Quincy Adams",
+      "status": "active",
+      "created_at": "2026-10-31T08:52:14-04:00",
+      "active_from": "2026-11-03T03:00:00-05:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1040249",
+      "source_alert_id": "1040249",
+      "route_id": "Blue",
+      "stop_ids": [
+        "place-state"
+      ],
+      "effect": "ESCALATOR_CLOSURE",
+      "severity": "info",
+      "accessibility_related": true,
+      "header": "State Escalator 374 (Oak Grove platform to City Hall Plaza) is unavailable due to maintenance.",
+      "description": "",
+      "status": "active",
+      "created_at": "2026-10-21T09:15:01-04:00",
+      "active_from": "2026-10-21T09:15:00-04:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1039875",
+      "source_alert_id": "1039875",
+      "route_id": "CR-Newburyport",
+      "stop_ids": [
+        "place-ER-0168"
+      ],
+      "effect": "ELEVATOR_CLOSURE",
+      "severity": "info",
+      "accessibility_related": true,
+      "header": "Salem Elevator 997 (Bridge St to parking garage to busway and platforms) is unavailable due to maintenance.",
+      "description": "",
+      "status": "active",
+      "created_at": "2026-10-19T17:37:39-04:00",
+      "active_from": "2026-10-19T17:37:39-04:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1037419",
+      "source_alert_id": "1037419",
+      "route_id": "Orange",
+      "stop_ids": [
+        "place-ogmnl"
+      ],
+      "effect": "NOTICE",
+      "severity": "info",
+      "accessibility_related": false,
+      "header": "Oak Grove Station notice: Premium parking is available at this location. You can buy premium passes and permits using SpotHero.",
+      "description": "Affected stations: Oak Grove",
+      "status": "active",
+      "created_at": "2026-10-07T15:05:04-04:00",
+      "active_from": "2026-10-07T15:05:00-04:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1046615",
+      "source_alert_id": "1046615",
+      "route_id": "Red",
+      "stop_ids": [
+        "place-alfcl"
+      ],
+      "effect": "BIKE_ISSUE",
+      "severity": "info",
+      "accessibility_related": true,
+      "header": "The west bike cage at Alewife will be closed due to maintenance beginning Monday, December 14. Bikers may use the east bike cage.",
+      "description": "",
+      "status": "active",
+      "created_at": "2026-11-20T10:22:40-05:00",
+      "active_from": "2026-11-20T10:22:40-05:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1047898",
+      "source_alert_id": "1047898",
+      "route_id": "Red",
+      "stop_ids": [],
+      "effect": "STOP_MOVE",
+      "severity": "info",
+      "accessibility_related": false,
+      "header": "The Route 112 stop at Hillside Ave @ Crest Ave has permanently moved to the southeast corner of Hillside and Crest Ave.",
+      "description": "",
+      "status": "active",
+      "created_at": "2026-11-27T21:05:59-05:00",
+      "active_from": "2026-12-07T04:00:00-05:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1045909",
+      "source_alert_id": "1045909",
+      "route_id": "15",
+      "stop_ids": [
+        "place-rugg"
+      ],
+      "effect": "ESCALATOR_CLOSURE",
+      "severity": "info",
+      "accessibility_related": true,
+      "header": "Ruggles Escalator 136 (Orange Line platform to upper lobby) is unavailable due to maintenance.",
+      "description": "",
+      "status": "active",
+      "created_at": "2026-11-17T07:56:06-05:00",
+      "active_from": "2026-11-17T07:56:05-05:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1045968",
+      "source_alert_id": "1045968",
+      "route_id": "Red",
+      "stop_ids": [],
+      "effect": "STOP_CLOSURE",
+      "severity": "moderate",
+      "accessibility_related": false,
+      "header": "156 Oak St (outbound) is temporarily closed due to construction. The nearest available stops with service are Needham St opp Charlemont St and 106 Oak St.",
+      "description": "Affected routes: 59",
+      "status": "active",
+      "created_at": "2026-11-17T13:05:13-05:00",
+      "active_from": "2026-11-17T13:05:13-05:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-charlie-main",
+      "account_id": "acct-alex",
+      "owner_person_ref": "person-alex",
+      "nickname": "Primary Commuter Card",
+      "card_number_last4": "4821",
+      "status": "active",
+      "balance_cents": 3450,
+      "pending_credit_cents": 0,
+      "created_at": "2025-01-03T09:00:00-05:00",
+      "updated_at": "2026-11-17T18:10:00-05:00",
+      "replaced_by_card_id": null,
+      "history": [
+        {
+          "at": "2025-01-03T09:00:00-05:00",
+          "action": "issued",
+          "note": "Primary rider transit card issued"
+        }
+      ]
+    },
+    {
+      "id": "card-charlie-backup",
+      "account_id": "acct-alex",
+      "owner_person_ref": "person-alex",
+      "nickname": "Spare Guest Card",
+      "card_number_last4": "7194",
+      "status": "frozen",
+      "balance_cents": 1200,
+      "pending_credit_cents": 0,
+      "created_at": "2025-06-12T10:30:00-04:00",
+      "updated_at": "2026-09-04T11:00:00-04:00",
+      "replaced_by_card_id": null,
+      "history": [
+        {
+          "at": "2025-06-12T10:30:00-04:00",
+          "action": "issued",
+          "note": "Spare transit card registered"
+        },
+        {
+          "at": "2026-09-04T11:00:00-04:00",
+          "action": "frozen",
+          "note": "Paused while stored at home"
+        }
+      ]
+    }
+  ],
+  "passes": [
+    {
+      "id": "pass-2026-08",
+      "account_id": "acct-alex",
+      "card_id": "card-charlie-main",
+      "pass_type": "commuter_rail_monthly",
+      "zone": "4",
+      "valid_month": "2026-08",
+      "price_cents": 14050,
+      "auto_pay": true,
+      "auto_renew_cancelled": false,
+      "cancelled_at": null,
+      "purchased_at": "2026-07-18T14:00:00-05:00",
+      "updated_at": "2026-07-18T14:00:00-05:00"
+    },
+    {
+      "id": "pass-2026-09",
+      "account_id": "acct-alex",
+      "card_id": "card-charlie-main",
+      "pass_type": "commuter_rail_monthly",
+      "zone": "4",
+      "valid_month": "2026-09",
+      "price_cents": 14050,
+      "auto_pay": true,
+      "auto_renew_cancelled": false,
+      "cancelled_at": null,
+      "purchased_at": "2026-08-18T14:00:00-05:00",
+      "updated_at": "2026-08-18T14:00:00-05:00"
+    },
+    {
+      "id": "pass-2026-10",
+      "account_id": "acct-alex",
+      "card_id": "card-charlie-main",
+      "pass_type": "commuter_rail_monthly",
+      "zone": "4",
+      "valid_month": "2026-10",
+      "price_cents": 14050,
+      "auto_pay": true,
+      "auto_renew_cancelled": false,
+      "cancelled_at": null,
+      "purchased_at": "2026-09-18T14:00:00-05:00",
+      "updated_at": "2026-09-18T14:00:00-05:00"
+    },
+    {
+      "id": "pass-2026-11",
+      "account_id": "acct-alex",
+      "card_id": "card-charlie-main",
+      "pass_type": "monthly_linkpass",
+      "zone": "1A",
+      "valid_month": "2026-11",
+      "price_cents": 9000,
+      "auto_pay": true,
+      "auto_renew_cancelled": false,
+      "cancelled_at": null,
+      "purchased_at": "2026-10-18T14:00:00-05:00",
+      "updated_at": "2026-10-18T14:00:00-05:00"
+    }
+  ],
+  "trips": [
+    {
+      "id": "trp-0218",
+      "account_id": "acct-alex",
+      "card_id": "card-charlie-main",
+      "route_id": "Red",
+      "stop_id": "place-sstat",
+      "mode": "subway",
+      "tapped_at": "2026-10-19T08:15:00-05:00",
+      "fare_cents": 0,
+      "charged_from": "monthly_pass",
+      "fare_error": false,
+      "error_reason": null,
+      "selector_resolution": null
+    },
+    {
+      "id": "trp-0219",
+      "account_id": "acct-alex",
+      "card_id": "card-charlie-main",
+      "route_id": "1",
+      "stop_id": "place-harsq",
+      "mode": "bus",
+      "tapped_at": "2026-10-21T08:15:00-05:00",
+      "fare_cents": 0,
+      "charged_from": "monthly_pass",
+      "fare_error": false,
+      "error_reason": null,
+      "selector_resolution": null
+    },
+    {
+      "id": "trp-0220",
+      "account_id": "acct-alex",
+      "card_id": "card-charlie-main",
+      "route_id": "504",
+      "stop_id": "place-sstat",
+      "mode": "express_bus",
+      "tapped_at": "2026-10-24T08:15:00-05:00",
+      "fare_cents": 170,
+      "charged_from": "stored_value",
+      "fare_error": false,
+      "error_reason": null,
+      "selector_resolution": null
+    },
+    {
+      "id": "trp-0221",
+      "account_id": "acct-alex",
+      "card_id": "card-charlie-main",
+      "route_id": "Green-D",
+      "stop_id": "place-kencl",
+      "mode": "light_rail",
+      "tapped_at": "2026-11-03T08:15:00-05:00",
+      "fare_cents": 0,
+      "charged_from": "monthly_pass",
+      "fare_error": false,
+      "error_reason": null,
+      "selector_resolution": null
+    },
+    {
+      "id": "trp-0222",
+      "account_id": "acct-alex",
+      "card_id": "card-charlie-main",
+      "route_id": "Orange",
+      "stop_id": "place-dwnxg",
+      "mode": "subway",
+      "tapped_at": "2026-11-05T08:15:00-05:00",
+      "fare_cents": 0,
+      "charged_from": "monthly_pass",
+      "fare_error": false,
+      "error_reason": null,
+      "selector_resolution": null
+    },
+    {
+      "id": "trp-0223",
+      "account_id": "acct-alex",
+      "card_id": "card-charlie-main",
+      "route_id": "Red",
+      "stop_id": "place-harsq",
+      "mode": "subway",
+      "tapped_at": "2026-11-07T08:15:00-05:00",
+      "fare_cents": 0,
+      "charged_from": "monthly_pass",
+      "fare_error": false,
+      "error_reason": null,
+      "selector_resolution": null
+    },
+    {
+      "id": "trp-0224",
+      "account_id": "acct-alex",
+      "card_id": "card-charlie-main",
+      "route_id": "Red",
+      "stop_id": "place-sstat",
+      "mode": "subway",
+      "tapped_at": "2026-11-10T08:15:00-05:00",
+      "fare_cents": 0,
+      "charged_from": "monthly_pass",
+      "fare_error": false,
+      "error_reason": null,
+      "selector_resolution": null
+    },
+    {
+      "id": "trp-0225",
+      "account_id": "acct-alex",
+      "card_id": "card-charlie-main",
+      "route_id": "1",
+      "stop_id": "place-harsq",
+      "mode": "bus",
+      "tapped_at": "2026-11-12T08:15:00-05:00",
+      "fare_cents": 0,
+      "charged_from": "monthly_pass",
+      "fare_error": false,
+      "error_reason": null,
+      "selector_resolution": null
+    },
+    {
+      "id": "trp-0226",
+      "account_id": "acct-alex",
+      "card_id": "card-charlie-main",
+      "route_id": "504",
+      "stop_id": "place-sstat",
+      "mode": "express_bus",
+      "tapped_at": "2026-11-14T08:15:00-05:00",
+      "fare_cents": 170,
+      "charged_from": "stored_value",
+      "fare_error": false,
+      "error_reason": null,
+      "selector_resolution": null
+    },
+    {
+      "id": "trp-0227",
+      "account_id": "acct-alex",
+      "card_id": "card-charlie-main",
+      "route_id": "Green-D",
+      "stop_id": "place-kencl",
+      "mode": "light_rail",
+      "tapped_at": "2026-11-17T08:15:00-05:00",
+      "fare_cents": 0,
+      "charged_from": "monthly_pass",
+      "fare_error": false,
+      "error_reason": null,
+      "selector_resolution": null
+    },
+    {
+      "id": "trp-0899",
+      "account_id": "acct-alex",
+      "card_id": "card-charlie-main",
+      "route_id": "Red",
+      "stop_id": "place-harsq",
+      "mode": "subway",
+      "tapped_at": "2026-11-16T08:10:00-05:00",
+      "fare_cents": 0,
+      "charged_from": "monthly_pass",
+      "fare_error": false,
+      "error_reason": null,
+      "selector_resolution": null
+    },
+    {
+      "id": "trp-0900",
+      "account_id": "acct-alex",
+      "card_id": "card-charlie-main",
+      "route_id": "Red",
+      "stop_id": "place-pktrm",
+      "mode": "subway",
+      "tapped_at": "2026-11-16T08:42:00-05:00",
+      "fare_cents": 240,
+      "charged_from": "stored_value",
+      "fare_error": true,
+      "error_reason": "gate_double_charge",
+      "selector_resolution": null
+    }
+  ],
+  "tickets": [
+    {
+      "id": "tkt-1001",
+      "account_id": "acct-alex",
+      "ticket_type": "one_way",
+      "route_id": "CR-Worcester",
+      "origin_stop_id": "place-sstat",
+      "destination_stop_id": "place-WML-0214",
+      "zone": "5",
+      "price_cents": 975,
+      "status": "active",
+      "purchased_at": "2026-11-17T19:00:00-05:00",
+      "activated_at": null,
+      "activation_expires_at": null,
+      "voided_at": null,
+      "expires_at": "2027-02-15T23:59:59-05:00"
+    },
+    {
+      "id": "tkt-1002",
+      "account_id": "acct-alex",
+      "ticket_type": "weekend_pass",
+      "route_id": "CR-Providence",
+      "origin_stop_id": "place-sstat",
+      "destination_stop_id": "place-NEC-1851",
+      "zone": "8",
+      "price_cents": 1000,
+      "status": "used",
+      "purchased_at": "2026-10-17T09:15:00-04:00",
+      "activated_at": "2026-10-17T09:30:00-04:00",
+      "activation_expires_at": "2026-10-17T12:30:00-04:00",
+      "voided_at": null,
+      "expires_at": "2026-10-18T23:59:59-04:00"
+    },
+    {
+      "id": "tkt-1003",
+      "account_id": "acct-alex",
+      "ticket_type": "round_trip",
+      "route_id": "CR-Fitchburg",
+      "origin_stop_id": "place-north",
+      "destination_stop_id": "place-FR-0132",
+      "zone": "3",
+      "price_cents": 1600,
+      "status": "active",
+      "purchased_at": "2026-10-01T10:00:00-04:00",
+      "activated_at": null,
+      "activation_expires_at": null,
+      "voided_at": null,
+      "expires_at": "2026-12-30T23:59:59-05:00"
+    }
+  ],
+  "subscriptions": [
+    {
+      "id": "sub-red-morning",
+      "account_id": "acct-alex",
+      "label": "Harvard to South Station Morning",
+      "route_id": "Red",
+      "stop_id": "place-harsq",
+      "window": "weekday_am",
+      "accessibility_only": false,
+      "status": "active",
+      "created_at": "2025-01-10T08:00:00-05:00",
+      "updated_at": "2025-01-10T08:00:00-05:00"
+    },
+    {
+      "id": "sub-pktrm-elevator",
+      "account_id": "acct-alex",
+      "label": "Park Street Accessibility & Elevators",
+      "route_id": "Red",
+      "stop_id": "place-pktrm",
+      "window": "all_day",
+      "accessibility_only": true,
+      "status": "active",
+      "created_at": "2025-03-14T11:30:00-04:00",
+      "updated_at": "2025-03-14T11:30:00-04:00"
+    },
+    {
+      "id": "sub-cr-worcester",
+      "account_id": "acct-alex",
+      "label": "Framingham / Worcester Commuter Rail",
+      "route_id": "CR-Worcester",
+      "stop_id": "place-sstat",
+      "window": "weekday_pm",
+      "accessibility_only": false,
+      "status": "paused",
+      "created_at": "2026-07-02T09:00:00-04:00",
+      "updated_at": "2026-11-01T10:00:00-05:00"
+    }
+  ],
+  "claims": [
+    {
+      "id": "clm-0100",
+      "account_id": "acct-alex",
+      "trip_id": "trp-0190",
+      "charge_date": "2026-08-12",
+      "route_id": "504",
+      "stop_id": "place-sstat",
+      "amount_cents": 425,
+      "reason": "duplicate_fare_gate_tap",
+      "notes": "Charged twice at Express Bus boarding reader on 2026-08-12.",
+      "status": "approved",
+      "refund_cents": 425,
+      "decision_note": "Verified duplicate charge; credited $4.25 to active transit card.",
+      "submitted_at": "2026-08-13T09:30:00-04:00",
+      "updated_at": "2026-08-15T14:00:00-04:00",
+      "decided_at": "2026-08-15T14:00:00-04:00"
+    }
+  ],
+  "event_outcomes": [],
+  "rejected_taps": []
+}
