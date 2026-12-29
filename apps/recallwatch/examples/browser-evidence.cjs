@@ -143,6 +143,10 @@ async function run() {
   let host = null;
   let infra = null;
   const captured = [];
+  const trace = [];
+  const logStep = (step, details) => {
+    trace.push({ step, ...details });
+  };
 
   try {
     // 1. Capture live public reference site (CPSC.gov Recalls) unless SKIP_REF=1
@@ -198,38 +202,74 @@ async function run() {
     assert.equal(initialChecks.hasFutureLeak, false, 'Future recall CPSC-27104 must not be visible at scenario start');
     await cdp.screenshot('02-recalls-view.png');
     captured.push('02-recalls-view.png');
+    logStep('load_recalls_catalog', {
+      loaded_cpsc_photos: initialChecks.loadedCpscPhotos,
+      future_recall_hidden: !initialChecks.hasFutureLeak,
+      screenshot: '02-recalls-view.png',
+    });
 
-    // Sourced CPSC item detail: real product photo + source credit + separated scenario assumptions
+    // Keyword search check -> verify CPSC-27082 is returned
+    await cdp.evalJs(`(() => {
+      const inp = document.querySelector('#recall-search');
+      inp.value = 'Fire Pits';
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      document.querySelector('#recall-search-btn').click();
+    })()`);
+    await cdp.waitFor('document.querySelectorAll("[data-view=recalls] .record").length >= 1 && document.querySelectorAll("[data-view=recalls] .record").length < 20 && !!document.querySelector(\'[data-record-id="CPSC-27082"]\')');
+    const searchCount = await cdp.evalJs('document.querySelectorAll("[data-view=recalls] .record").length');
+    logStep('search_recalls', { query: 'Fire Pits', visible_matches: searchCount, matched_id: 'CPSC-27082' });
+
+    // Sourced CPSC item detail: real product photo + clickable official source link + separated scenario assumptions
     const cpscDetailCheck = await cdp.evalJs(`(() => {
-      const card = document.querySelector('.rw-recall-card[data-record-id^="CPSC-"]');
+      const card = document.querySelector('.rw-recall-card[data-record-id="CPSC-27082"]') || document.querySelector('.rw-recall-card[data-record-id^="CPSC-"]');
       if (!card) return null;
       card.click();
       return card.getAttribute('data-record-id');
     })()`);
     assert.ok(cpscDetailCheck, 'Expected at least one visible sourced CPSC recall card');
-    await cdp.waitFor('!!document.querySelector(".detail img.rw-detail-photo") && document.querySelector(".detail img.rw-detail-photo").complete && document.querySelector(".detail img.rw-detail-photo").naturalWidth > 0');
-    await cdp.evalJs('document.querySelector(".detail").scrollIntoView({ behavior: "instant", block: "start" })');
+    await cdp.waitFor('!!document.querySelector(".detail img.rw-detail-photo") && document.querySelector(".detail img.rw-detail-photo").complete && document.querySelector(".detail img.rw-detail-photo").naturalWidth > 0 && !!document.querySelector("#recall-back-btn")');
     await new Promise((r) => setTimeout(r, 200));
     const detailVerify = await cdp.evalJs(`({
       hasPhoto: Boolean(document.querySelector('.detail img.rw-detail-photo')),
       creditText: document.querySelector('.detail .rw-photo-credit')?.innerText || '',
+      sourceHref: document.querySelector('.detail a.rw-source-link')?.href || '',
       hasOfficialHead: (document.querySelector('.detail')?.innerText || '').toLowerCase().includes('official cpsc notice facts'),
       hasScenarioBox: Boolean(document.querySelector('.detail .rw-scenario-assumptions')),
+      hasBackBtn: Boolean(document.querySelector('#recall-back-btn')),
     })`);
     assert.equal(detailVerify.hasPhoto, true);
     assert.ok(detailVerify.creditText.includes('CPSC'), `Expected CPSC credit, got ${detailVerify.creditText}`);
+    assert.ok(detailVerify.sourceHref.startsWith('https://www.cpsc.gov/'), `Expected official CPSC source link, got ${detailVerify.sourceHref}`);
     assert.equal(detailVerify.hasOfficialHead, true);
     assert.equal(detailVerify.hasScenarioBox, true);
+    assert.equal(detailVerify.hasBackBtn, true);
     await cdp.screenshot('02c-cpsc-detail-photo-credit.png');
     captured.push('02c-cpsc-detail-photo-credit.png');
+    logStep('open_cpsc_detail', {
+      recall_id: cpscDetailCheck,
+      photo_loaded: detailVerify.hasPhoto,
+      source_url: detailVerify.sourceHref,
+      scenario_policy_separated: detailVerify.hasScenarioBox,
+      screenshot: '02c-cpsc-detail-photo-credit.png',
+    });
+
+    // Return to Recalls list and clear search filter
+    await cdp.evalJs('document.querySelector("#recall-back-btn").click()');
+    await cdp.waitFor('!!document.querySelector("#recall-search")');
+    await cdp.evalJs(`(() => {
+      const inp = document.querySelector('#recall-search');
+      inp.value = '';
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      document.querySelector('#recall-search-btn').click();
+    })()`);
+    await cdp.waitFor('document.querySelectorAll("[data-view=recalls] .record").length >= 10');
 
     // Honest no-photo item detail: clear fallback when notice has no official photo
     await cdp.evalJs(`(() => {
       const card = document.querySelector('.rw-recall-card[data-record-id="RW-2026-021"]');
       if (card) card.click();
     })()`);
-    await cdp.waitFor('!!document.querySelector(".detail .rw-detail-no-photo")');
-    await cdp.evalJs('document.querySelector(".detail").scrollIntoView({ behavior: "instant", block: "start" })');
+    await cdp.waitFor('!!document.querySelector(".detail .rw-detail-no-photo") && !!document.querySelector("#recall-back-btn")');
     await new Promise((r) => setTimeout(r, 200));
     const noPhotoVerify = await cdp.evalJs(`({
       hasNoPhotoBox: Boolean(document.querySelector('.detail .rw-detail-no-photo')),
@@ -241,6 +281,16 @@ async function run() {
     assert.ok(noPhotoVerify.text.includes('No Official Photo'));
     await cdp.screenshot('02d-honest-no-photo-item.png');
     captured.push('02d-honest-no-photo-item.png');
+    logStep('open_no_photo_fallback', {
+      recall_id: 'RW-2026-021',
+      no_photo_box: noPhotoVerify.hasNoPhotoBox,
+      broken_img_absent: !noPhotoVerify.hasImgPhoto,
+      screenshot: '02d-honest-no-photo-item.png',
+    });
+
+    // Return to Recalls list before empty-search check
+    await cdp.evalJs('document.querySelector("#recall-back-btn").click()');
+    await cdp.waitFor('!!document.querySelector("#recall-search")');
 
     // Empty search state check
     await cdp.evalJs(`(() => {
@@ -268,11 +318,39 @@ async function run() {
     await cdp.screenshot('03-inventory-view.png');
     captured.push('03-inventory-view.png');
 
-    // View 3: Click Watchlists tab
+    // View 3: Click Watchlists tab -> perform live watchlist action (remove last watchlist) -> reload -> verify UI & MCP state
     await cdp.evalJs('document.querySelector("button[data-tab=watchlists]").click()');
     await cdp.waitFor('document.querySelectorAll("[data-view=watchlists] .record").length >= 5');
+    const wlBefore = (await infra.call('env.snapshot', {})).snapshot.data.watchlists.length;
     await cdp.screenshot('04-watchlists-view.png');
     captured.push('04-watchlists-view.png');
+    const removedWlId = await cdp.evalJs(`(() => {
+      const rows = [...document.querySelectorAll('[data-view=watchlists] .record')];
+      const last = rows[rows.length - 1];
+      last.click();
+      return last.getAttribute('data-record-id');
+    })()`);
+    await cdp.waitFor(`!!document.querySelector('button[data-action=delete-watchlist][data-id="${removedWlId}"]')`);
+    await cdp.evalJs(`document.querySelector('button[data-action=delete-watchlist][data-id="${removedWlId}"]').click()`);
+    await cdp.waitFor(`document.querySelectorAll("[data-view=watchlists] .record").length === ${wlBefore - 1}`);
+    // Reload browser and confirm persisted watchlist removal in both UI and MCP snapshot
+    await cdp.send('Page.reload');
+    await cdp.waitFor('document.querySelectorAll("[data-view=recalls] .record").length >= 10');
+    await cdp.evalJs('document.querySelector("button[data-tab=watchlists]").click()');
+    await cdp.waitFor(`document.querySelectorAll("[data-view=watchlists] .record").length === ${wlBefore - 1}`);
+    const wlAfterMcp = (await infra.call('env.snapshot', {})).snapshot.data.watchlists;
+    const activeWlAfterMcp = wlAfterMcp.filter((w) => w.status !== 'deleted');
+    const deletedRule = wlAfterMcp.find((w) => w.id === removedWlId);
+    assert.equal(activeWlAfterMcp.length, wlBefore - 1, 'Watchlist removal must persist in MCP snapshot');
+    assert.ok(deletedRule && deletedRule.status === 'deleted', 'Removed watchlist must be marked status=deleted in MCP snapshot');
+    logStep('watchlist_action_and_reload', {
+      removed_watchlist_id: removedWlId,
+      active_before: wlBefore,
+      active_after_reload_ui: wlBefore - 1,
+      active_after_reload_mcp: activeWlAfterMcp.length,
+      mcp_rule_status: deletedRule.status,
+      screenshot: '04-watchlists-view.png',
+    });
 
     // View 4 (Desktop Claim Flow): start claim -> proof required (inline error, no write) -> cancel (no write) -> submit -> receipt persists across reload & MCP readback
     await cdp.evalJs('document.querySelector("#sidebar-new-claim-btn").click()');
@@ -358,6 +436,13 @@ async function run() {
     await cdp.waitFor('!!document.querySelector("#claim-receipt-banner")');
     await cdp.screenshot('07-claims-after-reload-and-mcp.png');
     captured.push('07-claims-after-reload-and-mcp.png');
+    logStep('claim_submit_reload_and_mcp_decision', {
+      claim_id: newClaim.id,
+      receipt_id: newClaim.claim_receipt_id,
+      persisted_after_reload: true,
+      post_infra_event_status: 'approved_refund',
+      screenshots: ['05a-claims-start-form.png', '05-claims-proof-rejected.png', '05b-claims-cancelled.png', '06-claims-proof-submitted.png', '07-claims-after-reload-and-mcp.png'],
+    });
 
     // Mobile responsive capture (390x844): Recalls + full Claim flow (start -> proof required -> cancel -> receipt)
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
@@ -428,19 +513,23 @@ async function run() {
     assert.equal(forbiddenStatus, 403);
     assert.equal(cdp.pageErrors.length, 0, `Unexpected browser page errors: ${cdp.pageErrors.join('; ')}`);
 
-    return {
+    const summaryOut = {
       passed: true,
       browser: cdp.version,
       node: process.version,
       viewport: `${VIEWPORT.width}x${VIEWPORT.height}`,
       reference_capture: refStatus,
       screenshots: captured,
+      persisted_watchlist_removed_id: removedWlId,
       persisted_claim_id: newClaim.id,
       persisted_receipt_id: newClaim.claim_receipt_id,
       post_event_status: 'approved_refund',
       forbidden_env_reset_status: forbiddenStatus,
       page_errors: cdp.pageErrors.length,
+      trace,
     };
+    fs.writeFileSync(path.join(__dirname, '../evidence/browser-trace.json'), JSON.stringify(summaryOut, null, 2) + '\n');
+    return summaryOut;
   } finally {
     await cdp.close();
     if (host) await host.close();

@@ -43,5 +43,6 @@ npm run web
 
 ## Delivery evidence & full-window evaluation dataset
 
-- **GUI comparison, Chromium workflow sequence, and proof-required claim receipt:** see [evidence/README.md](evidence/README.md) (reproducible via `node apps/recallwatch/examples/browser-evidence.cjs`).
+- **GUI comparison, Chromium workflow sequence, interactive trace, and proof-required claim receipt:** see [evidence/README.md](evidence/README.md), [evidence/browser-trace.json](evidence/browser-trace.json), and [layout 0.68 -> pass](evidence/layout/report/index.html) (reproducible via `node apps/recallwatch/examples/browser-evidence.cjs`).
+- **Real-data provenance, labels, and automated checker report:** see [evidence/data/record-kinds.md](evidence/data/record-kinds.md), [evidence/data/real-data-report.md](evidence/data/real-data-report.md), and [evidence/data/real-data-report.html](evidence/data/real-data-report.html) (reproducible via `python3 skills/env/skills/env-real-data/scripts/check_real_data.py --app apps/recallwatch`).
 - **Full-window 2025-01-01 through 2026-12-31 dataset & reproducible coverage report:** `fixtures/full-window.json` (loaded via `env.load_seed`) and `node apps/recallwatch/examples/coverage-report.cjs`.
