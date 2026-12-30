@@ -88,6 +88,21 @@ function enrichLoan(data, loan, virtualNow) {
   };
 }
 
+function normalizeSearchText(s) {
+  return String(s || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function matchesAllTokens(haystackNorm, queryStr) {
+  const tokens = normalizeSearchText(queryStr).split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return true;
+  return tokens.every((tok) => haystackNorm.includes(tok));
+}
+
 function handleTool(ctx, data, name, args = {}) {
   const virtualNow = nowOf(ctx);
 
@@ -96,22 +111,24 @@ function handleTool(ctx, data, name, args = {}) {
       if (args.branch_id && !(data.branches || []).some((b) => b.id === args.branch_id)) {
         throw fail('validation_error', `Unknown branch_id '${args.branch_id}'.`, { branch_id: args.branch_id });
       }
-      const q = args.query ? args.query.trim().toLowerCase() : null;
-      const qDigits = q && /^[0-9x\-\s]+$/.test(q) ? q.replace(/[\-\s]/g, '') : '';
-      const author = args.author ? args.author.toLowerCase() : null;
-      const subject = args.subject ? args.subject.toLowerCase() : null;
+      const qRaw = args.query ? args.query.trim() : '';
+      const qDigits = qRaw && /^[0-9xX\-\s]+$/.test(qRaw) ? qRaw.toLowerCase().replace(/[\-\s]/g, '') : '';
+      const authorRaw = args.author ? args.author.trim() : '';
+      const subjectRaw = args.subject ? args.subject.trim() : '';
       const matches = (data.titles || [])
         .map((t) => ({ ...t, copies: effectiveTitleCopies(data, t, virtualNow) }))
         .filter((t) => {
-          if (q) {
-            const haystack = `${t.title} ${t.author} ${t.isbn || ''} ${t.description || ''} ${(t.subjects || []).join(' ')}`.toLowerCase();
+          if (qRaw) {
+            const haystackNorm = normalizeSearchText(`${t.title} ${t.author} ${t.isbn || ''} ${t.description || ''} ${(t.subjects || []).join(' ')}`);
             const isbnNorm = t.isbn ? String(t.isbn).toLowerCase().replace(/[\-\s]/g, '') : '';
-            if (!haystack.includes(q) && !(qDigits && isbnNorm && isbnNorm.includes(qDigits))) return false;
+            const tokenHit = matchesAllTokens(haystackNorm, qRaw);
+            const isbnHit = Boolean(qDigits && isbnNorm && isbnNorm.includes(qDigits));
+            if (!tokenHit && !isbnHit) return false;
           }
-          if (author && !t.author.toLowerCase().includes(author)) return false;
+          if (authorRaw && !matchesAllTokens(normalizeSearchText(t.author), authorRaw)) return false;
           if (args.isbn && t.isbn !== args.isbn) return false;
           if (args.format && t.format !== args.format) return false;
-          if (subject && !(t.subjects || []).some((s) => s.toLowerCase().includes(subject))) return false;
+          if (subjectRaw && !(t.subjects || []).some((s) => matchesAllTokens(normalizeSearchText(s), subjectRaw))) return false;
           if (args.branch_id && !(t.copies || []).some((c) => c.branch_id === args.branch_id)) return false;
           if (args.available_only) {
             const relevant = args.branch_id ? (t.copies || []).filter((c) => c.branch_id === args.branch_id) : (t.copies || []);
@@ -486,11 +503,26 @@ function handleTool(ctx, data, name, args = {}) {
 
     case 'shelfmark-library.fine.list': {
       if (args.card_id) findById(data.managed_cards, args.card_id, 'card');
-      const items = (data.fines || []).filter((f) => {
-        if (args.card_id && f.card_id !== args.card_id) return false;
-        if (args.status && f.status !== args.status) return false;
-        return true;
-      });
+      const loanById = new Map((data.loans || []).map((l) => [l.id, l]));
+      const titleById = new Map((data.titles || []).map((t) => [t.id, t]));
+      const items = (data.fines || [])
+        .filter((f) => {
+          if (args.card_id && f.card_id !== args.card_id) return false;
+          if (args.status && f.status !== args.status) return false;
+          return true;
+        })
+        .map((f) => {
+          const loan = f.loan_id ? loanById.get(f.loan_id) : null;
+          const title = loan ? titleById.get(loan.title_id) : null;
+          return {
+            ...f,
+            title_id: loan ? loan.title_id : null,
+            title_name: (title && title.title) || (loan && loan.title_name) || null,
+            loan_checked_out_at: loan ? loan.checked_out_at : null,
+            loan_due_at: loan ? loan.due_at : null,
+            loan_returned_at: loan ? (loan.returned_at || null) : null,
+          };
+        });
       return {
         data,
         result: {

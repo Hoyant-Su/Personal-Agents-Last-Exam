@@ -163,7 +163,7 @@
     },
     {
       "id": "ttl-904",
-      "title": "Make: Electronics",
+      "title": "Make: Electronics, Third Edition",
       "author": "Charles Platt",
       "isbn": "9781680456875",
       "format": "print",
@@ -172,7 +172,7 @@
         "Amateurs' manuals",
         "Design and construction"
       ],
-      "description": "Overview: The first edition of Make: Electronics established a new benchmark for introductory texts. This second edition enhances that learning experience. Here you will find unique, photographically precise diagrams of bread boarded...",
+      "description": "The updated third edition of Charles Platt's hands-on introduction to electronics, covering updated components, step-by-step breadboard experiments, and clear circuit explanations.",
       "queued_patrons": 0,
       "max_renewals": 3,
       "loan_days": 21,

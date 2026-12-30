@@ -1295,3 +1295,36 @@ test('room_booking.no_show rejects events before start_at, hold reads expose bra
     assert.ok(ds.description.includes(`${total} records total`), `${dsName} description must contain ${total} records total`);
   }
 });
+
+test('multi-word accent/punctuation-insensitive search, corrected Open Library records, and fine title enrichment', () => {
+  const fullData = JSON.parse(fs.readFileSync(path.join(__dirname, '../fixtures/full-window.json'), 'utf8'));
+  const ctx = { virtual_now: '2026-11-18T09:00:00-05:00' };
+
+  // 1. Multi-word, punctuation-insensitive, and accent-insensitive search
+  const saltHit = plugin.handleTool(ctx, fullData, 'shelfmark-library.catalog.search', { query: 'salt fat acid heat' }).result;
+  assert.ok(saltHit.titles.some((t) => t.id === 'ttl-1180'));
+  const mcfHit = plugin.handleTool(ctx, fullData, 'shelfmark-library.catalog.search', { query: 'mcfadden housemaid' }).result;
+  assert.ok(mcfHit.titles.some((t) => /housemaid/i.test(t.title) && /mcfadden/i.test(t.author)));
+  const reneHit = plugin.handleTool(ctx, fullData, 'shelfmark-library.catalog.search', { query: 'Rene Redzepi' }).result;
+  assert.ok(reneHit.titles.some((t) => t.id === 'ttl-1171'));
+
+  // 2. Corrected Open Library catalogue metadata & Large Print / eBook formats
+  const byId = new Map(fullData.titles.map((t) => [t.id, t]));
+  assert.equal(byId.get('ttl-1148').isbn, '9781524763169');
+  assert.equal(byId.get('ttl-1233').author, 'Lori Snyder');
+  assert.ok(!/Revolutions have gripped/.test(byId.get('ttl-1233').description));
+  for (const lpId of ['ttl-1030', 'ttl-1132', 'ttl-1197']) {
+    assert.equal(byId.get(lpId).format, 'large_print');
+  }
+  assert.equal(byId.get('ttl-1180').format, 'ebook');
+  assert.ok(/Young Readers Adaptation/i.test(byId.get('ttl-1209').title));
+  assert.ok(/Third Edition/i.test(byId.get('ttl-904').title));
+
+  // 3. Every fine in fine.list names its linked book and loan dates
+  const finesRes = plugin.handleTool(ctx, fullData, 'shelfmark-library.fine.list', {}).result;
+  assert.equal(finesRes.fines.length, 13);
+  for (const f of finesRes.fines) {
+    assert.ok(f.title_name && f.title_name.length > 0, `Fine ${f.id} missing title_name`);
+    assert.ok(f.loan_checked_out_at && f.loan_due_at, `Fine ${f.id} missing loan dates`);
+  }
+});

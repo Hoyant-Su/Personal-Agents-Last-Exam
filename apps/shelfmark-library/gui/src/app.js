@@ -821,8 +821,16 @@ function installShelfMarkStyles() {
     }
     @media (max-width: 900px) {
       .workspace { grid-template-columns: 1fr; }
-      .detail { position: static; max-height: none; overflow-y: visible; }
+      #records { max-height: none !important; overflow: visible !important; }
+      .detail { position: static; max-height: none; overflow: visible; }
+      .sm-inline-detail { margin: 4px 0 12px; border: 2px solid var(--sm-navy); border-radius: 8px; background: #ffffff; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
     }
+    .sm-branch-avail-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .sm-branch-pill { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 4px; border: 1px solid #d4cbb8; background: #f7f4ed; color: var(--sm-ink); }
+    .sm-branch-pill-avail { background: #e8f5e9; border-color: #81c784; color: #1b5e20; font-weight: 600; }
+    .sm-branch-pill-out { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    .sm-amenity-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .sm-amenity-tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 999px; background: #eef2f6; border: 1px solid #cbd5e1; color: #1e3a5f; font-weight: 600; }
     @media (max-width: 640px) {
       html, body, .app-shell { overflow-x: hidden; max-width: 100%; }
       .sm-header-top { flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
@@ -937,6 +945,31 @@ function titleCoverUrl(t) {
   return `/covers/${encodeURIComponent(t.id)}.jpg`;
 }
 
+const AMENITY_LABELS = {
+  whiteboard: 'Whiteboard',
+  monitor: 'Monitor',
+  hdmi: 'HDMI',
+  power: 'Power Outlets',
+  quiet_zone: 'Quiet Zone',
+  audio_booth: 'Audio Booth',
+  family_admission_4: 'Family Admission (4)',
+  emailed_qr_pass: 'Emailed QR Pass',
+  adult_15_youth_10: 'Discounted Admission',
+  digital_promo_code: 'Digital Promo Code',
+};
+
+const isNarrowViewport = () => typeof window !== 'undefined' && window.innerWidth <= 900;
+let lastNarrowState = isNarrowViewport();
+if (typeof window !== 'undefined') {
+  window.addEventListener('resize', () => {
+    const nowNarrow = isNarrowViewport();
+    if (nowNarrow !== lastNarrowState) {
+      lastNarrowState = nowNarrow;
+      if (typeof render === 'function') render();
+    }
+  });
+}
+
 const state = {
   tab: 'catalog',
   version: null,
@@ -950,6 +983,7 @@ const state = {
   roomDate: '2026-11-19',
   roomBranchFilter: '',
   roomKindFilter: '',
+  roomAmenityFilter: '',
   selectedId: null,
   selectedDetail: null,
   borrowingSubtab: 'current', // 'current' | 'history'
@@ -1479,6 +1513,7 @@ async function refreshAll(options = {}) {
   const roomArgs = {};
   if (state.roomBranchFilter) roomArgs.branch_id = state.roomBranchFilter;
   if (state.roomKindFilter) roomArgs.kind = state.roomKindFilter;
+  if (state.roomAmenityFilter) roomArgs.amenity = state.roomAmenityFilter;
 
   try {
     const [allCat, queryOnlyCat, cat, cards, holds, loans, fines, allRooms, rooms, bookings] = await Promise.all([
@@ -1790,6 +1825,27 @@ function openCancelHoldDialog(hold) {
   );
 }
 
+function fineLoanContext(fine) {
+  const loan = fine && fine.loan_id ? (state.loans || []).find((l) => l.id === fine.loan_id) : null;
+  const titleId = (fine && fine.title_id) || (loan && loan.title_id) || null;
+  const titleObj = titleId ? (state.allTitlesUnfiltered || []).find((t) => t.id === titleId) : null;
+  const titleName = (fine && fine.title_name) || (loan && loan.title_name) || (titleObj && titleObj.title) || null;
+  const checkedOutAt = (fine && fine.loan_checked_out_at) || (loan && loan.checked_out_at) || null;
+  const dueAt = (fine && fine.loan_due_at) || (loan && loan.due_at) || null;
+  const returnedAt = (fine && fine.loan_returned_at) || (loan && loan.returned_at) || null;
+  const dateParts = [];
+  if (checkedOutAt) dateParts.push(`Borrowed ${formatDate(checkedOutAt)}`);
+  if (dueAt) dateParts.push(`Due ${formatDate(dueAt)}`);
+  if (returnedAt) dateParts.push(`Returned ${formatDate(returnedAt)}`);
+  return {
+    titleName,
+    checkedOutAt,
+    dueAt,
+    returnedAt,
+    datesSummary: dateParts.join(' · '),
+  };
+}
+
 async function openPayFineDialog(fine) {
   let preview;
   try {
@@ -1828,14 +1884,17 @@ async function openPayFineDialog(fine) {
         : remainingCents > 0
           ? `Remains active (${money(remainingCents)} still unpaid)`
           : 'Remains active');
+  const fCtx = fineLoanContext(fine);
   openDialog(
     'Confirm Fine Payment',
     [
       metaRow('Cardholder', cardName(fine.card_id)),
+      fCtx.titleName ? metaRow('Title', fCtx.titleName) : null,
+      fCtx.datesSummary ? metaRow('Loan Dates', fCtx.datesSummary) : null,
       metaRow('Reason', labelOf(fine.reason)),
       metaRow('Amount Due', money(preview.total_cents)),
       metaRow('Card Status After Payment', statusAfterPayment),
-    ],
+    ].filter(Boolean),
     `Pay ${money(preview.total_cents)}`,
     async (dlg) => submitDialogWrite(
       dlg,
@@ -1851,9 +1910,13 @@ function openAppealFineDialog(fine) {
   let reason = 'returned_in_drop_box';
   let note = '';
   const APPEAL_NOTE_MAX = 500;
+  const fCtx = fineLoanContext(fine);
   openDialog(
     'Appeal / Dispute Fine',
     [
+      fCtx.titleName ? metaRow('Title', fCtx.titleName) : null,
+      fCtx.datesSummary ? metaRow('Loan Dates', fCtx.datesSummary) : null,
+      metaRow('Fine', `${money(fine.amount_cents)} · ${labelOf(fine.reason)}`),
       el('label', { class: 'field' },
         el('span', {}, 'Appeal Reason'),
         el('select', { id: 'appeal-reason-select', value: reason, onChange: (e) => { reason = e.target.value; } },
@@ -1930,10 +1993,13 @@ function openBookSlotDialog(room, dateStr, startMinutes, defaultEndMinutes, dayB
     ? defaultEndMinutes
     : endOptions[endOptions.length - 1];
 
+  const roomAmenities = (room.amenities || []).map((a) => AMENITY_LABELS[a] || labelOf(a));
   openDialog(
     `Reserve ${room.name}`,
     [
       metaRow('Branch', branchName(room.branch_id)),
+      metaRow('Capacity', `${room.capacity} ${room.capacity === 1 ? 'person' : 'people'}`),
+      roomAmenities.length ? metaRow('Amenities', roomAmenities.join(' · ')) : null,
       metaRow('Date & Start', `${formatDate(startIso)} · ${formatTimeShort(startIso)}`),
       el('label', { class: 'field' },
         el('span', {}, 'End Time'),
@@ -2049,7 +2115,7 @@ function renderCatalogView() {
           'data-focus-key': 'filter-avail-now',
           'aria-pressed': state.availableOnly ? 'true' : 'false',
           onClick: () => applyCatalogFilter(() => { state.availableOnly = !state.availableOnly; }),
-        }, el('span', {}, state.availableOnly ? '✓ Available Now' : 'Available Now'), el('small', {}, String(facetBase.filter((t) => (t.copies || []).some((c) => c.status === 'available')).length)))
+        }, el('span', {}, state.availableOnly ? '✓ Available Now' : 'Available Now'), el('small', {}, String(facetBase.filter((t) => (t.copies || []).some((c) => (!state.branchFilter || c.branch_id === state.branchFilter) && c.status === 'available')).length)))
       )
     ),
     el('div', { class: 'sm-filter-group' },
@@ -2128,10 +2194,40 @@ function renderCatalogView() {
     el('div', { id: 'records' },
       pageItems.length
         ? pageItems.map((t) => {
-            const avail = (t.copies || []).filter((c) => c.status === 'available').length;
-            const totalCopies = (t.copies || []).length;
+            const copies = t.copies || [];
+            const avail = copies.filter((c) => c.status === 'available').length;
+            const totalCopies = copies.length;
+            const byBranch = new Map();
+            for (const c of copies) {
+              const b = byBranch.get(c.branch_id) || { available: 0, checked_out: 0, on_hold: 0, total: 0 };
+              b.total += 1;
+              if (c.status === 'available') b.available += 1;
+              else if (c.status === 'on_hold_shelf') b.on_hold += 1;
+              else b.checked_out += 1;
+              byBranch.set(c.branch_id, b);
+            }
+            const branchEntries = Array.from(byBranch.entries());
+            const chosenBranch = state.branchFilter || '';
+            const chosenInfo = chosenBranch ? (byBranch.get(chosenBranch) || { available: 0, total: 0 }) : null;
+            const otherAvailBranches = chosenBranch
+              ? branchEntries.filter(([bid, info]) => bid !== chosenBranch && info.available > 0)
+              : [];
+            let availBadgeText;
+            if (chosenBranch) {
+              if (chosenInfo.available > 0) {
+                availBadgeText = `${chosenInfo.available} available at ${branchName(chosenBranch)}`;
+              } else if (otherAvailBranches.length > 0) {
+                const otherSummary = otherAvailBranches.map(([bid, info]) => `${branchName(bid)} (${info.available})`).join(', ');
+                availBadgeText = `0 at ${branchName(chosenBranch)} · Available at ${otherSummary}`;
+              } else {
+                availBadgeText = `0 at ${branchName(chosenBranch)} · Waitlist (${t.queued_patrons || 0} ${(t.queued_patrons || 0) === 1 ? 'hold' : 'holds'})`;
+              }
+            } else {
+              availBadgeText = avail > 0
+                ? `${avail} available now`
+                : `Waitlist · ${t.queued_patrons || 0} ${(t.queued_patrons || 0) === 1 ? 'hold' : 'holds'}`;
+            }
             const active = selected && selected.id === t.id;
-            const branchTags = Array.from(new Set((t.copies || []).map((c) => branchName(c.branch_id)))).slice(0, 2);
             const coverUrl = titleCoverUrl(t);
             const coverNode = el('img', { src: coverUrl, alt: `${t.title} cover`, width: '132', height: '192' });
             const isNonBook = t.format === 'library_of_things' || t.format === 'museum_pass';
@@ -2162,15 +2258,22 @@ function renderCatalogView() {
                 el('span', { class: 'record-subtitle' }, subtitleText),
                 t.description ? el('p', { class: 'sm-bpl-row-desc' }, t.description) : null,
                 el('div', { class: 'tags' },
-                  ...(t.subjects || []).slice(0, 3).map((s) => el('span', { class: 'tag' }, s)),
-                  ...branchTags.map((bn) => el('span', { class: 'tag' }, bn))
+                  ...(t.subjects || []).slice(0, 3).map((s) => el('span', { class: 'tag' }, s))
+                ),
+                el('div', { class: 'sm-branch-avail-row', 'aria-label': 'Branch copy availability' },
+                  ...branchEntries.map(([bid, info]) => el('span', {
+                    class: `sm-branch-pill ${info.available > 0 ? 'sm-branch-pill-avail' : 'sm-branch-pill-out'}`,
+                  }, info.available > 0
+                    ? `${branchName(bid)}: ${info.available} of ${info.total} available`
+                    : `${branchName(bid)}: Checked out`
+                  ))
                 ),
                 active ? el('div', { class: 'row-bottom' },
-                  el('small', { class: 'muted' }, `Loan period: ${t.loan_days} ${t.loan_days === 1 ? 'day' : 'days'} (${renewalText}) · ${avail} of ${totalCopies} ${totalCopies === 1 ? 'copy' : 'copies'} available`)
+                  el('small', { class: 'muted' }, `Loan period: ${t.loan_days} ${t.loan_days === 1 ? 'day' : 'days'} (${renewalText}) · ${avail} of ${totalCopies} ${totalCopies === 1 ? 'copy' : 'copies'} available system-wide`)
                 ) : null
               ),
               el('div', { class: 'sm-bpl-row-actions' },
-                el('span', { class: 'tag' }, avail > 0 ? `${avail} available now` : `Waitlist · ${t.queued_patrons || 0} ${(t.queued_patrons || 0) === 1 ? 'hold' : 'holds'}`),
+                el('span', { class: 'tag' }, availBadgeText),
                 el('button', {
                   type: 'button',
                   class: 'primary',
@@ -2254,111 +2357,7 @@ function renderBorrowingView() {
   const selected = visibleItems.find((x) => x.id === state.selectedId) || visibleItems[0] || null;
   if (selected && state.selectedId !== selected.id) state.selectedId = selected.id;
 
-  const listPane = el('section', { class: 'collection', 'data-view': 'borrowing', 'aria-label': 'My Borrowing' },
-    el('div', { class: 'collection-head' },
-      el('h2', { class: 'section-title' }, 'My Borrowing'),
-      el('span', { class: 'collection-count' }, `${currentLoans.length} out · ${currentHolds.length} holds`)
-    ),
-    el('div', { class: 'detail-actions' },
-      el('div', { class: 'actions' },
-        el('button', {
-          type: 'button',
-          class: state.borrowingSubtab === 'current' ? 'primary' : '',
-          id: 'borrowing-current-btn',
-          onClick: () => { state.borrowingSubtab = 'current'; state.selectedId = null; render(); },
-        }, `Current (${currentItems.length})`),
-        el('button', {
-          type: 'button',
-          class: state.borrowingSubtab === 'history' ? 'primary' : '',
-          id: 'borrowing-history-btn',
-          onClick: () => { state.borrowingSubtab = 'history'; state.selectedId = null; render(); },
-        }, `History (${historyItems.length})`),
-        el('span', { class: 'tag' }, `${dueSoonCount} due soon`),
-        overdueCount > 0 ? el('span', { class: 'tag tag-warn' }, `${overdueCount} overdue`) : null,
-        el('span', { class: 'tag' }, `${readyCount} ready for pickup`)
-      )
-    ),
-    el('div', { id: 'records' },
-      visibleItems.length
-        ? visibleItems.map((item) => {
-            const active = selected && selected.id === item.id;
-            if (item.kind === 'hold') {
-              const h = item.data;
-              const hStatus = effectiveStatus(h);
-              const hClosure = branchClosureInfo(h.pickup_branch_id, h);
-              const showClosure = hClosure.closedNow && ['ready_for_pickup', 'queued', 'suspended'].includes(hStatus);
-              const dateLabel = hStatus === 'ready_for_pickup' && h.pickup_expires_at
-                ? `Pick up by ${formatDate(h.pickup_expires_at)}`
-                : `Placed ${formatDate(h.placed_at)}`;
-              return el('button', {
-                class: 'record sm-borrowing-row',
-                type: 'button',
-                'data-record-id': h.id,
-                'data-focus-key': `borrow-h-${h.id}`,
-                'aria-pressed': active ? 'true' : 'false',
-                onClick: () => { state.selectedId = item.id; render(); },
-              },
-                el('img', {
-                  class: 'sm-borrowing-thumb',
-                  src: titleCoverUrl({ id: h.title_id }),
-                  alt: `${h.title_name || h.title_id} cover`,
-                  width: '54',
-                  height: '78',
-                }),
-                el('div', { class: 'sm-borrowing-body' },
-                  el('div', { class: 'row-top' },
-                    el('strong', {}, `Hold · ${cardName(h.card_id)}`),
-                    el('time', {}, dateLabel)
-                  ),
-                  el('span', { class: 'record-title' }, h.title_name || h.title_id),
-                  el('span', { class: 'record-subtitle' }, showClosure ? `${branchName(h.pickup_branch_id)} · Closed until ${formatDate(hClosure.closedUntil)}` : branchName(h.pickup_branch_id)),
-                  el('div', { class: 'row-bottom' },
-                    el('span', { class: 'tag' }, labelOf(hStatus)),
-                    showClosure ? el('span', { class: 'tag tag-warn' }, `Branch closed until ${formatDate(hClosure.closedUntil)}`) : null,
-                    hStatus === 'queued' ? el('span', { class: 'tag' }, `Queue #${h.queue_position}`) : null
-                  )
-                )
-              );
-            }
-            const l = item.data;
-            const lStatus = effectiveStatus(l);
-            const dateLabel = lStatus === 'returned' ? `Returned ${formatDate(l.returned_at)}` : `Due ${formatDate(l.due_at)}`;
-            return el('button', {
-              class: 'record sm-borrowing-row',
-              type: 'button',
-              'data-record-id': l.id,
-              'data-focus-key': `borrow-l-${l.id}`,
-              'aria-pressed': active ? 'true' : 'false',
-              onClick: () => { state.selectedId = item.id; render(); },
-            },
-              el('img', {
-                class: 'sm-borrowing-thumb',
-                src: titleCoverUrl({ id: l.title_id }),
-                alt: `${l.title_name || l.title_id} cover`,
-                width: '54',
-                height: '78',
-              }),
-              el('div', { class: 'sm-borrowing-body' },
-                el('div', { class: 'row-top' },
-                  el('strong', {}, `Loan · ${cardName(l.card_id)}`),
-                  el('time', {}, dateLabel)
-                ),
-                el('span', { class: 'record-title' }, l.title_name || l.title_id),
-                el('span', { class: 'record-subtitle' }, branchName(l.branch_id)),
-                el('div', { class: 'row-bottom' },
-                  el('span', { class: 'tag' }, labelOf(lStatus)),
-                  el('span', { class: 'tag' }, `Renewals: ${l.renewals_used}`)
-                )
-              )
-            );
-          })
-        : el('div', { class: 'empty', 'data-empty': 'borrowing' },
-            el('h3', {}, 'No borrowing records here'),
-            el('p', {}, 'Switch cardholder filter or browse the catalog to borrow or place a hold.')
-          )
-    )
-  );
-
+  const narrow = isNarrowViewport();
   let detailPane;
   if (!selected) {
     detailPane = el('section', { class: 'detail' }, el('div', { class: 'empty' }, el('h3', {}, 'Select a loan or hold')));
@@ -2386,7 +2385,7 @@ function renderBorrowingView() {
     const showHoldClosure = hClosure.closedNow && ['ready_for_pickup', 'queued', 'suspended'].includes(hStatus);
     const closureReasonSuffix = hClosure.reason ? ` (${hClosure.reason})` : '';
     const pickupExtendedByClosure = Array.isArray(h.closure_event_ids) && h.closure_event_ids.length > 0;
-    detailPane = el('section', { class: 'detail', 'aria-label': 'Hold details' },
+    detailPane = el('section', { class: narrow ? 'detail sm-inline-detail' : 'detail', 'aria-label': 'Hold details' },
       el('div', { class: 'detail-actions' }, el('div', { class: 'actions' }, ...actions)),
       el('article', {},
         el('div', { class: 'sm-detail-hero' },
@@ -2442,7 +2441,7 @@ function renderBorrowingView() {
         ),
       }, l.renewals_used >= maxRen ? 'Max Renewals Reached' : 'Renew Loan'));
     }
-    detailPane = el('section', { class: 'detail', 'aria-label': 'Loan details' },
+    detailPane = el('section', { class: narrow ? 'detail sm-inline-detail' : 'detail', 'aria-label': 'Loan details' },
       el('div', { class: 'detail-actions' }, el('div', { class: 'actions' }, ...actions)),
       el('article', {},
         el('div', { class: 'sm-detail-hero' },
@@ -2472,7 +2471,116 @@ function renderBorrowingView() {
       )
     );
   }
-  return el('div', { class: 'workspace' }, listPane, detailPane);
+
+  const listPane = el('section', { class: 'collection', 'data-view': 'borrowing', 'aria-label': 'My Borrowing' },
+    el('div', { class: 'collection-head' },
+      el('h2', { class: 'section-title' }, 'My Borrowing'),
+      el('span', { class: 'collection-count' }, `${currentLoans.length} out · ${currentHolds.length} holds`)
+    ),
+    el('div', { class: 'detail-actions' },
+      el('div', { class: 'actions' },
+        el('button', {
+          type: 'button',
+          class: state.borrowingSubtab === 'current' ? 'primary' : '',
+          id: 'borrowing-current-btn',
+          onClick: () => { state.borrowingSubtab = 'current'; state.selectedId = null; render(); },
+        }, `Current (${currentItems.length})`),
+        el('button', {
+          type: 'button',
+          class: state.borrowingSubtab === 'history' ? 'primary' : '',
+          id: 'borrowing-history-btn',
+          onClick: () => { state.borrowingSubtab = 'history'; state.selectedId = null; render(); },
+        }, `History (${historyItems.length})`),
+        el('span', { class: 'tag' }, `${dueSoonCount} due soon`),
+        overdueCount > 0 ? el('span', { class: 'tag tag-warn' }, `${overdueCount} overdue`) : null,
+        el('span', { class: 'tag' }, `${readyCount} ready for pickup`)
+      )
+    ),
+    el('div', { id: 'records' },
+      visibleItems.length
+        ? visibleItems.flatMap((item) => {
+            const active = selected && selected.id === item.id;
+            let rowNode;
+            if (item.kind === 'hold') {
+              const h = item.data;
+              const hStatus = effectiveStatus(h);
+              const hClosure = branchClosureInfo(h.pickup_branch_id, h);
+              const showClosure = hClosure.closedNow && ['ready_for_pickup', 'queued', 'suspended'].includes(hStatus);
+              const dateLabel = hStatus === 'ready_for_pickup' && h.pickup_expires_at
+                ? `Pick up by ${formatDate(h.pickup_expires_at)}`
+                : `Placed ${formatDate(h.placed_at)}`;
+              rowNode = el('button', {
+                class: 'record sm-borrowing-row',
+                type: 'button',
+                'data-record-id': h.id,
+                'data-focus-key': `borrow-h-${h.id}`,
+                'aria-pressed': active ? 'true' : 'false',
+                onClick: () => { state.selectedId = item.id; render(); },
+              },
+                el('img', {
+                  class: 'sm-borrowing-thumb',
+                  src: titleCoverUrl({ id: h.title_id }),
+                  alt: `${h.title_name || h.title_id} cover`,
+                  width: '54',
+                  height: '78',
+                }),
+                el('div', { class: 'sm-borrowing-body' },
+                  el('div', { class: 'row-top' },
+                    el('strong', {}, `Hold · ${cardName(h.card_id)}`),
+                    el('time', {}, dateLabel)
+                  ),
+                  el('span', { class: 'record-title' }, h.title_name || h.title_id),
+                  el('span', { class: 'record-subtitle' }, showClosure ? `${branchName(h.pickup_branch_id)} · Closed until ${formatDate(hClosure.closedUntil)}` : branchName(h.pickup_branch_id)),
+                  el('div', { class: 'row-bottom' },
+                    el('span', { class: 'tag' }, labelOf(hStatus)),
+                    showClosure ? el('span', { class: 'tag tag-warn' }, `Branch closed until ${formatDate(hClosure.closedUntil)}`) : null,
+                    hStatus === 'queued' ? el('span', { class: 'tag' }, `Queue #${h.queue_position}`) : null
+                  )
+                )
+              );
+            } else {
+              const l = item.data;
+              const lStatus = effectiveStatus(l);
+              const dateLabel = lStatus === 'returned' ? `Returned ${formatDate(l.returned_at)}` : `Due ${formatDate(l.due_at)}`;
+              rowNode = el('button', {
+                class: 'record sm-borrowing-row',
+                type: 'button',
+                'data-record-id': l.id,
+                'data-focus-key': `borrow-l-${l.id}`,
+                'aria-pressed': active ? 'true' : 'false',
+                onClick: () => { state.selectedId = item.id; render(); },
+              },
+                el('img', {
+                  class: 'sm-borrowing-thumb',
+                  src: titleCoverUrl({ id: l.title_id }),
+                  alt: `${l.title_name || l.title_id} cover`,
+                  width: '54',
+                  height: '78',
+                }),
+                el('div', { class: 'sm-borrowing-body' },
+                  el('div', { class: 'row-top' },
+                    el('strong', {}, `Loan · ${cardName(l.card_id)}`),
+                    el('time', {}, dateLabel)
+                  ),
+                  el('span', { class: 'record-title' }, l.title_name || l.title_id),
+                  el('span', { class: 'record-subtitle' }, branchName(l.branch_id)),
+                  el('div', { class: 'row-bottom' },
+                    el('span', { class: 'tag' }, labelOf(lStatus)),
+                    el('span', { class: 'tag' }, `Renewals: ${l.renewals_used}`)
+                  )
+                )
+              );
+            }
+            return narrow && active ? [rowNode, detailPane] : [rowNode];
+          })
+        : el('div', { class: 'empty', 'data-empty': 'borrowing' },
+            el('h3', {}, 'No borrowing records here'),
+            el('p', {}, 'Switch cardholder filter or browse the catalog to borrow or place a hold.')
+          )
+    )
+  );
+
+  return el('div', { class: 'workspace' }, listPane, narrow && selected ? null : detailPane);
 }
 
 function renderFinesView() {
@@ -2484,6 +2592,43 @@ function renderFinesView() {
   if (selected && state.selectedId !== selected.id) state.selectedId = selected.id;
 
   const openTotal = openFines.reduce((s, f) => s + f.amount_cents, 0);
+  const narrow = isNarrowViewport();
+
+  let detailPane;
+  if (!selected) {
+    detailPane = el('section', { class: 'detail' }, el('div', { class: 'empty' }, el('h3', {}, 'Select a fine record')));
+  } else {
+    const selCtx = fineLoanContext(selected);
+    const actions = [];
+    if (selected.status === 'open') {
+      actions.push(el('button', { type: 'button', class: 'primary', id: 'pay-fine-btn', onClick: () => openPayFineDialog(selected) }, `Pay ${money(selected.amount_cents)}`));
+      actions.push(el('button', { type: 'button', id: 'appeal-fine-btn', onClick: () => openAppealFineDialog(selected) }, 'Appeal Fine'));
+    }
+    detailPane = el('section', { class: narrow ? 'detail sm-inline-detail' : 'detail', 'aria-label': 'Fine details' },
+      el('div', { class: 'detail-actions' }, el('div', { class: 'actions' }, ...actions)),
+      el('article', {},
+        el('span', { class: 'kicker' }, `Fine · ${cardName(selected.card_id)}`),
+        el('h2', {}, selCtx.titleName ? `${money(selected.amount_cents)} — ${selCtx.titleName}` : `${money(selected.amount_cents)} — ${labelOf(selected.reason)}`),
+        el('div', { class: 'tags' },
+          el('span', { class: 'tag' }, labelOf(selected.status)),
+          el('span', { class: 'tag' }, labelOf(selected.reason)),
+          selected.payment_receipt_id ? el('span', { class: 'tag' }, 'Receipt on file') : null
+        ),
+        selCtx.titleName ? metaRow('Title', selCtx.titleName) : null,
+        metaRow('Reason', labelOf(selected.reason)),
+        selCtx.checkedOutAt ? metaRow('Checked Out', formatDate(selCtx.checkedOutAt)) : null,
+        selCtx.dueAt ? metaRow('Loan Due Date', formatDate(selCtx.dueAt)) : null,
+        selCtx.returnedAt ? metaRow('Returned On', formatDate(selCtx.returnedAt)) : null,
+        metaRow('Cardholder', cardName(selected.card_id)),
+        metaRow('Assessed On', formatDate(selected.assessed_at)),
+        selected.paid_at ? metaRow('Paid On', formatDate(selected.paid_at)) : null,
+        selected.payment_receipt_id ? metaRow('Payment Status', 'Confirmed (receipt on file)') : null,
+        selected.dispute_reason ? metaRow('Appeal Reason', formatAppealReason(selected.dispute_reason)) : null,
+        selected.dispute_note ? metaRow('Appeal Note', selected.dispute_note) : null,
+        selected.status !== 'disputed' && selected.decision_note ? metaRow('Staff Decision', selected.decision_note) : null
+      )
+    );
+  }
 
   const listPane = el('section', { class: 'collection', 'data-view': 'fines', 'aria-label': 'Fines and fees' },
     el('div', { class: 'collection-head' },
@@ -2507,9 +2652,15 @@ function renderFinesView() {
       )
     ),
     el('div', { id: 'records' },
-        ...visible.map((f) => {
+        ...visible.flatMap((f) => {
             const active = selected && selected.id === f.id;
-            return el('button', {
+            const fCtx = fineLoanContext(f);
+            const subLine = [
+              labelOf(f.reason),
+              fCtx.datesSummary || `Assessed ${formatDate(f.assessed_at)}`,
+              f.payment_receipt_id ? 'Payment confirmed' : '',
+            ].filter(Boolean).join(' · ');
+            const rowNode = el('button', {
               class: 'record',
               type: 'button',
               'data-record-id': f.id,
@@ -2520,12 +2671,13 @@ function renderFinesView() {
                 el('strong', {}, cardName(f.card_id)),
                 el('time', {}, money(f.amount_cents))
               ),
-              el('span', { class: 'record-title' }, labelOf(f.reason)),
-              el('span', { class: 'record-subtitle' }, `Assessed ${formatDate(f.assessed_at)}${f.payment_receipt_id ? ' · Payment confirmed' : ''}`),
+              el('span', { class: 'record-title' }, fCtx.titleName || labelOf(f.reason)),
+              el('span', { class: 'record-subtitle' }, subLine),
               el('div', { class: 'row-bottom' },
                 el('span', { class: 'tag' }, labelOf(f.status))
               )
             );
+            return narrow && active ? [rowNode, detailPane] : [rowNode];
           }),
         ...(visible.length === 0 ? [el('div', { class: 'empty', 'data-empty': 'fines' }, el('h3', {}, 'No fines in this view'))] : []),
         ...[
@@ -2544,35 +2696,7 @@ function renderFinesView() {
     )
   );
 
-  let detailPane;
-  if (!selected) {
-    detailPane = el('section', { class: 'detail' }, el('div', { class: 'empty' }, el('h3', {}, 'Select a fine record')));
-  } else {
-    const actions = [];
-    if (selected.status === 'open') {
-      actions.push(el('button', { type: 'button', class: 'primary', id: 'pay-fine-btn', onClick: () => openPayFineDialog(selected) }, `Pay ${money(selected.amount_cents)}`));
-      actions.push(el('button', { type: 'button', id: 'appeal-fine-btn', onClick: () => openAppealFineDialog(selected) }, 'Appeal Fine'));
-    }
-    detailPane = el('section', { class: 'detail', 'aria-label': 'Fine details' },
-      el('div', { class: 'detail-actions' }, el('div', { class: 'actions' }, ...actions)),
-      el('article', {},
-        el('span', { class: 'kicker' }, `Fine · ${cardName(selected.card_id)}`),
-        el('h2', {}, `${money(selected.amount_cents)} — ${labelOf(selected.reason)}`),
-        el('div', { class: 'tags' },
-          el('span', { class: 'tag' }, labelOf(selected.status)),
-          selected.payment_receipt_id ? el('span', { class: 'tag' }, 'Receipt on file') : null
-        ),
-        metaRow('Cardholder', cardName(selected.card_id)),
-        metaRow('Assessed On', formatDate(selected.assessed_at)),
-        selected.paid_at ? metaRow('Paid On', formatDate(selected.paid_at)) : null,
-        selected.payment_receipt_id ? metaRow('Payment Status', 'Confirmed (receipt on file)') : null,
-        selected.dispute_reason ? metaRow('Appeal Reason', formatAppealReason(selected.dispute_reason)) : null,
-        selected.dispute_note ? metaRow('Appeal Note', selected.dispute_note) : null,
-        selected.status !== 'disputed' && selected.decision_note ? metaRow('Staff Decision', selected.decision_note) : null
-      )
-    );
-  }
-  return el('div', { class: 'workspace' }, listPane, detailPane);
+  return el('div', { class: 'workspace' }, listPane, narrow && selected ? null : detailPane);
 }
 
 function renderRoomsView() {
@@ -2588,72 +2712,18 @@ function renderRoomsView() {
   if (state.roomsSubtab === 'bookings') {
     const selected = [...upcomingBkgs, ...pastBkgs].find((b) => b.id === state.selectedId) || upcomingBkgs[0] || pastBkgs[0] || null;
     if (selected && state.selectedId !== selected.id) state.selectedId = selected.id;
-
-    const listPane = el('section', { class: 'collection', 'data-view': 'rooms-bookings', 'aria-label': 'My room bookings' },
-      el('div', { class: 'collection-head' },
-        el('h2', { class: 'section-title' }, 'My Bookings'),
-        el('span', { class: 'collection-count' }, `${upcomingBkgs.length} upcoming`)
-      ),
-      el('div', { class: 'detail-actions' },
-        el('div', { class: 'actions' },
-          el('button', { type: 'button', id: 'rooms-grid-tab-btn', onClick: () => { state.roomsSubtab = 'availability'; state.selectedId = null; render(); } }, 'Slot Availability'),
-          el('button', { type: 'button', class: 'primary', id: 'rooms-my-tab-btn' }, `My Bookings (${upcomingBkgs.length})`)
-        )
-      ),
-      el('div', { id: 'records' },
-        ...upcomingBkgs.map((b) =>
-          el('button', {
-            class: 'record',
-            type: 'button',
-            'data-record-id': b.id,
-            'aria-pressed': selected && selected.id === b.id ? 'true' : 'false',
-            onClick: () => { state.selectedId = b.id; render(); },
-          },
-            el('div', { class: 'row-top' },
-              el('strong', {}, cardName(b.card_id)),
-              el('time', {}, formatDate(b.start_at))
-            ),
-            el('span', { class: 'record-title' }, roomName(b.room_id)),
-            el('span', { class: 'record-subtitle' }, `${formatTimeShort(b.start_at)}–${formatTimeShort(b.end_at)} · ${branchName(b.branch_id)}`),
-            el('div', { class: 'row-bottom' }, el('span', { class: 'tag' }, 'Upcoming'), el('span', { class: 'tag' }, b.confirmation_code))
-          )
-        ),
-        pastBkgs.length
-          ? el('details', {
-              class: 'more-actions',
-              open: state.pastBookingsOpen,
-              onToggle: (e) => { state.pastBookingsOpen = Boolean(e.currentTarget.open); },
-            },
-              el('summary', {}, `Past Booking History (${pastBkgs.length})`),
-              ...pastBkgs.map((b) =>
-                el('button', {
-                  class: 'record',
-                  type: 'button',
-                  'data-record-id': b.id,
-                  'aria-pressed': selected && selected.id === b.id ? 'true' : 'false',
-                  onClick: () => { state.selectedId = b.id; render(); },
-                },
-                  el('div', { class: 'row-top' },
-                    el('strong', {}, cardName(b.card_id)),
-                    el('time', {}, formatDate(b.start_at))
-                  ),
-                  el('span', { class: 'record-title' }, roomName(b.room_id)),
-                  el('div', { class: 'row-bottom' },
-                    el('span', { class: 'tag' }, b.status === 'confirmed' ? 'Completed' : labelOf(b.status))
-                  )
-                )
-              )
-            )
-          : null
-      )
-    );
+    const narrow = isNarrowViewport();
 
     let detailPane;
     if (!selected) {
       detailPane = el('section', { class: 'detail' }, el('div', { class: 'empty' }, el('h3', {}, 'No bookings found')));
     } else {
       const isUpcoming = selected.status === 'confirmed' && Date.parse(selected.end_at) > nowMs;
-      detailPane = el('section', { class: 'detail', 'aria-label': 'Booking details' },
+      const roomObj = (state.allRoomsUnfiltered || state.rooms || []).find((r) => r.id === selected.room_id);
+      const bAmenities = roomObj && Array.isArray(roomObj.amenities)
+        ? roomObj.amenities.map((a) => AMENITY_LABELS[a] || labelOf(a))
+        : [];
+      detailPane = el('section', { class: narrow ? 'detail sm-inline-detail' : 'detail', 'aria-label': 'Booking details' },
         el('div', { class: 'detail-actions' },
           el('div', { class: 'actions' },
             isUpcoming
@@ -2670,13 +2740,78 @@ function renderRoomsView() {
           ),
           metaRow('Reserved By', cardName(selected.card_id)),
           metaRow('Date & Time', `${formatDate(selected.start_at)} · ${formatTimeShort(selected.start_at)}–${formatTimeShort(selected.end_at)}`),
+          bAmenities.length ? metaRow('Amenities', bAmenities.join(' · ')) : null,
           metaRow('Free Cancellation Until', formatDateTime(selected.free_cancel_cutoff_at)),
           selected.purpose && String(selected.purpose).trim() ? metaRow('Purpose', String(selected.purpose).trim()) : null,
           selected.note ? metaRow('Notes', selected.note) : null
         )
       );
     }
-    return el('div', { class: 'workspace' }, listPane, detailPane);
+
+    const listPane = el('section', { class: 'collection', 'data-view': 'rooms-bookings', 'aria-label': 'My room bookings' },
+      el('div', { class: 'collection-head' },
+        el('h2', { class: 'section-title' }, 'My Bookings'),
+        el('span', { class: 'collection-count' }, `${upcomingBkgs.length} upcoming`)
+      ),
+      el('div', { class: 'detail-actions' },
+        el('div', { class: 'actions' },
+          el('button', { type: 'button', id: 'rooms-grid-tab-btn', onClick: () => { state.roomsSubtab = 'availability'; state.selectedId = null; render(); } }, 'Slot Availability'),
+          el('button', { type: 'button', class: 'primary', id: 'rooms-my-tab-btn' }, `My Bookings (${upcomingBkgs.length})`)
+        )
+      ),
+      el('div', { id: 'records' },
+        ...upcomingBkgs.flatMap((b) => {
+          const active = selected && selected.id === b.id;
+          const rowNode = el('button', {
+            class: 'record',
+            type: 'button',
+            'data-record-id': b.id,
+            'aria-pressed': active ? 'true' : 'false',
+            onClick: () => { state.selectedId = b.id; render(); },
+          },
+            el('div', { class: 'row-top' },
+              el('strong', {}, cardName(b.card_id)),
+              el('time', {}, formatDate(b.start_at))
+            ),
+            el('span', { class: 'record-title' }, roomName(b.room_id)),
+            el('span', { class: 'record-subtitle' }, `${formatTimeShort(b.start_at)}–${formatTimeShort(b.end_at)} · ${branchName(b.branch_id)}`),
+            el('div', { class: 'row-bottom' }, el('span', { class: 'tag' }, 'Upcoming'), el('span', { class: 'tag' }, b.confirmation_code))
+          );
+          return narrow && active ? [rowNode, detailPane] : [rowNode];
+        }),
+        pastBkgs.length
+          ? el('details', {
+              class: 'more-actions',
+              open: state.pastBookingsOpen,
+              onToggle: (e) => { state.pastBookingsOpen = Boolean(e.currentTarget.open); },
+            },
+              el('summary', {}, `Past Booking History (${pastBkgs.length})`),
+              ...pastBkgs.flatMap((b) => {
+                const active = selected && selected.id === b.id;
+                const rowNode = el('button', {
+                  class: 'record',
+                  type: 'button',
+                  'data-record-id': b.id,
+                  'aria-pressed': active ? 'true' : 'false',
+                  onClick: () => { state.selectedId = b.id; render(); },
+                },
+                  el('div', { class: 'row-top' },
+                    el('strong', {}, cardName(b.card_id)),
+                    el('time', {}, formatDate(b.start_at))
+                  ),
+                  el('span', { class: 'record-title' }, roomName(b.room_id)),
+                  el('div', { class: 'row-bottom' },
+                    el('span', { class: 'tag' }, b.status === 'confirmed' ? 'Completed' : labelOf(b.status))
+                  )
+                );
+                return narrow && active ? [rowNode, detailPane] : [rowNode];
+              })
+            )
+          : null
+      )
+    );
+
+    return el('div', { class: 'workspace' }, listPane, narrow && selected ? null : detailPane);
   }
 
   // LibCal-style Space × 30-minute Time Slot availability grid
@@ -2813,7 +2948,12 @@ function renderRoomsView() {
       return el('tr', { 'data-room-id': r.id },
         el('th', { scope: 'row', class: 'sm-space-col' },
           el('span', { class: 'sm-space-name' }, r.name),
-          el('span', { class: 'sm-space-meta' }, `${branchName(r.branch_id)} · ${labelOf(r.kind)} · Cap. ${r.capacity}${closureNote}`)
+          el('span', { class: 'sm-space-meta' }, `${branchName(r.branch_id)} · ${labelOf(r.kind)} · Cap. ${r.capacity}${closureNote}`),
+          (r.amenities || []).length
+            ? el('div', { class: 'sm-amenity-tags' },
+                ...(r.amenities || []).map((am) => el('span', { class: 'sm-amenity-tag' }, AMENITY_LABELS[am] || labelOf(am)))
+              )
+            : null
         ),
         ...cells
       );
@@ -2925,6 +3065,22 @@ function renderRoomsView() {
           el('option', { value: '' }, 'All Spaces & Passes'),
           el('option', { value: 'study_room' }, 'Study Rooms'),
           el('option', { value: 'museum_pass' }, 'Museum Passes')
+        )
+      ),
+      el('label', { class: 'field' },
+        el('span', {}, 'Amenity'),
+        el('select', {
+          id: 'room-amenity-select',
+          value: state.roomAmenityFilter,
+          onChange: (e) => { state.roomAmenityFilter = e.target.value; refreshAll(); },
+        },
+          el('option', { value: '' }, 'Any Amenity'),
+          el('option', { value: 'whiteboard' }, 'Whiteboard'),
+          el('option', { value: 'monitor' }, 'Monitor'),
+          el('option', { value: 'power' }, 'Power Outlets'),
+          el('option', { value: 'quiet_zone' }, 'Quiet Zone'),
+          el('option', { value: 'hdmi' }, 'HDMI'),
+          el('option', { value: 'audio_booth' }, 'Audio Booth')
         )
       ),
       el('label', { class: 'field' },
