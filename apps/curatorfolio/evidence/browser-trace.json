@@ -2,7 +2,7 @@
   "app_id": "curatorfolio",
   "steps": [],
   "checks": {
-    "collection_60_images_loaded": 63,
+    "collection_60_images_loaded": 62,
     "refund_button_disabled": true,
     "double_click_guard": {
       "initially_disabled": true,
@@ -26,7 +26,7 @@
       "hasFooter": true
     },
     "mobile_collection": {
-      "imgCount": 63,
+      "imgCount": 62,
       "broken": [],
       "overflow": 0,
       "hasFooter": true

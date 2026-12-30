@@ -32,8 +32,37 @@ const state = {
     department: '',
     view_status: '',
   },
+  ticketForm: {
+    venue: 'fifth_avenue',
+    visitDate: '2026-11-14',
+    windowSlot: '10:00-11:00',
+    category: 'adult',
+    qty: '1',
+    pwywDollars: '15',
+  },
+  totalArtworks: 60,
   confirmModal: null,
 };
+
+function fmtDateHuman(ymd) {
+  if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return String(ymd || '');
+  const [y, m, d] = ymd.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+  return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+}
+
+function humanCategory(cat) {
+  const map = {
+    adult: 'Adult',
+    senior_65_plus: 'Senior 65+',
+    disability: 'Disability',
+    student_out_of_state: 'Out-of-State Student',
+    ny_resident_pwyw: 'NY Resident PWYW',
+    child_under_12: 'Child (12 & Under)',
+    member: 'Member',
+  };
+  return map[cat] || String(cat || '').replace(/_/g, ' ');
+}
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -127,6 +156,9 @@ async function loadArtworks() {
   if (state.filters.view_status) args.view_status = state.filters.view_status;
   const res = await apiCall('curatorfolio.artwork.search', args);
   state.artworks = res.items || [];
+  if (!state.filters.query.trim() && !state.filters.department && !state.filters.view_status) {
+    state.totalArtworks = state.artworks.length;
+  }
   if (!state.selectedArtwork && state.artworks.length > 0) {
     state.selectedArtwork = state.artworks.find((a) => a.object_id === 436535) || state.artworks[0];
   }
@@ -350,12 +382,15 @@ function renderExhibitionsTab() {
 }
 
 function renderTicketsTab() {
-  let venue = 'fifth_avenue';
-  let visitDate = '2026-11-14';
-  let windowSlot = '10:00-11:00';
-  let category = 'adult';
-  let qty = '1';
-  let pwywDollars = '15';
+  const f = state.ticketForm;
+  const isPwyw = f.category === 'ny_resident_pwyw';
+  const venueLabel = (v) => (v === 'cloisters' ? 'The Cloisters' : 'Fifth Avenue');
+  const sortedTickets = [...state.tickets].sort((a, b) => {
+    const da = a.derived_status === 'confirmed' ? 0 : 1;
+    const db = b.derived_status === 'confirmed' ? 0 : 1;
+    if (da !== db) return da - db;
+    return String(b.created_at || b.ticket_id || '').localeCompare(String(a.created_at || a.ticket_id || ''));
+  });
 
   const bookCard = el('section', { class: 'cf-card' },
     el('h3', {}, 'Book Timed Admission Ticket'),
@@ -365,39 +400,39 @@ function renderTicketsTab() {
     el('div', { class: 'cf-row' },
       el('div', { class: 'cf-field' },
         el('label', {}, 'Venue'),
-        el('select', { id: 'cf-tkt-venue', class: 'cf-select', onChange: (e) => { venue = e.target.value; } },
-          el('option', { value: 'fifth_avenue' }, 'Fifth Avenue'),
-          el('option', { value: 'cloisters' }, 'The Cloisters')
+        el('select', { id: 'cf-tkt-venue', class: 'cf-select', value: f.venue, onChange: (e) => { f.venue = e.target.value; } },
+          el('option', { value: 'fifth_avenue', selected: f.venue === 'fifth_avenue' }, 'Fifth Avenue'),
+          el('option', { value: 'cloisters', selected: f.venue === 'cloisters' }, 'The Cloisters')
         )
       ),
       el('div', { class: 'cf-field' },
         el('label', {}, 'Visit Date'),
-        el('input', { id: 'cf-tkt-date', class: 'cf-input', value: visitDate, onInput: (e) => { visitDate = e.target.value; } })
+        el('input', { id: 'cf-tkt-date', class: 'cf-input', value: f.visitDate, onInput: (e) => { f.visitDate = e.target.value; } })
       ),
       el('div', { class: 'cf-field' },
         el('label', {}, 'Category'),
-        el('select', { id: 'cf-tkt-cat', class: 'cf-select', onChange: (e) => { category = e.target.value; } },
-          el('option', { value: 'adult' }, 'Adult ($30)'),
-          el('option', { value: 'senior_65_plus' }, 'Senior 65+ ($22)'),
-          el('option', { value: 'student_out_of_state' }, 'Out-of-State Student ($17)'),
-          el('option', { value: 'ny_resident_pwyw' }, 'NY Resident Pay-What-You-Wish'),
-          el('option', { value: 'member' }, 'Active Member ($0)')
+        el('select', { id: 'cf-tkt-cat', class: 'cf-select', value: f.category, onChange: (e) => { f.category = e.target.value; render(); } },
+          el('option', { value: 'adult', selected: f.category === 'adult' }, 'Adult ($30)'),
+          el('option', { value: 'senior_65_plus', selected: f.category === 'senior_65_plus' }, 'Senior 65+ ($22)'),
+          el('option', { value: 'student_out_of_state', selected: f.category === 'student_out_of_state' }, 'Out-of-State Student ($17)'),
+          el('option', { value: 'ny_resident_pwyw', selected: f.category === 'ny_resident_pwyw' }, 'NY Resident Pay-What-You-Wish'),
+          el('option', { value: 'member', selected: f.category === 'member' }, 'Active Member ($0)')
         )
       ),
-      el('div', { class: 'cf-field', style: 'max-width:110px' },
+      isPwyw ? el('div', { class: 'cf-field', style: 'max-width:120px' },
         el('label', {}, 'PWYW ($)'),
-        el('input', { id: 'cf-tkt-pwyw', class: 'cf-input', value: pwywDollars, onInput: (e) => { pwywDollars = e.target.value; } })
-      ),
+        el('input', { id: 'cf-tkt-pwyw', class: 'cf-input', value: f.pwywDollars, onInput: (e) => { f.pwywDollars = e.target.value; } })
+      ) : null,
       el('button', {
         id: 'cf-tkt-book-btn', class: 'cf-btn',
         onClick: () => openConfirmGuard(
           'Confirm Non-Refundable Admission Purchase',
-          `Book ${category} admission for ${visitDate} (${venue})? Admission tickets are non-refundable and non-exchangeable.`,
+          `Book ${humanCategory(f.category)} admission for ${fmtDateHuman(f.visitDate)} at ${venueLabel(f.venue)}? Admission tickets are non-refundable and non-exchangeable.`,
           async () => {
-            const vItem = { category, quantity: Number(qty) || 1 };
-            if (category === 'ny_resident_pwyw') vItem.pwyw_cents = Math.round(Number(pwywDollars || 15) * 100);
+            const vItem = { category: f.category, quantity: Number(f.qty) || 1 };
+            if (f.category === 'ny_resident_pwyw') vItem.pwyw_cents = Math.round(Number(f.pwywDollars || 15) * 100);
             const r = await writeCall('curatorfolio.ticket.book', {
-              venue, visit_date: visitDate, arrival_window: windowSlot, visitors: [vItem],
+              venue: f.venue, visit_date: f.visitDate, arrival_window: f.windowSlot, visitors: [vItem],
             }, 'tkt-book');
             await refreshAll();
             setStatus(`Booked non-refundable ticket ${r.ticket_id} (${fmtMoney(r.total_cents)}).`, 'ok');
@@ -410,14 +445,14 @@ function renderTicketsTab() {
   const listCard = el('section', { class: 'cf-card' },
     el('h3', {}, `My Timed Admission Orders (${state.tickets.length})`),
     el('div', { class: 'cf-list', id: 'cf-ticket-list' },
-      ...state.tickets.slice(0, 12).map((t) => el('article', { class: 'cf-item', 'data-ticket': t.ticket_id },
+      ...sortedTickets.slice(0, 12).map((t) => el('article', { class: 'cf-item', 'data-ticket': t.ticket_id },
         el('div', { class: 'cf-item-head' },
-          el('h4', { class: 'cf-art-title' }, `${t.ticket_id} · ${t.visit_date} (${t.arrival_window})`),
+          el('h4', { class: 'cf-art-title' }, `${fmtDateHuman(t.visit_date)} · ${t.arrival_window} (${t.ticket_id})`),
           el('span', { class: `cf-badge ${t.derived_status === 'confirmed' ? 'ok' : 'muted'}` }, `${t.derived_status} · ${fmtMoney(t.total_cents)}`)
         ),
         el('div', { class: 'cf-meta' },
           el('span', {}, t.venue === 'cloisters' ? 'The Cloisters (includes Fifth Ave)' : 'Fifth Avenue (includes Cloisters)'),
-          el('span', {}, (t.visitors || []).map((v) => `${v.quantity}x ${v.category}`).join(', '))
+          el('span', {}, (t.visitors || []).map((v) => `${v.quantity}x ${humanCategory(v.category)}`).join(', '))
         ),
         el('div', { class: 'cf-actions' },
           el('button', {
@@ -440,7 +475,7 @@ function renderMembershipTab() {
   return el('section', { class: 'cf-card' },
     el('h3', {}, 'Museum Membership & Auto-Renew'),
     el('div', { class: 'cf-note-box' },
-      'Rate Schedule Note: Historical 2025 invoices reflect archived $110 Individual / $210 Dual rates. Active 2026 enrollments and renewals reflect the current published schedule ($90 Global outside 200 mi, $120 Individual, $220 Dual, $230 Family, $600 Enthusiast). The exact 2026-01-01 boundary date is a CuratorFolio App rule.'
+      'Rate Schedule Note: Historical 2025 invoices reflect archived $110 Individual / $210 Dual rates. Active 2026 enrollments and renewals starting January 1, 2026 reflect the current published schedule ($90 Global outside 200 mi, $120 Individual, $220 Dual, $230 Family, $600 Enthusiast).'
     ),
     m ? el('div', { class: 'cf-item', id: 'cf-membership-card' },
       el('div', { class: 'cf-item-head' },
@@ -583,7 +618,7 @@ function render() {
       el('h2', {}, 'Art Museum Visitor, Membership & Study Room Workspace'),
       el('p', {}, 'Browse 60 real CC0 public-domain artworks with detail photographs, monitor gallery closures and dual-venue schedules, manage memberships and Member Previews, and schedule Drawings and Prints Study Room viewings.'),
       el('div', { class: 'cf-metrics' },
-        el('div', { class: 'cf-metric' }, el('div', { class: 'cf-metric-num' }, state.artworks.length), el('div', { class: 'cf-metric-lbl' }, 'CC0 Artworks')),
+        el('div', { class: 'cf-metric' }, el('div', { class: 'cf-metric-num' }, state.totalArtworks), el('div', { class: 'cf-metric-lbl' }, 'CC0 Artworks')),
         el('div', { class: 'cf-metric' }, el('div', { class: 'cf-metric-num' }, state.exhibitions.length), el('div', { class: 'cf-metric-lbl' }, 'Exhibitions')),
         el('div', { class: 'cf-metric' }, el('div', { class: 'cf-metric-num' }, state.membership ? state.membership.tier.toUpperCase() : 'NONE'), el('div', { class: 'cf-metric-lbl' }, 'Membership')),
         el('div', { class: 'cf-metric' }, el('div', { class: 'cf-metric-num' }, state.studies.length), el('div', { class: 'cf-metric-lbl' }, 'Study Requests'))
@@ -605,8 +640,8 @@ function render() {
 
   root.appendChild(el('div', { class: 'cf-shell' },
     el('div', { class: 'cf-topbar' },
-      el('span', {}, `Virtual Clock: ${state.virtualToday} (America/New_York)`),
-      el('span', {}, state.version ? `State Epoch ${state.version.epoch} · Rev ${state.version.revision}` : 'Connecting...')
+      el('span', {}, 'Fifth Avenue & The Cloisters · New York'),
+      el('span', {}, `${fmtDateHuman(state.virtualToday)} · Eastern Time`)
     ),
     el('header', { class: 'cf-header' },
       el('div', { class: 'cf-header-inner' },
@@ -614,14 +649,14 @@ function render() {
           el('img', { class: 'cf-logo', src: '/assets/ui/logo.png', alt: 'CuratorFolio icon' }),
           el('div', {},
             el('h1', { class: 'cf-title' }, 'CuratorFolio'),
-            el('p', { class: 'cf-subtitle' }, 'Simulated Art Museum Visitor, Collection & Study Room Companion')
+            el('p', { class: 'cf-subtitle' }, 'Art Museum Visitor, Collection & Study Room Portal')
           )
         ),
         el('nav', { class: 'cf-nav', 'aria-label': 'Primary Navigation' },
           ...tabs.map(([id, label]) => el('button', {
             class: `cf-nav-btn${state.tab === id ? ' active' : ''}`,
             'data-tab': id,
-            onClick: () => { state.tab = id; render(); },
+            onClick: () => { state.tab = id; window.scrollTo(0, 0); render(); },
           }, label))
         )
       )
@@ -631,15 +666,15 @@ function render() {
         el('span', { id: 'cf-status', class: `cf-status-msg ${state.statusKind}` }, state.statusText),
         el('button', {
           class: 'cf-btn secondary',
-          onClick: async () => { await refreshAll(); setStatus('Refreshed from CuratorFolio Agent MCP runtime.', 'ok'); },
+          onClick: async () => { await refreshAll(); setStatus('Visitor schedule and gallery status refreshed.', 'ok'); },
         }, 'Refresh')
       ),
-      hero,
+      state.tab === 'overview' ? hero : null,
       view
     ),
     el('footer', { class: 'cf-footer' },
       el('div', { class: 'cf-footer-inner' },
-        'CuratorFolio is a simulated museum companion app for research and is not affiliated with or endorsed by The Metropolitan Museum of Art. Public-domain artwork records and photographs are sourced from The Metropolitan Museum of Art Open Access Collection under CC0 1.0.'
+        'CuratorFolio is an independent museum companion portal and is not affiliated with or endorsed by The Metropolitan Museum of Art. Public-domain artwork records and photographs are sourced from The Metropolitan Museum of Art Open Access Collection under CC0 1.0.'
       )
     )
   ));
@@ -671,7 +706,7 @@ function render() {
 async function boot() {
   await initSession();
   await refreshAll();
-  setStatus('Connected to CuratorFolio Agent MCP bridge.', 'ok');
+  setStatus('Fifth Avenue & The Cloisters visitor services ready.', 'ok');
 }
 
 boot().catch((err) => setStatus(`Startup error: ${err.message}`, 'err'));
