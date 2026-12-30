@@ -79,6 +79,8 @@ html, body { margin: 0; padding: 0; background: var(--gd-bg); color: #1e293b; fo
 .gd-field { display: flex; flex-direction: column; gap: 4px; min-width: 140px; flex: 1; }
 .gd-field label { font-size: 12px; font-weight: 600; color: var(--gd-slate); }
 .gd-input, .gd-select, .gd-textarea { width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; background: #fff; color: #0f172a; }
+.gd-check-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding-bottom: 8px; white-space: nowrap; flex: 0 0 auto; cursor: pointer; color: var(--gd-slate); font-weight: 600; }
+.gd-check-label input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: 0 0 auto; accent-color: var(--gd-navy); }
 .gd-btn { background: var(--gd-navy); color: #fff; border: none; border-radius: 6px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
 .gd-btn:hover { background: #1e3a5f; }
 .gd-btn.secondary { background: #e2e8f0; color: #1e293b; }
@@ -138,6 +140,7 @@ const state = {
   agencies: [],
   documents: [],
   docTotal: 0,
+  archiveDocTotal: 0,
   selectedDoc: null,
   meetings: [],
   rsvps: [],
@@ -177,6 +180,56 @@ function setStatus(msg, kind = '') {
   state.statusText = msg;
   state.statusKind = kind;
   render();
+}
+
+function fmtDateHuman(ymd) {
+  if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(String(ymd))) return String(ymd || '');
+  const [y, m, d] = String(ymd).split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+  return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+}
+
+function fmtDateTimeHuman(iso) {
+  if (!iso) return '';
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return String(iso);
+  return dt.toLocaleString('en-US', {
+    month: 'short', day: 'numeric', year: 'numeric',
+    hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York',
+  }) + ' ET';
+}
+
+function humanStatus(s) {
+  const map = {
+    pending_effective: 'Pending Effective',
+    in_effect: 'In Effect',
+    none: 'Not Applicable',
+    delayed: 'Effective Date Delayed',
+    stayed: 'Stayed',
+    withdrawn: 'Withdrawn',
+    open: 'Open',
+    in_progress: 'In Progress',
+    completed: 'Completed',
+    waived: 'Waived',
+    superseded: 'Superseded',
+    registered: 'Registered',
+    confirmed: 'Confirmed',
+    cancelled: 'Cancelled',
+    waitlisted: 'Waitlisted',
+    notice_text: 'published notice',
+    default_rule: 'standard rule',
+    virtual: 'Virtual',
+    in_person: 'In-Person',
+    open_registration: 'Open Registration',
+    open_no_registration: 'Open (No RSVP Required)',
+    closed: 'Closed Meeting',
+  };
+  return map[s] || String(s || '').replace(/_/g, ' ');
+}
+
+function fmtEffective(effOn, effStatus) {
+  if (!effOn) return 'No statutory effective date';
+  return `${fmtDateHuman(effOn)} · ${humanStatus(effStatus)}`;
 }
 
 async function initSession() {
@@ -252,6 +305,9 @@ async function loadDocuments() {
   const res = await apiCall('gazettedesk.document.search', args);
   state.documents = res.items || [];
   state.docTotal = res.total || 0;
+  if (!state.filters.query.trim() && !state.filters.type && !state.filters.agency_slug && !state.filters.cfr_title) {
+    state.archiveDocTotal = state.docTotal;
+  }
   if (res.virtual_today) state.virtualToday = res.virtual_today;
   if (!state.selectedDoc && state.documents.length > 0) {
     await selectDocument(state.documents[0].document_number);
@@ -356,8 +412,8 @@ function renderDocumentsTab() {
         ),
         el('div', { class: 'gd-meta' },
           el('span', {}, d.agency_name),
-          el('span', {}, `Published: ${d.publication_date}`),
-          el('span', {}, `Effective: ${d.effective_on || 'None'} (${d.derived_effective_status})`),
+          el('span', {}, `Published: ${fmtDateHuman(d.publication_date)}`),
+          el('span', {}, `Effective: ${fmtEffective(d.effective_on, d.derived_effective_status)}`),
           d.significant ? el('span', { class: 'gd-badge warn' }, 'Significant') : null
         ),
         el('div', { class: 'gd-actions' },
@@ -383,8 +439,8 @@ function renderDocumentsTab() {
       el('div', { class: 'gd-meta', style: 'margin-top:8px' },
         el('span', { class: `gd-badge ${badgeClassForType(d.type)}` }, d.type),
         el('span', {}, d.agency_name),
-        el('span', {}, `Published: ${d.publication_date}`),
-        el('span', {}, `Effective: ${d.effective_on || 'None'} (${d.derived_effective_status})`)
+        el('span', {}, `Published: ${fmtDateHuman(d.publication_date)}`),
+        el('span', {}, `Effective: ${fmtEffective(d.effective_on, d.derived_effective_status)}`)
       ),
       d.cfr_references && d.cfr_references.length > 0
         ? el('p', { class: 'gd-meta' }, `CFR Citations: ${d.cfr_references.map((r) => `${r.title} CFR ${r.part}`).join(', ')}`)
@@ -471,7 +527,7 @@ function renderMeetingsTab() {
           el('option', { value: 'closed', selected: state.filters.meeting_access === 'closed' }, 'Closed Meeting')
         )
       ),
-      el('label', { style: 'display:flex;align-items:center;gap:6px;font-size:13px;padding-bottom:8px' },
+      el('label', { class: 'gd-check-label' },
         el('input', {
           id: 'gd-mtg-upcoming', type: 'checkbox', checked: state.filters.upcoming_only,
           onChange: async (e) => {
@@ -480,7 +536,7 @@ function renderMeetingsTab() {
             render();
           },
         }),
-        'Upcoming only'
+        el('span', {}, 'Upcoming only')
       )
     )
   );
@@ -501,8 +557,8 @@ function renderMeetingsTab() {
           ),
           el('div', { class: 'gd-meta' },
             el('span', {}, m.agency_name),
-            el('span', {}, `Meeting: ${m.meeting_at}`),
-            m.rsvp_cutoff ? el('span', {}, `RSVP Cutoff: ${m.rsvp_cutoff} (${m.cutoff_source})`) : null,
+            el('span', {}, `Meeting: ${fmtDateTimeHuman(m.meeting_at)}`),
+            m.rsvp_cutoff ? el('span', {}, `RSVP Cutoff: ${fmtDateTimeHuman(m.rsvp_cutoff)} (${humanStatus(m.cutoff_source)})`) : null,
             el('span', {}, m.speaker_slots_offered ? 'Speaker slots offered' : 'Observer registration only')
           ),
           el('div', { class: 'gd-sentence' }, `Published notice text: "${m.registration_sentence}"`),
@@ -569,7 +625,7 @@ function renderMeetingsTab() {
           el('span', { class: `gd-badge ${r.derived_status === 'confirmed' ? 'ok' : r.derived_status === 'cancelled' ? 'err' : 'warn'}` }, r.derived_status)
         ),
         el('div', { class: 'gd-meta' },
-          el('span', {}, `Mode: ${r.attendance_mode}`),
+          el('span', {}, `Mode: ${humanStatus(r.attendance_mode)}`),
           el('span', {}, `Speaker slot: ${r.speaker_slot || (r.request_speaker_slot ? 'Requested' : 'Observer')}`),
           r.decision_note ? el('span', {}, `Note: ${r.decision_note}`) : null
         )
@@ -581,19 +637,33 @@ function renderMeetingsTab() {
 }
 
 function renderComplianceTab() {
+  const rank = (c) => {
+    if (c.amendment_review_required) return 0;
+    if (c.status === 'open' || c.status === 'in_progress') return 1;
+    if (c.status === 'completed') return 2;
+    return 3;
+  };
+  const sortedCompliance = [...state.complianceItems].sort((a, b) => {
+    const ra = rank(a);
+    const rb = rank(b);
+    if (ra !== rb) return ra - rb;
+    const dc = String(b.due_date || '').localeCompare(String(a.due_date || ''));
+    if (dc !== 0) return dc;
+    return String(b.item_id || '').localeCompare(String(a.item_id || ''));
+  });
   return el('section', { class: 'gd-card' },
     el('h3', {}, `Rule Compliance Checklists (${state.complianceItems.length})`),
     el('div', { class: 'gd-list', id: 'gd-compliance-list' },
-      ...state.complianceItems.map((c) => {
+      ...sortedCompliance.map((c) => {
         const badgeCls = c.status === 'completed' ? 'ok' : c.status === 'superseded' || c.status === 'waived' ? 'muted' : c.amendment_review_required || c.is_overdue ? 'err' : 'warn';
         return el('article', { class: 'gd-item', 'data-cmp': c.item_id },
           el('div', { class: 'gd-item-head' },
             el('h4', { class: 'gd-item-title' }, `${c.item_id} · ${c.document_number}: ${c.title}`),
-            el('span', { class: `gd-badge ${badgeCls}` }, c.status)
+            el('span', { class: `gd-badge ${badgeCls}` }, humanStatus(c.status))
           ),
           el('div', { class: 'gd-meta' },
-            el('span', {}, `Effective: ${c.effective_on || 'None'} (${c.derived_effective_status})`),
-            el('span', {}, `Due: ${c.due_date}${c.is_overdue ? ' [OVERDUE]' : ''}`),
+            el('span', {}, `Effective: ${fmtEffective(c.effective_on, c.derived_effective_status)}`),
+            el('span', {}, `Due: ${fmtDateHuman(c.due_date)}${c.is_overdue ? ' [OVERDUE]' : ''}`),
             c.amendment_review_required ? el('span', { class: 'gd-badge err' }, `Amendment Review Required (${c.last_amendment_document})`) : null,
             c.superseding_document_number ? el('span', { class: 'gd-badge warn' }, `Superseded by ${c.superseding_document_number}`) : null
           ),
@@ -838,7 +908,7 @@ function render() {
       el('h2', {}, 'Federal Regulatory Monitoring & Effective-Date Desk'),
       el('p', {}, 'Inspect 24 months of published U.S. Federal Register rules, notices, and Sunshine Act meetings, enforce internal compliance deadlines before statutory effective dates, and manage public-hearing RSVPs.'),
       el('div', { class: 'gd-metrics' },
-        el('div', { class: 'gd-metric' }, el('div', { class: 'gd-metric-num' }, state.docTotal), el('div', { class: 'gd-metric-lbl' }, 'Visible Docs')),
+        el('div', { class: 'gd-metric' }, el('div', { class: 'gd-metric-num' }, state.archiveDocTotal || state.docTotal), el('div', { class: 'gd-metric-lbl' }, 'Published Docs')),
         el('div', { class: 'gd-metric' }, el('div', { class: 'gd-metric-num' }, state.meetings.length), el('div', { class: 'gd-metric-lbl' }, 'Meetings')),
         el('div', { class: 'gd-metric' }, el('div', { class: 'gd-metric-num' }, openCmpCount), el('div', { class: 'gd-metric-lbl' }, 'Open Checklists')),
         el('div', { class: 'gd-metric' }, el('div', { class: 'gd-metric-num' }, activeRsvpCount), el('div', { class: 'gd-metric-lbl' }, 'Active RSVPs'))
@@ -863,8 +933,8 @@ function render() {
 
   const shell = el('div', { class: 'gd-shell' },
     el('div', { class: 'gd-topbar' },
-      el('span', {}, `Virtual Clock: ${state.virtualToday} (America/New_York)`),
-      el('span', {}, state.version ? `State Epoch ${state.version.epoch} · Rev ${state.version.revision}` : 'Connecting...')
+      el('span', {}, 'U.S. Federal Register Monitoring Desk'),
+      el('span', {}, `${fmtDateHuman(state.virtualToday)} · Eastern Time`)
     ),
     el('header', { class: 'gd-header' },
       el('div', { class: 'gd-header-inner' },
@@ -872,14 +942,14 @@ function render() {
           el('img', { class: 'gd-logo', src: getAssetUrl('ui-logo'), alt: 'GazetteDesk icon' }),
           el('div', {},
             el('h1', { class: 'gd-title' }, 'GazetteDesk'),
-            el('p', { class: 'gd-subtitle' }, 'Simulated Federal Register Compliance & Public-Meeting Companion')
+            el('p', { class: 'gd-subtitle' }, 'Federal Register Compliance & Public-Meeting Portal')
           )
         ),
         el('nav', { class: 'gd-nav', 'aria-label': 'Primary Navigation' },
           ...tabs.map(([id, label]) => el('button', {
             class: `gd-nav-btn${state.tab === id ? ' active' : ''}`,
             'data-tab': id,
-            onClick: () => { state.tab = id; render(); },
+            onClick: () => { state.tab = id; window.scrollTo(0, 0); render(); },
           }, label))
         )
       )
@@ -890,17 +960,17 @@ function render() {
         el('button', {
           id: 'gd-refresh-btn', class: 'gd-btn secondary',
           onClick: async () => {
-            try { await refreshAll(); setStatus('Refreshed from Agent MCP runtime.', 'ok'); }
+            try { await refreshAll(); setStatus('Regulatory feed and compliance deadlines refreshed.', 'ok'); }
             catch (err) { setStatus(err.message, 'err'); }
           },
         }, 'Refresh')
       ),
-      hero,
+      state.tab === 'documents' ? hero : null,
       tabView
     ),
     el('footer', { class: 'gd-footer' },
       el('div', { class: 'gd-footer-inner' },
-        'GazetteDesk is a simulated regulatory monitoring workspace for research and is not affiliated with or endorsed by the Office of the Federal Register or NARA. Public regulatory notices and citations are sourced from the U.S. Federal Register Public API (U.S. Government public domain).'
+        'GazetteDesk is an independent regulatory monitoring workspace and is not affiliated with or endorsed by the Office of the Federal Register or NARA. Public regulatory notices and citations are sourced from the U.S. Federal Register Public API (U.S. Government public domain).'
       )
     )
   );
@@ -938,7 +1008,7 @@ function render() {
 async function boot() {
   await initSession();
   await refreshAll();
-  setStatus('Connected to GazetteDesk Agent MCP bridge.', 'ok');
+  setStatus('Federal Register archive and compliance desk ready.', 'ok');
 }
 
 boot().catch((err) => {
