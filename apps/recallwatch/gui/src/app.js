@@ -219,6 +219,9 @@ function installRecallWatchStyles() {
     #status {
       margin: 0 0 18px 0;
       padding: 10px 14px;
+      height: auto !important;
+      min-height: 38px;
+      line-height: 1.4;
       border-radius: 6px;
       background: var(--rw-ok-bg);
       color: var(--rw-ok);
@@ -593,6 +596,13 @@ function installRecallWatchStyles() {
     }
     .metadata-line span {
       color: var(--rw-muted);
+      flex: 0 0 145px;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+    .metadata-line strong {
+      text-align: right;
+      min-width: 0;
     }
     .fields {
       display: flex;
@@ -736,6 +746,9 @@ function installRecallWatchStyles() {
       .rw-cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .rw-recall-grid, .workspace { grid-template-columns: 1fr; }
     }
+    @media (max-width: 760px) {
+      #records { max-height: none !important; overflow: visible !important; }
+    }
     @media (max-width: 600px) {
       .rw-utility { height: auto; padding: 6px 0; }
       .rw-utility-inner, .rw-brand-inner { flex-direction: column; align-items: flex-start; gap: 8px; }
@@ -745,6 +758,8 @@ function installRecallWatchStyles() {
       .rw-search-group { flex: 1 1 100%; }
       .rw-form-footer button { flex: 1 1 auto; }
       .metadata-line { flex-direction: column; gap: 2px; }
+      .metadata-line span { flex: 0 0 auto; }
+      .metadata-line strong { text-align: left; }
     }
   `);
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
