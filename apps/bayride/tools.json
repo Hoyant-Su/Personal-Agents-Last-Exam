@@ -166,6 +166,13 @@
             "saturday",
             "sunday"
           ]
+        },
+        "direction_id": {
+          "type": "integer",
+          "enum": [
+            0,
+            1
+          ]
         }
       },
       "required": [],
@@ -248,7 +255,8 @@
         "status": {
           "enum": [
             "active",
-            "cleared"
+            "cleared",
+            "upcoming"
           ]
         },
         "accessibility_only": {
@@ -335,6 +343,10 @@
         "as_of": {
           "type": "string",
           "maxLength": 40
+        },
+        "route_id": {
+          "type": "string",
+          "maxLength": 64
         }
       },
       "required": [],

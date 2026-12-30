@@ -3,7 +3,7 @@
 const TZ = 'America/New_York';
 const WALLET_CAP_CENTS = 10000; // $100.00 BayRide app-level stored-value wallet cap
 
-// Official MBTA Commuter Rail Zone fares (cents) verified 2026-12-28 on mbta.com/fares/commuter-rail-fares
+// Official MBTA Commuter Rail Zone fares (cents) verified 2026-12-30 on mbta.com/fares/commuter-rail/zone
 const CR_ONE_WAY_CENTS = {
   '1A': 240,
   '1': 650,
@@ -16,6 +16,32 @@ const CR_ONE_WAY_CENTS = {
   '8': 1225,
   '9': 1275,
   '10': 1325,
+};
+
+// Official MBTA Commuter Rail Interzone one-way fares (cents) verified 2026-12-30 on mbta.com/fares/commuter-rail/zone
+const CR_INTERZONE_ONE_WAY_CENTS = {
+  1: 275,
+  2: 325,
+  3: 350,
+  4: 425,
+  5: 475,
+  6: 525,
+  7: 575,
+  8: 625,
+  9: 675,
+  10: 725,
+};
+
+// Official MBTA Ferry one-way fares by route (cents) verified 2026-12-30 on mbta.com/fares/ferry-fares
+const FERRY_ROUTE_FARE_CENTS = {
+  'Boat-F4': 240,         // Charlestown Ferry (Inner Harbor Zone 1A)
+  'Boat-EastBoston': 240, // East Boston Ferry (Inner Harbor Zone 1A)
+  'Boat-F10': 240,        // Harbor Loop Ferry (Inner Harbor Zone 1A)
+  'Boat-F6': 650,         // Winthrop Ferry (Zone 1)
+  'Boat-F7': 650,         // Quincy Ferry (Zone 1)
+  'Boat-Lynn': 700,       // Lynn Ferry (Zone 2)
+  'Boat-F1': 975,         // Hingham Ferry (Outer Harbor)
+  'Boat-F2H': 975,        // Hingham/Hull Ferry (Outer Harbor)
 };
 
 // Standard CharlieTicket / LinkPass monthly pass pricing (cents); 50% promo applies to Zones 1-10 in 2026-06..2026-11
@@ -34,6 +60,18 @@ const CR_MONTHLY_STD_CENTS = {
 };
 
 const ZONE_ORDER = ['1A', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
+const INNER_HARBOR_DOCKS = new Set([
+  'Boat-Charlestown',
+  'Boat-Long-South',
+  'Boat-Long',
+  'Boat-Long-North',
+  'Boat-Long-North-5C',
+  'Boat-Rowes',
+  'Boat-Lewis',
+  'Boat-Lovejoy',
+  'Boat-FanPier',
+  'Boat-Aquarium',
+]);
 
 function copy(x) {
   return JSON.parse(JSON.stringify(x));
@@ -62,6 +100,7 @@ function nyParts(iso) {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
+    weekday: 'short',
     hour12: false,
   });
   const map = {};
@@ -69,6 +108,7 @@ function nyParts(iso) {
     if (part.type !== 'literal') map[part.type] = part.value;
   }
   const hour = map.hour === '24' ? 0 : Number(map.hour);
+  const wdMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
   return {
     year: Number(map.year),
     month: Number(map.month),
@@ -76,9 +116,45 @@ function nyParts(iso) {
     hour,
     minute: Number(map.minute),
     second: Number(map.second),
+    weekday: wdMap[map.weekday] !== undefined ? wdMap[map.weekday] : 0,
+    weekday_name: map.weekday || 'Sun',
     ym: `${map.year}-${map.month}`,
     ymd: `${map.year}-${map.month}-${map.day}`,
   };
+}
+
+function nyOffsetForDate(ymd) {
+  // Determine EST (-05:00) vs EDT (-04:00) reliably using Intl in America/New_York
+  const probe = new Date(`${ymd}T17:00:00Z`);
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: TZ,
+    timeZoneName: 'shortOffset',
+  }).formatToParts(probe);
+  const tzPart = parts.find((p) => p.type === 'timeZoneName');
+  const m = tzPart && tzPart.value.match(/GMT([+-])(\d+)(?::(\d+))?/);
+  if (!m) return '-05:00';
+  const sign = m[1];
+  const hh = String(Number(m[2])).padStart(2, '0');
+  const mm = String(Number(m[3] || 0)).padStart(2, '0');
+  return `${sign}${hh}:${mm}`;
+}
+
+function addCalendarDaysYmd(ymd, deltaDays) {
+  const [y, m, d] = ymd.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + deltaDays, 12, 0, 0));
+  return dt.toISOString().slice(0, 10);
+}
+
+function endOfNyDayIso(iso) {
+  const { ymd } = nyParts(iso);
+  return `${ymd}T23:59:59${nyOffsetForDate(ymd)}`;
+}
+
+function endOfNyWeekendIso(iso) {
+  const parts = nyParts(iso);
+  // Saturday (6) -> valid through Sunday 23:59:59; Sunday (0) -> valid through Sunday 23:59:59
+  const sunYmd = parts.weekday === 6 ? addCalendarDaysYmd(parts.ymd, 1) : parts.ymd;
+  return `${sunYmd}T23:59:59${nyOffsetForDate(sunYmd)}`;
 }
 
 function prevMonth(ym) {
@@ -126,6 +202,10 @@ function isCrPromoDate(ymd) {
   return ymd >= '2026-06-01' && ymd <= '2026-11-30';
 }
 
+function isOuterCrZone(z) {
+  return /^[1-9]$|^10$/.test(String(z || ''));
+}
+
 function zoneRank(z) {
   const idx = ZONE_ORDER.indexOf(String(z || '1A'));
   return idx === -1 ? 0 : idx;
@@ -135,6 +215,47 @@ function higherZone(z1, z2) {
   const a = String(z1 || '1A');
   const b = String(z2 || '1A');
   return zoneRank(a) >= zoneRank(b) ? a : b;
+}
+
+// Computes Commuter Rail trip fare supporting MBTA Interzone rules between two outer zones (Zones 1-10)
+function computeCrTripFare(originZone, destZone) {
+  const oz = String(originZone || '1A');
+  const dz = String(destZone || '1A');
+  if (isOuterCrZone(oz) && isOuterCrZone(dz)) {
+    const iz = Math.min(10, Math.abs(Number(oz) - Number(dz)) + 1);
+    return {
+      isInterzone: true,
+      interzoneZones: iz,
+      zoneLabel: `Interzone ${iz}`,
+      passZone: higherZone(oz, dz),
+      oneWayCents: CR_INTERZONE_ONE_WAY_CENTS[iz],
+    };
+  }
+  const z = higherZone(oz, dz);
+  const ow = CR_ONE_WAY_CENTS[z];
+  if (ow === undefined) fail('invalid_input', `Unknown Commuter Rail zone: ${z}`);
+  return {
+    isInterzone: false,
+    interzoneZones: 0,
+    zoneLabel: z,
+    passZone: z,
+    oneWayCents: ow,
+  };
+}
+
+function computeFerryFareCents(routeId, originStopId = null, destStopId = null) {
+  if (originStopId && destStopId && INNER_HARBOR_DOCKS.has(originStopId) && INNER_HARBOR_DOCKS.has(destStopId)) {
+    return 240;
+  }
+  if (routeId && FERRY_ROUTE_FARE_CENTS[routeId] !== undefined) {
+    return FERRY_ROUTE_FARE_CENTS[routeId];
+  }
+  // Infer from stops if routeId omitted
+  const s = `${originStopId || ''} ${destStopId || ''}`;
+  if (/Hingham|Hull/i.test(s)) return 975;
+  if (/Blossom|Lynn/i.test(s)) return 700;
+  if (/Winthrop|Quincy|Squantum/i.test(s)) return 650;
+  return 240;
 }
 
 function computePassPriceCents(passType, zone, validMonth) {
@@ -153,13 +274,17 @@ function computePassPriceCents(passType, zone, validMonth) {
   fail('invalid_input', `Unknown pass_type: ${passType}`);
 }
 
-function computeOneWayFareCents(mode, zone, ymd) {
+function computeOneWayFareCents(mode, zone, ymd, routeId = null, originStopId = null, destStopId = null) {
   if (mode === 'subway' || mode === 'light_rail') return 240;
   if (mode === 'bus') return 170;
   if (mode === 'express_bus') return isFallFarePilot(ymd) ? 170 : 425;
-  if (mode === 'ferry') return 370;
+  if (mode === 'ferry') return computeFerryFareCents(routeId, originStopId, destStopId);
   if (mode === 'commuter_rail') {
     const z = String(zone || '1A');
+    if (z.startsWith('Interzone ')) {
+      const iz = Number(z.replace('Interzone ', ''));
+      if (CR_INTERZONE_ONE_WAY_CENTS[iz] !== undefined) return CR_INTERZONE_ONE_WAY_CENTS[iz];
+    }
     const v = CR_ONE_WAY_CENTS[z];
     if (v === undefined) fail('invalid_input', `Unknown Commuter Rail zone: ${z}`);
     return v;
@@ -167,7 +292,7 @@ function computeOneWayFareCents(mode, zone, ymd) {
   return 240;
 }
 
-// Clock-only pass lifecycle in America/New_York (no rollover event!)
+// Clock-only pass lifecycle in America/New_York
 function derivePassStatus(pass, nowIso) {
   if (pass.cancelled_at) return 'cancelled';
   const { ym } = nyParts(nowIso);
@@ -176,16 +301,98 @@ function derivePassStatus(pass, nowIso) {
   return 'expired';
 }
 
+// Follow replacement chain if an Auto-pay card was replaced
+function resolveCurrentCardId(data, cardId) {
+  let cur = cardId;
+  const visited = new Set();
+  while (cur && !visited.has(cur)) {
+    visited.add(cur);
+    const card = (data.cards || []).find((x) => x.id === cur);
+    if (!card) return cur;
+    if (card.status === 'replaced' && card.replaced_by_card_id) {
+      cur = card.replaced_by_card_id;
+    } else {
+      return card.id;
+    }
+  }
+  return cur;
+}
+
+// Clock-only Auto-pay renewal projection (non-mutating; gives active renewed pass when clock rolls into next month)
+function getEffectivePasses(data, nowIso) {
+  const { ym: currentYm } = nyParts(nowIso);
+  const stored = (data.passes || []).map((p) => ({
+    ...copy(p),
+    status: derivePassStatus(p, nowIso),
+  }));
+
+  // Group Auto-pay passes by their current card to check whether the latest uncancelled Auto-pay pass should renew into currentYm
+  const latestAutoByCard = new Map();
+  for (const p of stored) {
+    if (!p.auto_pay || p.cancelled_at || p.auto_renew_cancelled) continue;
+    if (p.valid_month >= currentYm) continue;
+    const cid = resolveCurrentCardId(data, p.card_id);
+    const prev = latestAutoByCard.get(cid);
+    if (!prev || p.valid_month > prev.valid_month) {
+      latestAutoByCard.set(cid, p);
+    }
+  }
+
+  for (const [cid, src] of latestAutoByCard.entries()) {
+    const card = (data.cards || []).find((x) => x.id === cid);
+    if (!card || card.status === 'replaced') continue;
+    // Skip if this card already has ANY pass (active, scheduled, or cancelled) for currentYm
+    const hasForCurrent = stored.some(
+      (p) => resolveCurrentCardId(data, p.card_id) === cid && p.valid_month === currentYm
+    );
+    if (hasForCurrent) continue;
+    const renPrice = computePassPriceCents(src.pass_type, src.zone, currentYm);
+    const renIso = `${currentYm}-01T00:00:00${nyOffsetForDate(`${currentYm}-01`)}`;
+    stored.push({
+      id: `${src.id}-ren-${currentYm}`,
+      pass_ref: `BR-PASS-REN-${src.id}-${currentYm}`,
+      account_id: src.account_id,
+      card_id: cid,
+      pass_type: src.pass_type,
+      zone: src.zone,
+      valid_month: currentYm,
+      price_cents: renPrice,
+      auto_pay: true,
+      auto_renew_cancelled: false,
+      auto_renewed_from: src.id,
+      cancelled_at: null,
+      purchased_at: renIso,
+      updated_at: renIso,
+      status: 'active',
+    });
+  }
+  return stored;
+}
+
 // Clock-only mobile ticket lifecycle
 function deriveTicketStatus(ticket, nowIso) {
   if (ticket.status === 'voided' || ticket.voided_at) return 'voided';
   if (ticket.status === 'used') return 'used';
   const nowMs = parseMs(nowIso);
   if (ticket.activated_at) {
-    const expMs = parseMs(ticket.activation_expires_at || addHoursIso(ticket.activated_at, 3));
+    let defaultExp;
+    if (ticket.ticket_type === 'weekend_pass') defaultExp = endOfNyWeekendIso(ticket.activated_at);
+    else if (ticket.ticket_type === 'round_trip') defaultExp = endOfNyDayIso(ticket.activated_at);
+    else defaultExp = addHoursIso(ticket.activated_at, 3);
+    const expMs = parseMs(ticket.activation_expires_at || defaultExp);
     return nowMs >= expMs ? 'used' : 'activated';
   }
   if (nowMs >= parseMs(ticket.expires_at)) return 'expired';
+  return 'active';
+}
+
+// Derive alert status strictly from virtual_now against active_from, active_until, and cleared_at
+function deriveAlertStatus(alert, nowIso) {
+  const nowMs = parseMs(nowIso);
+  if (alert.status === 'cleared') return 'cleared';
+  if (alert.cleared_at && parseMs(alert.cleared_at) <= nowMs) return 'cleared';
+  if (alert.active_until && parseMs(alert.active_until) < nowMs) return 'cleared';
+  if (alert.active_from && parseMs(alert.active_from) > nowMs) return 'upcoming';
   return 'active';
 }
 
@@ -195,7 +402,6 @@ function checkAutoPayCutoff(validMonth, nowIso) {
   const prior = prevMonth(validMonth);
   if (now.ym > prior) return false;
   if (now.ym < prior) return true;
-  // now.ym === prior
   if (now.day < 22) return true;
   if (now.day > 22) return false;
   return now.hour < 17;
@@ -211,7 +417,8 @@ function checkNonAutoPayWindow(validMonth, nowIso) {
 }
 
 function passCoversRide(pass, mode, zone, nowIso) {
-  if (derivePassStatus(pass, nowIso) !== 'active') return false;
+  const st = pass.status || derivePassStatus(pass, nowIso);
+  if (st !== 'active') return false;
   if (pass.pass_type === 'monthly_linkpass') {
     return mode === 'subway' || mode === 'light_rail' || mode === 'bus' || (mode === 'express_bus' && isFallFarePilot(nyParts(nowIso).ymd)) || (mode === 'commuter_rail' && String(zone || '1A') === '1A');
   }
@@ -233,12 +440,18 @@ module.exports = {
   TZ,
   WALLET_CAP_CENTS,
   CR_ONE_WAY_CENTS,
+  CR_INTERZONE_ONE_WAY_CENTS,
+  FERRY_ROUTE_FARE_CENTS,
   CR_MONTHLY_STD_CENTS,
   ZONE_ORDER,
   copy,
   fail,
   parseMs,
   nyParts,
+  nyOffsetForDate,
+  addCalendarDaysYmd,
+  endOfNyDayIso,
+  endOfNyWeekendIso,
   prevMonth,
   nextMonth,
   addHoursIso,
@@ -247,12 +460,18 @@ module.exports = {
   isFallFarePilot,
   isCrPromoMonth,
   isCrPromoDate,
+  isOuterCrZone,
   zoneRank,
   higherZone,
+  computeCrTripFare,
+  computeFerryFareCents,
   computePassPriceCents,
   computeOneWayFareCents,
   derivePassStatus,
+  resolveCurrentCardId,
+  getEffectivePasses,
   deriveTicketStatus,
+  deriveAlertStatus,
   checkAutoPayCutoff,
   checkNonAutoPayWindow,
   passCoversRide,

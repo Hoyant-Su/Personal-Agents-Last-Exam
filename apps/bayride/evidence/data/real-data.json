@@ -172,19 +172,19 @@
     },
     {
       "kind": "stops",
-      "records": 292,
+      "records": 1343,
       "pages": 1,
       "raw_files": 1,
       "raw_bytes": 151556,
       "raw_list_sha256": "558f03dfd2cf456a742f6651657e2945c66ae5ade51838972388f9510cd6bd9c",
       "by_source": {
-        "mbta-v3-api": 292
+        "mbta-v3-api": 1343
       },
       "by_month": {
-        "2026-12": 292
+        "2026-12": 1343
       },
       "dates": [
-        "2026-12-29"
+        "2026-12-30"
       ]
     },
     {
@@ -231,23 +231,23 @@
     },
     {
       "kind": "schedules",
-      "records": 195,
+      "records": 944,
       "pages": 1,
       "raw_files": 1,
       "raw_bytes": 191414,
       "raw_list_sha256": "06d5cc97b98ba2da9c3be4b02347336617e4a580dbef304da72ca533b814c508",
       "by_source": {
-        "mbta-v3-api": 195
+        "mbta-v3-api": 944
       },
       "by_month": {
-        "2026-12": 195
+        "2026-12": 944
       },
       "dates": [
-        "2026-12-29"
+        "2026-12-30"
       ]
     }
   ],
-  "selection": "All 5 subway and light rail lines, all 13 Commuter Rail lines, all 8 ferry routes, and 20 major bus and Express Bus routes (49 real routes) plus all 292 real parent stations and 195 weekday departures from MBTA V3 API; 174 real service alerts spanning all 24 months 2025-01 through 2026-12 (8 per month from MassDOT 2025 to 2026 CSV archives across 2025-01 to 2026-05, plus live MBTA V3 alerts across 2026-06 to 2026-12).",
+  "selection": "All 5 subway and light rail lines, all 13 Commuter Rail lines, all 8 ferry routes, and 20 major bus and Express Bus routes (49 real routes) plus all 1343 real stops and stations linked directly from MBTA GTFS and V3 API, 944 real multi-direction weekday and weekend departures across all 49 routes, and 184 real service alerts spanning all 24 months 2025-01 through 2026-12 from MassDOT 2025-2026 CSV archives and live MBTA V3 API.",
   "product_counts": [
     {
       "kind": "routes",
@@ -257,9 +257,9 @@
     },
     {
       "kind": "stops",
-      "query": "MBTA V3 API parent stations and ferry hubs",
-      "count": 292,
-      "captured": "2026-12-29"
+      "query": "MBTA GTFS / V3 API stops serving the 49 selected routes",
+      "count": 1343,
+      "captured": "2026-12-30"
     },
     {
       "kind": "alerts",

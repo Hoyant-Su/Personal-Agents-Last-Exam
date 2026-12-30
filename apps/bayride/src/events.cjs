@@ -11,7 +11,6 @@ function resolveActiveCard(data, cardId = null) {
   const active = (data.cards || []).filter((x) => x.status === 'active');
   if (active.length === 0) return { card: null, resolution: null };
   if (active.length === 1) return { card: active[0], resolution: 'active_card' };
-  // Deterministic tie-breaker: most recently issued active card (created_at desc, id asc)
   active.sort((a, b) => {
     const cmp = c.parseMs(b.created_at) - c.parseMs(a.created_at);
     return cmp !== 0 ? cmp : a.id.localeCompare(b.id);
@@ -27,6 +26,7 @@ function applyEvent(ctx, data, event) {
   const atNy = c.nyParts(at);
   data.event_outcomes = data.event_outcomes || [];
   data.rejected_taps = data.rejected_taps || [];
+  if (typeof data.pending_credit_cents !== 'number') data.pending_credit_cents = 0;
 
   // 1. bayride.alert.published
   if (op === 'bayride.alert.published') {
@@ -34,10 +34,14 @@ function applyEvent(ctx, data, event) {
     const isAcc = p.accessibility_related !== undefined
       ? Boolean(p.accessibility_related)
       : /ELEVATOR|ESCALATOR|ACCESS/i.test(`${p.effect} ${p.header}`);
+    const routeIds = Array.isArray(p.route_ids) && p.route_ids.length > 0
+      ? [...new Set(p.route_ids)]
+      : [p.route_id];
     const rec = {
       id: p.alert_id,
       source_alert_id: p.alert_id,
-      route_id: p.route_id,
+      route_id: routeIds[0],
+      route_ids: routeIds,
       stop_ids: c.copy(p.stop_ids || []),
       effect: p.effect,
       severity: p.severity,
@@ -76,7 +80,7 @@ function applyEvent(ctx, data, event) {
     return data;
   }
 
-  // 3. bayride.trip.recorded (dynamic card_selector: "active_card" + fare_error billing-dispute modeling)
+  // 3. bayride.trip.recorded (dynamic card_selector: "active_card" + accurate MBTA transfer & pass rules)
   if (op === 'bayride.trip.recorded') {
     const { card, resolution } = resolveActiveCard(data, p.card_id || null);
     if (!card) {
@@ -109,39 +113,49 @@ function applyEvent(ctx, data, event) {
     let fareCents;
     let chargedFrom;
     if (fareError) {
-      // Explicit fare-gate billing error stands until a fare_claim is decided
-      fareCents = p.fare_cents !== undefined ? p.fare_cents : c.computeOneWayFareCents(mode, zone, atNy.ymd);
+      fareCents = p.fare_cents !== undefined ? p.fare_cents : c.computeOneWayFareCents(mode, zone, atNy.ymd, p.route_id, p.stop_id);
       chargedFrom = p.charged_from || 'stored_value';
       if (chargedFrom === 'stored_value') {
         card.balance_cents = Math.max(0, card.balance_cents - fareCents);
         card.updated_at = at;
       }
     } else {
-      // Check active pass coverage first
-      const cardPasses = (data.passes || []).filter((ps) => ps.card_id === card.id);
-      const coveredByPass = cardPasses.some((ps) => c.passCoversRide(ps, mode, zone, at));
+      // Check active pass coverage (including clock-driven Auto-pay renewals!)
+      const effectivePasses = c.getEffectivePasses(data, at).filter((ps) => ps.card_id === card.id);
+      const coveredByPass = effectivePasses.some((ps) => c.passCoversRide(ps, mode, zone, at));
       if (coveredByPass) {
         fareCents = 0;
         chargedFrom = 'monthly_pass';
       } else {
-        const baseFare = p.fare_cents !== undefined ? p.fare_cents : c.computeOneWayFareCents(mode, zone, atNy.ymd);
-        // Check 2-hour transfer window on the same card
+        const baseFare = p.fare_cents !== undefined ? p.fare_cents : c.computeOneWayFareCents(mode, zone, atNy.ymd, p.route_id, p.stop_id);
+        // Official MBTA transfer rules: single-ride Commuter Rail tickets do NOT include free subway/bus transfers
+        const isTransferEligibleMode = mode !== 'commuter_rail';
         const windowStartMs = atMs - 2 * 3600 * 1000;
-        const priorTrips = (data.trips || []).filter(
-          (t) => t.card_id === card.id && !t.fare_error && c.parseMs(t.tapped_at) >= windowStartMs && c.parseMs(t.tapped_at) <= atMs
-        );
+        const priorTrips = isTransferEligibleMode
+          ? (data.trips || []).filter(
+              (t) =>
+                t.card_id === card.id &&
+                !t.fare_error &&
+                t.mode !== 'commuter_rail' &&
+                t.charged_from !== 'monthly_pass' &&
+                c.parseMs(t.tapped_at) >= windowStartMs &&
+                c.parseMs(t.tapped_at) <= atMs
+            )
+          : [];
         const pilot = c.isFallFarePilot(atNy.ymd);
         let transferDiscount = 0;
         if (priorTrips.length > 0) {
-          const maxPaid = Math.max(...priorTrips.map((t) => t.fare_cents));
+          // Cumulative amount already paid within the 2-hour window across transfer-eligible legs:
+          // Rider pays at most the highest-priced leg in the 2-hour window (e.g. Bus $1.70 + Red $0.70 + Red $0.00 = $2.40 total)
+          const totalPaidInWindow = priorTrips.reduce((sum, t) => sum + Number(t.fare_cents || 0), 0);
           if (pilot) {
-            // Fall Fare Pilot (2026-09-01..2026-12-31): unlimited transfers within 2h; pay highest-priced leg
-            transferDiscount = Math.min(baseFare, maxPaid);
+            // Fall Fare Pilot (2026-09-01..2026-12-31): unlimited transfers within 2h across subway, bus, ferry; pay highest-priced leg only
+            transferDiscount = Math.min(baseFare, totalPaidInWindow);
           } else {
             // Pre-pilot (2025-01-01..2026-08-31): up to 2 transfers, no free subway-to-subway re-entry
             const isSubwayReentry = (mode === 'subway' || mode === 'light_rail') && priorTrips.some((t) => t.mode === 'subway' || t.mode === 'light_rail');
             if (priorTrips.length <= 2 && !isSubwayReentry) {
-              transferDiscount = Math.min(baseFare, maxPaid);
+              transferDiscount = Math.min(baseFare, totalPaidInWindow);
             }
           }
         }
@@ -156,6 +170,7 @@ function applyEvent(ctx, data, event) {
 
     data.trips.push({
       id: p.trip_id,
+      trip_ref: `BR-TRP-${p.trip_id}`,
       account_id: data.account_id,
       card_id: card.id,
       route_id: p.route_id,
@@ -207,7 +222,6 @@ function applyEvent(ctx, data, event) {
       return data;
     }
 
-    // Deterministic tie-breaker: oldest open claim (submitted_at asc, id asc)
     openMatches.sort((a, b) => {
       const cmp = c.parseMs(a.submitted_at) - c.parseMs(b.submitted_at);
       return cmp !== 0 ? cmp : a.id.localeCompare(b.id);
@@ -221,7 +235,9 @@ function applyEvent(ctx, data, event) {
     target.decision_note = p.note || (p.decision === 'approved' ? 'Fare adjustment approved.' : 'Claim denied after fare review.');
 
     if (p.decision === 'approved') {
-      const refund = p.refund_cents !== undefined ? p.refund_cents : target.amount_cents;
+      const requestedRefund = p.refund_cents !== undefined ? p.refund_cents : target.amount_cents;
+      // Cap approved refund at the validated claim amount (never exceeding trip fare)
+      const refund = Math.min(Math.max(0, Number(requestedRefund || 0)), Number(target.amount_cents || 0));
       target.refund_cents = refund;
       const { card } = resolveActiveCard(data);
       if (card) {
@@ -230,10 +246,13 @@ function applyEvent(ctx, data, event) {
         card.updated_at = at;
         card.history = card.history || [];
         card.history.push({ at, action: 'claim_refund', note: `Claim ${target.id} refund +$${(refund / 100).toFixed(2)}` });
-      } else if ((data.cards || []).length > 0) {
-        // Record pending credit if no active card exists
-        data.cards[0].pending_credit_cents = (data.cards[0].pending_credit_cents || 0) + refund;
-        data.cards[0].updated_at = at;
+        target.refund_status = 'credited';
+        target.refunded_card_id = card.id;
+      } else {
+        // Store pending refund at account level (NEVER on a replaced or frozen card) and flush when any card becomes active!
+        data.pending_credit_cents = (data.pending_credit_cents || 0) + refund;
+        target.refund_status = 'pending_active_card';
+        target.refunded_card_id = null;
       }
     }
 

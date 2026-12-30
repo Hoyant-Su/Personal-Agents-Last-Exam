@@ -18,7 +18,31 @@
         "Ashmont/Braintree",
         "Alewife"
       ],
-      "data_source": "mbta_v3_api"
+      "data_source": "mbta_v3_api",
+      "stop_ids": [
+        "place-alfcl",
+        "place-davis",
+        "place-portr",
+        "place-harsq",
+        "place-cntsq",
+        "place-knncl",
+        "place-chmnl",
+        "place-pktrm",
+        "place-dwnxg",
+        "place-sstat",
+        "place-brdwy",
+        "place-andrw",
+        "place-jfk",
+        "place-shmnl",
+        "place-fldcr",
+        "place-smmnl",
+        "place-asmnl",
+        "place-nqncy",
+        "place-wlsta",
+        "place-qnctr",
+        "place-qamnl",
+        "place-brntn"
+      ]
     },
     {
       "id": "Orange",
@@ -36,7 +60,29 @@
         "Forest Hills",
         "Oak Grove"
       ],
-      "data_source": "mbta_v3_api"
+      "data_source": "mbta_v3_api",
+      "stop_ids": [
+        "place-ogmnl",
+        "place-mlmnl",
+        "place-welln",
+        "place-astao",
+        "place-sull",
+        "place-ccmnl",
+        "place-north",
+        "place-haecl",
+        "place-state",
+        "place-dwnxg",
+        "place-chncl",
+        "place-tumnl",
+        "place-bbsta",
+        "place-masta",
+        "place-rugg",
+        "place-rcmnl",
+        "place-jaksn",
+        "place-sbmnl",
+        "place-grnst",
+        "place-forhl"
+      ]
     },
     {
       "id": "Green-D",
@@ -54,7 +100,34 @@
         "Riverside",
         "Union Square"
       ],
-      "data_source": "mbta_v3_api"
+      "data_source": "mbta_v3_api",
+      "stop_ids": [
+        "place-unsqu",
+        "place-lech",
+        "place-spmnl",
+        "place-north",
+        "place-haecl",
+        "place-gover",
+        "place-pktrm",
+        "place-boyls",
+        "place-armnl",
+        "place-coecl",
+        "place-hymnl",
+        "place-kencl",
+        "place-fenwy",
+        "place-longw",
+        "place-bvmnl",
+        "place-brkhl",
+        "place-bcnfd",
+        "place-rsmnl",
+        "place-chhil",
+        "place-newto",
+        "place-newtn",
+        "place-eliot",
+        "place-waban",
+        "place-woodl",
+        "place-river"
+      ]
     },
     {
       "id": "Blue",
@@ -72,7 +145,21 @@
         "Bowdoin",
         "Wonderland"
       ],
-      "data_source": "mbta_v3_api"
+      "data_source": "mbta_v3_api",
+      "stop_ids": [
+        "place-wondl",
+        "place-rbmnl",
+        "place-bmmnl",
+        "place-sdmnl",
+        "place-orhte",
+        "place-wimnl",
+        "place-aport",
+        "place-mvbcl",
+        "place-aqucl",
+        "place-state",
+        "place-gover",
+        "place-bomnl"
+      ]
     },
     {
       "id": "CR-Fitchburg",
@@ -90,7 +177,27 @@
         "Wachusett",
         "North Station"
       ],
-      "data_source": "mbta_v3_api"
+      "data_source": "mbta_v3_api",
+      "stop_ids": [
+        "place-north",
+        "place-portr",
+        "place-FR-0064",
+        "place-FR-0074",
+        "place-FR-0098",
+        "place-FR-0115",
+        "place-FR-0132",
+        "place-FR-0147",
+        "place-FR-0167",
+        "place-FR-0201",
+        "place-FR-0219",
+        "place-FR-0253",
+        "place-FR-0301",
+        "place-FR-0361",
+        "place-FR-0394",
+        "place-FR-0451",
+        "place-FR-0494",
+        "place-FR-3338"
+      ]
     },
     {
       "id": "CR-Worcester",
@@ -108,7 +215,27 @@
         "Worcester",
         "South Station"
       ],
-      "data_source": "mbta_v3_api"
+      "data_source": "mbta_v3_api",
+      "stop_ids": [
+        "place-sstat",
+        "place-bbsta",
+        "place-WML-0025",
+        "place-WML-0035",
+        "place-WML-0081",
+        "place-WML-0091",
+        "place-WML-0102",
+        "place-WML-0125",
+        "place-WML-0135",
+        "place-WML-0147",
+        "place-WML-0177",
+        "place-WML-0199",
+        "place-WML-0214",
+        "place-WML-0252",
+        "place-WML-0274",
+        "place-WML-0340",
+        "place-WML-0364",
+        "place-WML-0442"
+      ]
     },
     {
       "id": "CR-Providence",
@@ -126,7 +253,34 @@
         "Stoughton or Wickford Junction",
         "South Station"
       ],
-      "data_source": "mbta_v3_api"
+      "data_source": "mbta_v3_api",
+      "stop_ids": [
+        "place-sstat",
+        "place-bbsta",
+        "place-rugg",
+        "place-forhl",
+        "place-NEC-2203",
+        "place-NEC-2173",
+        "place-NEC-2139",
+        "place-NEC-2108",
+        "place-SB-0156",
+        "place-NEC-2040",
+        "place-SB-0189",
+        "place-NEC-1969",
+        "place-DB-2265",
+        "place-NEC-1919",
+        "place-NEC-1891",
+        "place-NEC-1851",
+        "place-NEC-1768",
+        "place-NEC-1659",
+        "place-DB-2258",
+        "place-DB-0095",
+        "place-DB-2249",
+        "place-DB-2240",
+        "place-DB-2230",
+        "place-DB-2222",
+        "place-DB-2205"
+      ]
     },
     {
       "id": "Boat-F4",
@@ -144,7 +298,11 @@
         "Charlestown",
         "Long Wharf"
       ],
-      "data_source": "mbta_v3_api"
+      "data_source": "mbta_v3_api",
+      "stop_ids": [
+        "Boat-Long-South",
+        "Boat-Charlestown"
+      ]
     },
     {
       "id": "1",
@@ -162,7 +320,55 @@
         "Harvard Square",
         "Nubian Station"
       ],
-      "data_source": "mbta_v3_api"
+      "data_source": "mbta_v3_api",
+      "stop_ids": [
+        "place-nubn",
+        "1",
+        "2",
+        "6",
+        "10003",
+        "57",
+        "58",
+        "10590",
+        "87",
+        "188",
+        "89",
+        "91",
+        "93",
+        "95",
+        "97",
+        "99",
+        "101",
+        "102",
+        "104",
+        "106",
+        "107",
+        "108",
+        "109",
+        "110",
+        "63",
+        "62",
+        "10101",
+        "10100",
+        "856",
+        "854",
+        "59",
+        "84",
+        "187",
+        "82",
+        "80",
+        "79",
+        "77",
+        "75",
+        "74",
+        "73",
+        "72",
+        "71",
+        "69",
+        "68",
+        "67",
+        "66"
+      ]
     },
     {
       "id": "504",
@@ -180,10 +386,406 @@
         "Watertown Yard",
         "Federal Street & Franklin Street"
       ],
-      "data_source": "mbta_v3_api"
+      "data_source": "mbta_v3_api",
+      "stop_ids": [
+        "6551",
+        "16535",
+        "6555",
+        "903",
+        "9983",
+        "177",
+        "19031",
+        "173",
+        "988",
+        "178",
+        "989",
+        "999",
+        "6550",
+        "6542",
+        "71855",
+        "9031",
+        "1900",
+        "902",
+        "900"
+      ]
     }
   ],
   "stops": [
+    {
+      "id": "1",
+      "name": "Washington St opp Ruggles St",
+      "municipality": "Boston",
+      "latitude": 42.331175,
+      "longitude": -71.082546,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "1"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "10003",
+      "name": "Albany St opp Randall St",
+      "municipality": "Boston",
+      "latitude": 42.331591,
+      "longitude": -71.076237,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "1"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "10590",
+      "name": "Massachusetts Ave @ Washington St",
+      "municipality": "Boston",
+      "latitude": 42.336876,
+      "longitude": -71.07724,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "1"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "16535",
+      "name": "Otis St @ Summer St",
+      "municipality": "Boston",
+      "latitude": 42.354243,
+      "longitude": -71.058557,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "504"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "173",
+      "name": "Saint James Ave @ Berkeley St",
+      "municipality": "Boston",
+      "latitude": 42.350295,
+      "longitude": -71.073414,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "504"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "177",
+      "name": "Saint James Ave @ Arlington St",
+      "municipality": "Boston",
+      "latitude": 42.351039,
+      "longitude": -71.070502,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "504"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "178",
+      "name": "Saint James Ave @ Dartmouth St",
+      "municipality": "Boston",
+      "latitude": 42.349505,
+      "longitude": -71.076639,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "504"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "188",
+      "name": "Massachusetts Ave @ Massachusetts Ave Station",
+      "municipality": "Boston",
+      "latitude": 42.34157,
+      "longitude": -71.083092,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "1"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "19031",
+      "name": "400 Centre St - West",
+      "municipality": "Newton",
+      "latitude": 42.355938,
+      "longitude": -71.185299,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "504"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "2",
+      "name": "Washington St @ Melnea Cass Blvd",
+      "municipality": "Boston",
+      "latitude": 42.332386,
+      "longitude": -71.081267,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "1"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "57",
+      "name": "Massachusetts Ave @ Albany St",
+      "municipality": "Boston",
+      "latitude": 42.333825,
+      "longitude": -71.073541,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "1"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "58",
+      "name": "Massachusetts Ave @ Harrison Ave",
+      "municipality": "Boston",
+      "latitude": 42.334948,
+      "longitude": -71.074931,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "1"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "6",
+      "name": "Melnea Cass Blvd @ Harrison Ave",
+      "municipality": "Boston",
+      "latitude": 42.332016,
+      "longitude": -71.079576,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "1"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "6551",
+      "name": "Federal St @ Franklin St",
+      "municipality": "Boston",
+      "latitude": 42.355286,
+      "longitude": -71.056411,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "504"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "6555",
+      "name": "Chinatown Gate",
+      "municipality": "Boston",
+      "latitude": 42.35068,
+      "longitude": -71.059655,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "504"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "87",
+      "name": "Massachusetts Ave @ Tremont St",
+      "municipality": "Boston",
+      "latitude": 42.339459,
+      "longitude": -71.080362,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "1"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "903",
+      "name": "Washington St @ Bacon St",
+      "municipality": "Newton",
+      "latitude": 42.357134,
+      "longitude": -71.185943,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "504"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "988",
+      "name": "Centre St @ Jefferson St",
+      "municipality": "Newton",
+      "latitude": 42.35804,
+      "longitude": -71.184642,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "504"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "9983",
+      "name": "Stuart St @ Charles St S",
+      "municipality": "Boston",
+      "latitude": 42.351039,
+      "longitude": -71.066798,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "504"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "Boat-Charlestown",
+      "name": "Charlestown (Navy Yard)",
+      "municipality": "Boston",
+      "latitude": 42.3726,
+      "longitude": -71.05234,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Boat-F4"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "Boat-Long-South",
+      "name": "Long Wharf (South)",
+      "municipality": "Boston",
+      "latitude": 42.35945,
+      "longitude": -71.05048,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Boat-F4"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-FR-0064",
+      "name": "Belmont",
+      "municipality": "Belmont",
+      "latitude": 42.395896,
+      "longitude": -71.17619,
+      "wheelchair_accessible": false,
+      "zone": "1",
+      "route_ids": [
+        "CR-Fitchburg"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-FR-0074",
+      "name": "Waverley",
+      "municipality": "Belmont",
+      "latitude": 42.3876,
+      "longitude": -71.190744,
+      "wheelchair_accessible": false,
+      "zone": "1",
+      "route_ids": [
+        "CR-Fitchburg"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-FR-0098",
+      "name": "Waltham",
+      "municipality": "Waltham",
+      "latitude": 42.374296,
+      "longitude": -71.235615,
+      "wheelchair_accessible": true,
+      "zone": "2",
+      "route_ids": [
+        "CR-Fitchburg"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-FR-0115",
+      "name": "Brandeis/Roberts",
+      "municipality": "Waltham",
+      "latitude": 42.361898,
+      "longitude": -71.260065,
+      "wheelchair_accessible": true,
+      "zone": "2",
+      "route_ids": [
+        "CR-Fitchburg"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
     {
       "id": "place-FR-0132",
       "name": "Kendal Green",
@@ -192,6 +794,51 @@
       "longitude": -71.282411,
       "wheelchair_accessible": false,
       "zone": "3",
+      "route_ids": [
+        "CR-Fitchburg"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-FR-0147",
+      "name": "Silver Hill",
+      "municipality": "Weston",
+      "latitude": 42.395625,
+      "longitude": -71.302357,
+      "wheelchair_accessible": false,
+      "zone": "3",
+      "route_ids": [
+        "CR-Fitchburg"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-FR-0167",
+      "name": "Lincoln",
+      "municipality": "Lincoln",
+      "latitude": 42.413641,
+      "longitude": -71.325512,
+      "wheelchair_accessible": false,
+      "zone": "4",
+      "route_ids": [
+        "CR-Fitchburg"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-FR-0201",
+      "name": "Concord",
+      "municipality": "Concord",
+      "latitude": 42.456565,
+      "longitude": -71.357677,
+      "wheelchair_accessible": false,
+      "zone": "5",
       "route_ids": [
         "CR-Fitchburg"
       ],
@@ -209,6 +856,254 @@
       "zone": "8",
       "route_ids": [
         "CR-Providence"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-NEC-2040",
+      "name": "Mansfield",
+      "municipality": "Mansfield",
+      "latitude": 42.032787,
+      "longitude": -71.219917,
+      "wheelchair_accessible": true,
+      "zone": "6",
+      "route_ids": [
+        "CR-Providence"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-NEC-2108",
+      "name": "Sharon",
+      "municipality": "Sharon",
+      "latitude": 42.124553,
+      "longitude": -71.184468,
+      "wheelchair_accessible": true,
+      "zone": "4",
+      "route_ids": [
+        "CR-Providence"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-NEC-2139",
+      "name": "Canton Junction",
+      "municipality": "Canton",
+      "latitude": 42.163204,
+      "longitude": -71.15376,
+      "wheelchair_accessible": true,
+      "zone": "3",
+      "route_ids": [
+        "CR-Providence"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-NEC-2173",
+      "name": "Route 128",
+      "municipality": "Westwood",
+      "latitude": 42.210308,
+      "longitude": -71.147134,
+      "wheelchair_accessible": true,
+      "zone": "2",
+      "route_ids": [
+        "CR-Providence"
+      ],
+      "facilities": [
+        {
+          "id": "54",
+          "type": "ESCALATOR",
+          "name": "South Station platform to lobby"
+        },
+        {
+          "id": "55",
+          "type": "ESCALATOR",
+          "name": "Outbound platform to lobby"
+        },
+        {
+          "id": "53",
+          "type": "ELEVATOR",
+          "name": "Lobby to outbound platform"
+        },
+        {
+          "id": "52",
+          "type": "ELEVATOR",
+          "name": "Lobby to South Station platform"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-NEC-2203",
+      "name": "Hyde Park",
+      "municipality": "Boston",
+      "latitude": 42.25503,
+      "longitude": -71.125526,
+      "wheelchair_accessible": true,
+      "zone": "1",
+      "route_ids": [
+        "CR-Providence"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-SB-0156",
+      "name": "Canton Center",
+      "municipality": "Canton",
+      "latitude": 42.157095,
+      "longitude": -71.14628,
+      "wheelchair_accessible": true,
+      "zone": "3",
+      "route_ids": [
+        "CR-Providence"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-WML-0025",
+      "name": "Lansdowne",
+      "municipality": "Boston",
+      "latitude": 42.347581,
+      "longitude": -71.099974,
+      "wheelchair_accessible": true,
+      "zone": "1A",
+      "route_ids": [
+        "CR-Worcester"
+      ],
+      "facilities": [
+        {
+          "id": "991",
+          "type": "ELEVATOR",
+          "name": "Track 5 (South Station platform) to bridge"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-WML-0035",
+      "name": "Boston Landing",
+      "municipality": "Boston",
+      "latitude": 42.357293,
+      "longitude": -71.139883,
+      "wheelchair_accessible": true,
+      "zone": "1A",
+      "route_ids": [
+        "CR-Worcester"
+      ],
+      "facilities": [
+        {
+          "id": "727",
+          "type": "ELEVATOR",
+          "name": "Platform to Everett Street"
+        },
+        {
+          "id": "725",
+          "type": "ELEVATOR",
+          "name": "Arthur Street to pedestrian bridge"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-WML-0081",
+      "name": "Newtonville",
+      "municipality": "Newton",
+      "latitude": 42.351702,
+      "longitude": -71.205408,
+      "wheelchair_accessible": false,
+      "zone": "1",
+      "route_ids": [
+        "CR-Worcester"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-WML-0091",
+      "name": "West Newton",
+      "municipality": "Newton",
+      "latitude": 42.347878,
+      "longitude": -71.230528,
+      "wheelchair_accessible": false,
+      "zone": "2",
+      "route_ids": [
+        "CR-Worcester"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-WML-0102",
+      "name": "Auburndale",
+      "municipality": "Newton",
+      "latitude": 42.345833,
+      "longitude": -71.250373,
+      "wheelchair_accessible": false,
+      "zone": "2",
+      "route_ids": [
+        "CR-Worcester"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-WML-0125",
+      "name": "Wellesley Farms",
+      "municipality": "Wellesley",
+      "latitude": 42.323608,
+      "longitude": -71.272288,
+      "wheelchair_accessible": false,
+      "zone": "3",
+      "route_ids": [
+        "CR-Worcester"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-WML-0135",
+      "name": "Wellesley Hills",
+      "municipality": "Wellesley",
+      "latitude": 42.31037,
+      "longitude": -71.277044,
+      "wheelchair_accessible": false,
+      "zone": "3",
+      "route_ids": [
+        "CR-Worcester"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-WML-0147",
+      "name": "Wellesley Square",
+      "municipality": "Wellesley",
+      "latitude": 42.297526,
+      "longitude": -71.294173,
+      "wheelchair_accessible": true,
+      "zone": "3",
+      "route_ids": [
+        "CR-Worcester"
       ],
       "facilities": [],
       "photo_asset_id": null,
@@ -236,16 +1131,419 @@
       "data_source": "mbta_v3_api"
     },
     {
+      "id": "place-WML-0442",
+      "name": "Worcester",
+      "municipality": "Worcester",
+      "latitude": 42.261291,
+      "longitude": -71.794927,
+      "wheelchair_accessible": true,
+      "zone": "8",
+      "route_ids": [
+        "CR-Worcester"
+      ],
+      "facilities": [
+        {
+          "id": "783",
+          "type": "ELEVATOR",
+          "name": "Lobby to platform"
+        },
+        {
+          "id": "781",
+          "type": "ELEVATOR",
+          "name": "Platform to pedestrian bridge"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-alfcl",
+      "name": "Alewife",
+      "municipality": "Cambridge",
+      "latitude": 42.39583,
+      "longitude": -71.141287,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Red"
+      ],
+      "facilities": [
+        {
+          "id": "813",
+          "type": "ELEVATOR",
+          "name": "Platform to main lobby"
+        },
+        {
+          "id": "814",
+          "type": "ELEVATOR",
+          "name": "Main lobby to street, parking garage"
+        },
+        {
+          "id": "352",
+          "type": "ESCALATOR",
+          "name": "Platform to main concourse"
+        },
+        {
+          "id": "353",
+          "type": "ESCALATOR",
+          "name": "Main concourse to busway"
+        },
+        {
+          "id": "961",
+          "type": "ELEVATOR",
+          "name": "Platform to Russell Field, Rindge Avenue lobby"
+        },
+        {
+          "id": "354",
+          "type": "ESCALATOR",
+          "name": "Main concourse to garage level 2"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-aport",
+      "name": "Airport",
+      "municipality": "Boston",
+      "latitude": 42.374262,
+      "longitude": -71.030395,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Blue"
+      ],
+      "facilities": [
+        {
+          "id": "955",
+          "type": "ELEVATOR",
+          "name": "Bremen Street lobby to unpaid pedestrian bridge"
+        },
+        {
+          "id": "931",
+          "type": "ELEVATOR",
+          "name": "Wonderland platform to paid pedestrian bridge"
+        },
+        {
+          "id": "407",
+          "type": "ESCALATOR",
+          "name": "Paid mezzanine to Wonderland platform"
+        },
+        {
+          "id": "410",
+          "type": "ESCALATOR",
+          "name": "Paid mezzanine to Bowdoin platform"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-aqucl",
+      "name": "Aquarium",
+      "municipality": "Boston",
+      "latitude": 42.359784,
+      "longitude": -71.051652,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Blue"
+      ],
+      "facilities": [
+        {
+          "id": "914",
+          "type": "ELEVATOR",
+          "name": "Bowdoin platform to State Street lobby"
+        },
+        {
+          "id": "394",
+          "type": "ESCALATOR",
+          "name": "Wonderland platform to State Street lobby"
+        },
+        {
+          "id": "395",
+          "type": "ESCALATOR",
+          "name": "Bowdoin platform to State Street lobby"
+        },
+        {
+          "id": "925",
+          "type": "ELEVATOR",
+          "name": "Atlantic Avenue lobby to Long Wharf"
+        },
+        {
+          "id": "406",
+          "type": "ESCALATOR",
+          "name": "Atlantic Avenue to unpaid lobby"
+        },
+        {
+          "id": "396",
+          "type": "ESCALATOR",
+          "name": "State Street lobby to first landing"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-armnl",
+      "name": "Arlington",
+      "municipality": "Boston",
+      "latitude": 42.351902,
+      "longitude": -71.070893,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Green-D"
+      ],
+      "facilities": [
+        {
+          "id": "436",
+          "type": "ESCALATOR",
+          "name": "Copley & West platform to paid lobby"
+        },
+        {
+          "id": "435",
+          "type": "ESCALATOR",
+          "name": "Park Street & North platform to paid lobby"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-astao",
+      "name": "Assembly",
+      "municipality": "Somerville",
+      "latitude": 42.392811,
+      "longitude": -71.077257,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Orange"
+      ],
+      "facilities": [
+        {
+          "id": "718",
+          "type": "ELEVATOR",
+          "name": "Revolution Drive to unpaid lobby"
+        },
+        {
+          "id": "716",
+          "type": "ELEVATOR",
+          "name": "Foley Street to unpaid lobby"
+        },
+        {
+          "id": "443",
+          "type": "ESCALATOR",
+          "name": "Platform to Foley Street paid lobby"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-bbsta",
+      "name": "Back Bay",
+      "municipality": "Boston",
+      "latitude": 42.34735,
+      "longitude": -71.075727,
+      "wheelchair_accessible": true,
+      "zone": "1A",
+      "route_ids": [
+        "Orange",
+        "CR-Worcester",
+        "CR-Providence"
+      ],
+      "facilities": [
+        {
+          "id": "853",
+          "type": "ELEVATOR",
+          "name": "Orange Line platform to lobby"
+        },
+        {
+          "id": "140",
+          "type": "ESCALATOR",
+          "name": "Orange Line platform to lobby"
+        },
+        {
+          "id": "856",
+          "type": "ELEVATOR",
+          "name": "Commuter Rail tracks 5 and 7 to lobby"
+        },
+        {
+          "id": "144",
+          "type": "ESCALATOR",
+          "name": "Commuter Rail track 2 to lobby"
+        },
+        {
+          "id": "855",
+          "type": "ELEVATOR",
+          "name": "Commuter Rail tracks 1 and 3 to lobby"
+        },
+        {
+          "id": "854",
+          "type": "ELEVATOR",
+          "name": "Commuter Rail track 2 to lobby"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-bmmnl",
+      "name": "Beachmont",
+      "municipality": "Revere",
+      "latitude": 42.3975423,
+      "longitude": -70.9923194,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Blue"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-boyls",
+      "name": "Boylston",
+      "municipality": "Boston",
+      "latitude": 42.35302,
+      "longitude": -71.06459,
+      "wheelchair_accessible": false,
+      "zone": null,
+      "route_ids": [
+        "Green-D"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-ccmnl",
+      "name": "Community College",
+      "municipality": "Boston",
+      "latitude": 42.373622,
+      "longitude": -71.069533,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Orange"
+      ],
+      "facilities": [
+        {
+          "id": "305",
+          "type": "ESCALATOR",
+          "name": "Platform to paid lobby"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-chmnl",
+      "name": "Charles/MGH",
+      "municipality": "Boston",
+      "latitude": 42.361166,
+      "longitude": -71.070628,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Red"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-cntsq",
+      "name": "Central",
+      "municipality": "Cambridge",
+      "latitude": 42.365486,
+      "longitude": -71.103802,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Red"
+      ],
+      "facilities": [
+        {
+          "id": "860",
+          "type": "ELEVATOR",
+          "name": "Alewife platform to Massachusetts Avenue"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-coecl",
+      "name": "Copley",
+      "municipality": "Boston",
+      "latitude": 42.349974,
+      "longitude": -71.077447,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Green-D"
+      ],
+      "facilities": [
+        {
+          "id": "977",
+          "type": "ELEVATOR",
+          "name": "Kenmore & West, Heath Street platform to Boylston Street"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-davis",
+      "name": "Davis",
+      "municipality": "Somerville",
+      "latitude": 42.39674,
+      "longitude": -71.121815,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Red"
+      ],
+      "facilities": [
+        {
+          "id": "341",
+          "type": "ESCALATOR",
+          "name": "Red Line platform to paid lobby"
+        },
+        {
+          "id": "336",
+          "type": "ESCALATOR",
+          "name": "College Avenue landing to street"
+        },
+        {
+          "id": "338",
+          "type": "ESCALATOR",
+          "name": "Unpaid lobby to College Avenue landing"
+        },
+        {
+          "id": "343",
+          "type": "ESCALATOR",
+          "name": "Unpaid lobby to Holland Street"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
       "id": "place-dwnxg",
       "name": "Downtown Crossing",
       "municipality": "Boston",
       "latitude": 42.355518,
       "longitude": -71.060225,
       "wheelchair_accessible": true,
-      "zone": "1A",
+      "zone": null,
       "route_ids": [
-        "Orange",
-        "Red"
+        "Red",
+        "Orange"
       ],
       "facilities": [
         {
@@ -273,20 +1571,115 @@
       "data_source": "mbta_v3_api"
     },
     {
+      "id": "place-forhl",
+      "name": "Forest Hills",
+      "municipality": "Boston",
+      "latitude": 42.300713,
+      "longitude": -71.113943,
+      "wheelchair_accessible": true,
+      "zone": "1A",
+      "route_ids": [
+        "Orange",
+        "CR-Providence"
+      ],
+      "facilities": [
+        {
+          "id": "129",
+          "type": "ESCALATOR",
+          "name": "Orange Line platform to upper lobby"
+        },
+        {
+          "id": "130",
+          "type": "ESCALATOR",
+          "name": "Orange Line platform to upper lobby"
+        },
+        {
+          "id": "843",
+          "type": "ELEVATOR",
+          "name": "Lower busway to upper lobby"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-gover",
+      "name": "Government Center",
+      "municipality": "Boston",
+      "latitude": 42.359705,
+      "longitude": -71.059215,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Green-D",
+        "Blue"
+      ],
+      "facilities": [
+        {
+          "id": "446",
+          "type": "ESCALATOR",
+          "name": "Blue Line platform to Green Line platform"
+        },
+        {
+          "id": "720",
+          "type": "ELEVATOR",
+          "name": "Green Line platform to street"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-haecl",
+      "name": "Haymarket",
+      "municipality": "Boston",
+      "latitude": 42.363021,
+      "longitude": -71.05829,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Orange",
+        "Green-D"
+      ],
+      "facilities": [
+        {
+          "id": "904",
+          "type": "ELEVATOR",
+          "name": "Forest Hills platform to Congress Street lobby"
+        },
+        {
+          "id": "903",
+          "type": "ELEVATOR",
+          "name": "Oak Grove platform to Congress Street lobby"
+        },
+        {
+          "id": "907",
+          "type": "ELEVATOR",
+          "name": "Underpass to Oak Grove platform"
+        },
+        {
+          "id": "908",
+          "type": "ELEVATOR",
+          "name": "Green Line lobby to busway, Sudbury Street, New Chardon Street"
+        },
+        {
+          "id": "313",
+          "type": "ESCALATOR",
+          "name": "Green Line lobby to busway, Sudbury Street, New Chardon Street"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
       "id": "place-harsq",
       "name": "Harvard",
       "municipality": "Cambridge",
       "latitude": 42.373362,
       "longitude": -71.118956,
       "wheelchair_accessible": true,
-      "zone": "1A",
+      "zone": null,
       "route_ids": [
-        "1",
-        "66",
-        "71",
-        "73",
-        "77",
-        "86",
         "Red"
       ],
       "facilities": [
@@ -321,11 +1714,8 @@
       "latitude": 42.348949,
       "longitude": -71.095169,
       "wheelchair_accessible": true,
-      "zone": "1A",
+      "zone": null,
       "route_ids": [
-        "57",
-        "Green-B",
-        "Green-C",
         "Green-D"
       ],
       "facilities": [
@@ -362,10 +1752,10 @@
       "id": "place-knncl",
       "name": "Kendall/MIT",
       "municipality": "Cambridge",
-      "latitude": 42.362491,
-      "longitude": -71.086176,
+      "latitude": 42.3624908,
+      "longitude": -71.0861765,
       "wheelchair_accessible": true,
-      "zone": "1A",
+      "zone": null,
       "route_ids": [
         "Red"
       ],
@@ -385,6 +1775,79 @@
       "data_source": "mbta_v3_api"
     },
     {
+      "id": "place-lech",
+      "name": "Lechmere",
+      "municipality": "Cambridge",
+      "latitude": 42.371572,
+      "longitude": -71.076584,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Green-D"
+      ],
+      "facilities": [
+        {
+          "id": "763",
+          "type": "ELEVATOR",
+          "name": "Platform to North First Street lobby"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-mlmnl",
+      "name": "Malden Center",
+      "municipality": "Malden",
+      "latitude": 42.426632,
+      "longitude": -71.07411,
+      "wheelchair_accessible": true,
+      "zone": "1A",
+      "route_ids": [
+        "Orange"
+      ],
+      "facilities": [
+        {
+          "id": "944",
+          "type": "ELEVATOR",
+          "name": "Lobby to Commuter Rail platform"
+        },
+        {
+          "id": "311",
+          "type": "ESCALATOR",
+          "name": "Paid lobby to Orange Line platform"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-mvbcl",
+      "name": "Maverick",
+      "municipality": "Boston",
+      "latitude": 42.3691186,
+      "longitude": -71.0395296,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Blue"
+      ],
+      "facilities": [
+        {
+          "id": "434",
+          "type": "ESCALATOR",
+          "name": "Maverick Square to unpaid lobby"
+        },
+        {
+          "id": "428",
+          "type": "ESCALATOR",
+          "name": "Unpaid lobby to Lewis Mall"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
       "id": "place-north",
       "name": "North Station",
       "municipality": "Boston",
@@ -393,13 +1856,9 @@
       "wheelchair_accessible": true,
       "zone": "1A",
       "route_ids": [
-        "CR-Fitchburg",
-        "CR-Haverhill",
-        "CR-Lowell",
-        "CR-Newburyport",
+        "Orange",
         "Green-D",
-        "Green-E",
-        "Orange"
+        "CR-Fitchburg"
       ],
       "facilities": [
         {
@@ -437,19 +1896,103 @@
       "data_source": "mbta_v3_api"
     },
     {
-      "id": "place-pktrm",
-      "name": "Park Street",
+      "id": "place-nubn",
+      "name": "Nubian",
       "municipality": "Boston",
-      "latitude": 42.356395,
-      "longitude": -71.062424,
+      "latitude": 42.329544,
+      "longitude": -71.083982,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "1"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-ogmnl",
+      "name": "Oak Grove",
+      "municipality": "Malden",
+      "latitude": 42.43668,
+      "longitude": -71.071097,
       "wheelchair_accessible": true,
       "zone": "1A",
       "route_ids": [
-        "Green-B",
-        "Green-C",
-        "Green-D",
-        "Green-E",
-        "Red"
+        "Orange"
+      ],
+      "facilities": [
+        {
+          "id": "746",
+          "type": "ELEVATOR",
+          "name": "Orange Line platform to paid lobby"
+        },
+        {
+          "id": "745",
+          "type": "ELEVATOR",
+          "name": "Busway, parking lot to lobby"
+        },
+        {
+          "id": "451",
+          "type": "ESCALATOR",
+          "name": "Parking, busway to unpaid lobby"
+        },
+        {
+          "id": "744",
+          "type": "ELEVATOR",
+          "name": "Washington Street to lobby"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-orhte",
+      "name": "Orient Heights",
+      "municipality": "Boston",
+      "latitude": 42.386867,
+      "longitude": -71.004736,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Blue"
+      ],
+      "facilities": [
+        {
+          "id": "715",
+          "type": "ELEVATOR",
+          "name": "Saratoga Street Busway to unpaid pedestrian bridge"
+        },
+        {
+          "id": "712",
+          "type": "ELEVATOR",
+          "name": "Bowdoin platform to paid pedestrian bridge"
+        },
+        {
+          "id": "713",
+          "type": "ELEVATOR",
+          "name": "Bennington Street Busway to unpaid pedestrian bridge"
+        },
+        {
+          "id": "714",
+          "type": "ELEVATOR",
+          "name": "Wonderland platform to paid pedestrian bridge"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-pktrm",
+      "name": "Park Street",
+      "municipality": "Boston",
+      "latitude": 42.3563946,
+      "longitude": -71.0624242,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Red",
+        "Green-D"
       ],
       "facilities": [
         {
@@ -487,6 +2030,141 @@
       "data_source": "mbta_v3_api"
     },
     {
+      "id": "place-portr",
+      "name": "Porter",
+      "municipality": "Cambridge",
+      "latitude": 42.3884,
+      "longitude": -71.119149,
+      "wheelchair_accessible": true,
+      "zone": "1A",
+      "route_ids": [
+        "Red",
+        "CR-Fitchburg"
+      ],
+      "facilities": [
+        {
+          "id": "983",
+          "type": "ELEVATOR",
+          "name": "Red Line platforms to lobby"
+        },
+        {
+          "id": "982",
+          "type": "ELEVATOR",
+          "name": "Lobby to Somerville Avenue & Mass Avenue"
+        },
+        {
+          "id": "505",
+          "type": "ESCALATOR",
+          "name": "Unpaid lobby to street"
+        },
+        {
+          "id": "507",
+          "type": "ESCALATOR",
+          "name": "Alewife platform north to Ashmont/Braintree platform"
+        },
+        {
+          "id": "985",
+          "type": "ELEVATOR",
+          "name": "Lobby to Somerville Avenue"
+        },
+        {
+          "id": "986",
+          "type": "ELEVATOR",
+          "name": "Commuter Rail platform to lobby"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-rbmnl",
+      "name": "Revere Beach",
+      "municipality": "Revere",
+      "latitude": 42.4078425,
+      "longitude": -70.9925332,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Blue"
+      ],
+      "facilities": [
+        {
+          "id": "884",
+          "type": "ELEVATOR",
+          "name": "Bowdoin platform to lobby"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-rugg",
+      "name": "Ruggles",
+      "municipality": "Boston",
+      "latitude": 42.336377,
+      "longitude": -71.088961,
+      "wheelchair_accessible": true,
+      "zone": "1A",
+      "route_ids": [
+        "Orange",
+        "CR-Providence"
+      ],
+      "facilities": [
+        {
+          "id": "850",
+          "type": "ELEVATOR",
+          "name": "Orange Line platform to upper lobby"
+        },
+        {
+          "id": "138",
+          "type": "ESCALATOR",
+          "name": "Forsyth Street to upper lobby"
+        },
+        {
+          "id": "136",
+          "type": "ESCALATOR",
+          "name": "Orange Line platform to upper lobby"
+        },
+        {
+          "id": "849",
+          "type": "ELEVATOR",
+          "name": "Commuter Rail tracks 1 and 3 to lobby"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-sdmnl",
+      "name": "Suffolk Downs",
+      "municipality": "Boston",
+      "latitude": 42.3905007,
+      "longitude": -70.9971226,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Blue"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-spmnl",
+      "name": "Science Park/West End",
+      "municipality": "Boston",
+      "latitude": 42.366664,
+      "longitude": -71.067666,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Green-D"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
       "id": "place-sstat",
       "name": "South Station",
       "municipality": "Boston",
@@ -495,14 +2173,9 @@
       "wheelchair_accessible": true,
       "zone": "1A",
       "route_ids": [
-        "CR-Fairmount",
-        "CR-Franklin",
-        "CR-Greenbush",
-        "CR-Kingston",
-        "CR-Needham",
-        "CR-Providence",
+        "Red",
         "CR-Worcester",
-        "Red"
+        "CR-Providence"
       ],
       "facilities": [
         {
@@ -538,501 +2211,781 @@
       ],
       "photo_asset_id": "station-south-station",
       "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-state",
+      "name": "State",
+      "municipality": "Boston",
+      "latitude": 42.358978,
+      "longitude": -71.057598,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Orange",
+        "Blue"
+      ],
+      "facilities": [
+        {
+          "id": "502",
+          "type": "ESCALATOR",
+          "name": "Wonderland platform to Old State House"
+        },
+        {
+          "id": "374",
+          "type": "ESCALATOR",
+          "name": "Oak Grove platform to City Hall Plaza"
+        },
+        {
+          "id": "501",
+          "type": "ESCALATOR",
+          "name": "Oak Grove platform to Wonderland platform"
+        },
+        {
+          "id": "523",
+          "type": "ESCALATOR",
+          "name": "Forest Hills platform to Washington Street, Milk Street"
+        },
+        {
+          "id": "974",
+          "type": "ELEVATOR",
+          "name": "Bowdoin platform to Congress Street, 60 State Street"
+        },
+        {
+          "id": "975",
+          "type": "ELEVATOR",
+          "name": "Wonderland platform to Congress Street, 53 State Street"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-sull",
+      "name": "Sullivan Square",
+      "municipality": "Boston",
+      "latitude": 42.383975,
+      "longitude": -71.076994,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Orange"
+      ],
+      "facilities": [
+        {
+          "id": "308",
+          "type": "ESCALATOR",
+          "name": "Oak Grove platform to paid lobby"
+        },
+        {
+          "id": "881",
+          "type": "ELEVATOR",
+          "name": "Oak Grove platform to lobby"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-unsqu",
+      "name": "Union Square",
+      "municipality": "Somerville",
+      "latitude": 42.377359,
+      "longitude": -71.094761,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Green-D"
+      ],
+      "facilities": [],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-welln",
+      "name": "Wellington",
+      "municipality": "Medford",
+      "latitude": 42.40237,
+      "longitude": -71.077082,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Orange"
+      ],
+      "facilities": [
+        {
+          "id": "864",
+          "type": "ELEVATOR",
+          "name": "Oak Grove platform to lobby"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-wimnl",
+      "name": "Wood Island",
+      "municipality": "Boston",
+      "latitude": 42.3796403,
+      "longitude": -71.0228654,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Blue"
+      ],
+      "facilities": [
+        {
+          "id": "380",
+          "type": "ESCALATOR",
+          "name": "Wonderland platform to pedestrian bridge"
+        },
+        {
+          "id": "890",
+          "type": "ELEVATOR",
+          "name": "Wonderland platform to pedestrian bridge"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "place-wondl",
+      "name": "Wonderland",
+      "municipality": "Revere",
+      "latitude": 42.41342,
+      "longitude": -70.991648,
+      "wheelchair_accessible": true,
+      "zone": null,
+      "route_ids": [
+        "Blue"
+      ],
+      "facilities": [
+        {
+          "id": "703",
+          "type": "ELEVATOR",
+          "name": "Main lobby to garage"
+        }
+      ],
+      "photo_asset_id": null,
+      "data_source": "mbta_v3_api"
     }
   ],
   "schedules": [
     {
       "id": "sch-0001",
       "route_id": "Red",
-      "stop_id": "place-dwnxg",
-      "direction_id": 1,
+      "stop_id": "place-alfcl",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
       "service_day": "weekday",
-      "departure_time": "07:00",
-      "arrival_time": "07:00",
-      "stop_sequence": 140,
+      "departure_time": "06:28",
+      "arrival_time": "06:28",
+      "stop_sequence": 1,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "07:02",
       "data_source": "mbta_v3_api"
     },
     {
       "id": "sch-0002",
       "route_id": "Red",
-      "stop_id": "place-pktrm",
-      "direction_id": 1,
+      "stop_id": "place-portr",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
       "service_day": "weekday",
-      "departure_time": "07:02",
-      "arrival_time": "07:02",
-      "stop_sequence": 150,
+      "departure_time": "06:32",
+      "arrival_time": "06:32",
+      "stop_sequence": 20,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "07:02",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0003",
+      "route_id": "Red",
+      "stop_id": "place-harsq",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
+      "service_day": "weekday",
+      "departure_time": "06:34",
+      "arrival_time": "06:34",
+      "stop_sequence": 30,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "07:02",
       "data_source": "mbta_v3_api"
     },
     {
       "id": "sch-0004",
       "route_id": "Red",
       "stop_id": "place-knncl",
-      "direction_id": 1,
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
       "service_day": "weekday",
-      "departure_time": "07:06",
-      "arrival_time": "07:06",
-      "stop_sequence": 170,
+      "departure_time": "06:40",
+      "arrival_time": "06:40",
+      "stop_sequence": 50,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "07:02",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0005",
+      "route_id": "Red",
+      "stop_id": "place-pktrm",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
+      "service_day": "weekday",
+      "departure_time": "06:44",
+      "arrival_time": "06:44",
+      "stop_sequence": 70,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "07:02",
       "data_source": "mbta_v3_api"
     },
     {
       "id": "sch-0006",
       "route_id": "Red",
-      "stop_id": "place-harsq",
-      "direction_id": 1,
+      "stop_id": "place-dwnxg",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
       "service_day": "weekday",
-      "departure_time": "07:12",
-      "arrival_time": "07:12",
-      "stop_sequence": 190,
+      "departure_time": "06:45",
+      "arrival_time": "06:45",
+      "stop_sequence": 80,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "07:02",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0007",
+      "route_id": "Red",
+      "stop_id": "place-sstat",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
+      "service_day": "weekday",
+      "departure_time": "06:46",
+      "arrival_time": "06:46",
+      "stop_sequence": 90,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "07:02",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0009",
+      "route_id": "Red",
+      "stop_id": "place-alfcl",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
+      "service_day": "weekday",
+      "departure_time": "10:07",
+      "arrival_time": "10:07",
+      "stop_sequence": 1,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "10:42",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0010",
+      "route_id": "Red",
+      "stop_id": "place-portr",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
+      "service_day": "weekday",
+      "departure_time": "10:11",
+      "arrival_time": "10:11",
+      "stop_sequence": 20,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "10:42",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0011",
+      "route_id": "Red",
+      "stop_id": "place-harsq",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
+      "service_day": "weekday",
+      "departure_time": "10:14",
+      "arrival_time": "10:14",
+      "stop_sequence": 30,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "10:42",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0012",
+      "route_id": "Red",
+      "stop_id": "place-knncl",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
+      "service_day": "weekday",
+      "departure_time": "10:20",
+      "arrival_time": "10:20",
+      "stop_sequence": 50,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "10:42",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0013",
+      "route_id": "Red",
+      "stop_id": "place-pktrm",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
+      "service_day": "weekday",
+      "departure_time": "10:24",
+      "arrival_time": "10:24",
+      "stop_sequence": 70,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "10:42",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0014",
+      "route_id": "Red",
+      "stop_id": "place-dwnxg",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
+      "service_day": "weekday",
+      "departure_time": "10:25",
+      "arrival_time": "10:25",
+      "stop_sequence": 80,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "10:42",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0015",
+      "route_id": "Red",
+      "stop_id": "place-sstat",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
+      "service_day": "weekday",
+      "departure_time": "10:26",
+      "arrival_time": "10:26",
+      "stop_sequence": 90,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "10:42",
       "data_source": "mbta_v3_api"
     },
     {
       "id": "sch-0017",
       "route_id": "Red",
-      "stop_id": "place-sstat",
-      "direction_id": 1,
+      "stop_id": "place-alfcl",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
       "service_day": "weekday",
-      "departure_time": "08:27",
-      "arrival_time": "08:27",
-      "stop_sequence": 130,
+      "departure_time": "16:00",
+      "arrival_time": "16:00",
+      "stop_sequence": 1,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "16:38",
       "data_source": "mbta_v3_api"
     },
     {
       "id": "sch-0018",
       "route_id": "Red",
-      "stop_id": "place-dwnxg",
-      "direction_id": 1,
+      "stop_id": "place-portr",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
       "service_day": "weekday",
-      "departure_time": "08:29",
-      "arrival_time": "08:29",
-      "stop_sequence": 140,
+      "departure_time": "16:04",
+      "arrival_time": "16:04",
+      "stop_sequence": 20,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "16:38",
       "data_source": "mbta_v3_api"
     },
     {
       "id": "sch-0019",
       "route_id": "Red",
-      "stop_id": "place-pktrm",
-      "direction_id": 1,
+      "stop_id": "place-harsq",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
       "service_day": "weekday",
-      "departure_time": "08:31",
-      "arrival_time": "08:31",
-      "stop_sequence": 150,
+      "departure_time": "16:07",
+      "arrival_time": "16:07",
+      "stop_sequence": 30,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "16:38",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0020",
+      "route_id": "Red",
+      "stop_id": "place-knncl",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
+      "service_day": "weekday",
+      "departure_time": "16:13",
+      "arrival_time": "16:13",
+      "stop_sequence": 50,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "16:38",
       "data_source": "mbta_v3_api"
     },
     {
       "id": "sch-0021",
       "route_id": "Red",
-      "stop_id": "place-knncl",
-      "direction_id": 1,
+      "stop_id": "place-pktrm",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
       "service_day": "weekday",
-      "departure_time": "08:35",
-      "arrival_time": "08:35",
-      "stop_sequence": 170,
+      "departure_time": "16:17",
+      "arrival_time": "16:17",
+      "stop_sequence": 70,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "16:38",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0022",
+      "route_id": "Red",
+      "stop_id": "place-dwnxg",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
+      "service_day": "weekday",
+      "departure_time": "16:19",
+      "arrival_time": "16:19",
+      "stop_sequence": 80,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "16:38",
       "data_source": "mbta_v3_api"
     },
     {
       "id": "sch-0023",
       "route_id": "Red",
-      "stop_id": "place-harsq",
-      "direction_id": 1,
+      "stop_id": "place-sstat",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Ashmont",
       "service_day": "weekday",
-      "departure_time": "08:41",
-      "arrival_time": "08:41",
-      "stop_sequence": 190,
+      "departure_time": "16:21",
+      "arrival_time": "16:21",
+      "stop_sequence": 90,
+      "destination_stop_id": "place-asmnl",
+      "destination_arrival_time": "16:38",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0025",
+      "route_id": "Red",
+      "stop_id": "place-alfcl",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Braintree",
+      "service_day": "weekday",
+      "departure_time": "20:52",
+      "arrival_time": "20:52",
+      "stop_sequence": 1,
+      "destination_stop_id": "place-brntn",
+      "destination_arrival_time": "21:37",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0026",
+      "route_id": "Red",
+      "stop_id": "place-portr",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Braintree",
+      "service_day": "weekday",
+      "departure_time": "20:56",
+      "arrival_time": "20:56",
+      "stop_sequence": 20,
+      "destination_stop_id": "place-brntn",
+      "destination_arrival_time": "21:37",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0027",
+      "route_id": "Red",
+      "stop_id": "place-harsq",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Braintree",
+      "service_day": "weekday",
+      "departure_time": "20:59",
+      "arrival_time": "20:59",
+      "stop_sequence": 30,
+      "destination_stop_id": "place-brntn",
+      "destination_arrival_time": "21:37",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0028",
+      "route_id": "Red",
+      "stop_id": "place-chmnl",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Braintree",
+      "service_day": "weekday",
+      "departure_time": "21:06",
+      "arrival_time": "21:06",
+      "stop_sequence": 60,
+      "destination_stop_id": "place-brntn",
+      "destination_arrival_time": "21:37",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0029",
+      "route_id": "Red",
+      "stop_id": "place-pktrm",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Braintree",
+      "service_day": "weekday",
+      "departure_time": "21:08",
+      "arrival_time": "21:08",
+      "stop_sequence": 70,
+      "destination_stop_id": "place-brntn",
+      "destination_arrival_time": "21:37",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0030",
+      "route_id": "Red",
+      "stop_id": "place-dwnxg",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Braintree",
+      "service_day": "weekday",
+      "departure_time": "21:10",
+      "arrival_time": "21:10",
+      "stop_sequence": 80,
+      "destination_stop_id": "place-brntn",
+      "destination_arrival_time": "21:37",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0031",
+      "route_id": "Red",
+      "stop_id": "place-sstat",
+      "direction_id": 0,
+      "direction_name": "South",
+      "headsign": "Braintree",
+      "service_day": "weekday",
+      "departure_time": "21:12",
+      "arrival_time": "21:12",
+      "stop_sequence": 90,
+      "destination_stop_id": "place-brntn",
+      "destination_arrival_time": "21:37",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0035",
+      "route_id": "Red",
+      "stop_id": "place-sstat",
+      "direction_id": 1,
+      "direction_name": "North",
+      "headsign": "Alewife",
+      "service_day": "weekday",
+      "departure_time": "07:08",
+      "arrival_time": "07:08",
+      "stop_sequence": 130,
+      "destination_stop_id": "place-alfcl",
+      "destination_arrival_time": "07:29",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0036",
+      "route_id": "Red",
+      "stop_id": "place-dwnxg",
+      "direction_id": 1,
+      "direction_name": "North",
+      "headsign": "Alewife",
+      "service_day": "weekday",
+      "departure_time": "07:10",
+      "arrival_time": "07:10",
+      "stop_sequence": 140,
+      "destination_stop_id": "place-alfcl",
+      "destination_arrival_time": "07:29",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0037",
+      "route_id": "Red",
+      "stop_id": "place-pktrm",
+      "direction_id": 1,
+      "direction_name": "North",
+      "headsign": "Alewife",
+      "service_day": "weekday",
+      "departure_time": "07:11",
+      "arrival_time": "07:11",
+      "stop_sequence": 150,
+      "destination_stop_id": "place-alfcl",
+      "destination_arrival_time": "07:29",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0038",
+      "route_id": "Red",
+      "stop_id": "place-knncl",
+      "direction_id": 1,
+      "direction_name": "North",
+      "headsign": "Alewife",
+      "service_day": "weekday",
+      "departure_time": "07:15",
+      "arrival_time": "07:15",
+      "stop_sequence": 170,
+      "destination_stop_id": "place-alfcl",
+      "destination_arrival_time": "07:29",
       "data_source": "mbta_v3_api"
     },
     {
       "id": "sch-0039",
-      "route_id": "Orange",
-      "stop_id": "place-north",
+      "route_id": "Red",
+      "stop_id": "place-harsq",
       "direction_id": 1,
+      "direction_name": "North",
+      "headsign": "Alewife",
       "service_day": "weekday",
-      "departure_time": "07:02",
-      "arrival_time": "07:02",
+      "departure_time": "07:21",
+      "arrival_time": "07:21",
+      "stop_sequence": 190,
+      "destination_stop_id": "place-alfcl",
+      "destination_arrival_time": "07:29",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0040",
+      "route_id": "Red",
+      "stop_id": "place-portr",
+      "direction_id": 1,
+      "direction_name": "North",
+      "headsign": "Alewife",
+      "service_day": "weekday",
+      "departure_time": "07:24",
+      "arrival_time": "07:24",
+      "stop_sequence": 200,
+      "destination_stop_id": "place-alfcl",
+      "destination_arrival_time": "07:29",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0043",
+      "route_id": "Red",
+      "stop_id": "place-sstat",
+      "direction_id": 1,
+      "direction_name": "North",
+      "headsign": "Alewife",
+      "service_day": "weekday",
+      "departure_time": "11:05",
+      "arrival_time": "11:05",
       "stop_sequence": 130,
+      "destination_stop_id": "place-alfcl",
+      "destination_arrival_time": "11:26",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0044",
+      "route_id": "Red",
+      "stop_id": "place-dwnxg",
+      "direction_id": 1,
+      "direction_name": "North",
+      "headsign": "Alewife",
+      "service_day": "weekday",
+      "departure_time": "11:07",
+      "arrival_time": "11:07",
+      "stop_sequence": 140,
+      "destination_stop_id": "place-alfcl",
+      "destination_arrival_time": "11:26",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0045",
+      "route_id": "Red",
+      "stop_id": "place-pktrm",
+      "direction_id": 1,
+      "direction_name": "North",
+      "headsign": "Alewife",
+      "service_day": "weekday",
+      "departure_time": "11:08",
+      "arrival_time": "11:08",
+      "stop_sequence": 150,
+      "destination_stop_id": "place-alfcl",
+      "destination_arrival_time": "11:26",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0046",
+      "route_id": "Red",
+      "stop_id": "place-knncl",
+      "direction_id": 1,
+      "direction_name": "North",
+      "headsign": "Alewife",
+      "service_day": "weekday",
+      "departure_time": "11:12",
+      "arrival_time": "11:12",
+      "stop_sequence": 170,
+      "destination_stop_id": "place-alfcl",
+      "destination_arrival_time": "11:26",
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "sch-0047",
+      "route_id": "Red",
+      "stop_id": "place-harsq",
+      "direction_id": 1,
+      "direction_name": "North",
+      "headsign": "Alewife",
+      "service_day": "weekday",
+      "departure_time": "11:18",
+      "arrival_time": "11:18",
+      "stop_sequence": 190,
+      "destination_stop_id": "place-alfcl",
+      "destination_arrival_time": "11:26",
       "data_source": "mbta_v3_api"
     },
     {
       "id": "sch-0048",
-      "route_id": "Orange",
-      "stop_id": "place-dwnxg",
+      "route_id": "Red",
+      "stop_id": "place-portr",
       "direction_id": 1,
+      "direction_name": "North",
+      "headsign": "Alewife",
       "service_day": "weekday",
-      "departure_time": "07:03",
-      "arrival_time": "07:03",
-      "stop_sequence": 100,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "sch-0082",
-      "route_id": "Green-D",
-      "stop_id": "place-north",
-      "direction_id": 1,
-      "service_day": "weekday",
-      "departure_time": "07:05",
-      "arrival_time": "07:05",
-      "stop_sequence": 630,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "sch-0089",
-      "route_id": "Green-D",
-      "stop_id": "place-pktrm",
-      "direction_id": 1,
-      "service_day": "weekday",
-      "departure_time": "07:07",
-      "arrival_time": "07:07",
-      "stop_sequence": 600,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "sch-0092",
-      "route_id": "Green-D",
-      "stop_id": "place-north",
-      "direction_id": 1,
-      "service_day": "weekday",
-      "departure_time": "07:14",
-      "arrival_time": "07:14",
-      "stop_sequence": 630,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "sch-0106",
-      "route_id": "CR-Worcester",
-      "stop_id": "place-WML-0214",
-      "direction_id": 1,
-      "service_day": "weekday",
-      "departure_time": "08:50",
-      "arrival_time": "08:50",
-      "stop_sequence": 50,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "sch-0117",
-      "route_id": "CR-Worcester",
-      "stop_id": "place-WML-0214",
-      "direction_id": 1,
-      "service_day": "weekday",
-      "departure_time": "07:11",
-      "arrival_time": "07:11",
-      "stop_sequence": 50,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "sch-0122",
-      "route_id": "CR-Worcester",
-      "stop_id": "place-sstat",
-      "direction_id": 1,
-      "service_day": "weekday",
-      "departure_time": "07:54",
-      "arrival_time": "07:54",
-      "stop_sequence": 100,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "sch-0124",
-      "route_id": "CR-Worcester",
-      "stop_id": "place-sstat",
-      "direction_id": 1,
-      "service_day": "weekday",
-      "departure_time": "07:11",
-      "arrival_time": "07:11",
-      "stop_sequence": 100,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "sch-0133",
-      "route_id": "CR-Providence",
-      "stop_id": "place-sstat",
-      "direction_id": 1,
-      "service_day": "weekday",
-      "departure_time": "07:57",
-      "arrival_time": "07:57",
-      "stop_sequence": 70,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "sch-0146",
-      "route_id": "CR-Providence",
-      "stop_id": "place-sstat",
-      "direction_id": 1,
-      "service_day": "weekday",
-      "departure_time": "08:52",
-      "arrival_time": "08:52",
-      "stop_sequence": 70,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "sch-0147",
-      "route_id": "CR-Providence",
-      "stop_id": "place-sstat",
-      "direction_id": 1,
-      "service_day": "weekday",
-      "departure_time": "07:00",
-      "arrival_time": "07:00",
-      "stop_sequence": 80,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "sch-0150",
-      "route_id": "CR-Providence",
-      "stop_id": "place-NEC-1851",
-      "direction_id": 1,
-      "service_day": "weekday",
-      "departure_time": "09:08",
-      "arrival_time": "09:07",
-      "stop_sequence": 20,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "sch-0161",
-      "route_id": "CR-Fitchburg",
-      "stop_id": "place-FR-0132",
-      "direction_id": 1,
-      "service_day": "weekday",
-      "departure_time": "09:22",
-      "arrival_time": "09:22",
-      "stop_sequence": 100,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "sch-0175",
-      "route_id": "CR-Fitchburg",
-      "stop_id": "place-FR-0132",
-      "direction_id": 1,
-      "service_day": "weekday",
-      "departure_time": "08:18",
-      "arrival_time": "08:18",
-      "stop_sequence": 110,
+      "departure_time": "11:21",
+      "arrival_time": "11:21",
+      "stop_sequence": 200,
+      "destination_stop_id": "place-alfcl",
+      "destination_arrival_time": "11:26",
       "data_source": "mbta_v3_api"
     }
   ],
   "alerts": [
     {
-      "id": "alrt-v3-1041722",
-      "source_alert_id": "1041722",
-      "route_id": "Boat-F6",
-      "stop_ids": [],
-      "effect": "EXTRA_SERVICE",
-      "severity": "info",
-      "accessibility_related": false,
-      "header": "Lynn Ferry, Quincy Ferry, and Winthrop Ferry weekday service will be operating through Thu, Dec 31. Ferry schedules are available here: MBTA.com/Ferry",
-      "description": "",
-      "status": "active",
-      "created_at": "2026-10-28T09:49:41-04:00",
-      "active_from": "2026-10-28T09:49:00-04:00",
-      "active_until": "2027-01-01T03:00:00-05:00",
-      "cleared_at": null,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "alrt-v3-1041723",
-      "source_alert_id": "1041723",
-      "route_id": "Boat-EastBoston",
-      "stop_ids": [],
-      "effect": "EXTRA_SERVICE",
-      "severity": "info",
-      "accessibility_related": false,
-      "header": "East Boston weekday and weekend service will be operating through Thu, Dec 31. Ferry schedules are available here: MBTA.com/Ferry",
-      "description": "",
-      "status": "active",
-      "created_at": "2026-10-28T09:50:36-04:00",
-      "active_from": "2026-10-28T09:50:00-04:00",
-      "active_until": "2027-01-01T03:00:00-05:00",
-      "cleared_at": null,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "alrt-v3-1036024",
-      "source_alert_id": "1036024",
-      "route_id": "CR-Worcester",
-      "stop_ids": [
-        "place-WML-0177"
-      ],
-      "effect": "ELEVATOR_CLOSURE",
-      "severity": "info",
-      "accessibility_related": true,
-      "header": "Natick Center Elevator 751 (Track 2 to street) is unavailable until further notice.",
-      "description": "To exit: Go to the east end of the platform. Take the ramp to Washington St.\\nTo board: Go south on Main St. Turn left on South Ave and go one block. Turn left on Washington St. Take the ramp to the Track 2 platform.",
-      "status": "active",
-      "created_at": "2026-10-01T08:08:25-04:00",
-      "active_from": "2026-10-01T08:08:00-04:00",
-      "active_until": null,
-      "cleared_at": null,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "alrt-v3-1037418",
-      "source_alert_id": "1037418",
-      "route_id": "Red",
-      "stop_ids": [
-        "place-brntn"
-      ],
-      "effect": "NOTICE",
-      "severity": "info",
-      "accessibility_related": false,
-      "header": "Braintree Station notice: Premium parking is available at this location. You can buy premium passes and permits using SpotHero.",
-      "description": "Affected stations: Braintree",
-      "status": "active",
-      "created_at": "2026-10-07T15:03:54-04:00",
-      "active_from": "2026-10-07T15:03:54-04:00",
-      "active_until": null,
-      "cleared_at": null,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "alrt-v3-1037421",
-      "source_alert_id": "1037421",
-      "route_id": "CR-Providence",
-      "stop_ids": [
-        "place-NEC-2173"
-      ],
-      "effect": "NOTICE",
-      "severity": "info",
-      "accessibility_related": false,
-      "header": "Route 128 Station notice: Premium parking is available at this location. You can buy premium passes and permits using SpotHero.",
-      "description": "",
-      "status": "active",
-      "created_at": "2026-10-07T15:09:37-04:00",
-      "active_from": "2026-10-07T15:09:37-04:00",
-      "active_until": null,
-      "cleared_at": null,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "alrt-v3-1037420",
-      "source_alert_id": "1037420",
-      "route_id": "Green-D",
-      "stop_ids": [
-        "place-river"
-      ],
-      "effect": "NOTICE",
-      "severity": "info",
-      "accessibility_related": false,
-      "header": "Riverside Station notice: Premium parking is available at this location. You can buy premium passes and permits using SpotHero.",
-      "description": "Affected stations: Riverside",
-      "status": "active",
-      "created_at": "2026-10-07T15:07:07-04:00",
-      "active_from": "2026-10-07T15:05:00-04:00",
-      "active_until": null,
-      "cleared_at": null,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "alrt-v3-1042451",
-      "source_alert_id": "1042451",
-      "route_id": "Red",
-      "stop_ids": [
-        "place-qamnl"
-      ],
-      "effect": "PARKING_ISSUE",
-      "severity": "info",
-      "accessibility_related": true,
-      "header": "Quincy Adams Garage Notice: Beginning Tuesday, November 3, MBTA parking at Quincy Adams will be limited to the A side of the Garage. The B side of the garage will be reserved for Logan Express Braintree.",
-      "description": "Affected stations: Quincy Adams",
-      "status": "active",
-      "created_at": "2026-10-31T08:52:14-04:00",
-      "active_from": "2026-11-03T03:00:00-05:00",
-      "active_until": null,
-      "cleared_at": null,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "alrt-v3-1040249",
-      "source_alert_id": "1040249",
-      "route_id": "Blue",
-      "stop_ids": [
-        "place-state"
-      ],
-      "effect": "ESCALATOR_CLOSURE",
-      "severity": "info",
-      "accessibility_related": true,
-      "header": "State Escalator 374 (Oak Grove platform to City Hall Plaza) is unavailable due to maintenance.",
-      "description": "",
-      "status": "active",
-      "created_at": "2026-10-21T09:15:01-04:00",
-      "active_from": "2026-10-21T09:15:00-04:00",
-      "active_until": null,
-      "cleared_at": null,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "alrt-v3-1039875",
-      "source_alert_id": "1039875",
-      "route_id": "CR-Newburyport",
-      "stop_ids": [
-        "place-ER-0168"
-      ],
-      "effect": "ELEVATOR_CLOSURE",
-      "severity": "info",
-      "accessibility_related": true,
-      "header": "Salem Elevator 997 (Bridge St to parking garage to busway and platforms) is unavailable due to maintenance.",
-      "description": "",
-      "status": "active",
-      "created_at": "2026-10-19T17:37:39-04:00",
-      "active_from": "2026-10-19T17:37:39-04:00",
-      "active_until": null,
-      "cleared_at": null,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "alrt-v3-1037419",
-      "source_alert_id": "1037419",
-      "route_id": "Orange",
-      "stop_ids": [
-        "place-ogmnl"
-      ],
-      "effect": "NOTICE",
-      "severity": "info",
-      "accessibility_related": false,
-      "header": "Oak Grove Station notice: Premium parking is available at this location. You can buy premium passes and permits using SpotHero.",
-      "description": "Affected stations: Oak Grove",
-      "status": "active",
-      "created_at": "2026-10-07T15:05:04-04:00",
-      "active_from": "2026-10-07T15:05:00-04:00",
-      "active_until": null,
-      "cleared_at": null,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "alrt-v3-1046615",
-      "source_alert_id": "1046615",
-      "route_id": "Red",
-      "stop_ids": [
-        "place-alfcl"
-      ],
-      "effect": "BIKE_ISSUE",
-      "severity": "info",
-      "accessibility_related": true,
-      "header": "The west bike cage at Alewife will be closed due to maintenance beginning Monday, December 14. Bikers may use the east bike cage.",
-      "description": "",
-      "status": "active",
-      "created_at": "2026-11-20T10:22:40-05:00",
-      "active_from": "2026-11-20T10:22:40-05:00",
-      "active_until": null,
-      "cleared_at": null,
-      "data_source": "mbta_v3_api"
-    },
-    {
-      "id": "alrt-v3-1047898",
-      "source_alert_id": "1047898",
-      "route_id": "Red",
-      "stop_ids": [],
-      "effect": "STOP_MOVE",
-      "severity": "info",
-      "accessibility_related": false,
-      "header": "The Route 112 stop at Hillside Ave @ Crest Ave has permanently moved to the southeast corner of Hillside and Crest Ave.",
-      "description": "",
-      "status": "active",
-      "created_at": "2026-11-27T21:05:59-05:00",
-      "active_from": "2026-12-07T04:00:00-05:00",
-      "active_until": null,
-      "cleared_at": null,
-      "data_source": "mbta_v3_api"
-    },
-    {
       "id": "alrt-v3-1045909",
       "source_alert_id": "1045909",
       "route_id": "15",
+      "route_ids": [
+        "15",
+        "22",
+        "23",
+        "28",
+        "CR-Franklin",
+        "CR-Needham",
+        "CR-Providence",
+        "Orange"
+      ],
       "stop_ids": [
         "place-rugg"
       ],
@@ -1040,7 +2993,7 @@
       "severity": "info",
       "accessibility_related": true,
       "header": "Ruggles Escalator 136 (Orange Line platform to upper lobby) is unavailable due to maintenance.",
-      "description": "",
+      "description": "Ruggles Escalator 136 (Orange Line platform to upper lobby) is unavailable due to maintenance.",
       "status": "active",
       "created_at": "2026-11-17T07:56:06-05:00",
       "active_from": "2026-11-17T07:56:05-05:00",
@@ -1049,18 +3002,360 @@
       "data_source": "mbta_v3_api"
     },
     {
-      "id": "alrt-v3-1045968",
-      "source_alert_id": "1045968",
+      "id": "alrt-v3-1046371",
+      "source_alert_id": "1046371",
       "route_id": "Red",
-      "stop_ids": [],
-      "effect": "STOP_CLOSURE",
-      "severity": "moderate",
-      "accessibility_related": false,
-      "header": "156 Oak St (outbound) is temporarily closed due to construction. The nearest available stops with service are Needham St opp Charlemont St and 106 Oak St.",
-      "description": "Affected routes: 59",
+      "route_ids": [
+        "Red"
+      ],
+      "stop_ids": [
+        "place-davis"
+      ],
+      "effect": "ESCALATOR_CLOSURE",
+      "severity": "info",
+      "accessibility_related": true,
+      "header": "Davis Escalator 337 (College Avenue street to landing) is unavailable due to maintenance.",
+      "description": "Davis Escalator 337 (College Avenue street to landing) is unavailable due to maintenance.",
       "status": "active",
-      "created_at": "2026-11-17T13:05:13-05:00",
-      "active_from": "2026-11-17T13:05:13-05:00",
+      "created_at": "2026-11-19T08:00:01-05:00",
+      "active_from": "2026-11-19T08:00:01-05:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1046615",
+      "source_alert_id": "1046615",
+      "route_id": "Red",
+      "route_ids": [
+        "Red"
+      ],
+      "stop_ids": [
+        "place-alfcl"
+      ],
+      "effect": "BIKE_ISSUE",
+      "severity": "info",
+      "accessibility_related": false,
+      "header": "The west bike cage at Alewife will be closed due to maintenance beginning Monday, December 14. Bikers may use the east bike cage.",
+      "description": "The west bike cage at Alewife will be closed due to maintenance beginning Monday, December 14. Bikers may use the east bike cage.",
+      "status": "active",
+      "created_at": "2026-11-20T10:22:40-05:00",
+      "active_from": "2026-11-20T10:22:40-05:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1050439",
+      "source_alert_id": "1050439",
+      "route_id": "Orange",
+      "route_ids": [
+        "Orange",
+        "Red"
+      ],
+      "stop_ids": [
+        "place-dwnxg"
+      ],
+      "effect": "ESCALATOR_CLOSURE",
+      "severity": "info",
+      "accessibility_related": true,
+      "header": "Downtown Crossing Escalator 113 (Alewife platform to Hawley Street) is unavailable due to maintenance.",
+      "description": "Downtown Crossing Escalator 113 (Alewife platform to Hawley Street) is unavailable due to maintenance.",
+      "status": "active",
+      "created_at": "2026-12-11T15:09:01-05:00",
+      "active_from": "2026-12-11T15:09:01-05:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1050672",
+      "source_alert_id": "1050672",
+      "route_id": "Orange",
+      "route_ids": [
+        "Orange",
+        "Red"
+      ],
+      "stop_ids": [
+        "place-dwnxg"
+      ],
+      "effect": "ESCALATOR_CLOSURE",
+      "severity": "info",
+      "accessibility_related": true,
+      "header": "Downtown Crossing Escalator 112 (Ashmont/Braintree platform to Chauncy Street) is unavailable due to maintenance.",
+      "description": "Downtown Crossing Escalator 112 (Ashmont/Braintree platform to Chauncy Street) is unavailable due to maintenance.",
+      "status": "active",
+      "created_at": "2026-12-13T05:32:02-05:00",
+      "active_from": "2026-12-13T05:32:01-05:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1051017",
+      "source_alert_id": "1051017",
+      "route_id": "CR-Fitchburg",
+      "route_ids": [
+        "CR-Fitchburg",
+        "Red"
+      ],
+      "stop_ids": [
+        "place-portr"
+      ],
+      "effect": "ESCALATOR_CLOSURE",
+      "severity": "info",
+      "accessibility_related": true,
+      "header": "Porter Escalator 511 (Ashmont/Braintree platform to paid lobby) is unavailable due to maintenance.",
+      "description": "Porter Escalator 511 (Ashmont/Braintree platform to paid lobby) is unavailable due to maintenance.",
+      "status": "active",
+      "created_at": "2026-12-15T07:14:02-05:00",
+      "active_from": "2026-12-15T07:14:01-05:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1051236",
+      "source_alert_id": "1051236",
+      "route_id": "Orange",
+      "route_ids": [
+        "Orange",
+        "Red"
+      ],
+      "stop_ids": [
+        "place-dwnxg"
+      ],
+      "effect": "ESCALATOR_CLOSURE",
+      "severity": "info",
+      "accessibility_related": true,
+      "header": "Downtown Crossing Escalator 113 (Alewife platform to Hawley Street) is unavailable due to maintenance.",
+      "description": "Downtown Crossing Escalator 113 (Alewife platform to Hawley Street) is unavailable due to maintenance.",
+      "status": "active",
+      "created_at": "2026-12-16T05:18:02-05:00",
+      "active_from": "2026-12-16T05:18:01-05:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1051288",
+      "source_alert_id": "1051288",
+      "route_id": "Green-B",
+      "route_ids": [
+        "Green-B",
+        "Green-C",
+        "Green-D",
+        "Green-E"
+      ],
+      "stop_ids": [
+        "place-amory",
+        "place-armnl",
+        "place-babck",
+        "place-bckhl",
+        "place-bland",
+        "place-boyls",
+        "place-brmnl",
+        "place-bucen",
+        "place-buest",
+        "place-coecl",
+        "place-fenwd",
+        "place-gover",
+        "place-haecl",
+        "place-hsmnl",
+        "place-hymnl",
+        "place-kencl",
+        "place-lngmd",
+        "place-mfa",
+        "place-mispk",
+        "place-north",
+        "place-nuniv",
+        "place-pktrm",
+        "place-prmnl",
+        "place-rvrwy",
+        "place-symcl"
+      ],
+      "effect": "SUSPENSION",
+      "severity": "severe",
+      "accessibility_related": true,
+      "header": "Green Line: No trains between North Station & Babcock St (B), Kenmore (C & D) & Heath St (E) on January 9 - 10 & 16 - 24. Use buses between Babcock St, Kenmore, Heath St & Back Bay. Use Orange Line between Back Bay & North Station.",
+      "description": "Scope of Work:\r\nThis is to allow for critical track and switch work within the Green Line central subway.\r\n\r\nTravel Time:\r\nRiders should allow for ample extra travel time. Rider trip times are expected to be at least 35 minutes longer than usual.\r\n\r\nAccessibility:\r\nAll shuttle buses are accessible to riders with disabilities. Accessible van service will be available at downtown Boston stations only.\r\n\r\nCommuter Rail Alternates:\r\nFramingham/Worcester Line will be fare-free between Lansdowne and South Station.\r\n\r\nBus Alternatives:\r\nRoute 39 Bus will be fare-free. This route runs parallel to the Green Line E Branch\r\n\r\nRoute 57 Bus will be fare-free. This route runs parallel to the Green Line B Branch between Kenmore and Packard's Corner.\r\n\r\nShuttle Bus Locations:\r\n\r\nBack Bay/Copley:\r\nWestbound Shuttle Stop - Stuart St @ Dartmouth St (Route 501/504 bus stop)\r\n\r\nHynes Convention Center:\r\nEastbound and Westbound Shuttle Stop - Commonwealth Ave @ Massachusetts Ave\r\n\r\nKenmore:\r\nEastbound Shuttle Stop - 512 Commonwealth Ave\r\nWestbound Shuttle Stop - 497 Commonwealth Ave\r\n\r\nBlandford Street:\r\nEastbound Shuttle Stop - Commonwealth Ave @ Blandford St (Route 57 bus stop)\r\nWestbound Shuttle Stop - Commonwealth Ave @ Silber Way (Route 57 bus stop)\r\n\r\nBoston University East:\r\nEastbound Shuttle Stop - Commonwealth Ave @ Hinsdale St (Route 57 bus stop)\r\nWestbound Shuttle Stop - Commonwealth Ave @ Granby St (Route 57 bus stop)\r\n\r\nBoston University Central:\r\nEastbound and Westbound Shuttle Stops - Commonwealth Ave @ St Mary's St (Route 57 bus stop)\r\n\r\nAmory Street:\r\nEastbound Shuttle Stop - Commonwealth Ave @ Pleasant St (Route 57 bus stop)\r\nWestbound Shuttle Stop - Commonwealth Ave @ Buick St (Route 57 bus stop)\r\n\r\nBabcock Street:\r\nWestbound only Drop Off - Commonwealth Ave @ Babcock St (Route 57 bus stop)\r\nEastbound riders can use the Amory St stop at Commonwealth Ave @ Pleasant St (Route 57 bus stop)\r\n\r\nNearby Alternative Rail Service:\r\nNorth Station (Transfer within Station to Orange Line)\r\nHaymarket (Transfer within Station to Orange Line.)\r\nGovernment Center (use State, 0.2 mi.)\r\nPark Street (use Downtown Crossing, 0.2 mi.)\r\nBoylston (use Chinatown, 0.1 mi.)\r\nArlington (use Chinatown, 0.4 mi.)\r\nSymphony (use Mass Ave 0.1 mi.)\r\nNortheastern University (use Ruggles 0.3 mi)\r\nMuseum of Fine Arts (use Ruggles 0.3 mi)\r\n\r\nAdd this to your Calendar:\r\nthe transit schedule notice",
+      "status": "active",
+      "created_at": "2026-12-16T10:20:25-05:00",
+      "active_from": "2027-01-09T03:00:00-05:00",
+      "active_until": "2027-01-11T03:00:00-05:00",
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1051587",
+      "source_alert_id": "1051587",
+      "route_id": "22",
+      "route_ids": [
+        "22",
+        "Orange"
+      ],
+      "stop_ids": [
+        "place-jaksn"
+      ],
+      "effect": "ELEVATOR_CLOSURE",
+      "severity": "info",
+      "accessibility_related": true,
+      "header": "Jackson Square Elevator 846 (Platform to paid lobby) is unavailable.",
+      "description": "Please use nearby Jackson Square Elevator 790.",
+      "status": "active",
+      "created_at": "2026-12-17T18:01:25-05:00",
+      "active_from": "2026-12-17T18:01:00-05:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1052129",
+      "source_alert_id": "1052129",
+      "route_id": "Green-D",
+      "route_ids": [
+        "Green-D",
+        "Green-E",
+        "Orange"
+      ],
+      "stop_ids": [
+        "place-haecl"
+      ],
+      "effect": "ELEVATOR_CLOSURE",
+      "severity": "info",
+      "accessibility_related": true,
+      "header": "Haymarket Elevator 905 (Underpass to Forest Hills platform) is unavailable due to maintenance.",
+      "description": "To board or exit, use Haymarket Elevator 904 to travel between the Forest Hills platform and the Congress St. lobby. To transfer to the Green Line, take Haymarket Elevator 904 to the Congress St lobby, then use Haymarket Elevator 903 to access the Oak Grove platform. At the Oak Grove platform, proceed to the end of platform and take Haymarket Elevator 907 to the Orange Line underpass, then proceed to the end of the hallway and use Haymarket Elevator 906 to access the Green Line platform.",
+      "status": "active",
+      "created_at": "2026-12-21T08:21:02-05:00",
+      "active_from": "2026-12-21T08:21:02-05:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1052864",
+      "source_alert_id": "1052864",
+      "route_id": "Green-D",
+      "route_ids": [
+        "Green-D",
+        "Green-E"
+      ],
+      "stop_ids": [
+        "place-lech"
+      ],
+      "effect": "ELEVATOR_CLOSURE",
+      "severity": "info",
+      "accessibility_related": true,
+      "header": "Lechmere Elevator 762 (Platform to North First Street lobby) is unavailable due to maintenance.",
+      "description": "Please use nearby Lechmere Elevator 763.",
+      "status": "active",
+      "created_at": "2026-12-27T05:25:02-05:00",
+      "active_from": "2026-12-27T05:25:01-05:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1052995",
+      "source_alert_id": "1052995",
+      "route_id": "57",
+      "route_ids": [
+        "57",
+        "Green-B",
+        "Green-C",
+        "Green-D"
+      ],
+      "stop_ids": [
+        "place-kencl"
+      ],
+      "effect": "ELEVATOR_CLOSURE",
+      "severity": "info",
+      "accessibility_related": true,
+      "header": "Kenmore Elevator 948 (Lobby to Commonwealth Avenue) is unavailable due to maintenance.",
+      "description": "To exit, proceed up the ramp to the busway lobby and use Kenmore Elevator 972 to access the busway. To board, cross Commonwealth Ave to the busway and use Kenmore Elevator 972.",
+      "status": "active",
+      "created_at": "2026-12-28T11:15:02-05:00",
+      "active_from": "2026-12-28T11:15:01-05:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1052996",
+      "source_alert_id": "1052996",
+      "route_id": "CR-Fairmount",
+      "route_ids": [
+        "CR-Fairmount",
+        "CR-Franklin",
+        "CR-Greenbush",
+        "CR-Kingston",
+        "CR-Needham",
+        "CR-NewBedford",
+        "CR-Providence",
+        "CR-Worcester",
+        "Red"
+      ],
+      "stop_ids": [
+        "place-sstat"
+      ],
+      "effect": "ESCALATOR_CLOSURE",
+      "severity": "info",
+      "accessibility_related": true,
+      "header": "South Station Escalator 386 (1 Financial Center to lobby) is unavailable due to maintenance.",
+      "description": "South Station Escalator 386 (1 Financial Center to lobby) is unavailable due to maintenance.",
+      "status": "active",
+      "created_at": "2026-12-28T11:21:02-05:00",
+      "active_from": "2026-12-28T11:21:01-05:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1053022",
+      "source_alert_id": "1053022",
+      "route_id": "32",
+      "route_ids": [
+        "32",
+        "39",
+        "CR-Franklin",
+        "CR-Needham",
+        "Orange"
+      ],
+      "stop_ids": [
+        "place-forhl"
+      ],
+      "effect": "ESCALATOR_CLOSURE",
+      "severity": "info",
+      "accessibility_related": true,
+      "header": "Forest Hills Escalator 127 (Lower busway north to upper lobby) is unavailable due to maintenance.",
+      "description": "Forest Hills Escalator 127 (Lower busway north to upper lobby) is unavailable due to maintenance.",
+      "status": "active",
+      "created_at": "2026-12-28T13:43:02-05:00",
+      "active_from": "2026-12-28T13:43:01-05:00",
+      "active_until": null,
+      "cleared_at": null,
+      "data_source": "mbta_v3_api"
+    },
+    {
+      "id": "alrt-v3-1053351",
+      "source_alert_id": "1053351",
+      "route_id": "Blue",
+      "route_ids": [
+        "Blue",
+        "Orange"
+      ],
+      "stop_ids": [
+        "place-state"
+      ],
+      "effect": "ELEVATOR_CLOSURE",
+      "severity": "info",
+      "accessibility_related": true,
+      "header": "State Elevator 975 (Wonderland platform to Congress Street, 53 State Street) is unavailable due to maintenance.",
+      "description": "To exit, proceed to the end of the platform (follow signs for Orange Line and Government Center/Bowdoin) and use State Elevator 967 or 802 to access the Orange Line Oak Grove platform. At the Oak Grove platform, turn right, travel up the nearby ramp to the Blue Line Bowdoin platform, then proceed to the 60 State St lobby and use State Elevator 974. To board, cross State St, then proceed to the entrance at 60 State St and use State Elevator 974 to access the Bowdoin platform. At the Bowdoin platform, turn right and proceed down the ramp to the Oak Grove platform. At the Oak Grove platform, turn left, then use State Elevator 967 or 802 to access the Wonderland platform.",
+      "status": "active",
+      "created_at": "2026-12-29T15:01:02-05:00",
+      "active_from": "2026-12-29T15:01:01-05:00",
       "active_until": null,
       "cleared_at": null,
       "data_source": "mbta_v3_api"

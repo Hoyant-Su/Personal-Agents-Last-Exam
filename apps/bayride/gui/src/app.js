@@ -34,1724 +34,2684 @@ const STATION_CREDITS = {
   'station-kenmore': 'Kenmore Station — Photo: Pi.1415926535 (CC BY-SA 3.0, Wikimedia Commons)',
 };
 
-const MODE_LABELS = {
-  subway: 'Subway',
-  light_rail: 'Light Rail',
-  commuter_rail: 'Commuter Rail',
-  bus: 'Local Bus',
-  express_bus: 'Express Bus',
-  ferry: 'Ferry',
-};
 
-const PASS_LABELS = {
-  monthly_linkpass: 'Monthly LinkPass',
-  commuter_rail_monthly: 'Commuter Rail Monthly Pass',
-  local_bus_monthly: 'Local Bus Monthly Pass',
-  inner_harbor_ferry_monthly: 'Inner Harbor Ferry Monthly Pass',
-};
+// -------------------- Formatting & Domain Helpers --------------------
 
-const WINDOW_LABELS = {
-  weekday_am: 'Weekday Morning',
-  weekday_pm: 'Weekday Evening',
-  weekend: 'Weekend',
-  all_day: 'All Day',
-};
+const NY_TZ = 'America/New_York';
 
-function fmtMoney(cents) {
-  return `$${((Number(cents) || 0) / 100).toFixed(2)}`;
+function nyParts(iso) {
+  if (!iso) return { ymd: '2026-11-18', ym: '2026-11', weekday: 3, weekdayName: 'Wed' };
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return { ymd: '2026-11-18', ym: '2026-11', weekday: 3, weekdayName: 'Wed' };
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: NY_TZ, year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short',
+  }).formatToParts(d);
+  const m = {};
+  for (const p of parts) if (p.type !== 'literal') m[p.type] = p.value;
+  const wdMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  return {
+    ymd: `${m.year}-${m.month}-${m.day}`,
+    ym: `${m.year}-${m.month}`,
+    weekday: wdMap[m.weekday] ?? 0,
+    weekdayName: m.weekday || 'Wed',
+  };
 }
 
-function fmtDate(iso) {
-  if (!iso) return 'Not set';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return String(iso);
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
+function money(cents) {
+  return `$${(Number(cents || 0) / 100).toFixed(2)}`;
 }
 
 function fmtDateTime(iso) {
-  if (!iso) return 'Not set';
+  if (!iso) return 'Ongoing';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
   return d.toLocaleString('en-US', {
-    month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York',
-  }) + ' ET';
+    timeZone: NY_TZ, month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit',
+  });
+}
+
+function fmtDateShort(iso) {
+  if (!iso) return '';
+  const raw = String(iso);
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? new Date(`${raw}T12:00:00Z`) : new Date(raw);
+  if (Number.isNaN(d.getTime())) return raw;
+  return d.toLocaleDateString('en-US', { timeZone: NY_TZ, month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+const HUMAN_LABELS = {
+  gate_double_charge: 'Gate Double Charge',
+  duplicate_fare_gate_tap: 'Duplicate Fare Gate Tap',
+  fare_gate_overcharge: 'Fare Gate Overcharge',
+  pass_not_recognized: 'Monthly Pass Not Recognized',
+  incorrect_transfer: 'Incorrect Transfer Charge',
+  other_discrepancy: 'Other Fare Discrepancy',
+  STOP_CLOSURE: 'Stop Closure',
+  STOP_MOVED: 'Stop Moved',
+  ESCALATOR_CLOSURE: 'Escalator Closure',
+  ELEVATOR_CLOSURE: 'Elevator Closure',
+  ACCESS_ISSUE: 'Accessibility Issue',
+  SERVICE_CHANGE: 'Service Change',
+  SHUTTLE: 'Shuttle Bus',
+  DETOUR: 'Detour',
+  DELAY: 'Delay',
+  SUSPENSION: 'Service Suspension',
+  STATION_CLOSURE: 'Station Closure',
+  STATION_ISSUE: 'Station Issue',
+  PARKING_CLOSURE: 'Parking Closure',
+  TRACK_CHANGE: 'Track Change',
+  DOCK_CLOSURE: 'Dock Closure',
+  UNKNOWN_EFFECT: 'Service Notice',
+  monthly_linkpass: 'Monthly LinkPass (Subway & Local Bus)',
+  local_bus_monthly: 'Local Bus Monthly Pass',
+  inner_harbor_ferry_monthly: 'Inner Harbor Ferry Monthly Pass',
+  commuter_rail_monthly: 'Commuter Rail Monthly Pass',
+  one_way: 'One-Way Ticket',
+  round_trip: 'Round-Trip Ticket',
+  weekend_pass: 'Commuter Rail Weekend Pass',
+  weekday_am: 'Weekday Morning (6:00 AM - 10:00 AM)',
+  weekday_pm: 'Weekday Evening (4:00 PM - 8:00 PM)',
+  all_day: 'All Day',
+  weekend: 'Weekends',
+  monthly_pass: 'Monthly Pass',
+  stored_value: 'Stored Value',
+  transfer_free: 'Free Transfer',
+  subway: 'Subway',
+  light_rail: 'Light Rail',
+  commuter_rail: 'Commuter Rail',
+  bus: 'Bus',
+  express_bus: 'Express Bus',
+  ferry: 'Ferry',
+  weekday: 'Weekday',
+  saturday: 'Saturday',
+  sunday: 'Sunday',
+};
+
+function humanize(code) {
+  if (!code) return '';
+  if (HUMAN_LABELS[code]) return HUMAN_LABELS[code];
+  return String(code).replace(/[_-]+/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+const CR_ONE_WAY_CENTS = { '1A': 240, '1': 650, '2': 700, '3': 800, '4': 875, '5': 975, '6': 1050, '7': 1100, '8': 1225, '9': 1275, '10': 1325 };
+const CR_INTERZONE_CENTS = { 1: 275, 2: 325, 3: 350, 4: 425, 5: 475, 6: 525, 7: 575, 8: 625, 9: 675, 10: 725 };
+const CR_MONTHLY_STD_CENTS = { '1A': 9000, '1': 21400, '2': 23200, '3': 26100, '4': 28100, '5': 31100, '6': 34000, '7': 36000, '8': 38800, '9': 40600, '10': 42600 };
+const FERRY_ROUTE_FARE_CENTS = { 'Boat-F4': 240, 'Boat-EastBoston': 240, 'Boat-F10': 240, 'Boat-F6': 650, 'Boat-F7': 650, 'Boat-Lynn': 700, 'Boat-F1': 975, 'Boat-F2H': 975 };
+const ZONE_ORDER = ['1A', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
+
+function calcPassPricePreview(passType, zone, validMonth) {
+  const promo = validMonth >= '2026-06' && validMonth <= '2026-11';
+  if (passType === 'monthly_linkpass') return { cents: 9000, promo: false, std: 9000 };
+  if (passType === 'local_bus_monthly') return { cents: 5500, promo: false, std: 5500 };
+  if (passType === 'inner_harbor_ferry_monthly') return { cents: promo ? 1750 : 3500, promo, std: 3500 };
+  const z = String(zone || '1A');
+  const std = CR_MONTHLY_STD_CENTS[z] || 9000;
+  const isPromo = promo && z !== '1A';
+  return { cents: isPromo ? Math.round(std / 2) : std, promo: isPromo, std };
+}
+
+function calcTicketPricePreview(route, origin, dest, ticketType) {
+  if (!route) return { cents: 0, zoneLabel: '1A', note: '' };
+  if (ticketType === 'weekend_pass') {
+    if (route.mode !== 'commuter_rail') {
+      return { cents: 0, zoneLabel: 'Unavailable', note: 'Weekend Pass is valid on Commuter Rail lines only.', disabled: true };
+    }
+    return { cents: 1000, zoneLabel: 'All Zones (Sat-Sun)', note: 'Valid Saturday and Sunday across all Commuter Rail zones.' };
+  }
+  if (route.mode === 'ferry') {
+    const ow = FERRY_ROUTE_FARE_CENTS[route.id] || 240;
+    const z = ow === 240 ? 'Inner Harbor Zone 1A' : ow === 650 ? 'Outer Harbor Zone 1' : ow === 700 ? 'Outer Harbor Zone 2' : 'Hingham / Hull';
+    return { cents: ticketType === 'round_trip' ? ow * 2 : ow, zoneLabel: z, note: ticketType === 'round_trip' ? 'Valid through 11:59 PM ET on activation day.' : 'Valid for 3 hours after activation.' };
+  }
+  const oz = (origin && origin.zone) || '1A';
+  const dz = (dest && dest.zone) || '1A';
+  const outerO = /^[1-9]$|^10$/.test(oz);
+  const outerD = /^[1-9]$|^10$/.test(dz);
+  let ow;
+  let zoneLabel;
+  if (outerO && outerD) {
+    const iz = Math.min(10, Math.abs(Number(oz) - Number(dz)) + 1);
+    ow = CR_INTERZONE_CENTS[iz] || 275;
+    zoneLabel = `Interzone ${iz}`;
+  } else {
+    const z = ZONE_ORDER.indexOf(oz) >= ZONE_ORDER.indexOf(dz) ? oz : dz;
+    ow = CR_ONE_WAY_CENTS[z] || 240;
+    zoneLabel = `Zone ${z}`;
+  }
+  return {
+    cents: ticketType === 'round_trip' ? ow * 2 : ow,
+    zoneLabel,
+    note: ticketType === 'round_trip' ? 'Valid through 11:59 PM ET on activation day for both outbound and return legs.' : 'Valid for 3 hours after activation.',
+  };
 }
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
+  let deferredVal;
+  let hasDeferredVal = false;
   for (const [k, v] of Object.entries(attrs || {})) {
-    if (v === null || v === undefined || v === false) continue;
     if (k === 'class') node.className = v;
-    else if (k === 'style' && typeof v === 'object') Object.assign(node.style, v);
+    else if (k === 'value') {
+      if (tag.toLowerCase() === 'select') { deferredVal = v; hasDeferredVal = true; }
+      else node.value = v == null ? '' : String(v);
+    }
+    else if (k === 'checked') node.checked = Boolean(v);
+    else if (k === 'disabled') node.disabled = Boolean(v);
     else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
-    else node.setAttribute(k, v === true ? '' : String(v));
+    else if (v !== null && v !== undefined && v !== false) node.setAttribute(k, v === true ? '' : String(v));
   }
-  for (const ch of children.flat(Infinity)) {
+  for (const ch of children.flat()) {
     if (ch === null || ch === undefined || ch === false) continue;
-    node.appendChild(typeof ch === 'string' || typeof ch === 'number' ? document.createTextNode(String(ch)) : ch);
+    node.append(typeof ch === 'string' || typeof ch === 'number' ? document.createTextNode(String(ch)) : ch);
   }
+  if (hasDeferredVal && deferredVal !== null && deferredVal !== undefined) node.value = String(deferredVal);
   return node;
 }
 
-let bayrideStylesInstalled = false;
+function svgIcon(kind) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const s = document.createElementNS(NS, 'svg');
+  s.setAttribute('viewBox', '0 0 24 24');
+  s.setAttribute('width', '22');
+  s.setAttribute('height', '22');
+  s.setAttribute('fill', 'none');
+  s.setAttribute('stroke', 'currentColor');
+  s.setAttribute('stroke-width', '2');
+  s.setAttribute('stroke-linecap', 'round');
+  s.setAttribute('stroke-linejoin', 'round');
+  s.setAttribute('aria-hidden', 'true');
+  const add = (tag, attrs) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    s.appendChild(n);
+  };
+  if (kind === 'subway') {
+    add('rect', { x: 5, y: 3, width: 14, height: 14, rx: 3 });
+    add('line', { x1: 5, y1: 10, x2: 19, y2: 10 });
+    add('circle', { cx: 8.5, cy: 14, r: 1 });
+    add('circle', { cx: 15.5, cy: 14, r: 1 });
+    add('line', { x1: 8, y1: 17, x2: 6, y2: 21 });
+    add('line', { x1: 16, y1: 17, x2: 18, y2: 21 });
+  } else if (kind === 'commuter_rail') {
+    add('rect', { x: 4, y: 4, width: 16, height: 13, rx: 2 });
+    add('line', { x1: 4, y1: 11, x2: 20, y2: 11 });
+    add('line', { x1: 12, y1: 4, x2: 12, y2: 11 });
+    add('line', { x1: 7, y1: 20, x2: 17, y2: 20 });
+    add('line', { x1: 8, y1: 17, x2: 6, y2: 21 });
+    add('line', { x1: 16, y1: 17, x2: 18, y2: 21 });
+  } else if (kind === 'bus') {
+    add('rect', { x: 4, y: 4, width: 16, height: 13, rx: 2 });
+    add('line', { x1: 4, y1: 11, x2: 20, y2: 11 });
+    add('circle', { cx: 8, cy: 19, r: 1.5 });
+    add('circle', { cx: 16, cy: 19, r: 1.5 });
+  } else if (kind === 'ferry') {
+    add('path', { d: 'M3 16l9-4 9 4-2 4H5l-2-4z' });
+    add('path', { d: 'M7 14V7h10v7' });
+    add('path', { d: 'M2 21c2-1 4-1 6 0s4 1 6 0 4-1 6 0' });
+  } else if (kind === 'access') {
+    add('circle', { cx: 12, cy: 5, r: 2 });
+    add('path', { d: 'M10 10h5l2 5h2' });
+    add('circle', { cx: 10, cy: 17, r: 4 });
+  } else if (kind === 'card') {
+    add('rect', { x: 3, y: 5, width: 18, height: 14, rx: 2 });
+    add('line', { x1: 3, y1: 10, x2: 21, y2: 10 });
+    add('line', { x1: 7, y1: 15, x2: 12, y2: 15 });
+  } else if (kind === 'alert') {
+    add('path', { d: 'M12 3L2 20h20L12 3z' });
+    add('line', { x1: 12, y1: 9, x2: 12, y2: 14 });
+    add('circle', { cx: 12, cy: 17, r: 0.8 });
+  } else {
+    add('circle', { cx: 12, cy: 12, r: 9 });
+    add('line', { x1: 7, y1: 9, x2: 17, y2: 9 });
+    add('line', { x1: 12, y1: 9, x2: 12, y2: 18 });
+  }
+  return s;
+}
+
+// -------------------- CSP-Safe Adopted Stylesheet --------------------
+
 function installStyles() {
-  if (bayrideStylesInstalled || typeof CSSStyleSheet === 'undefined' || !('adoptedStyleSheets' in document)) return;
-  bayrideStylesInstalled = true;
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(`
     :root {
-      --br-navy: #165c96;
-      --br-navy-dark: #0f3f68;
-      --br-ink: #1b2430;
-      --br-muted: #526071;
-      --br-bg: #ffffff;
-      --br-surface: #f5f7fa;
-      --br-border: #d5dde7;
-      --br-red: #c62828;
-      --br-red-bg: #fdecec;
-      --br-amber: #9a5b00;
-      --br-amber-bg: #fff5e1;
-      --br-ok: #15663a;
-      --br-ok-bg: #eaf7f0;
+      --mbta-blue: #165c96;
+      --mbta-blue-dark: #0f4470;
+      --mbta-ink: #1c1e23;
+      --mbta-muted: #555e6b;
+      --mbta-bg: #ffffff;
+      --mbta-surface: #f4f6f9;
+      --mbta-border: #d5dce4;
+      --mbta-red: #da291c;
+      --mbta-orange: #ed8b00;
+      --mbta-green: #00843d;
+      --mbta-blue-line: #003da5;
+      --mbta-cr: #80276c;
+      --mbta-ferry: #008eaa;
+      --mbta-bus: #ffc72c;
     }
     * { box-sizing: border-box; }
-    html, body {
-      margin: 0 !important;
-      padding: 0 !important;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
-      font-size: 16px !important;
-      line-height: 1.5 !important;
-      color: var(--br-ink) !important;
-      background: #ffffff !important;
-      overflow-x: clip;
-    }
-    .br-shell { min-height: 100vh; display: flex; flex-direction: column; width: 100%; max-width: 100%; background: #ffffff; }
-    .br-header {
-      background: #165c96 !important;
-      color: #ffffff !important;
-      border-bottom: 3px solid #f59e0b !important;
-      padding: 0 !important;
-      margin: 0 !important;
-      width: 100%;
-    }
-    .br-header-top {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 10px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .br-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-    .br-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 7px;
-      display: block;
-      flex: 0 0 auto;
-    }
-    .br-brand-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: #ffffff; }
-    .br-brand-sub { font-size: 12px; color: #dbeafe; }
-    .br-account-pill {
-      font-size: 12.5px;
-      background: rgba(255,255,255,0.16);
-      padding: 4px 10px;
-      border-radius: 999px;
-      color: #ffffff;
-      font-weight: 600;
-    }
-    .br-nav-bar { background: #0f3f68; width: 100%; }
-    .br-nav-inner {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 0 10px;
-      display: flex;
-      gap: 2px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .br-nav-btn {
-      background: transparent !important;
-      color: #e2e8f0 !important;
-      border: none !important;
-      border-bottom: 3px solid transparent !important;
-      border-radius: 0 !important;
-      padding: 8px 8px !important;
-      font-size: 13px !important;
-      font-weight: 600 !important;
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .br-nav-btn:hover { background: rgba(255,255,255,0.1) !important; color: #ffffff !important; }
-    .br-nav-btn[aria-current="page"] {
-      color: #ffffff !important;
-      border-bottom-color: #f59e0b !important;
-      background: rgba(255,255,255,0.14) !important;
-    }
-    .br-nav-count {
-      font-size: 11px;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.22);
-    }
-    .br-main {
-      flex: 1 0 auto;
-      max-width: 980px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 16px 12px 28px;
-      background: #ffffff;
-    }
-    #status {
-      margin: 0 0 16px;
-      padding: 9px 14px !important;
-      height: auto !important;
-      min-height: 0 !important;
-      line-height: 1.45 !important;
-      white-space: normal !important;
-      border-radius: 6px;
-      background: var(--br-ok-bg);
-      color: var(--br-ok);
-      border: 1px solid #b8dfc9;
-      font-size: 14px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    #status[data-error="true"] {
-      background: var(--br-red-bg);
-      color: var(--br-red);
-      border-color: #f1b5b5;
-    }
-    .br-hero {
-      background: linear-gradient(135deg, #0f3f68 0%, #165c96 65%, #1d70b8 100%);
-      color: #ffffff;
-      border-radius: 10px;
-      padding: 26px 28px;
-      margin-bottom: 22px;
-    }
-    .br-hero h1 { margin: 0 0 6px; font-size: 30px; font-weight: 800; line-height: 1.2; }
-    .br-hero p { margin: 0 0 16px; color: #e2ecf7; max-width: 780px; }
-    .br-search-row {
-      display: flex;
-      gap: 8px;
-      max-width: 720px;
-      flex-wrap: nowrap;
-    }
-    .br-search-row input {
-      flex: 1 1 auto;
-      min-width: 0;
-      padding: 11px 14px;
-      border: 2px solid #ffffff;
-      border-radius: 6px;
-      font-size: 15px;
-      color: var(--br-ink);
-    }
-    .br-search-row button {
-      flex: 0 0 auto;
-      white-space: nowrap;
-      padding: 11px 20px;
-      border-radius: 6px;
-      border: 2px solid #f59e0b;
-      background: #f59e0b;
-      color: #111827;
-      font-weight: 800;
-      font-size: 15px;
-      cursor: pointer;
-    }
-    .br-alert-banner {
-      background: var(--br-amber-bg);
-      border: 1px solid #f2cf8b;
-      border-left: 5px solid #d97706;
-      border-radius: 6px;
-      padding: 12px 16px;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .br-section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 22px 0 12px;
-      flex-wrap: wrap;
-    }
-    .br-section-head h1, .br-section-head h2 { margin: 0; font-size: 22px; font-weight: 800; color: var(--br-ink); }
-    .br-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-    .br-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-      margin-bottom: 20px;
-    }
-    .br-col-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 608px) 304px;
-      gap: 24px;
-      align-items: start;
-      margin-bottom: 20px;
-    }
-    .br-col-layout-alerts {
-      display: grid;
-      grid-template-columns: 280px minmax(0, 636px);
-      gap: 24px;
-      align-items: start;
-      margin-bottom: 20px;
-    }
-    .br-col-main { min-height: 620px; min-width: 0; }
-    .br-col-rail { min-height: 580px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
-    .br-rail-card {
-      background: #f5f7fa;
-      border: 1px solid var(--br-border);
-      border-radius: 8px;
-      padding: 14px 16px;
-      min-height: 188px;
-    }
-    .br-rail-card h3 { margin: 0 0 6px; font-size: 16px; color: var(--br-navy-dark); }
-    .br-rail-card p { margin: 0 0 8px; font-size: 13.5px; color: var(--br-muted); }
-    .br-grid-mode {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 20px;
-    }
-    .br-card {
-      background: #ffffff;
-      border: 1px solid var(--br-border);
-      border-radius: 8px;
-      padding: 16px;
-      min-width: 0;
-    }
-    .br-card h3 { margin: 0 0 8px; font-size: 17px; font-weight: 700; }
-    .br-mode-card {
-      text-align: left;
-      background: var(--br-surface);
-      border: 1px solid var(--br-border);
-      border-left: 4px solid var(--br-navy);
-      border-radius: 8px;
-      padding: 12px 16px;
-      min-height: 62px;
-      width: 100%;
-      cursor: pointer;
-      display: grid;
-      grid-template-columns: 200px minmax(0, 1fr) 120px;
-      align-items: center;
-      gap: 12px;
-    }
-    .br-mode-card[aria-pressed="true"] {
-      background: #eaf3fc;
-      border-color: var(--br-navy);
-      border-left-color: #f59e0b;
-    }
-    .br-station-card {
-      background: #ffffff;
-      border: 1px solid var(--br-border);
-      border-radius: 8px;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: 150px minmax(0, 1fr);
-      min-height: 190px;
-    }
-    .br-station-img {
-      width: 150px;
-      height: 100%;
-      min-height: 175px;
-      object-fit: cover;
-      display: block;
-      background: #e9eef5;
-    }
-    .br-station-body { padding: 12px 14px; min-width: 0; }
-    .br-station-credit { font-size: 11px; color: var(--br-muted); margin-top: 6px; }
-    .br-map-img {
-      width: 100%;
-      max-width: 560px;
-      height: auto;
-      border-radius: 8px;
-      border: 1px solid var(--br-border);
-      display: block;
-    }
-    .br-pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .br-pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--br-border);
-      background: var(--br-surface);
-      color: var(--br-ink);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .br-pill[aria-pressed="true"] {
-      background: var(--br-navy);
-      color: #ffffff;
-      border-color: var(--br-navy-dark);
-    }
-    .br-badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: #e8eef5;
-      color: var(--br-navy-dark);
-    }
-    .br-badge-severe, .br-badge-error { background: var(--br-red-bg); color: var(--br-red); }
-    .br-badge-moderate, .br-badge-frozen { background: var(--br-amber-bg); color: var(--br-amber); }
-    .br-badge-ok, .br-badge-active { background: var(--br-ok-bg); color: var(--br-ok); }
-    .br-route-chip {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 800;
-      margin-right: 6px;
-    }
-    .br-list { display: flex; flex-direction: column; gap: 10px; }
-    .br-row {
-      border: 1px solid var(--br-border);
-      border-radius: 8px;
-      padding: 12px 14px;
-      background: #ffffff;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .br-row-clickable { cursor: pointer; text-align: left; width: 100%; }
-    .br-row-clickable[aria-pressed="true"] { border-color: var(--br-navy); background: #f2f7fd; }
-    .br-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    .br-table th, .br-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--br-border); }
-    .br-table th { background: var(--br-surface); font-weight: 700; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: var(--mbta-ink); background: var(--mbta-bg); font-size: 16px; line-height: 1.45; }
+    a { color: var(--mbta-blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .br-header { background: var(--mbta-blue); color: #ffffff; border-bottom: 3px solid var(--mbta-blue-dark); }
+    .br-header-top { max-width: 1180px; margin: 0 auto; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .br-brand { display: flex; align-items: center; gap: 10px; color: #ffffff; cursor: pointer; background: none; border: none; padding: 0; font: inherit; text-align: left; }
+    .br-t-badge { width: 34px; height: 34px; border-radius: 50%; background: #ffffff; color: #1c1e23; font-weight: 900; font-size: 20px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #1c1e23; flex: 0 0 auto; }
+    .br-brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .br-brand-title { font-weight: 800; font-size: 17px; letter-spacing: -0.01em; }
+    .br-brand-sub { font-size: 11px; opacity: 0.88; }
+    .br-header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .br-global-search { display: flex; align-items: center; background: #ffffff; border-radius: 4px; overflow: hidden; border: 1px solid #0f4470; }
+    .br-global-search input { border: none; padding: 6px 10px; font-size: 13px; width: 220px; color: var(--mbta-ink); outline: none; }
+    .br-global-search button { border: none; background: #e9eef4; color: var(--mbta-blue-dark); padding: 6px 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .br-rider-pill { font-size: 12px; background: rgba(255,255,255,0.16); padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+
+    .br-nav-bar { background: var(--mbta-blue-dark); }
+    .br-nav { max-width: 1180px; margin: 0 auto; padding: 0 14px; display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+    .br-nav button { background: transparent; border: none; color: #e6eff8; padding: 9px 11px; font-size: 13.5px; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; transition: background 0.15s; }
+    .br-nav button:hover { background: rgba(255,255,255,0.1); color: #ffffff; }
+    .br-nav button.active { color: #ffffff; border-bottom-color: #ffc72c; background: rgba(255,255,255,0.12); }
+
+    .br-main { max-width: 1100px; margin: 0 auto; padding: 20px 18px 48px; }
+    .br-breadcrumb { font-size: 13px; color: var(--mbta-muted); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .br-page-title { margin: 0 0 14px; font-size: 32px; font-weight: 800; color: var(--mbta-ink); letter-spacing: -0.02em; }
+    .br-hero-title { margin: 0 0 6px; font-size: 28px; font-weight: 800; color: #ffffff; }
+    .br-h2 { margin: 0 0 12px; font-size: 21px; font-weight: 700; color: var(--mbta-ink); display: flex; align-items: center; gap: 8px; }
+    .br-h3 { margin: 0 0 8px; font-size: 16px; font-weight: 700; color: var(--mbta-ink); display: flex; align-items: center; gap: 6px; }
+
+    .br-two-col { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 24px; align-items: start; }
+    .br-two-col-left { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .br-card { background: #ffffff; border: 1px solid var(--mbta-border); border-radius: 6px; padding: 16px; margin-bottom: 16px; }
+    .br-card-tinted { background: var(--mbta-surface); border: 1px solid var(--mbta-border); border-radius: 6px; padding: 16px; margin-bottom: 16px; }
+
+    .br-hero { position: relative; border-radius: 6px; overflow: hidden; height: 210px; background: #163a5c; margin-bottom: 16px; }
+    .br-hero img { width: 100%; height: 100%; object-fit: cover; opacity: 0.72; display: block; }
+    .br-hero-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,44,74,0.25) 0%, rgba(15,44,74,0.82) 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 20px 24px; color: #ffffff; }
+    .br-hero-tabs { display: flex; gap: 2px; background: var(--mbta-blue); border-radius: 6px 6px 0 0; overflow: hidden; }
+    .br-hero-tab { flex: 1; border: none; background: var(--mbta-blue); color: #dbe9f7; padding: 11px 12px; font-weight: 700; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .br-hero-tab.active { background: var(--mbta-blue-dark); color: #ffffff; border-bottom: 3px solid #ffc72c; }
+    .br-home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    .br-mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .br-mode-tile { background: #ffffff; border: 1px solid var(--mbta-border); border-radius: 6px; padding: 14px 8px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--mbta-ink); font-weight: 700; font-size: 13px; }
+    .br-mode-tile:hover { border-color: var(--mbta-blue); background: #f2f7fc; }
+    .br-mode-circle { width: 42px; height: 42px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #ffffff; }
+
+    .br-status-list { display: flex; flex-direction: column; gap: 8px; }
+    .br-status-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border: 1px solid var(--mbta-border); border-radius: 6px; background: #ffffff; cursor: pointer; width: 100%; text-align: left; font: inherit; }
+    .br-status-row:hover { border-color: var(--mbta-blue); background: #f7fafd; }
+    .br-line-pill { display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; padding: 2px 8px; border-radius: 999px; color: #ffffff; min-width: 34px; }
+    .br-dot-ok { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #1e8e3e; margin-right: 6px; }
+    .br-dot-warn { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #d93025; margin-right: 6px; }
+
+    .br-sched-group { margin-bottom: 22px; }
+    .br-subway-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .br-line-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--mbta-border); border-radius: 6px; background: #ffffff; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--mbta-ink); text-align: left; }
+    .br-line-btn:hover { border-color: var(--mbta-blue); background: #f4f8fc; }
+    .br-cr-btn { border-left: 4px solid var(--mbta-cr); }
+    .br-ferry-btn { border-left: 4px solid var(--mbta-ferry); }
+    .br-bus-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 8px; }
+    .br-bus-tile { padding: 9px 6px; border: 1px solid var(--mbta-border); border-top: 3px solid var(--mbta-bus); border-radius: 5px; background: #ffffff; font-weight: 700; font-size: 13.5px; color: var(--mbta-blue); cursor: pointer; text-align: center; }
+    .br-bus-tile:hover { background: #fff9e6; border-color: #d4a100; }
+
+    .br-mode-tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 14px; }
+    .br-mode-tab { border: 1px solid var(--mbta-border); background: #ffffff; border-radius: 6px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; color: var(--mbta-ink); }
+    .br-mode-tab.active { border: 2px solid var(--mbta-blue); background: #eef5fc; color: var(--mbta-blue-dark); }
+
+    .br-fare-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 18px; }
+    .br-fare-card { border: 1px solid var(--mbta-border); border-top: 4px solid var(--mbta-blue); border-radius: 6px; padding: 16px; background: #ffffff; text-align: center; }
+    .br-fare-price { font-size: 28px; font-weight: 800; color: var(--mbta-ink); margin: 6px 0; }
+
+    .br-station-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+    .br-station-card { border: 1px solid var(--mbta-border); border-radius: 6px; overflow: hidden; background: #ffffff; cursor: pointer; }
+    .br-station-img { width: 100%; height: 130px; object-fit: cover; display: block; }
+    .br-station-body { padding: 10px 12px; }
+
+    .br-quick-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+    .br-quick-row { display: grid; grid-template-columns: 160px 1fr 1fr; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--mbta-border); border-radius: 6px; background: #ffffff; }
+
     .br-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .br-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-    .br-field label { font-size: 13px; font-weight: 700; color: var(--br-ink); }
-    .br-field input, .br-field select, .br-field textarea {
-      padding: 8px 10px;
-      border: 1px solid #b7c4d3;
-      border-radius: 6px;
-      font-size: 14px;
-      font-family: inherit;
-      color: var(--br-ink);
-      background: #ffffff;
-    }
-    .br-field-error { color: var(--br-red); font-size: 13px; font-weight: 600; margin-top: 4px; }
-    .br-btn {
-      padding: 8px 14px;
-      border-radius: 6px;
-      border: 1px solid var(--br-border);
-      background: #ffffff;
-      color: var(--br-ink);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .br-btn-primary {
-      background: var(--br-navy);
-      color: #ffffff;
-      border-color: var(--br-navy-dark);
-    }
-    .br-btn-primary:hover { background: var(--br-navy-dark); }
-    .br-btn-danger {
-      background: var(--br-red);
-      color: #ffffff;
-      border-color: #9e1c1c;
-    }
+    .br-field label { font-size: 13px; font-weight: 700; color: var(--mbta-ink); }
+    .br-field input, .br-field select, .br-field textarea { padding: 8px 10px; border: 1px solid #aeb8c4; border-radius: 5px; font-size: 14px; font-family: inherit; color: var(--mbta-ink); background: #ffffff; width: 100%; }
+    .br-btn { background: var(--mbta-blue); color: #ffffff; border: 1px solid var(--mbta-blue-dark); border-radius: 5px; padding: 8px 14px; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .br-btn:hover:not(:disabled) { background: var(--mbta-blue-dark); }
     .br-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .br-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
-    .br-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.56);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 1000;
-    }
-    .br-modal {
-      background: #ffffff;
-      border-radius: 10px;
-      max-width: 480px;
-      width: 100%;
-      padding: 20px 22px;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.28);
-    }
-    .br-modal h2 { margin: 0 0 8px; font-size: 20px; }
-    .br-footer {
-      background: #f1f5f9;
-      border-top: 1px solid var(--br-border);
-      padding: 16px 20px;
-      font-size: 12.5px;
-      color: var(--br-muted);
-    }
-    .br-footer-inner { max-width: 980px; margin: 0 auto; line-height: 1.5; }
+    .br-btn-sec { background: #ffffff; color: var(--mbta-blue-dark); border: 1px solid var(--mbta-blue); }
+    .br-btn-sec:hover:not(:disabled) { background: #eef5fc; }
+    .br-btn-danger { background: #b91c1c; color: #ffffff; border-color: #991b1b; }
+    .br-btn-danger:hover:not(:disabled) { background: #991b1b; }
+    .br-btn-sm { padding: 5px 10px; font-size: 12.5px; }
+
+    .br-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
+    .br-badge-green { background: #dcfce7; color: #166534; }
+    .br-badge-amber { background: #fef3c7; color: #92400e; }
+    .br-badge-red { background: #fee2e2; color: #991b1b; }
+    .br-badge-gray { background: #e5e7eb; color: #374151; }
+    .br-badge-blue { background: #dbeafe; color: #1e40af; }
+
+    .br-inline-msg { padding: 10px 12px; border-radius: 5px; font-size: 13.5px; font-weight: 600; margin: 10px 0; }
+    .br-inline-ok { background: #ecfdf5; border: 1px solid #34d399; color: #065f46; }
+    .br-inline-err { background: #fef2f2; border: 1px solid #f87171; color: #991b1b; }
+    .br-inline-warn { background: #fffbeb; border: 1px solid #f59e0b; color: #92400e; }
+
+    .br-price-preview { background: #f0f7ff; border: 1px solid #93c5fd; border-radius: 6px; padding: 12px 14px; margin: 10px 0 12px; }
+    .br-price-preview-amt { font-size: 22px; font-weight: 800; color: var(--mbta-blue-dark); }
+
+    .br-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .br-table th, .br-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--mbta-border); vertical-align: top; }
+    .br-table th { background: var(--mbta-surface); font-size: 12.5px; text-transform: uppercase; color: var(--mbta-muted); }
+
+    .br-list-row { border: 1px solid var(--mbta-border); border-radius: 6px; padding: 12px 14px; margin-bottom: 10px; background: #ffffff; }
+    .br-alert-card { border: 1px solid var(--mbta-border); border-left: 5px solid var(--mbta-blue); border-radius: 6px; padding: 13px 15px; margin-bottom: 12px; background: #ffffff; }
+    .br-alert-severe { border-left-color: #da291c; }
+    .br-alert-moderate { border-left-color: #d97706; }
+
+    .br-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
+    .br-modal { background: #ffffff; border-radius: 8px; max-width: 480px; width: 100%; padding: 20px 22px; box-shadow: 0 18px 40px rgba(0,0,0,0.28); }
+    .br-modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+    .br-footer { background: var(--mbta-surface); border-top: 1px solid var(--mbta-border); padding: 18px; font-size: 12.5px; color: var(--mbta-muted); margin-top: 32px; }
+    .br-footer-inner { max-width: 1100px; margin: 0 auto; }
+
+    .br-map-img { width: 100%; border-radius: 6px; border: 1px solid var(--mbta-border); display: block; }
+    .br-muted { color: var(--mbta-muted); font-size: 13.5px; }
+    .br-row-flex { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .br-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+
+    .br-pill-red { background: #da291c; color: #ffffff; }
+    .br-pill-orange { background: #ed8b00; color: #ffffff; }
+    .br-pill-blue { background: #003da5; color: #ffffff; }
+    .br-pill-green { background: #00843d; color: #ffffff; }
+    .br-pill-cr { background: #80276c; color: #ffffff; }
+    .br-pill-ferry { background: #008eaa; color: #ffffff; }
+    .br-pill-bus { background: #ffc72c; color: #1c1e23; }
+    .br-pill-navy { background: #165c96; color: #ffffff; }
+
+    .br-line-hero { border-radius: 6px; padding: 18px 20px; color: #ffffff; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .br-line-hero-red { background: #da291c; }
+    .br-line-hero-orange { background: #ed8b00; }
+    .br-line-hero-blue { background: #003da5; }
+    .br-line-hero-green { background: #00843d; }
+    .br-line-hero-cr { background: #80276c; }
+    .br-line-hero-ferry { background: #008eaa; }
+    .br-line-hero-bus { background: #165c96; }
+
+    .br-fare-card-subway { border-top-color: #165c96; }
+    .br-fare-card-bus { border-top-color: #ffc72c; }
+    .br-fare-card-cr { border-top-color: #80276c; }
+    .br-fare-card-ferry { border-top-color: #008eaa; }
+    .br-search-results { margin-bottom: 16px; }
+
     @media (max-width: 900px) {
-      .br-grid-3, .br-grid-2, .br-col-layout, .br-col-layout-alerts, .br-form-grid { grid-template-columns: 1fr; }
-      .br-col-main, .br-col-rail { min-height: 0; }
-      .br-mode-card { grid-template-columns: 1fr; gap: 4px; }
-      .br-station-card { grid-template-columns: 1fr; }
-      .br-station-img { width: 100%; height: 150px; min-height: 0; }
-      .br-search-row { flex-direction: column; max-width: 100%; }
-      .br-hero { padding: 16px 14px; }
-      .br-hero h1 { font-size: 22px; }
-      .br-main { padding: 12px 10px 22px; }
-      .br-nav-inner { max-width: 100vw; }
-      .br-table { display: block; overflow-x: auto; }
+      .br-two-col, .br-two-col-left, .br-home-grid, .br-fare-cards, .br-station-grid, .br-form-grid { grid-template-columns: 1fr; }
+      .br-mode-tabs { grid-template-columns: repeat(3, 1fr); }
+      .br-quick-row { grid-template-columns: 1fr; }
+      .br-subway-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .br-header-top { padding: 8px 12px; }
+      .br-global-search input { width: 155px; }
+      .br-nav { padding: 4px 6px; gap: 3px; }
+      .br-nav button { padding: 7px 7px; font-size: 12px; flex: 1 0 auto; text-align: center; }
+      .br-main { padding: 14px 12px 36px; }
+      .br-page-title { font-size: 24px; }
+      .br-mode-grid { grid-template-columns: repeat(2, 1fr); }
     }
   `);
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
 }
+installStyles();
 
-async function initSession() {
-  const hash = location.hash || '';
-  const m = hash.match(/access=([^&]+)/);
-  if (m) {
-    const r = await fetch('/session', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: decodeURIComponent(m[1]) }),
-    });
-    const out = await r.json();
-    if (!r.ok) throw new Error(out.error || 'Session auth failed');
-    csrfToken = out.csrf;
-    history.replaceState(null, '', location.pathname + location.search);
-  } else {
-    const r = await fetch('/session');
-    const out = await r.json();
-    if (!r.ok) throw new Error(out.error || 'Session unavailable');
-    csrfToken = out.csrf;
-  }
-}
+// -------------------- Application State & Hash Routing --------------------
 
-async function apiCall(name, args = {}) {
-  const r = await fetch('/api/call', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Pale-CSRF': csrfToken },
-    body: JSON.stringify({ name, arguments: args }),
-  });
-  return r.json();
-}
+const VALID_TABS = ['home', 'schedules', 'line', 'alerts', 'fares', 'cards', 'tickets', 'commutes', 'claims'];
 
 const state = {
   tab: 'home',
+  lineId: 'Red',
   version: null,
-  statusMessage: '',
-  isError: false,
-  searchQuery: '',
-  scheduleMode: 'all',
-  selectedRouteId: 'Red',
-  alertMode: 'all',
-  alertSeverity: 'all',
-  alertAccessibilityOnly: false,
-  alertIncludeHistorical: false,
-  fareOrigin: 'place-sstat',
-  fareDest: 'place-WML-0214',
-  fareMode: 'commuter_rail',
-  fareAsOf: '2026-11-18',
-  fareResult: null,
-  // Collections
+  virtualNow: '2026-11-18T08:00:00-05:00',
+  riderName: 'Transit Rider',
+  pendingCreditCents: 0,
   routes: [],
   stops: [],
-  schedules: [],
   alerts: [],
+  allAlerts: [],
   cards: [],
   passes: [],
   trips: [],
   tickets: [],
   subscriptions: [],
   claims: [],
-  // Form drafts
-  addValueCardId: 'card-charlie-main',
-  addValueDollars: '20.00',
-  addValueError: '',
-  passCardId: 'card-charlie-main',
+
+  homeHeroTab: 'routes',
+  globalSearchQuery: '',
+
+  schedFilterQuery: '',
+  lineDir: 0,
+  lineDay: 'weekday',
+  lineOriginStop: '',
+  lineDestStop: '',
+  lineDepartures: [],
+  lineDepLimit: 20,
+  lineStopLimit: 24,
+
+  alertModeFilter: '',
+  alertRouteFilter: '',
+  alertStopFilter: '',
+  alertStatusFilter: 'active',
+  alertLimit: 25,
+
+  fareMode: 'commuter_rail',
+  fareRouteId: 'Boat-F4',
+  fareOrigin: 'place-sstat',
+  fareDest: 'place-WML-0214',
+  fareAsOf: '',
+  fareAsOfUserEdited: false,
+  fareResult: null,
+
+  loadCardId: '',
+  loadAmount: '20.00',
+  passCardId: '',
   passType: 'commuter_rail_monthly',
   passZone: '4',
   passMonth: '2026-12',
   passAutoPay: true,
-  passError: '',
-  ticketType: 'one_way',
+  passLimit: 10,
+  tripLimit: 15,
+
   ticketRouteId: 'CR-Worcester',
   ticketOriginId: 'place-sstat',
   ticketDestId: 'place-WML-0214',
-  ticketError: '',
+  ticketType: 'one_way',
+
   subLabel: '',
   subRouteId: 'Red',
-  subStopId: 'place-harsq',
+  subStopId: '',
   subWindow: 'weekday_am',
   subAccOnly: false,
-  subError: '',
-  claimTripId: 'trp-0900',
-  claimDate: '2026-11-16',
+  editingSubId: null,
+  editSubLabel: '',
+  editSubRouteId: '',
+  editSubStopId: '',
+  editSubWindow: 'weekday_am',
+  editSubAccOnly: false,
+
+  claimTripId: '',
+  claimDate: '',
   claimRouteId: 'Red',
   claimStopId: 'place-pktrm',
-  claimAmountDollars: '2.40',
+  claimAmount: '2.40',
   claimReason: 'gate_double_charge',
   claimNotes: '',
-  claimError: '',
-  // Modal with double-click arm guard & focus restoration
+  editingClaimId: null,
+  editClaimNotes: '',
+
+  feedback: {},
+  inFlight: new Set(),
+  pendingWrites: new Map(),
   modal: null,
-  lastFocusSelector: null,
 };
 
-function openConfirmModal({ title, body, confirmLabel, danger = false, triggerSelector = null, onConfirm }) {
-  state.lastFocusSelector = triggerSelector;
-  const openedAt = Date.now();
-  state.modal = { title, body, confirmLabel, danger, armed: false, openedAt, onConfirm };
+function setFeedback(section, text, kind = 'ok') {
+  state.feedback[section] = { text, kind };
+}
+
+function clearFeedback(section) {
+  delete state.feedback[section];
+}
+
+function parseHash() {
+  const raw = (location.hash || '').replace(/^#\/?/, '');
+  if (!raw || raw.startsWith('access=')) return { tab: 'home', lineId: null };
+  const parts = raw.split('/').map((s) => decodeURIComponent(s));
+  const head = (parts[0] || '').toLowerCase();
+  if (head === 'line' && parts[1]) return { tab: 'line', lineId: parts[1] };
+  if (VALID_TABS.includes(head) && head !== 'line') return { tab: head, lineId: null };
+  return { tab: 'home', lineId: null };
+}
+
+function navigateTo(tab, opts = {}) {
+  state.tab = tab;
+  if (opts.lineId) {
+    state.lineId = opts.lineId;
+    state.lineOriginStop = '';
+    state.lineDestStop = '';
+    state.lineDepLimit = 20;
+    state.lineStopLimit = 24;
+  }
+  if (opts.alertRouteFilter !== undefined) state.alertRouteFilter = opts.alertRouteFilter;
+  if (opts.alertModeFilter !== undefined) state.alertModeFilter = opts.alertModeFilter;
+  const targetHash = tab === 'line' ? `#/line/${encodeURIComponent(state.lineId)}` : (tab === 'home' ? '#/' : `#/${tab}`);
+  if (location.hash !== targetHash) location.hash = targetHash;
+  window.scrollTo(0, 0);
   render();
-  // Double-click guard: arm confirmation button only after 450ms so accidental double-click cannot confirm
+  if (tab === 'line') loadLineDepartures();
+  if (tab === 'fares') runFareLookup();
+}
+
+window.addEventListener('hashchange', () => {
+  const parsed = parseHash();
+  if (parsed.tab !== state.tab || (parsed.lineId && parsed.lineId !== state.lineId)) {
+    state.tab = parsed.tab;
+    if (parsed.lineId) {
+      state.lineId = parsed.lineId;
+      state.lineOriginStop = '';
+      state.lineDestStop = '';
+    }
+    window.scrollTo(0, 0);
+    render();
+    if (state.tab === 'line') loadLineDepartures();
+    if (state.tab === 'fares') runFareLookup();
+  }
+});
+
+// -------------------- API Bridge & Stale-Version / Lost-Answer Handling --------------------
+
+async function fetchSession() {
+  const hash = location.hash || '';
+  const m = hash.match(/access=([^&/]+)/);
+  if (m) {
+    const token = decodeURIComponent(m[1]);
+    const res = await fetch('/session', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Access token rejected');
+    csrfToken = data.csrf || '';
+    history.replaceState(null, '', '#/');
+    return data;
+  }
+  const res = await fetch('/session', { credentials: 'same-origin' });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Session required');
+  csrfToken = data.csrf || '';
+  return data;
+}
+
+async function apiCall(tool, args = {}) {
+  const res = await fetch('/api/call', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'x-pale-csrf': csrfToken },
+    body: JSON.stringify({ name: tool, arguments: args }),
+  });
+  const out = await res.json();
+  if (out && out.version) state.version = out.version;
+  if (out && out.virtual_now) state.virtualNow = out.virtual_now;
+  return out;
+}
+
+function formatReadableError(out) {
+  const raw = String((out && (out.message || out.error)) || 'Unable to complete this request.');
+  if (/inputSchema|Arguments do not match/i.test(raw)) {
+    return 'Please check the form values and make sure all required fields are valid.';
+  }
+  if (/stale/i.test(raw) || (out && out.status === 'stale_version')) {
+    return 'The transit account changed in another window. Reloaded latest data; please try again.';
+  }
+  return raw;
+}
+
+async function runWrite(actionKey, sectionKey, tool, baseArgs, successMessageFn) {
+  if (state.inFlight.has(actionKey)) return null;
+  state.inFlight.add(actionKey);
+  clearFeedback(sectionKey);
+  render();
+
+  const existingPending = state.pendingWrites.get(actionKey);
+  const requestId = existingPending ? existingPending.request_id : nextReq(actionKey);
+  let expectedVersion = existingPending ? existingPending.expected_version : state.version;
+  state.pendingWrites.set(actionKey, { request_id: requestId, expected_version: expectedVersion });
+
+  try {
+    let out = await apiCall(tool, { ...baseArgs, request_id: requestId, expected_version: expectedVersion });
+
+    if (out && (out.status === 'stale_version' || out.code === 'stale_version')) {
+      await apiCall('bayride.card.list', {});
+      expectedVersion = state.version;
+      state.pendingWrites.set(actionKey, { request_id: requestId, expected_version: expectedVersion });
+      out = await apiCall(tool, { ...baseArgs, request_id: requestId, expected_version: expectedVersion });
+    }
+
+    if (!out || (out.status && out.status !== 'ok' && out.status !== 'committed') || out.error) {
+      state.pendingWrites.delete(actionKey);
+      setFeedback(sectionKey, formatReadableError(out), 'err');
+      await refreshAll({ preserveFeedback: true });
+      return null;
+    }
+
+    state.pendingWrites.delete(actionKey);
+    const msg = typeof successMessageFn === 'function' ? successMessageFn(out) : (successMessageFn || 'Saved successfully.');
+    setFeedback(sectionKey, msg, 'ok');
+    await refreshAll({ preserveFeedback: true });
+    return out;
+  } catch (err) {
+    setFeedback(
+      sectionKey,
+      'Connection was interrupted before the confirmation arrived. The server may have already completed this change. Refreshing your latest account state now.',
+      'warn'
+    );
+    render();
+    try {
+      await fetchSession();
+      await refreshAll({ preserveFeedback: true });
+      state.pendingWrites.delete(actionKey);
+      setFeedback(
+        sectionKey,
+        'The previous response was lost in transit, so your account view has been refreshed from the server. Check the updated balance or list below before retrying.',
+        'warn'
+      );
+      render();
+    } catch {
+      // Keep warning visible if server still unreachable
+    }
+    return null;
+  } finally {
+    state.inFlight.delete(actionKey);
+    render();
+  }
+}
+
+// -------------------- Data Refresh & Smart State Sync --------------------
+
+function stopById(id) {
+  return state.stops.find((s) => s.id === id) || null;
+}
+
+function stopName(id) {
+  const s = stopById(id);
+  return s ? s.name : (id || 'All Stations');
+}
+
+function routeById(id) {
+  return state.routes.find((r) => r.id === id) || null;
+}
+
+function routeLabel(id) {
+  const r = routeById(id);
+  return r ? r.long_name : (id || '');
+}
+
+function cardLabel(card) {
+  if (!card) return 'Transit Card';
+  return `${card.nickname || 'CharlieCard'} (•••• ${card.card_number_last4 || '0000'})`;
+}
+
+function activeCards() {
+  return state.cards.filter((c) => c.status === 'active');
+}
+
+function getStopsForRoute(routeId) {
+  const r = routeById(routeId);
+  if (r && Array.isArray(r.stop_ids) && r.stop_ids.length > 0) {
+    const byId = new Map(state.stops.map((s) => [s.id, s]));
+    const ordered = r.stop_ids.map((id) => byId.get(id)).filter(Boolean);
+    if (ordered.length > 0) return ordered;
+  }
+  return state.stops.filter((s) => (s.route_ids || []).includes(routeId));
+}
+
+function getCommuterRailStops() {
+  return state.stops
+    .filter((s) => (s.route_ids || []).some((r) => r.startsWith('CR-')))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function applyTripToClaimForm(trip) {
+  if (!trip) {
+    state.claimTripId = '';
+    return;
+  }
+  state.claimTripId = trip.id;
+  state.claimDate = nyParts(trip.tapped_at).ymd;
+  state.claimRouteId = trip.route_id;
+  state.claimStopId = trip.stop_id;
+  state.claimAmount = (Number(trip.fare_cents || 240) / 100).toFixed(2);
+  if (trip.error_reason) state.claimReason = trip.error_reason;
+}
+
+function syncSelectionsAfterRefresh() {
+  const act = activeCards();
+  const actIds = new Set(act.map((c) => c.id));
+  if (!actIds.has(state.loadCardId)) state.loadCardId = act[0] ? act[0].id : '';
+  if (!actIds.has(state.passCardId)) state.passCardId = act[0] ? act[0].id : '';
+
+  const todayYmd = nyParts(state.virtualNow).ymd;
+  if (!state.fareAsOf || !state.fareAsOfUserEdited) {
+    state.fareAsOf = todayYmd;
+  }
+
+  const crStops = getCommuterRailStops();
+  if (crStops.length >= 2) {
+    if (!crStops.some((s) => s.id === state.fareOrigin)) state.fareOrigin = crStops[0].id;
+    if (!crStops.some((s) => s.id === state.fareDest)) state.fareDest = crStops[crStops.length - 1].id;
+  }
+
+  const ticketRoutes = state.routes.filter((r) => r.mode === 'commuter_rail' || r.mode === 'ferry');
+  if (ticketRoutes.length > 0 && !ticketRoutes.some((r) => r.id === state.ticketRouteId)) {
+    state.ticketRouteId = ticketRoutes[0].id;
+  }
+  const tStops = getStopsForRoute(state.ticketRouteId);
+  if (tStops.length >= 2) {
+    if (!tStops.some((s) => s.id === state.ticketOriginId)) state.ticketOriginId = tStops[0].id;
+    if (!tStops.some((s) => s.id === state.ticketDestId) || state.ticketDestId === state.ticketOriginId) {
+      state.ticketDestId = tStops.find((s) => s.id !== state.ticketOriginId)?.id || tStops[tStops.length - 1].id;
+    }
+  }
+
+  if (state.claimTripId && !state.trips.some((t) => t.id === state.claimTripId)) {
+    state.claimTripId = '';
+  }
+  if (!state.claimTripId && !state._claimInitialized) {
+    state._claimInitialized = true;
+    const errTrip = state.trips.find((t) => t.fare_error) || state.trips.find((t) => t.fare_cents > 0);
+    if (errTrip) {
+      applyTripToClaimForm(errTrip);
+    } else {
+      state.claimDate = todayYmd;
+      state.claimRouteId = state.routes[0] ? state.routes[0].id : 'Red';
+      const firstStop = getStopsForRoute(state.claimRouteId)[0] || state.stops[0];
+      state.claimStopId = firstStop ? firstStop.id : '';
+      state.claimAmount = '2.40';
+    }
+  }
+}
+
+async function refreshAll(opts = {}) {
+  await fetchSession();
+  const [rRes, sRes, alActive, alAll, cRes, trRes, tkRes, sbRes, clRes] = await Promise.all([
+    apiCall('bayride.route.search', {}),
+    apiCall('bayride.stop.search', {}),
+    apiCall('bayride.alert.list', {}),
+    apiCall('bayride.alert.list', { include_historical: true }),
+    apiCall('bayride.card.list', { include_replaced: true }),
+    apiCall('bayride.trip.history', {}),
+    apiCall('bayride.ticket.list', {}),
+    apiCall('bayride.subscription.list', {}),
+    apiCall('bayride.claim.list', {}),
+  ]);
+
+  state.routes = (rRes && rRes.items) || [];
+  state.stops = (sRes && sRes.items) || [];
+  state.alerts = (alActive && alActive.items) || [];
+  state.allAlerts = (alAll && alAll.items) || [];
+  state.cards = (cRes && cRes.items) || [];
+  state.passes = (cRes && cRes.passes) || [];
+  state.pendingCreditCents = Number((cRes && cRes.pending_credit_cents) || 0);
+  if (cRes && cRes.rider_name) state.riderName = cRes.rider_name;
+  state.trips = (trRes && trRes.items) || [];
+  state.tickets = (tkRes && tkRes.items) || [];
+  state.subscriptions = (sbRes && sbRes.items) || [];
+  state.claims = (clRes && clRes.items) || [];
+
+  syncSelectionsAfterRefresh();
+  if (!opts.preserveFeedback) state.feedback = {};
+  render();
+  if (state.tab === 'line') await loadLineDepartures();
+  if (state.tab === 'fares') await runFareLookup();
+}
+
+async function loadLineDepartures() {
+  const args = {
+    route_id: state.lineId,
+    service_day: state.lineDay,
+    direction_id: Number(state.lineDir),
+  };
+  if (state.lineOriginStop) args.stop_id = state.lineOriginStop;
+  if (state.lineDestStop) args.destination_stop_id = state.lineDestStop;
+  const res = await apiCall('bayride.schedule.get', args);
+  state.lineDepartures = (res && res.items) || [];
+  render();
+}
+
+async function runFareLookup() {
+  clearFeedback('fares');
+  const asOf = (state.fareAsOf || nyParts(state.virtualNow).ymd).trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf)) {
+    setFeedback('fares', 'Please enter a valid travel date in YYYY-MM-DD format.', 'err');
+    render();
+    return;
+  }
+  const args = { mode: state.fareMode, as_of: asOf };
+  if (state.fareMode === 'commuter_rail') {
+    if (state.fareOrigin) args.origin_stop_id = state.fareOrigin;
+    if (state.fareDest) args.destination_stop_id = state.fareDest;
+  } else if (state.fareMode === 'ferry') {
+    args.route_id = state.fareRouteId;
+  }
+  const out = await apiCall('bayride.fare.lookup', args);
+  if (out && out.fare) {
+    state.fareResult = out.fare;
+  } else {
+    setFeedback('fares', formatReadableError(out), 'err');
+  }
+  render();
+}
+
+// -------------------- Modal with 450ms Double-Click Guard --------------------
+
+function openConfirmModal({ title, bodyLines, confirmLabel, onConfirm }) {
+  const openedAt = Date.now();
+  state.modal = { title, bodyLines, confirmLabel, onConfirm, armed: false, openedAt };
+  render();
   setTimeout(() => {
     if (state.modal && state.modal.openedAt === openedAt) {
       state.modal.armed = true;
       const btn = document.getElementById('modal-confirm-btn');
       if (btn) btn.disabled = false;
     }
-  }, 450);
+  }, 460);
 }
 
 function closeModal() {
-  const sel = state.lastFocusSelector;
   state.modal = null;
-  state.lastFocusSelector = null;
   render();
-  if (sel) {
-    const target = document.querySelector(sel);
-    if (target && typeof target.focus === 'function') target.focus();
-  }
-}
-
-async function refreshAll() {
-  const [routesR, stopsR, schedR, alertsR, cardsR, tripsR, ticketsR, subsR, claimsR, fareR] = await Promise.all([
-    apiCall('bayride.route.search', {}),
-    apiCall('bayride.stop.search', {}),
-    apiCall('bayride.schedule.get', { route_id: state.selectedRouteId }),
-    apiCall('bayride.alert.list', { include_historical: state.alertIncludeHistorical }),
-    apiCall('bayride.card.list', { include_replaced: true }),
-    apiCall('bayride.trip.history', {}),
-    apiCall('bayride.ticket.list', {}),
-    apiCall('bayride.subscription.list', {}),
-    apiCall('bayride.claim.list', {}),
-    apiCall('bayride.fare.lookup', {
-      mode: state.fareMode,
-      origin_stop_id: state.fareOrigin || undefined,
-      destination_stop_id: state.fareDest || undefined,
-      as_of: state.fareAsOf || undefined,
-    }),
-  ]);
-  if (cardsR.version) state.version = cardsR.version;
-  state.routes = routesR.items || [];
-  state.stops = stopsR.items || [];
-  state.schedules = schedR.items || [];
-  state.alerts = alertsR.items || [];
-  state.cards = cardsR.items || [];
-  state.passes = cardsR.passes || [];
-  state.trips = tripsR.items || [];
-  state.tickets = ticketsR.items || [];
-  state.subscriptions = subsR.items || [];
-  state.claims = claimsR.items || [];
-  state.fareResult = fareR.fare || null;
-
-  const activeCard = state.cards.find((c) => c.status === 'active');
-  if (activeCard && !state.cards.some((c) => c.id === state.addValueCardId && c.status === 'active')) {
-    state.addValueCardId = activeCard.id;
-    state.passCardId = activeCard.id;
-  }
-  render();
-}
-
-async function runWrite(label, toolName, args, onErrorField = null) {
-  const exec = async (ver) => apiCall(toolName, { ...args, expected_version: ver, request_id: nextReq(toolName) });
-  let out = await exec(state.version);
-  // Single refresh-and-retry on unrelated stale_version / version_conflict
-  if (out && out.error && (out.code === 'version_conflict' || out.code === 'stale_version')) {
-    await refreshAll();
-    out = await exec(state.version);
-  }
-  if (!out || out.error || out.status !== 'committed') {
-    const msg = (out && (out.message || out.error)) || `${label} failed`;
-    if (onErrorField) state[onErrorField] = msg;
-    state.statusMessage = msg;
-    state.isError = true;
-    render();
-    return null;
-  }
-  if (onErrorField) state[onErrorField] = '';
-  state.version = out.version;
-  state.statusMessage = `${label} completed.`;
-  state.isError = false;
-  await refreshAll();
-  return out;
-}
-
-function routeBadge(routeId) {
-  const r = state.routes.find((x) => x.id === routeId);
-  return el('span', {
-    class: 'br-route-chip',
-    style: { background: (r && r.color) || '#165c96', color: (r && r.text_color) || '#ffffff' },
-  }, r ? r.short_name : routeId);
-}
-
-function stopName(stopId) {
-  const s = state.stops.find((x) => x.id === stopId);
-  return s ? s.name : stopId;
-}
-
-function renderHomeView() {
-  const activeAlerts = state.alerts.filter((a) => a.status === 'active');
-  const severeCount = activeAlerts.filter((a) => a.severity === 'severe').length;
-  const hubIds = ['place-sstat', 'place-north', 'place-harsq', 'place-dwnxg', 'place-knncl', 'place-kencl'];
-  const hubs = hubIds.map((id) => state.stops.find((s) => s.id === id)).filter(Boolean);
-
-  const searchInp = el('input', {
-    id: 'home-search-input',
-    type: 'search',
-    placeholder: 'Search routes, stations, or Commuter Rail lines (e.g., Red, Harvard, Worcester)...',
-    value: state.searchQuery,
-    onInput: (ev) => { state.searchQuery = ev.target.value; },
-    onKeydown: (ev) => {
-      if (ev.key === 'Enter') {
-        state.tab = 'schedules';
-        render();
-      }
-    },
-  });
-
-  const hero = el('section', { class: 'br-hero', 'aria-label': 'Greater Boston transit search' },
-    el('h1', {}, 'Greater Boston Transit Schedules, Alerts & Fares'),
-    el('p', {}, 'Plan subway, Commuter Rail, bus, and ferry commutes with real MBTA route, station, and service-alert data, manage transit cards and passes, and track fare claims.'),
-    el('div', { class: 'br-search-row' },
-      searchInp,
-      el('button', {
-        id: 'home-search-btn',
-        type: 'button',
-        onClick: () => { state.tab = 'schedules'; render(); },
-      }, 'Find Schedules')
-    )
-  );
-
-  const banner = el('div', { class: 'br-alert-banner', role: 'region', 'aria-label': 'Active service alerts summary' },
-    el('div', {},
-      el('strong', {}, `${activeAlerts.length} Active Service Alerts`),
-      severeCount ? ` (${severeCount} severe)` : '',
-      activeAlerts[0] ? ` — Latest: ${activeAlerts[0].header}` : ''
-    ),
-    el('button', {
-      class: 'br-btn',
-      type: 'button',
-      onClick: () => { state.tab = 'alerts'; render(); },
-    }, 'View All Alerts')
-  );
-
-  const modeTiles = [
-    { id: 'subway', title: 'Subway & Light Rail', desc: 'Red, Orange, Blue, Green & Mattapan lines' },
-    { id: 'commuter_rail', title: 'Commuter Rail', desc: '13 regional lines across Zones 1A through 10' },
-    { id: 'bus', title: 'Local & Express Bus', desc: 'High-frequency buses, Silver Line & Express routes' },
-    { id: 'ferry', title: 'Ferry Services', desc: 'Charlestown, Hingham, Hull & Inner Harbor ferries' },
-  ];
-
-  const modeGrid = el('section', { class: 'br-grid-mode', 'aria-label': 'Transit modes' },
-    ...modeTiles.map((m) => el('button', {
-      type: 'button',
-      class: 'br-mode-card',
-      onClick: () => { state.scheduleMode = m.id; state.tab = 'schedules'; render(); },
-    },
-      el('strong', {}, m.title),
-      el('small', { style: { color: '#526071' } }, m.desc),
-      el('span', { class: 'br-badge', style: { justifySelf: 'end' } }, 'View Lines')
-    ))
-  );
-
-  const hubGrid = el('section', { class: 'br-grid-3', 'aria-label': 'Major Greater Boston transit hubs' },
-    ...hubs.map((st) => {
-      const imgUrl = getAssetUrl(st.photo_asset_id);
-      return el('article', { class: 'br-station-card' },
-        imgUrl ? el('img', { class: 'br-station-img', src: imgUrl, alt: `${st.name} transit station` }) : null,
-        el('div', { class: 'br-station-body' },
-          el('h3', { style: { margin: '0 0 4px', fontSize: '16px' } }, st.name),
-          el('div', { style: { fontSize: '13px', color: '#526071' } },
-            `${st.municipality || 'Boston'} · Zone ${st.zone || '1A'} · ${st.wheelchair_accessible ? 'Wheelchair Accessible' : 'Check Accessibility'}`
-          ),
-          el('div', { style: { marginTop: '6px' } }, ...(st.route_ids || []).slice(0, 4).map((rid) => routeBadge(rid))),
-          st.photo_asset_id ? el('div', { class: 'br-station-credit' }, STATION_CREDITS[st.photo_asset_id] || '') : null
-        )
-      );
-    })
-  );
-
-  return el('div', { 'data-view': 'home' },
-    hero,
-    banner,
-    el('div', { class: 'br-section-head' }, el('h2', {}, 'Browse by Transit Mode')),
-    modeGrid,
-    el('div', { class: 'br-section-head' },
-      el('h2', {}, 'Major Greater Boston Hubs'),
-      el('button', { class: 'br-btn', type: 'button', onClick: () => { state.tab = 'fares'; render(); } }, 'Check Fares & Zones')
-    ),
-    hubGrid
-  );
-}
-
-function renderSchedulesView() {
-  const q = state.searchQuery.trim().toLowerCase();
-  const filteredRoutes = state.routes.filter((r) => {
-    if (state.scheduleMode !== 'all') {
-      if (state.scheduleMode === 'subway' && r.mode !== 'subway' && r.mode !== 'light_rail') return false;
-      else if (state.scheduleMode === 'bus' && r.mode !== 'bus' && r.mode !== 'express_bus') return false;
-      else if (state.scheduleMode !== 'subway' && state.scheduleMode !== 'bus' && r.mode !== state.scheduleMode) return false;
-    }
-    if (q && !`${r.id} ${r.short_name} ${r.long_name}`.toLowerCase().includes(q)) return false;
-    return true;
-  });
-
-  const routeStops = state.stops.filter((s) => (s.route_ids || []).includes(state.selectedRouteId));
-  const mapUrl = getAssetUrl('map-subway-2022');
-
-  const modes = [
-    ['all', 'All Modes'],
-    ['subway', 'Subway & Light Rail'],
-    ['commuter_rail', 'Commuter Rail'],
-    ['bus', 'Bus & Express'],
-    ['ferry', 'Ferry'],
-  ];
-
-  const filterInp = el('input', {
-    id: 'schedule-search-input',
-    type: 'search',
-    placeholder: 'Filter lines by name (e.g., Red, Worcester, 504)...',
-    value: state.searchQuery,
-    style: { maxWidth: '340px', width: '100%', padding: '8px 10px', border: '1px solid #b7c4d3', borderRadius: '6px' },
-    onInput: (ev) => { state.searchQuery = ev.target.value; render(); },
-  });
-
-  return el('div', { 'data-view': 'schedules' },
-    el('div', { class: 'br-section-head' },
-      el('h1', {}, 'Schedules & System Map'),
-      filterInp
-    ),
-    el('div', { class: 'br-pill-row' },
-      ...modes.map(([id, lbl]) => el('button', {
-        type: 'button',
-        class: 'br-pill',
-        'aria-pressed': state.scheduleMode === id ? 'true' : 'false',
-        onClick: () => { state.scheduleMode = id; render(); },
-      }, lbl))
-    ),
-    el('div', { class: 'br-col-layout' },
-      el('div', { class: 'br-col-main' },
-        el('section', { class: 'br-card', style: { marginBottom: '16px' }, 'aria-label': 'Published weekday departures' },
-          el('h3', {}, `Weekday Departures — ${state.selectedRouteId}`),
-          state.schedules.length
-            ? el('table', { class: 'br-table' },
-                el('thead', {}, el('tr', {}, el('th', {}, 'Departure'), el('th', {}, 'Station'), el('th', {}, 'Day'))),
-                el('tbody', {}, ...state.schedules.slice(0, 12).map((sc) =>
-                  el('tr', {}, el('td', {}, el('strong', {}, sc.departure_time)), el('td', {}, stopName(sc.stop_id)), el('td', {}, sc.service_day))
-                ))
-              )
-            : el('p', { style: { color: '#526071' } }, 'Select a primary rail or ferry line to inspect published weekday departures.')
-        ),
-        el('section', { class: 'br-card', style: { marginBottom: '16px' }, 'aria-label': 'Transit lines' },
-          el('h3', {}, `Transit Lines (${filteredRoutes.length})`),
-          el('div', { class: 'br-list', style: { maxHeight: '380px', overflowY: 'auto' } },
-            ...filteredRoutes.map((r) => el('button', {
-              type: 'button',
-              class: 'br-row br-row-clickable',
-              'data-route-id': r.id,
-              'aria-pressed': state.selectedRouteId === r.id ? 'true' : 'false',
-              onClick: async () => {
-                state.selectedRouteId = r.id;
-                const sr = await apiCall('bayride.schedule.get', { route_id: r.id });
-                state.schedules = sr.items || [];
-                render();
-              },
-            },
-              el('div', {}, routeBadge(r.id), el('strong', {}, r.long_name)),
-              el('span', { class: 'br-badge' }, MODE_LABELS[r.mode] || r.mode)
-            ))
-          )
-        ),
-        el('section', { class: 'br-card', 'aria-label': 'Rapid transit geographic map' },
-          el('h3', {}, 'Greater Boston Rapid Transit Geographic Map (2022)'),
-          mapUrl ? el('img', { class: 'br-map-img', src: mapUrl, alt: 'Greater Boston MBTA Subway Geographic Map (2022)' }) : null,
-          el('p', { class: 'br-station-credit' },
-            'Map source: MBTA Subway Geographic Map (2022) by Twotwofourtysix, adapted from MBTA system map and OpenStreetMap contributors (CC BY-SA 4.0, Wikimedia Commons).'
-          )
-        )
-      ),
-      el('aside', { class: 'br-col-rail', 'aria-label': 'Schedule tools and station guide' },
-        el('div', { class: 'br-rail-card' },
-          el('h3', {}, `Stations on ${state.selectedRouteId} (${routeStops.length})`),
-          el('p', {}, routeStops.slice(0, 10).map((s) => `${s.name}${s.zone ? ` [Z${s.zone}]` : ''}`).join(', ') || 'Select a line to inspect stations.'),
-          el('button', { class: 'br-btn', type: 'button', onClick: () => { state.tab = 'alerts'; render(); } }, 'Check Line Alerts')
-        ),
-        el('div', { class: 'br-rail-card' },
-          el('h3', {}, 'Commuter Rail Zones'),
-          el('p', {}, 'Zones 1A through 10 span all 13 Greater Boston Commuter Rail lines. Use the zone calculator to compare one-way, weekend, and monthly pass options.'),
-          el('button', { class: 'br-btn', type: 'button', onClick: () => { state.tab = 'fares'; render(); } }, 'Open Fare Calculator')
-        ),
-        el('div', { class: 'br-rail-card' },
-          el('h3', {}, 'Accessibility Status'),
-          el('p', {}, 'Filter station accessibility and live elevator or escalator outages before planning a step-free route.'),
-          el('button', { class: 'br-btn', type: 'button', onClick: () => { state.alertAccessibilityOnly = true; state.tab = 'alerts'; render(); } }, 'View Elevator Outages')
-        )
-      )
-    )
-  );
-}
-
-function renderAlertsView() {
-  const routeMode = new Map(state.routes.map((r) => [r.id, r.mode]));
-  const filtered = state.alerts.filter((a) => {
-    if (state.alertSeverity !== 'all' && a.severity !== state.alertSeverity) return false;
-    if (state.alertAccessibilityOnly && !a.accessibility_related) return false;
-    if (state.alertMode !== 'all') {
-      const m = routeMode.get(a.route_id);
-      if (state.alertMode === 'subway' && m !== 'subway' && m !== 'light_rail') return false;
-      else if (state.alertMode === 'bus' && m !== 'bus' && m !== 'express_bus') return false;
-      else if (state.alertMode !== 'subway' && state.alertMode !== 'bus' && m !== state.alertMode) return false;
-    }
-    return true;
-  });
-
-  return el('div', { 'data-view': 'alerts' },
-    el('div', { class: 'br-section-head' }, el('h1', {}, `Service & Accessibility Alerts (${filtered.length})`)),
-    el('div', { class: 'br-col-layout-alerts' },
-      el('aside', { class: 'br-col-rail', 'aria-label': 'Alert filters' },
-        el('div', { class: 'br-card' },
-          el('h3', {}, 'Filter Alerts'),
-          el('div', { class: 'br-pill-row', style: { flexDirection: 'column', alignItems: 'stretch' } },
-            ...[['all', 'All Severities'], ['severe', 'Severe Only'], ['moderate', 'Moderate Only'], ['info', 'Info Only']].map(([sv, lbl]) =>
-              el('button', {
-                type: 'button',
-                class: 'br-pill',
-                'aria-pressed': state.alertSeverity === sv ? 'true' : 'false',
-                onClick: () => { state.alertSeverity = sv; render(); },
-              }, lbl)
-            )
-          ),
-          el('div', { class: 'br-actions', style: { flexDirection: 'column', alignItems: 'stretch' } },
-            el('button', {
-              id: 'toggle-acc-alerts-btn',
-              type: 'button',
-              class: 'br-pill',
-              'aria-pressed': state.alertAccessibilityOnly ? 'true' : 'false',
-              onClick: () => { state.alertAccessibilityOnly = !state.alertAccessibilityOnly; render(); },
-            }, 'Accessibility & Elevators Only'),
-            el('button', {
-              id: 'toggle-hist-alerts-btn',
-              type: 'button',
-              class: 'br-pill',
-              'aria-pressed': state.alertIncludeHistorical ? 'true' : 'false',
-              onClick: async () => {
-                state.alertIncludeHistorical = !state.alertIncludeHistorical;
-                const r = await apiCall('bayride.alert.list', { include_historical: state.alertIncludeHistorical });
-                state.alerts = r.items || [];
-                render();
-              },
-            }, state.alertIncludeHistorical ? 'Showing Active + Historical' : 'Include 2025-2026 Historical')
-          )
-        )
-      ),
-      el('section', { class: 'br-col-main', 'aria-label': 'Alert feed' },
-        el('div', { class: 'br-list' },
-          ...(filtered.length ? filtered.slice(0, 60).map((a) => el('article', { class: 'br-row', 'data-alert-id': a.id },
-            el('div', { style: { flex: '1 1 380px' } },
-              el('div', { style: { marginBottom: '4px' } },
-                routeBadge(a.route_id),
-                el('span', { class: `br-badge br-badge-${a.severity}` }, a.severity.toUpperCase()),
-                ' ',
-                el('span', { class: 'br-badge' }, a.effect)
-              ),
-              el('strong', { style: { display: 'block', marginBottom: '4px' } }, a.header),
-              a.description ? el('div', { style: { fontSize: '13px', color: '#475569' } }, a.description.slice(0, 180)) : null
-            ),
-            el('div', { style: { fontSize: '12px', color: '#526071', textAlign: 'right' } },
-              el('div', {}, `Status: ${a.status}`),
-              el('div', {}, fmtDate(a.created_at))
-            )
-          )) : [el('div', { class: 'br-card' }, 'No service alerts match the selected filters.')])
-        )
-      )
-    )
-  );
-}
-
-function renderFaresView() {
-  const crStops = state.stops.filter((s) => s.zone);
-  const f = state.fareResult;
-
-  const lookupBtn = el('button', {
-    id: 'fare-lookup-btn',
-    type: 'button',
-    class: 'br-btn br-btn-primary',
-    onClick: async () => {
-      const r = await apiCall('bayride.fare.lookup', {
-        mode: state.fareMode,
-        origin_stop_id: state.fareOrigin || undefined,
-        destination_stop_id: state.fareDest || undefined,
-        as_of: state.fareAsOf || undefined,
-      });
-      if (r && r.fare) {
-        state.fareResult = r.fare;
-        render();
-      }
-    },
-  }, 'Calculate Fare & Policy');
-
-  return el('div', { 'data-view': 'fares' },
-    el('div', { class: 'br-section-head' }, el('h1', {}, 'Fares, Commuter Rail Zones & Policy Rules')),
-    el('div', { class: 'br-col-layout' },
-      el('div', { class: 'br-col-main' },
-        el('section', { class: 'br-card', style: { marginBottom: '16px' }, 'aria-label': 'Interactive fare calculator' },
-          el('h3', {}, 'Zone & Dated Policy Calculator'),
-          el('div', { class: 'br-form-grid' },
-            el('div', { class: 'br-field' },
-              el('label', { for: 'fare-mode' }, 'Transit Mode'),
-              el('select', {
-                id: 'fare-mode',
-                onChange: (ev) => { state.fareMode = ev.target.value; },
-              }, ...Object.entries(MODE_LABELS).map(([k, v]) => el('option', { value: k, selected: state.fareMode === k }, v)))
-            ),
-            el('div', { class: 'br-field' },
-              el('label', { for: 'fare-asof' }, 'Effective Date (YYYY-MM-DD)'),
-              el('input', {
-                id: 'fare-asof',
-                type: 'text',
-                value: state.fareAsOf,
-                onInput: (ev) => { state.fareAsOf = ev.target.value; },
-              })
-            ),
-            el('div', { class: 'br-field' },
-              el('label', { for: 'fare-origin' }, 'Origin Station'),
-              el('select', {
-                id: 'fare-origin',
-                onChange: (ev) => { state.fareOrigin = ev.target.value; },
-              }, ...crStops.slice(0, 60).map((s) => el('option', { value: s.id, selected: state.fareOrigin === s.id }, `${s.name} (Zone ${s.zone})`)))
-            ),
-            el('div', { class: 'br-field' },
-              el('label', { for: 'fare-dest' }, 'Destination Station'),
-              el('select', {
-                id: 'fare-dest',
-                onChange: (ev) => { state.fareDest = ev.target.value; },
-              }, ...crStops.slice(0, 60).map((s) => el('option', { value: s.id, selected: state.fareDest === s.id }, `${s.name} (Zone ${s.zone})`)))
-            )
-          ),
-          el('div', { class: 'br-actions' }, lookupBtn),
-          f ? el('div', { id: 'fare-result-box', style: { marginTop: '14px', padding: '12px', background: '#f5f7fa', borderRadius: '6px', border: '1px solid #d5dde7' } },
-            el('div', {}, el('strong', {}, `Zone ${f.zone} · As of ${f.as_of_date}`)),
-            el('div', {}, `One-Way: ${fmtMoney(f.one_way_cents)} · Round-Trip: ${fmtMoney(f.round_trip_cents)} · Weekend Pass: ${fmtMoney(f.weekend_pass_cents)}`),
-            el('div', {}, `Monthly Pass (${PASS_LABELS[f.monthly_pass_type] || f.monthly_pass_type}): `, el('strong', {}, fmtMoney(f.monthly_pass_cents)),
-              f.cr_50pct_promo_active ? ` (50% off Jun-Nov 2026 promotion; standard ${fmtMoney(f.standard_monthly_pass_cents)})` : ''
-            ),
-            el('div', { style: { fontSize: '13px', color: '#334155', marginTop: '6px' } }, f.transfer_policy)
-          ) : null
-        ),
-        el('section', { class: 'br-card', 'aria-label': 'Published fare table' },
-          el('h3', {}, 'Published MBTA Fares & BayRide App Rules (2025-2026)'),
-          el('div', { class: 'br-list' },
-            el('div', { class: 'br-row' }, el('strong', {}, 'Subway & Light Rail'), el('span', {}, '$2.40 one-way · $90.00 Monthly LinkPass (Official MBTA)')),
-            el('div', { class: 'br-row' }, el('strong', {}, 'Local & Express Bus'), el('span', {}, '$1.70 Local · Express $4.25 pre-Sept 1 / $1.70 Fall Pilot (Official MBTA)')),
-            el('div', { class: 'br-row' }, el('strong', {}, 'Commuter Rail Zones 1A-10'), el('span', {}, '$2.40-$13.25 one-way · 50% off monthly Zones 1-10 Jun-Nov 2026 (Official MBTA)')),
-            el('div', { class: 'br-row' }, el('strong', {}, 'Weekend Pass'), el('span', {}, '$10.00 all zones Saturday and Sunday (Official MBTA)'))
-          )
-        )
-      ),
-      el('aside', { class: 'br-col-rail', 'aria-label': 'Pass deadlines and app rules' },
-        el('div', { class: 'br-rail-card' },
-          el('h3', {}, 'Auto-Pay Cutoff Rule'),
-          el('p', {}, 'Enroll or switch next-month Auto-pay passes strictly before 17:00 America/New_York on the 22nd of the prior month. Cancel any time with no partial-month refund.'),
-          el('button', { class: 'br-btn', type: 'button', onClick: () => { state.tab = 'cards'; render(); } }, 'Manage Passes')
-        ),
-        el('div', { class: 'br-rail-card' },
-          el('h3', {}, 'Non-Auto-Pay Window'),
-          el('p', {}, 'One-time monthly passes are sold from the 15th of the prior month through the 14th of the active month and are non-refundable once purchased.'),
-          el('button', { class: 'br-btn', type: 'button', onClick: () => { state.tab = 'tickets'; render(); } }, 'Buy Mobile Tickets')
-        ),
-        el('div', { class: 'br-rail-card' },
-          el('h3', {}, 'BayRide App Rules'),
-          el('p', {}, 'Stored-value wallet reloads cap at $100.00 per card. Unactivated single and round-trip tickets may be voided within 24 hours of purchase.')
-        )
-      )
-    )
-  );
-}
-
-function renderCardsView() {
-  const activeCards = state.cards.filter((c) => c.status === 'active');
-
-  return el('div', { 'data-view': 'cards' },
-    el('div', { class: 'br-section-head' }, el('h1', {}, 'My Transit Cards & Monthly Passes')),
-    el('div', { class: 'br-grid-2' },
-      el('section', { class: 'br-card', 'aria-label': 'Rider transit cards' },
-        el('h3', {}, 'Transit Cards'),
-        el('div', { class: 'br-list' },
-          ...state.cards.map((card) => el('article', { class: 'br-row', 'data-card-id': card.id },
-            el('div', {},
-              el('strong', {}, `${card.nickname} (•••• ${card.card_number_last4})`),
-              ' ',
-              el('span', { class: `br-badge br-badge-${card.status}` }, card.status.toUpperCase()),
-              el('div', { style: { fontSize: '15px', fontWeight: '700', marginTop: '4px' } }, `Stored Value: ${fmtMoney(card.balance_cents)}`),
-              el('div', { style: { fontSize: '12.5px', color: '#526071' } },
-                `Active/Scheduled Passes: ${(card.passes || []).filter((p) => p.status === 'active' || p.status === 'scheduled').map((p) => `${PASS_LABELS[p.pass_type] || p.pass_type} (${p.valid_month}, ${p.status})`).join(', ') || 'None'}`
-              )
-            ),
-            el('div', { class: 'br-actions', style: { marginTop: '0' } },
-              card.status === 'active' ? el('button', {
-                id: `freeze-${card.id}`,
-                type: 'button',
-                class: 'br-btn',
-                onClick: () => openConfirmModal({
-                  title: `Freeze ${card.nickname}?`,
-                  body: 'Freezing blocks new taps and loads until unfrozen or replaced. Wait briefly for the confirmation button to arm.',
-                  confirmLabel: 'Confirm Freeze Card',
-                  danger: true,
-                  triggerSelector: `#freeze-${card.id}`,
-                  onConfirm: () => runWrite('Freeze card', 'bayride.card.freeze', { card_id: card.id, reason: 'Frozen via BayRide portal' }),
-                }),
-              }, 'Freeze') : null,
-              card.status === 'frozen' ? el('button', {
-                id: `unfreeze-${card.id}`,
-                type: 'button',
-                class: 'br-btn',
-                onClick: () => runWrite('Unfreeze card', 'bayride.card.unfreeze', { card_id: card.id }),
-              }, 'Unfreeze') : null,
-              card.status !== 'replaced' ? el('button', {
-                id: `replace-${card.id}`,
-                type: 'button',
-                class: 'br-btn br-btn-danger',
-                onClick: () => openConfirmModal({
-                  title: `Replace & Transfer ${card.nickname}?`,
-                  body: `This permanently marks ${card.id} as replaced, issues a new active card, and atomically transfers ${fmtMoney(card.balance_cents)} plus all active and scheduled monthly passes.`,
-                  confirmLabel: 'Confirm Replace & Transfer',
-                  danger: true,
-                  triggerSelector: `#replace-${card.id}`,
-                  onConfirm: () => runWrite('Replace and transfer card', 'bayride.card.replace_and_transfer', { source_card_id: card.id, new_nickname: 'Replacement Commuter Card' }),
-                }),
-              }, 'Report Lost & Replace') : null
-            )
-          ))
-        ),
-        el('h3', { style: { marginTop: '18px' } }, 'Add Stored Value ($100.00 Wallet Cap)'),
-        el('div', { class: 'br-form-grid' },
-          el('div', { class: 'br-field' },
-            el('label', { for: 'add-val-card' }, 'Active Card'),
-            el('select', {
-              id: 'add-val-card',
-              onChange: (ev) => { state.addValueCardId = ev.target.value; },
-            }, ...activeCards.map((c) => el('option', { value: c.id, selected: state.addValueCardId === c.id }, `${c.nickname} (${fmtMoney(c.balance_cents)})`)))
-          ),
-          el('div', { class: 'br-field' },
-            el('label', { for: 'add-val-amt' }, 'Amount (USD)'),
-            el('input', {
-              id: 'add-val-amt',
-              type: 'number',
-              step: '0.50',
-              min: '1',
-              max: '100',
-              value: state.addValueDollars,
-              onInput: (ev) => { state.addValueDollars = ev.target.value; state.addValueError = ''; },
-            })
-          )
-        ),
-        state.addValueError ? el('div', { id: 'add-val-error', class: 'br-field-error', role: 'alert' }, state.addValueError) : null,
-        el('div', { class: 'br-actions' },
-          el('button', {
-            id: 'add-val-btn',
-            type: 'button',
-            class: 'br-btn br-btn-primary',
-            onClick: () => {
-              const cents = Math.round(Number(state.addValueDollars) * 100);
-              if (!cents || cents < 100) {
-                state.addValueError = 'Enter at least $1.00 to load.';
-                render();
-                return;
-              }
-              runWrite('Add stored value', 'bayride.card.add_value', { card_id: state.addValueCardId, amount_cents: cents }, 'addValueError');
-            },
-          }, 'Load Stored Value')
-        )
-      ),
-      el('section', { class: 'br-card', 'aria-label': 'Monthly pass enrollment' },
-        el('h3', {}, 'Schedule or Switch Monthly Pass'),
-        el('p', { style: { fontSize: '13px', color: '#526071', marginTop: '0' } },
-          'Auto-pay enrollment and tier switches close at 17:00 America/New_York on the 22nd of the prior month. Non-Auto-pay sales run from the 15th of the prior month through the 14th of the active month.'
-        ),
-        el('div', { class: 'br-form-grid' },
-          el('div', { class: 'br-field' },
-            el('label', { for: 'pass-type' }, 'Pass Type'),
-            el('select', {
-              id: 'pass-type',
-              onChange: (ev) => { state.passType = ev.target.value; render(); },
-            }, ...Object.entries(PASS_LABELS).map(([k, v]) => el('option', { value: k, selected: state.passType === k }, v)))
-          ),
-          el('div', { class: 'br-field' },
-            el('label', { for: 'pass-zone' }, 'Commuter Rail Zone'),
-            el('select', {
-              id: 'pass-zone',
-              onChange: (ev) => { state.passZone = ev.target.value; },
-            }, ...['1A', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'].map((z) => el('option', { value: z, selected: state.passZone === z }, `Zone ${z}`)))
-          ),
-          el('div', { class: 'br-field' },
-            el('label', { for: 'pass-month' }, 'Valid Month (YYYY-MM)'),
-            el('input', {
-              id: 'pass-month',
-              type: 'text',
-              value: state.passMonth,
-              onInput: (ev) => { state.passMonth = ev.target.value; },
-            })
-          ),
-          el('div', { class: 'br-field' },
-            el('label', { for: 'pass-autopay' }, 'Billing Mode'),
-            el('select', {
-              id: 'pass-autopay',
-              onChange: (ev) => { state.passAutoPay = ev.target.value === 'true'; },
-            },
-              el('option', { value: 'true', selected: state.passAutoPay }, 'Auto-Pay (before 22nd 17:00 ET)'),
-              el('option', { value: 'false', selected: !state.passAutoPay }, 'One-Time Pass (15th-14th window)')
-            )
-          )
-        ),
-        state.passError ? el('div', { id: 'pass-error', class: 'br-field-error', role: 'alert' }, state.passError) : null,
-        el('div', { class: 'br-actions' },
-          el('button', {
-            id: 'schedule-pass-btn',
-            type: 'button',
-            class: 'br-btn br-btn-primary',
-            onClick: () => openConfirmModal({
-              title: `Schedule ${PASS_LABELS[state.passType]} for ${state.passMonth}?`,
-              body: `Monthly passes are non-refundable once purchased. Wait briefly for the confirmation button to arm.`,
-              confirmLabel: 'Confirm Schedule Pass',
-              triggerSelector: '#schedule-pass-btn',
-              onConfirm: () => runWrite('Schedule monthly pass', 'bayride.pass.schedule', {
-                card_id: state.passCardId,
-                pass_type: state.passType,
-                zone: state.passZone,
-                valid_month: state.passMonth,
-                auto_pay: state.passAutoPay,
-              }, 'passError'),
-            }),
-          }, 'Schedule Monthly Pass')
-        ),
-        el('h3', { style: { marginTop: '18px' } }, 'Recent & Scheduled Passes'),
-        el('div', { class: 'br-list', style: { maxHeight: '260px', overflowY: 'auto' } },
-          ...[...state.passes].reverse().slice(0, 8).map((p) => el('div', { class: 'br-row', 'data-pass-id': p.id },
-            el('div', {},
-              el('strong', {}, `${PASS_LABELS[p.pass_type] || p.pass_type} (Zone ${p.zone})`),
-              el('div', { style: { fontSize: '13px', color: '#526071' } }, `${p.valid_month} · ${fmtMoney(p.price_cents)} · Card ${p.card_id} · ${p.auto_pay ? 'Auto-Pay' : 'One-Time'}`)
-            ),
-            el('div', { class: 'br-actions', style: { marginTop: '0' } },
-              el('span', { class: `br-badge br-badge-${p.status === 'active' ? 'ok' : 'moderate'}` }, p.status.toUpperCase()),
-              (p.status === 'scheduled' && p.auto_pay) ? el('button', {
-                type: 'button',
-                class: 'br-btn',
-                onClick: () => runWrite('Cancel scheduled pass', 'bayride.pass.cancel', { pass_id: p.id }),
-              }, 'Cancel Auto-Pay') : null
-            )
-          ))
-        )
-      )
-    )
-  );
-}
-
-function renderTicketsView() {
-  const crRoutes = state.routes.filter((r) => r.mode === 'commuter_rail' || r.mode === 'ferry');
-  const routeStops = state.stops.filter((s) => (s.route_ids || []).includes(state.ticketRouteId));
-
-  return el('div', { 'data-view': 'tickets' },
-    el('div', { class: 'br-section-head' }, el('h1', {}, 'Mobile Ticket Wallet')),
-    el('div', { class: 'br-grid-2' },
-      el('section', { class: 'br-card', 'aria-label': 'Purchase mobile ticket' },
-        el('h3', {}, 'Purchase Commuter Rail or Ferry Ticket'),
-        el('div', { class: 'br-form-grid' },
-          el('div', { class: 'br-field' },
-            el('label', { for: 'tkt-type' }, 'Ticket Type'),
-            el('select', {
-              id: 'tkt-type',
-              onChange: (ev) => { state.ticketType = ev.target.value; },
-            },
-              el('option', { value: 'one_way', selected: state.ticketType === 'one_way' }, 'One-Way Ticket (90-day expiry)'),
-              el('option', { value: 'round_trip', selected: state.ticketType === 'round_trip' }, 'Round-Trip Ticket (90-day expiry)'),
-              el('option', { value: 'weekend_pass', selected: state.ticketType === 'weekend_pass' }, 'Commuter Rail Weekend Pass ($10.00)')
-            )
-          ),
-          el('div', { class: 'br-field' },
-            el('label', { for: 'tkt-route' }, 'Line'),
-            el('select', {
-              id: 'tkt-route',
-              onChange: (ev) => {
-                state.ticketRouteId = ev.target.value;
-                const rs = state.stops.filter((s) => (s.route_ids || []).includes(state.ticketRouteId));
-                if (rs.length >= 2) {
-                  state.ticketOriginId = rs[0].id;
-                  state.ticketDestId = rs[rs.length - 1].id;
-                }
-                render();
-              },
-            }, ...crRoutes.map((r) => el('option', { value: r.id, selected: state.ticketRouteId === r.id }, r.long_name)))
-          ),
-          el('div', { class: 'br-field' },
-            el('label', { for: 'tkt-origin' }, 'Origin Station'),
-            el('select', {
-              id: 'tkt-origin',
-              onChange: (ev) => { state.ticketOriginId = ev.target.value; },
-            }, ...routeStops.map((s) => el('option', { value: s.id, selected: state.ticketOriginId === s.id }, `${s.name} (Zone ${s.zone || '1A'})`)))
-          ),
-          el('div', { class: 'br-field' },
-            el('label', { for: 'tkt-dest' }, 'Destination Station'),
-            el('select', {
-              id: 'tkt-dest',
-              onChange: (ev) => { state.ticketDestId = ev.target.value; },
-            }, ...routeStops.map((s) => el('option', { value: s.id, selected: state.ticketDestId === s.id }, `${s.name} (Zone ${s.zone || '1A'})`)))
-          )
-        ),
-        state.ticketError ? el('div', { id: 'ticket-error', class: 'br-field-error', role: 'alert' }, state.ticketError) : null,
-        el('div', { class: 'br-actions' },
-          el('button', {
-            id: 'buy-ticket-btn',
-            type: 'button',
-            class: 'br-btn br-btn-primary',
-            onClick: () => openConfirmModal({
-              title: 'Confirm Mobile Ticket Purchase',
-              body: `Purchase ${state.ticketType.replace('_', ' ')} on ${state.ticketRouteId} from ${stopName(state.ticketOriginId)} to ${stopName(state.ticketDestId)}. Unactivated tickets can be voided within 24 hours.`,
-              confirmLabel: 'Confirm Purchase',
-              triggerSelector: '#buy-ticket-btn',
-              onConfirm: () => runWrite('Purchase ticket', 'bayride.ticket.purchase', {
-                ticket_type: state.ticketType,
-                route_id: state.ticketRouteId,
-                origin_stop_id: state.ticketOriginId,
-                destination_stop_id: state.ticketDestId,
-              }, 'ticketError'),
-            }),
-          }, 'Purchase Ticket')
-        )
-      ),
-      el('section', { class: 'br-card', 'aria-label': 'Saved mobile tickets' },
-        el('h3', {}, `My Mobile Tickets (${state.tickets.length})`),
-        el('div', { class: 'br-list' },
-          ...state.tickets.map((tk) => el('article', { class: 'br-row', 'data-ticket-id': tk.id },
-            el('div', {},
-              el('strong', {}, `${tk.ticket_type.replace('_', ' ').toUpperCase()} · ${tk.route_id} (Zone ${tk.zone})`),
-              el('div', { style: { fontSize: '13.5px' } }, `${stopName(tk.origin_stop_id)} -> ${stopName(tk.destination_stop_id)} · ${fmtMoney(tk.price_cents)}`),
-              el('div', { style: { fontSize: '12px', color: '#526071' } },
-                `Purchased ${fmtDate(tk.purchased_at)} · Expires ${fmtDate(tk.expires_at)}`
-                + (tk.activation_expires_at ? ` · Boarding valid until ${fmtDateTime(tk.activation_expires_at)}` : '')
-              )
-            ),
-            el('div', { class: 'br-actions', style: { marginTop: '0' } },
-              el('span', { class: `br-badge br-badge-${tk.status === 'active' || tk.status === 'activated' ? 'ok' : 'moderate'}` }, tk.status.toUpperCase()),
-              tk.status === 'active' ? el('button', {
-                id: `activate-${tk.id}`,
-                type: 'button',
-                class: 'br-btn br-btn-primary',
-                onClick: () => openConfirmModal({
-                  title: `Activate Ticket ${tk.id} for Boarding?`,
-                  body: 'Once activated, a ticket is valid for 3 hours and cannot be deactivated or voided.',
-                  confirmLabel: 'Confirm Activate Ticket',
-                  triggerSelector: `#activate-${tk.id}`,
-                  onConfirm: () => runWrite('Activate ticket', 'bayride.ticket.activate', { ticket_id: tk.id }, 'ticketError'),
-                }),
-              }, 'Activate') : null,
-              tk.status === 'active' ? el('button', {
-                id: `void-${tk.id}`,
-                type: 'button',
-                class: 'br-btn',
-                onClick: () => runWrite('Void ticket', 'bayride.ticket.void', { ticket_id: tk.id }, 'ticketError'),
-              }, 'Void (24h)') : null
-            )
-          ))
-        )
-      )
-    )
-  );
-}
-
-function renderCommutesView() {
-  return el('div', { 'data-view': 'commutes' },
-    el('div', { class: 'br-section-head' }, el('h1', {}, 'Saved Commutes & Alert Subscriptions')),
-    el('div', { class: 'br-grid-2' },
-      el('section', { class: 'br-card', 'aria-label': 'Create alert subscription' },
-        el('h3', {}, 'Add Saved Commute Alert'),
-        el('div', { class: 'br-field' },
-          el('label', { for: 'sub-label' }, 'Commute Name'),
-          el('input', {
-            id: 'sub-label',
-            type: 'text',
-            placeholder: 'e.g., Blue Line Airport Commute',
-            value: state.subLabel,
-            onInput: (ev) => { state.subLabel = ev.target.value; state.subError = ''; },
-          })
-        ),
-        el('div', { class: 'br-form-grid' },
-          el('div', { class: 'br-field' },
-            el('label', { for: 'sub-route' }, 'Transit Line'),
-            el('select', {
-              id: 'sub-route',
-              onChange: (ev) => { state.subRouteId = ev.target.value; },
-            }, ...state.routes.map((r) => el('option', { value: r.id, selected: state.subRouteId === r.id }, `${r.short_name} — ${r.long_name}`)))
-          ),
-          el('div', { class: 'br-field' },
-            el('label', { for: 'sub-window' }, 'Commute Window'),
-            el('select', {
-              id: 'sub-window',
-              onChange: (ev) => { state.subWindow = ev.target.value; },
-            }, ...Object.entries(WINDOW_LABELS).map(([k, v]) => el('option', { value: k, selected: state.subWindow === k }, v)))
-          )
-        ),
-        el('div', { class: 'br-field' },
-          el('label', {},
-            el('input', {
-              id: 'sub-acc-only',
-              type: 'checkbox',
-              checked: state.subAccOnly,
-              onChange: (ev) => { state.subAccOnly = ev.target.checked; },
-            }),
-            ' Accessibility & elevator outages only'
-          )
-        ),
-        state.subError ? el('div', { id: 'sub-error', class: 'br-field-error', role: 'alert' }, state.subError) : null,
-        el('div', { class: 'br-actions' },
-          el('button', {
-            id: 'create-sub-btn',
-            type: 'button',
-            class: 'br-btn br-btn-primary',
-            onClick: () => {
-              if (!state.subLabel.trim()) {
-                state.subError = 'Enter a commute name before saving.';
-                render();
-                return;
-              }
-              runWrite('Create alert subscription', 'bayride.subscription.create', {
-                label: state.subLabel.trim(),
-                route_id: state.subRouteId,
-                stop_id: null,
-                window: state.subWindow,
-                accessibility_only: state.subAccOnly,
-              }, 'subError').then((ok) => {
-                if (ok) { state.subLabel = ''; render(); }
-              });
-            },
-          }, 'Save Commute Alert')
-        )
-      ),
-      el('section', { class: 'br-card', 'aria-label': 'Active subscriptions' },
-        el('h3', {}, `My Subscriptions (${state.subscriptions.length})`),
-        el('div', { class: 'br-list' },
-          ...state.subscriptions.map((sub) => el('article', { class: 'br-row', 'data-sub-id': sub.id },
-            el('div', {},
-              routeBadge(sub.route_id),
-              el('strong', {}, sub.label),
-              el('div', { style: { fontSize: '13px', color: '#526071', marginTop: '4px' } },
-                `${WINDOW_LABELS[sub.window] || sub.window}${sub.stop_id ? ` · ${stopName(sub.stop_id)}` : ''}${sub.accessibility_only ? ' · Accessibility Only' : ''}`
-              )
-            ),
-            el('div', { class: 'br-actions', style: { marginTop: '0' } },
-              el('span', { class: `br-badge br-badge-${sub.status === 'active' ? 'ok' : 'moderate'}` }, sub.status.toUpperCase()),
-              el('button', {
-                type: 'button',
-                class: 'br-btn',
-                'data-action': 'toggle-sub',
-                'data-id': sub.id,
-                onClick: () => runWrite(
-                  sub.status === 'active' ? 'Pause subscription' : 'Resume subscription',
-                  'bayride.subscription.update',
-                  { id: sub.id, status: sub.status === 'active' ? 'paused' : 'active' }
-                ),
-              }, sub.status === 'active' ? 'Pause' : 'Resume'),
-              el('button', {
-                type: 'button',
-                class: 'br-btn',
-                'data-action': 'delete-sub',
-                'data-id': sub.id,
-                onClick: () => runWrite('Delete subscription', 'bayride.subscription.delete', { id: sub.id }),
-              }, 'Delete')
-            )
-          ))
-        )
-      )
-    )
-  );
-}
-
-function renderClaimsView() {
-  const errTrips = state.trips.filter((t) => t.fare_error);
-
-  return el('div', { 'data-view': 'claims' },
-    el('div', { class: 'br-section-head' }, el('h1', {}, 'Fare Adjustment & Overcharge Claims')),
-    el('div', { class: 'br-col-layout' },
-      el('div', { class: 'br-col-main' },
-        el('section', { class: 'br-card', style: { marginBottom: '16px' }, 'aria-label': 'Submit fare adjustment claim' },
-          el('h3', {}, 'Submit a Fare Adjustment Claim'),
-          errTrips.length ? el('div', { style: { marginBottom: '12px', padding: '10px', background: '#fdecec', borderRadius: '6px', border: '1px solid #f1b5b5' } },
-            el('strong', { style: { color: '#c62828' } }, `Flagged Billing Error Trips (${errTrips.length}):`),
-            ...errTrips.slice(0, 3).map((t) => el('div', { style: { fontSize: '13px', marginTop: '4px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
-              el('span', {}, `${t.id}: ${t.route_id} at ${stopName(t.stop_id)} (${fmtMoney(t.fare_cents)}, ${t.error_reason})`),
-              el('button', {
-                type: 'button',
-                class: 'br-btn',
-                onClick: () => {
-                  state.claimTripId = t.id;
-                  state.claimDate = t.tapped_at.slice(0, 10);
-                  state.claimRouteId = t.route_id;
-                  state.claimStopId = t.stop_id;
-                  state.claimAmountDollars = (t.fare_cents / 100).toFixed(2);
-                  state.claimReason = t.error_reason || 'gate_double_charge';
-                  render();
-                },
-              }, 'Use Trip')
-            ))
-          ) : null,
-          el('div', { class: 'br-form-grid' },
-            el('div', { class: 'br-field' },
-              el('label', { for: 'claim-trip-id' }, 'Trip ID (optional)'),
-              el('input', { id: 'claim-trip-id', type: 'text', value: state.claimTripId, onInput: (ev) => { state.claimTripId = ev.target.value; } })
-            ),
-            el('div', { class: 'br-field' },
-              el('label', { for: 'claim-date' }, 'Charge Date (YYYY-MM-DD)'),
-              el('input', { id: 'claim-date', type: 'text', value: state.claimDate, onInput: (ev) => { state.claimDate = ev.target.value; } })
-            ),
-            el('div', { class: 'br-field' },
-              el('label', { for: 'claim-route' }, 'Line'),
-              el('input', { id: 'claim-route', type: 'text', value: state.claimRouteId, onInput: (ev) => { state.claimRouteId = ev.target.value; } })
-            ),
-            el('div', { class: 'br-field' },
-              el('label', { for: 'claim-stop' }, 'Station ID'),
-              el('input', { id: 'claim-stop', type: 'text', value: state.claimStopId, onInput: (ev) => { state.claimStopId = ev.target.value; } })
-            ),
-            el('div', { class: 'br-field' },
-              el('label', { for: 'claim-amt' }, 'Disputed Amount (USD)'),
-              el('input', { id: 'claim-amt', type: 'number', step: '0.05', value: state.claimAmountDollars, onInput: (ev) => { state.claimAmountDollars = ev.target.value; } })
-            ),
-            el('div', { class: 'br-field' },
-              el('label', { for: 'claim-reason' }, 'Reason'),
-              el('input', { id: 'claim-reason', type: 'text', value: state.claimReason, onInput: (ev) => { state.claimReason = ev.target.value; } })
-            )
-          ),
-          el('div', { class: 'br-field' },
-            el('label', { for: 'claim-notes' }, 'Supporting Details'),
-            el('textarea', {
-              id: 'claim-notes',
-              rows: '3',
-              placeholder: 'Describe the fare-gate overcharge or transfer billing error...',
-              onInput: (ev) => { state.claimNotes = ev.target.value; },
-            }, state.claimNotes)
-          ),
-          state.claimError ? el('div', { id: 'claim-error', class: 'br-field-error', role: 'alert' }, state.claimError) : null,
-          el('div', { class: 'br-actions' },
-            el('button', {
-              id: 'submit-claim-btn',
-              type: 'button',
-              class: 'br-btn br-btn-primary',
-              onClick: () => {
-                const cents = Math.round(Number(state.claimAmountDollars) * 100);
-                if (!cents || cents < 1) {
-                  state.claimError = 'Enter a valid disputed amount.';
-                  render();
-                  return;
-                }
-                runWrite('Submit fare claim', 'bayride.claim.submit', {
-                  trip_id: state.claimTripId.trim() || null,
-                  charge_date: state.claimDate.trim(),
-                  route_id: state.claimRouteId.trim(),
-                  stop_id: state.claimStopId.trim(),
-                  amount_cents: cents,
-                  reason: state.claimReason.trim() || 'fare_overcharge',
-                  notes: state.claimNotes.trim(),
-                }, 'claimError');
-              },
-            }, 'Submit Fare Claim')
-          )
-        ),
-        el('section', { class: 'br-card', 'aria-label': 'Submitted claims and recent taps' },
-          el('h3', {}, `Submitted Claims (${state.claims.length}) & Recent Taps`),
-          el('div', { class: 'br-list' },
-            ...state.claims.map((cl) => el('article', { class: 'br-row', 'data-claim-id': cl.id },
-              el('div', {},
-                el('strong', {}, `${cl.id} · ${fmtMoney(cl.amount_cents)} (${cl.reason})`),
-                el('div', { style: { fontSize: '13px', color: '#526071' } },
-                  `${cl.charge_date} · ${cl.route_id} at ${stopName(cl.stop_id)}${cl.trip_id ? ` · Trip ${cl.trip_id}` : ''}`
-                ),
-                cl.notes ? el('div', { style: { fontSize: '13px', marginTop: '4px' } }, cl.notes) : null,
-                cl.decision_note ? el('div', { style: { fontSize: '12.5px', color: '#15663a', marginTop: '4px' } }, cl.decision_note) : null
-              ),
-              el('div', { class: 'br-actions', style: { marginTop: '0' } },
-                el('span', { class: `br-badge br-badge-${cl.status === 'approved' ? 'ok' : cl.status === 'denied' ? 'error' : 'moderate'}` }, cl.status.toUpperCase()),
-                cl.status === 'submitted' ? el('button', {
-                  type: 'button',
-                  class: 'br-btn',
-                  'data-action': 'withdraw-claim',
-                  'data-id': cl.id,
-                  onClick: () => runWrite('Withdraw claim', 'bayride.claim.withdraw', { claim_id: cl.id, reason: 'Withdrawn by rider' }),
-                }, 'Withdraw') : null
-              )
-            )),
-            ...state.trips.slice(0, 6).map((t) => el('div', { class: 'br-row' },
-              el('div', {},
-                routeBadge(t.route_id),
-                el('strong', {}, stopName(t.stop_id)),
-                ' ',
-                t.fare_error ? el('span', { class: 'br-badge br-badge-error' }, 'FARE ERROR') : null
-              ),
-              el('div', { style: { fontSize: '13px', color: '#526071' } }, `${fmtDate(t.tapped_at)} · ${fmtMoney(t.fare_cents)} (${t.charged_from})`)
-            ))
-          )
-        )
-      ),
-      el('aside', { class: 'br-col-rail', 'aria-label': 'Customer support guidance' },
-        el('div', { class: 'br-rail-card' },
-          el('h3', {}, 'Billing Error Refunds'),
-          el('p', {}, 'Approved fare-gate overcharge claims are credited directly to your active transit card and bypass the $100.00 self-load wallet cap.')
-        ),
-        el('div', { class: 'br-rail-card' },
-          el('h3', {}, 'Transfer Policy Evidence'),
-          el('p', {}, 'On or after September 1, 2026, unlimited 2-hour transfers apply across subway, bus, and ferry on the same payment method.')
-        ),
-        el('div', { class: 'br-rail-card' },
-          el('h3', {}, 'Claim Status & Withdrawal'),
-          el('p', {}, 'Submitted claims may be updated or withdrawn before adjudication. Duplicate open claims for the same trip ID are prevented automatically.')
-        )
-      )
-    )
-  );
 }
 
 function renderModal() {
   if (!state.modal) return null;
   const m = state.modal;
-  const confirmBtn = el('button', {
-    id: 'modal-confirm-btn',
-    type: 'button',
-    class: m.danger ? 'br-btn br-btn-danger' : 'br-btn br-btn-primary',
-    disabled: !m.armed,
-    onClick: async () => {
-      if (!state.modal || !state.modal.armed) return;
-      const fn = state.modal.onConfirm;
-      closeModal();
-      await fn();
-    },
-  }, m.confirmLabel);
-
-  return el('div', {
-    class: 'br-modal-backdrop',
-    role: 'dialog',
-    'aria-modal': 'true',
-    'aria-label': m.title,
-    onKeydown: (ev) => { if (ev.key === 'Escape') closeModal(); },
-  },
+  return el('div', { class: 'br-modal-backdrop', role: 'dialog', 'aria-modal': 'true' },
     el('div', { class: 'br-modal' },
-      el('h2', {}, m.title),
-      el('p', { style: { color: '#334155', fontSize: '14.5px' } }, m.body),
-      el('div', { class: 'br-actions', style: { justifyContent: 'flex-end' } },
-        el('button', { id: 'modal-cancel-btn', type: 'button', class: 'br-btn', onClick: closeModal }, 'Cancel'),
-        confirmBtn
+      el('h3', { class: 'br-h2' }, m.title),
+      ...m.bodyLines.map((line) => el('p', {}, line)),
+      el('div', { class: 'br-modal-actions' },
+        el('button', { type: 'button', class: 'br-btn br-btn-sec', id: 'modal-cancel-btn', onClick: closeModal }, 'Cancel'),
+        el('button', {
+          type: 'button',
+          class: 'br-btn',
+          id: 'modal-confirm-btn',
+          disabled: !m.armed,
+          onClick: async () => {
+            if (!state.modal || !state.modal.armed) return;
+            const cb = state.modal.onConfirm;
+            state.modal = null;
+            render();
+            await cb();
+          },
+        }, m.confirmLabel || 'Confirm')
       )
     )
   );
 }
 
-function render() {
-  installStyles();
-  root.textContent = '';
+function renderFeedbackBox(sectionKey, idOverride = null) {
+  const fb = state.feedback[sectionKey];
+  if (!fb) return null;
+  const cls = fb.kind === 'err' ? 'br-inline-msg br-inline-err' : fb.kind === 'warn' ? 'br-inline-msg br-inline-warn' : 'br-inline-msg br-inline-ok';
+  const attrs = { class: cls, role: fb.kind === 'err' ? 'alert' : 'status' };
+  if (idOverride) attrs.id = idOverride;
+  return el('div', attrs, fb.text);
+}
 
-  const tabs = [
-    { id: 'home', label: 'Home', count: null },
-    { id: 'schedules', label: 'Schedules & Maps', count: state.routes.length },
-    { id: 'alerts', label: 'Service Alerts', count: state.alerts.filter((a) => a.status === 'active').length },
-    { id: 'fares', label: 'Fares & Zones', count: null },
-    { id: 'cards', label: 'My Cards & Passes', count: state.cards.filter((c) => c.status !== 'replaced').length },
-    { id: 'tickets', label: 'Ticket Wallet', count: state.tickets.filter((t) => t.status === 'active' || t.status === 'activated').length },
-    { id: 'commutes', label: 'Saved Commutes', count: state.subscriptions.length },
-    { id: 'claims', label: 'Fare Claims', count: state.claims.length },
+// -------------------- Shared Subway Status & Line Pills --------------------
+
+function lineShortBadge(routeId) {
+  const map = {
+    Red: { txt: 'RL', cls: 'br-pill-red' },
+    Mattapan: { txt: 'M', cls: 'br-pill-red' },
+    Orange: { txt: 'OL', cls: 'br-pill-orange' },
+    Blue: { txt: 'BL', cls: 'br-pill-blue' },
+    'Green-B': { txt: 'GL B', cls: 'br-pill-green' },
+    'Green-C': { txt: 'GL C', cls: 'br-pill-green' },
+    'Green-D': { txt: 'GL D', cls: 'br-pill-green' },
+    'Green-E': { txt: 'GL E', cls: 'br-pill-green' },
+  };
+  if (map[routeId]) return map[routeId];
+  const r = routeById(routeId);
+  if (r && r.mode === 'commuter_rail') return { txt: 'CR', cls: 'br-pill-cr' };
+  if (r && r.mode === 'ferry') return { txt: 'Ferry', cls: 'br-pill-ferry' };
+  if (r && (r.mode === 'bus' || r.mode === 'express_bus')) return { txt: r.short_name || routeId, cls: 'br-pill-bus' };
+  return { txt: routeId, cls: 'br-pill-navy' };
+}
+
+function buildLinePill(routeId) {
+  const b = lineShortBadge(routeId);
+  return el('span', { class: `br-line-pill ${b.cls}` }, b.txt);
+}
+
+function activeAlertsForRoute(routeId) {
+  return state.alerts.filter((a) => (a.route_ids || [a.route_id]).includes(routeId));
+}
+
+function buildSubwayStatusCard() {
+  const rows = [
+    { id: 'Red', name: 'Red Line', group: ['Red'] },
+    { id: 'Orange', name: 'Orange Line', group: ['Orange'] },
+    { id: 'Green-D', name: 'Green Line (B, C, D, E)', group: ['Green-B', 'Green-C', 'Green-D', 'Green-E'] },
+    { id: 'Blue', name: 'Blue Line', group: ['Blue'] },
+    { id: 'Mattapan', name: 'Mattapan Trolley', group: ['Mattapan'] },
   ];
-
-  const logoUrl = getAssetUrl('ui-bayride-logo');
-  const activeCard = state.cards.find((c) => c.status === 'active');
-
-  let viewNode;
-  if (state.tab === 'home') viewNode = renderHomeView();
-  else if (state.tab === 'schedules') viewNode = renderSchedulesView();
-  else if (state.tab === 'alerts') viewNode = renderAlertsView();
-  else if (state.tab === 'fares') viewNode = renderFaresView();
-  else if (state.tab === 'cards') viewNode = renderCardsView();
-  else if (state.tab === 'tickets') viewNode = renderTicketsView();
-  else if (state.tab === 'commutes') viewNode = renderCommutesView();
-  else viewNode = renderClaimsView();
-
-  const statusText = state.statusMessage || `${state.routes.length} routes · ${state.stops.length} stops · ${state.alerts.filter((a) => a.status === 'active').length} active alerts${activeCard ? ` · Active card balance ${fmtMoney(activeCard.balance_cents)}` : ''}`;
-
-  root.appendChild(
-    el('div', { class: 'br-shell' },
-      el('header', { class: 'br-header' },
-        el('div', { class: 'br-header-top' },
-          el('div', { class: 'br-brand' },
-            logoUrl ? el('img', { class: 'br-logo', src: logoUrl, alt: 'BayRide logo' }) : null,
-            el('div', {},
-              el('div', { class: 'br-brand-title' }, 'BayRide'),
-              el('div', { class: 'br-brand-sub' }, 'Independent Greater Boston Transit Companion')
-            )
-          ),
-          el('div', { class: 'br-account-pill' }, 'Rider Account: Alex Rivera')
-        ),
-        el('div', { class: 'br-nav-bar' },
-          el('nav', { class: 'br-nav-inner', 'aria-label': 'BayRide navigation' },
-            ...tabs.map((t) => el('button', {
-              type: 'button',
-              class: 'br-nav-btn',
-              'data-tab': t.id,
-              'aria-current': state.tab === t.id ? 'page' : null,
-              onClick: () => { state.tab = t.id; render(); window.scrollTo({ top: 0, behavior: 'instant' }); },
-            }, t.label, t.count !== null ? el('span', { class: 'br-nav-count' }, String(t.count)) : null))
+  return el('div', { class: 'br-card' },
+    el('div', { class: 'br-h3' }, svgIcon('subway'), 'Subway Status'),
+    el('div', { class: 'br-status-list' },
+      ...rows.map((row) => {
+        const count = state.alerts.filter((a) => (a.route_ids || [a.route_id]).some((r) => row.group.includes(r))).length;
+        return el('button', {
+          type: 'button',
+          class: 'br-status-row',
+          onClick: () => navigateTo('line', { lineId: row.id }),
+        },
+          el('span', { class: 'br-actions' }, buildLinePill(row.id), el('strong', {}, row.name)),
+          el('span', { class: 'br-muted' },
+            el('span', { class: count > 0 ? 'br-dot-warn' : 'br-dot-ok' }),
+            count > 0 ? `${count} Active Alert${count === 1 ? '' : 's'}` : 'Normal Service'
           )
-        )
-      ),
-      el('main', { class: 'br-main' },
-        el('div', { id: 'status', role: state.isError ? 'alert' : 'status', 'data-error': state.isError ? 'true' : 'false' },
-          el('span', {}, statusText),
-          state.statusMessage ? el('button', {
-            id: 'status-dismiss-btn',
-            type: 'button',
-            class: 'br-btn',
-            style: { padding: '2px 8px', fontSize: '12px' },
-            onClick: () => { state.statusMessage = ''; state.isError = false; render(); },
-          }, 'Dismiss') : null
-        ),
-        viewNode
-      ),
-      el('footer', { class: 'br-footer', id: 'bayride-non-affiliation-footer' },
-        el('div', { class: 'br-footer-inner' },
-          'BayRide is a simulated transit companion app for research and is not affiliated with or endorsed by the MBTA or MassDOT. Public route, station, schedule, fare, and service-alert data are provided under the MassDOT Developers License Agreement (credit: MassDOT / MBTA).'
-        )
-      ),
-      renderModal()
+        );
+      })
     )
   );
 }
 
-initSession()
-  .then(() => refreshAll())
-  .catch((err) => {
-    state.statusMessage = `Unable to connect: ${err.message}`;
-    state.isError = true;
-    render();
+// -------------------- Global Search (In-Place DOM Update, Zero Focus Loss) --------------------
+
+function renderGlobalSearchMatches(query) {
+  const q = (query || '').trim().toLowerCase();
+  if (!q) return null;
+  const matchedRoutes = state.routes.filter((r) => `${r.id} ${r.short_name} ${r.long_name}`.toLowerCase().includes(q)).slice(0, 8);
+  const matchedStops = state.stops.filter((s) => `${s.name} ${s.municipality || ''} ${s.id}`.toLowerCase().includes(q)).slice(0, 12);
+  return el('div', { class: 'br-card br-search-results', id: 'global-search-results' },
+    el('div', { class: 'br-row-flex' },
+      el('strong', {}, `Search results for "${query.trim()}" (${matchedRoutes.length} lines, ${matchedStops.length} stations)`),
+      el('button', {
+        type: 'button',
+        class: 'br-btn br-btn-sec br-btn-sm',
+        onClick: () => {
+          state.globalSearchQuery = '';
+          const g1 = document.getElementById('global-search-input');
+          const g2 = document.getElementById('home-station-search');
+          if (g1) g1.value = '';
+          if (g2) g2.value = '';
+          updateGlobalSearchDom();
+        },
+      }, 'Clear')
+    ),
+    matchedRoutes.length === 0 && matchedStops.length === 0
+      ? el('p', { class: 'br-muted' }, 'No matching lines or stations found. Try "South Station", "Framingham", "Red", or "Blue".')
+      : el('div', {},
+          matchedRoutes.length > 0 ? el('div', { class: 'br-actions' },
+            el('span', { class: 'br-muted' }, 'Lines:'),
+            ...matchedRoutes.map((r) => el('button', {
+              type: 'button',
+              class: 'br-btn br-btn-sec br-btn-sm',
+              onClick: () => { state.globalSearchQuery = ''; navigateTo('line', { lineId: r.id }); },
+            }, buildLinePill(r.id), r.long_name))
+          ) : null,
+          matchedStops.length > 0 ? el('div', {},
+            el('p', { class: 'br-muted' }, 'Stations & Stops:'),
+            ...matchedStops.map((s) => el('div', { class: 'br-list-row br-row-flex' },
+              el('div', {},
+                el('strong', {}, s.name),
+                el('span', { class: 'br-muted' }, ` · ${s.municipality || 'Boston'}${s.zone ? ` · Zone ${s.zone}` : ''}${s.wheelchair_accessible ? ' · Accessible' : ''}`)
+              ),
+              el('div', { class: 'br-actions' },
+                ...(s.route_ids || []).slice(0, 4).map((rid) => el('button', {
+                  type: 'button',
+                  class: 'br-btn br-btn-sec br-btn-sm',
+                  onClick: () => {
+                    state.globalSearchQuery = '';
+                    state.lineOriginStop = s.id;
+                    navigateTo('line', { lineId: rid });
+                  },
+                }, buildLinePill(rid), 'Schedule'))
+              )
+            ))
+          ) : null
+        )
+  );
+}
+
+function updateGlobalSearchDom() {
+  const host = document.getElementById('global-search-host');
+  if (!host) return;
+  host.innerHTML = '';
+  const node = renderGlobalSearchMatches(state.globalSearchQuery);
+  if (node) host.appendChild(node);
+}
+
+// -------------------- Page 1: Home --------------------
+
+function renderHome() {
+  const heroUrl = getAssetUrl('station-south-station');
+  const hubStops = [
+    'place-sstat', 'place-north', 'place-harsq', 'place-dwnxg', 'place-knncl', 'place-kencl',
+  ].map((id) => stopById(id)).filter(Boolean);
+
+  return el('div', { 'data-view': 'home' },
+    el('div', { class: 'br-hero' },
+      heroUrl ? el('img', { src: heroUrl, alt: 'South Station Greater Boston transit hub' }) : null,
+      el('div', { class: 'br-hero-overlay' },
+        el('h1', { class: 'br-hero-title' }, 'BayRide Greater Boston Transit'),
+        el('span', {}, `Live schedules, service alerts, fares, CharlieCards, and tickets · ${fmtDateTime(state.virtualNow)}`)
+      )
+    ),
+    el('div', { class: 'br-hero-tabs' },
+      el('button', { type: 'button', class: `br-hero-tab ${state.homeHeroTab === 'routes' ? 'active' : ''}`, onClick: () => { state.homeHeroTab = 'routes'; render(); } }, 'Routes & Modes'),
+      el('button', { type: 'button', class: 'br-hero-tab', onClick: () => navigateTo('fares') }, 'Fare Calculator'),
+      el('button', { type: 'button', class: 'br-hero-tab', onClick: () => navigateTo('alerts') }, `Service Alerts (${state.alerts.length})`)
+    ),
+    el('div', { class: 'br-card' },
+      el('div', { class: 'br-home-grid' },
+        el('div', {},
+          el('h2', { class: 'br-h3' }, 'Explore by Transit Mode'),
+          el('div', { class: 'br-mode-grid' },
+            el('button', { type: 'button', class: 'br-mode-tile', onClick: () => navigateTo('schedules') },
+              el('span', { class: 'br-mode-circle br-pill-cr' }, svgIcon('commuter_rail')), 'Commuter Rail'
+            ),
+            el('button', { type: 'button', class: 'br-mode-tile', onClick: () => navigateTo('schedules') },
+              el('span', { class: 'br-mode-circle br-pill-navy' }, svgIcon('subway')), 'Subway Lines'
+            ),
+            el('button', { type: 'button', class: 'br-mode-tile', onClick: () => navigateTo('schedules') },
+              el('span', { class: 'br-mode-circle br-pill-bus' }, svgIcon('bus')), 'Bus Routes'
+            ),
+            el('button', { type: 'button', class: 'br-mode-tile', onClick: () => navigateTo('schedules') },
+              el('span', { class: 'br-mode-circle br-pill-ferry' }, svgIcon('ferry')), 'Ferry Routes'
+            ),
+            el('button', { type: 'button', class: 'br-mode-tile', onClick: () => navigateTo('cards') },
+              el('span', { class: 'br-mode-circle br-pill-green' }, svgIcon('card')), 'CharlieCards'
+            ),
+            el('button', { type: 'button', class: 'br-mode-tile', onClick: () => navigateTo('alerts') },
+              el('span', { class: 'br-mode-circle br-pill-red' }, svgIcon('alert')), 'Service Alerts'
+            )
+          ),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'home-station-search' }, 'Find a Station or Line'),
+            el('input', {
+              id: 'home-station-search',
+              type: 'search',
+              placeholder: 'Search South Station, Framingham, Red Line, Bus 1...',
+              value: state.globalSearchQuery,
+              onInput: (e) => {
+                state.globalSearchQuery = e.target.value;
+                const g = document.getElementById('global-search-input');
+                if (g) g.value = state.globalSearchQuery;
+                updateGlobalSearchDom();
+              },
+            })
+          )
+        ),
+        buildSubwayStatusCard()
+      )
+    ),
+    el('div', { class: 'br-quick-rows' },
+      el('div', { class: 'br-quick-row' },
+        el('strong', {}, 'Schedules & Maps'),
+        el('button', { type: 'button', class: 'br-btn br-btn-sec', onClick: () => navigateTo('schedules') }, 'Browse All 49 Lines & Maps'),
+        el('button', { type: 'button', class: 'br-btn br-btn-sec', onClick: () => navigateTo('alerts') }, 'Check Line Alerts')
+      ),
+      el('div', { class: 'br-quick-row' },
+        el('strong', {}, 'Fares & Passes'),
+        el('button', { type: 'button', class: 'br-btn br-btn-sec', onClick: () => navigateTo('fares') }, 'Open Fare Calculator'),
+        el('button', { type: 'button', class: 'br-btn br-btn-sec', onClick: () => navigateTo('cards') }, 'Manage CharlieCards & Passes')
+      ),
+      el('div', { class: 'br-quick-row' },
+        el('strong', {}, 'Tickets & Support'),
+        el('button', { type: 'button', class: 'br-btn br-btn-sec', onClick: () => navigateTo('tickets') }, 'Buy Commuter Rail & Ferry Tickets'),
+        el('button', { type: 'button', class: 'br-btn br-btn-sec', onClick: () => navigateTo('claims') }, 'Submit a Fare Claim')
+      )
+    ),
+    el('h2', { class: 'br-h2' }, 'Major Greater Boston Hub Stations'),
+    el('div', { class: 'br-station-grid' },
+      ...hubStops.map((st) => {
+        const imgUrl = st.photo_asset_id ? getAssetUrl(st.photo_asset_id) : null;
+        return el('div', {
+          class: 'br-station-card',
+          onClick: () => {
+            state.lineOriginStop = st.id;
+            navigateTo('line', { lineId: (st.route_ids && st.route_ids[0]) || 'Red' });
+          },
+        },
+          imgUrl ? el('img', { class: 'br-station-img', src: imgUrl, alt: st.name }) : null,
+          el('div', { class: 'br-station-body' },
+            el('strong', {}, st.name),
+            el('div', { class: 'br-muted' }, `${st.municipality || 'Boston'}${st.zone ? ` · Zone ${st.zone}` : ''}`),
+            el('div', { class: 'br-actions' }, ...(st.route_ids || []).slice(0, 4).map((rid) => buildLinePill(rid)))
+          )
+        );
+      })
+    )
+  );
+}
+
+// -------------------- Page 2: Schedules & Maps --------------------
+
+function buildSchedulesListInner(filterText) {
+  const q = (filterText || '').trim().toLowerCase();
+  const match = (r) => !q || `${r.id} ${r.short_name} ${r.long_name} ${r.mode}`.toLowerCase().includes(q);
+  const subways = state.routes.filter((r) => (r.mode === 'subway' || r.mode === 'light_rail') && match(r));
+  const crs = state.routes.filter((r) => r.mode === 'commuter_rail' && match(r));
+  const ferries = state.routes.filter((r) => r.mode === 'ferry' && match(r));
+  const buses = state.routes.filter((r) => (r.mode === 'bus' || r.mode === 'express_bus') && match(r));
+
+  const frag = el('div', { id: 'schedules-lines-list' });
+
+  if (subways.length > 0) {
+    frag.appendChild(el('div', { class: 'br-sched-group' },
+      el('h2', { class: 'br-h2' }, svgIcon('subway'), 'Subway'),
+      el('div', { class: 'br-subway-grid' },
+        ...subways.map((r) => {
+          const ac = activeAlertsForRoute(r.id).length;
+          return el('button', { type: 'button', class: 'br-line-btn', 'data-route-id': r.id, onClick: () => navigateTo('line', { lineId: r.id }) },
+            el('span', { class: 'br-actions' }, buildLinePill(r.id), r.long_name),
+            ac > 0 ? el('span', { class: 'br-badge br-badge-amber' }, `${ac} Alert${ac === 1 ? '' : 's'}`) : el('span', { class: 'br-muted' }, `${(r.stop_ids || []).length} stops`)
+          );
+        })
+      )
+    ));
+  }
+
+  if (crs.length > 0) {
+    frag.appendChild(el('div', { class: 'br-sched-group' },
+      el('h2', { class: 'br-h2' }, svgIcon('commuter_rail'), 'Commuter Rail'),
+      el('div', { class: 'br-subway-grid' },
+        ...crs.map((r) => {
+          const ac = activeAlertsForRoute(r.id).length;
+          return el('button', { type: 'button', class: 'br-line-btn br-cr-btn', 'data-route-id': r.id, onClick: () => navigateTo('line', { lineId: r.id }) },
+            el('span', {}, r.long_name),
+            ac > 0 ? el('span', { class: 'br-badge br-badge-amber' }, `${ac}`) : el('span', { class: 'br-muted' }, `${(r.stop_ids || []).length} stops`)
+          );
+        })
+      )
+    ));
+  }
+
+  if (ferries.length > 0) {
+    frag.appendChild(el('div', { class: 'br-sched-group' },
+      el('h2', { class: 'br-h2' }, svgIcon('ferry'), 'Ferry'),
+      el('div', { class: 'br-subway-grid' },
+        ...ferries.map((r) => el('button', { type: 'button', class: 'br-line-btn br-ferry-btn', 'data-route-id': r.id, onClick: () => navigateTo('line', { lineId: r.id }) },
+          el('span', {}, r.long_name),
+          el('span', { class: 'br-muted' }, `${money(FERRY_ROUTE_FARE_CENTS[r.id] || 240)} · ${(r.stop_ids || []).length} docks`)
+        ))
+      )
+    ));
+  }
+
+  if (buses.length > 0) {
+    frag.appendChild(el('div', { class: 'br-sched-group' },
+      el('h2', { class: 'br-h2' }, svgIcon('bus'), 'Bus & Express Bus'),
+      el('div', { class: 'br-bus-grid' },
+        ...buses.map((r) => el('button', {
+          type: 'button',
+          class: 'br-bus-tile',
+          'data-route-id': r.id,
+          title: r.long_name,
+          onClick: () => navigateTo('line', { lineId: r.id }),
+        }, r.short_name || r.id))
+      )
+    ));
+  }
+
+  if (subways.length + crs.length + ferries.length + buses.length === 0) {
+    frag.appendChild(el('p', { class: 'br-muted' }, `No transit lines matched "${filterText}".`));
+  }
+  return frag;
+}
+
+function renderSchedules() {
+  const mapUrl = getAssetUrl('map-subway-2022');
+  return el('div', { 'data-view': 'schedules' },
+    el('div', { class: 'br-breadcrumb' },
+      el('a', { href: '#/', onClick: (e) => { e.preventDefault(); navigateTo('home'); } }, 'Home'),
+      ' / Schedules & Maps'
+    ),
+    el('h1', { class: 'br-page-title' }, 'Schedules & Maps'),
+    el('div', { class: 'br-two-col' },
+      el('div', {},
+        el('div', { class: 'br-card-tinted' },
+          el('div', { class: 'br-field' },
+            el('label', { for: 'sched-line-filter' }, 'Filter Lines by Name or Number'),
+            el('input', {
+              id: 'sched-line-filter',
+              type: 'search',
+              placeholder: 'Type Blue, Red, Worcester, Ferry, 504...',
+              value: state.schedFilterQuery,
+              onInput: (e) => {
+                state.schedFilterQuery = e.target.value;
+                const container = document.getElementById('schedules-lines-host');
+                if (container) {
+                  container.innerHTML = '';
+                  container.appendChild(buildSchedulesListInner(state.schedFilterQuery));
+                }
+              },
+            })
+          )
+        ),
+        el('div', { id: 'schedules-lines-host' }, buildSchedulesListInner(state.schedFilterQuery))
+      ),
+      el('aside', {},
+        el('div', { class: 'br-card' },
+          el('h3', { class: 'br-h3' }, 'Quick Line Jump'),
+          el('p', { class: 'br-muted' }, 'Choose any line to inspect weekday and weekend timetables, direction stops, and live alerts.'),
+          el('button', { type: 'button', class: 'br-btn', onClick: () => navigateTo('fares') }, 'Open Fare Calculator')
+        ),
+        el('div', { class: 'br-card' },
+          el('h3', { class: 'br-h3' }, 'Subway & Rapid Transit Map'),
+          mapUrl ? el('img', { class: 'br-map-img', src: mapUrl, alt: 'Greater Boston MBTA subway system map' }) : null,
+          el('p', { class: 'br-muted' }, 'MBTA Rapid Transit Map (Wikimedia Commons, CC BY-SA 4.0).')
+        )
+      )
+    )
+  );
+}
+
+// -------------------- Page 2b: Dedicated Line Detail Page --------------------
+
+function renderLineDetail() {
+  const route = routeById(state.lineId) || state.routes[0];
+  if (!route) return el('p', {}, 'Loading line...');
+  const lineStops = getStopsForRoute(route.id);
+  const lineAlerts = activeAlertsForRoute(route.id);
+  const dirNames = route.direction_names || ['Outbound', 'Inbound'];
+  const dirDests = route.direction_destinations || ['Outbound', 'Inbound'];
+  const heroColor = route.id === 'Red' || route.id === 'Mattapan' ? 'br-line-hero-red'
+    : route.id === 'Orange' ? 'br-line-hero-orange'
+    : route.id === 'Blue' ? 'br-line-hero-blue'
+    : route.id.startsWith('Green') ? 'br-line-hero-green'
+    : route.mode === 'commuter_rail' ? 'br-line-hero-cr'
+    : route.mode === 'ferry' ? 'br-line-hero-ferry' : 'br-line-hero-bus';
+
+  const visibleDeps = state.lineDepartures.slice(0, state.lineDepLimit);
+  const visibleStops = lineStops.slice(0, state.lineStopLimit);
+
+  return el('div', { 'data-view': 'line' },
+    el('div', { class: 'br-breadcrumb' },
+      el('a', { href: '#/', onClick: (e) => { e.preventDefault(); navigateTo('home'); } }, 'Home'),
+      ' / ',
+      el('a', { href: '#/schedules', onClick: (e) => { e.preventDefault(); navigateTo('schedules'); } }, 'Schedules & Maps'),
+      ` / ${route.long_name}`
+    ),
+    el('div', { class: `br-line-hero ${heroColor}` },
+      el('div', {},
+        el('h1', { class: 'br-hero-title' }, route.long_name),
+        el('div', {}, `${humanize(route.mode)} · ${lineStops.length} stations & stops · ${dirNames[0]} to ${dirDests[0]} / ${dirNames[1]} to ${dirDests[1]}`)
+      ),
+      el('div', { class: 'br-actions' },
+        el('button', {
+          type: 'button',
+          class: 'br-btn br-btn-sec',
+          onClick: () => navigateTo('alerts', { alertRouteFilter: route.id, alertModeFilter: '' }),
+        }, `Check Line Alerts (${lineAlerts.length})`),
+        el('button', { type: 'button', class: 'br-btn br-btn-sec', onClick: () => navigateTo('schedules') }, 'All Lines')
+      )
+    ),
+    el('div', { class: 'br-two-col' },
+      el('div', {},
+        el('div', { class: 'br-card' },
+          el('h2', { class: 'br-h2' }, 'Published Timetable'),
+          el('div', { class: 'br-form-grid' },
+            el('div', { class: 'br-field' },
+              el('label', { for: 'line-dir-select' }, 'Direction'),
+              el('select', {
+                id: 'line-dir-select',
+                value: String(state.lineDir),
+                onChange: (e) => { state.lineDir = Number(e.target.value); loadLineDepartures(); },
+              },
+                el('option', { value: '0' }, `${dirNames[0]} toward ${dirDests[0] || 'Terminus'}`),
+                el('option', { value: '1' }, `${dirNames[1]} toward ${dirDests[1] || 'Terminus'}`)
+              )
+            ),
+            el('div', { class: 'br-field' },
+              el('label', { for: 'line-day-select' }, 'Service Day'),
+              el('select', {
+                id: 'line-day-select',
+                value: state.lineDay,
+                onChange: (e) => { state.lineDay = e.target.value; loadLineDepartures(); },
+              },
+                el('option', { value: 'weekday' }, 'Weekday'),
+                el('option', { value: 'saturday' }, 'Saturday'),
+                el('option', { value: 'sunday' }, 'Sunday')
+              )
+            ),
+            el('div', { class: 'br-field' },
+              el('label', { for: 'line-origin-select' }, 'Origin Station'),
+              el('select', {
+                id: 'line-origin-select',
+                value: state.lineOriginStop,
+                onChange: (e) => { state.lineOriginStop = e.target.value; loadLineDepartures(); },
+              },
+                el('option', { value: '' }, 'All Scheduled Stops on Line'),
+                ...lineStops.map((s) => el('option', { value: s.id }, `${s.name}${s.zone ? ` (Zone ${s.zone})` : ''}`))
+              )
+            ),
+            el('div', { class: 'br-field' },
+              el('label', { for: 'line-dest-select' }, 'Destination Station (Optional)'),
+              el('select', {
+                id: 'line-dest-select',
+                value: state.lineDestStop,
+                onChange: (e) => { state.lineDestStop = e.target.value; loadLineDepartures(); },
+              },
+                el('option', { value: '' }, 'Any Downstream Station'),
+                ...lineStops.map((s) => el('option', { value: s.id }, `${s.name}${s.zone ? ` (Zone ${s.zone})` : ''}`))
+              )
+            )
+          ),
+          visibleDeps.length === 0
+            ? el('p', { class: 'br-muted' }, 'No published departures match this combination of direction, day, and stops. Try switching direction or clearing the destination filter.')
+            : el('div', {},
+                el('table', { class: 'br-table' },
+                  el('thead', {}, el('tr', {}, el('th', {}, 'Departure'), el('th', {}, 'Station'), el('th', {}, 'Headsign'), el('th', {}, 'Day'))),
+                  el('tbody', {},
+                    ...visibleDeps.map((sc) => el('tr', {},
+                      el('td', {}, el('strong', {}, sc.departure_time)),
+                      el('td', {}, stopName(sc.stop_id)),
+                      el('td', {}, sc.headsign || sc.direction_name || (sc.direction_id === 0 ? dirDests[0] : dirDests[1])),
+                      el('td', {}, humanize(sc.service_day))
+                    ))
+                  )
+                ),
+                state.lineDepartures.length > visibleDeps.length
+                  ? el('div', { class: 'br-actions' },
+                      el('button', { type: 'button', class: 'br-btn br-btn-sec br-btn-sm', onClick: () => { state.lineDepLimit += 30; render(); } },
+                        `Show more departures (${state.lineDepartures.length - visibleDeps.length} remaining)`
+                      )
+                    )
+                  : null
+              )
+        ),
+        el('div', { class: 'br-card' },
+          el('h2', { class: 'br-h2' }, `Stations on ${route.long_name} (${lineStops.length})`),
+          ...visibleStops.map((s, idx) => el('div', { class: 'br-list-row br-row-flex' },
+            el('div', {},
+              el('strong', {}, `${idx + 1}. ${s.name}`),
+              el('div', { class: 'br-muted' }, `${s.municipality || 'Boston'}${s.zone ? ` · Zone ${s.zone}` : ''}${s.wheelchair_accessible ? ' · Wheelchair Accessible' : ''}`)
+            ),
+            el('div', { class: 'br-actions' },
+              el('button', {
+                type: 'button',
+                class: 'br-btn br-btn-sec br-btn-sm',
+                onClick: () => { state.lineOriginStop = s.id; loadLineDepartures(); },
+              }, 'Departures')
+            )
+          )),
+          lineStops.length > visibleStops.length
+            ? el('button', { type: 'button', class: 'br-btn br-btn-sec br-btn-sm', onClick: () => { state.lineStopLimit += 30; render(); } },
+                `Show more stations (${lineStops.length - visibleStops.length} remaining)`
+              )
+            : null
+        )
+      ),
+      el('aside', {},
+        el('div', { class: 'br-card' },
+          el('h3', { class: 'br-h3' }, `Active Alerts (${lineAlerts.length})`),
+          lineAlerts.length === 0
+            ? el('p', { class: 'br-muted' }, 'Normal service reported on this line right now.')
+            : el('div', {}, ...lineAlerts.map((a) => el('div', { class: `br-alert-card br-alert-${a.severity}` },
+                el('strong', {}, a.header),
+                el('p', { class: 'br-muted' }, a.description || ''),
+                el('div', { class: 'br-muted' }, `Active from ${fmtDateTime(a.active_from)}`)
+              )))
+        )
+      )
+    )
+  );
+}
+
+// -------------------- Page 3: Service Alerts --------------------
+
+function renderAlerts() {
+  const sourceList = state.alertStatusFilter === 'historical'
+    ? state.allAlerts
+    : state.allAlerts.filter((a) => a.status === state.alertStatusFilter);
+
+  const routeModeMap = new Map(state.routes.map((r) => [r.id, r.mode]));
+  const filtered = sourceList.filter((a) => {
+    const rids = a.route_ids && a.route_ids.length ? a.route_ids : [a.route_id];
+    if (state.alertModeFilter === 'access') {
+      if (!a.accessibility_related) return false;
+    } else if (state.alertModeFilter === 'subway') {
+      if (!rids.some((r) => routeModeMap.get(r) === 'subway' || routeModeMap.get(r) === 'light_rail')) return false;
+    } else if (state.alertModeFilter === 'bus') {
+      if (!rids.some((r) => routeModeMap.get(r) === 'bus' || routeModeMap.get(r) === 'express_bus')) return false;
+    } else if (state.alertModeFilter) {
+      if (!rids.some((r) => routeModeMap.get(r) === state.alertModeFilter)) return false;
+    }
+    if (state.alertRouteFilter && !rids.includes(state.alertRouteFilter)) return false;
+    if (state.alertStopFilter && !(a.stop_ids || []).includes(state.alertStopFilter)) return false;
+    return true;
   });
+
+  const alertStopIds = new Set();
+  for (const a of state.allAlerts) for (const sid of (a.stop_ids || [])) alertStopIds.add(sid);
+  const alertStops = [...alertStopIds].map((id) => stopById(id)).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
+  const visible = filtered.slice(0, state.alertLimit);
+
+  return el('div', { 'data-view': 'alerts' },
+    el('div', { class: 'br-breadcrumb' },
+      el('a', { href: '#/', onClick: (e) => { e.preventDefault(); navigateTo('home'); } }, 'Home'),
+      ' / Alerts'
+    ),
+    el('h1', { class: 'br-page-title' }, 'Alerts'),
+    el('div', { class: 'br-two-col-left' },
+      el('aside', {},
+        el('div', { class: 'br-card-tinted' },
+          el('h3', { class: 'br-h3' }, 'Get Commute Alerts'),
+          el('p', { class: 'br-muted' }, 'Save your daily routes and stations to track elevator outages and service changes.'),
+          el('button', { type: 'button', class: 'br-btn', onClick: () => navigateTo('commutes') }, 'Manage Saved Commutes')
+        ),
+        el('div', { class: 'br-card' },
+          el('h3', { class: 'br-h3' }, 'Filter Alerts'),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'alert-route-filter' }, 'Transit Line'),
+            el('select', {
+              id: 'alert-route-filter',
+              value: state.alertRouteFilter,
+              onChange: (e) => { state.alertRouteFilter = e.target.value; state.alertLimit = 25; render(); },
+            },
+              el('option', { value: '' }, 'All Lines'),
+              ...state.routes.map((r) => el('option', { value: r.id }, r.long_name))
+            )
+          ),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'alert-stop-filter' }, 'Station'),
+            el('select', {
+              id: 'alert-stop-filter',
+              value: state.alertStopFilter,
+              onChange: (e) => { state.alertStopFilter = e.target.value; state.alertLimit = 25; render(); },
+            },
+              el('option', { value: '' }, 'All Stations'),
+              ...alertStops.map((s) => el('option', { value: s.id }, s.name))
+            )
+          ),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'alert-status-filter' }, 'Timeframe'),
+            el('select', {
+              id: 'alert-status-filter',
+              value: state.alertStatusFilter,
+              onChange: (e) => { state.alertStatusFilter = e.target.value; state.alertLimit = 25; render(); },
+            },
+              el('option', { value: 'active' }, 'Active Now'),
+              el('option', { value: 'upcoming' }, 'Upcoming Planned Work'),
+              el('option', { value: 'historical' }, 'Include 2025-2026 Historical')
+            )
+          ),
+          el('button', {
+            type: 'button',
+            class: 'br-btn br-btn-sec br-btn-sm',
+            id: 'toggle-hist-alerts-btn',
+            onClick: () => {
+              state.alertStatusFilter = state.alertStatusFilter === 'historical' ? 'active' : 'historical';
+              state.alertLimit = 25;
+              render();
+            },
+          }, state.alertStatusFilter === 'historical' ? 'Show Active Only' : 'Include 2025-2026 Historical')
+        )
+      ),
+      el('div', {},
+        el('div', { class: 'br-mode-tabs' },
+          ...[
+            ['', 'All Modes', 'alert'],
+            ['subway', 'Subway', 'subway'],
+            ['bus', 'Bus', 'bus'],
+            ['commuter_rail', 'Rail', 'commuter_rail'],
+            ['ferry', 'Ferry', 'ferry'],
+            ['access', 'Access', 'access'],
+          ].map(([val, lbl, icon]) => el('button', {
+            type: 'button',
+            class: `br-mode-tab ${state.alertModeFilter === val ? 'active' : ''}`,
+            onClick: () => { state.alertModeFilter = val; state.alertLimit = 25; render(); },
+          }, svgIcon(icon), lbl))
+        ),
+        buildSubwayStatusCard(),
+        el('div', { class: 'br-row-flex' },
+          el('h2', { class: 'br-h2' }, `Station & Service Alerts (${filtered.length})`),
+          (state.alertRouteFilter || state.alertStopFilter || state.alertModeFilter)
+            ? el('button', {
+                type: 'button',
+                class: 'br-btn br-btn-sec br-btn-sm',
+                onClick: () => { state.alertModeFilter = ''; state.alertRouteFilter = ''; state.alertStopFilter = ''; render(); },
+              }, 'Reset Filters')
+            : null
+        ),
+        visible.length === 0
+          ? el('div', { class: 'br-card' }, el('p', { class: 'br-muted' }, 'No alerts match your current filters.'))
+          : el('div', {},
+              ...visible.map((a) => {
+                const rids = a.route_ids && a.route_ids.length ? a.route_ids : [a.route_id];
+                const stBadgeCls = a.status === 'active' ? 'br-badge-amber' : a.status === 'upcoming' ? 'br-badge-blue' : 'br-badge-gray';
+                const stLabel = a.status === 'active' ? 'Active' : a.status === 'upcoming' ? 'Upcoming' : 'Ended';
+                return el('article', { class: `br-alert-card br-alert-${a.severity}`, 'data-alert-id': a.id },
+                  el('div', { class: 'br-row-flex' },
+                    el('div', { class: 'br-actions' },
+                      ...rids.slice(0, 6).map((rid) => buildLinePill(rid)),
+                      rids.length > 6 ? el('span', { class: 'br-muted' }, `+${rids.length - 6} more`) : null,
+                      el('span', { class: 'br-badge br-badge-gray' }, humanize(a.effect)),
+                      a.accessibility_related ? el('span', { class: 'br-badge br-badge-blue' }, 'Accessibility') : null
+                    ),
+                    el('span', { class: `br-badge ${stBadgeCls}` }, stLabel)
+                  ),
+                  el('h3', { class: 'br-h3' }, a.header),
+                  a.description && a.description !== a.header ? el('p', {}, a.description) : null,
+                  el('div', { class: 'br-muted' },
+                    `Published ${fmtDateTime(a.created_at)} · Active ${fmtDateTime(a.active_from)}${a.active_until ? ` to ${fmtDateTime(a.active_until)}` : ' (ongoing)'}`,
+                    (a.stop_ids && a.stop_ids.length) ? ` · Stations: ${a.stop_ids.map((sid) => stopName(sid)).join(', ')}` : ''
+                  )
+                );
+              }),
+              filtered.length > visible.length
+                ? el('div', { class: 'br-actions' },
+                    el('button', {
+                      type: 'button',
+                      class: 'br-btn br-btn-sec',
+                      id: 'alerts-show-more-btn',
+                      onClick: () => { state.alertLimit += 40; render(); },
+                    }, `Show more alerts (${filtered.length - visible.length} remaining)`),
+                    el('button', {
+                      type: 'button',
+                      class: 'br-btn br-btn-sec',
+                      onClick: () => { state.alertLimit = filtered.length; render(); },
+                    }, 'Show all')
+                  )
+                : null
+            )
+      )
+    )
+  );
+}
+
+// -------------------- Page 4: Fares Overview & Calculator --------------------
+
+function renderFares() {
+  const crStops = getCommuterRailStops();
+  const ferryRoutes = state.routes.filter((r) => r.mode === 'ferry');
+  const fare = state.fareResult;
+
+  return el('div', { 'data-view': 'fares' },
+    el('div', { class: 'br-breadcrumb' },
+      el('a', { href: '#/', onClick: (e) => { e.preventDefault(); navigateTo('home'); } }, 'Home'),
+      ' / Fares Overview'
+    ),
+    el('h1', { class: 'br-page-title' }, 'Fares Overview'),
+    el('div', { class: 'br-two-col' },
+      el('div', {},
+        el('h2', { class: 'br-h2' }, 'Standard One-Way Fares'),
+        el('div', { class: 'br-fare-cards' },
+          el('div', { class: 'br-fare-card br-fare-card-subway' },
+            svgIcon('subway'),
+            el('h3', { class: 'br-h3' }, 'Subway One-Way'),
+            el('div', { class: 'br-fare-price' }, '$2.40'),
+            el('p', { class: 'br-muted' }, 'CharlieCard, CharlieTicket, contactless payment, or cash')
+          ),
+          el('div', { class: 'br-fare-card br-fare-card-bus' },
+            svgIcon('bus'),
+            el('h3', { class: 'br-h3' }, 'Local Bus One-Way'),
+            el('div', { class: 'br-fare-price' }, '$1.70'),
+            el('p', { class: 'br-muted' }, 'Express Bus $1.70 during Fall Fare Pilot (standard $4.25)')
+          ),
+          el('div', { class: 'br-fare-card br-fare-card-cr' },
+            svgIcon('commuter_rail'),
+            el('h3', { class: 'br-h3' }, 'Commuter Rail One-Way'),
+            el('div', { class: 'br-fare-price' }, '$2.40 - $13.25'),
+            el('p', { class: 'br-muted' }, 'Zones 1A to 10; outer-zone trips use Interzone fares ($2.75 - $7.25)')
+          ),
+          el('div', { class: 'br-fare-card br-fare-card-ferry' },
+            svgIcon('ferry'),
+            el('h3', { class: 'br-h3' }, 'Ferry One-Way'),
+            el('div', { class: 'br-fare-price' }, '$2.40 - $9.75'),
+            el('p', { class: 'br-muted' }, 'Charlestown $2.40 · Winthrop/Quincy $6.50 · Lynn $7.00 · Hingham/Hull $9.75')
+          )
+        ),
+        el('div', { class: 'br-card' },
+          el('h2', { class: 'br-h2' }, 'Transfers Policy'),
+          el('h3', { class: 'br-h3' }, 'Subway, Bus, and Ferry'),
+          el('p', {}, 'During the Fall Fare Pilot (September 1 to December 31, 2026), riders get unlimited transfers within 2 hours across subway, bus, and ferry on the same payment method and pay only the highest-priced leg (for example, Bus + Red Line + Red Line totals $2.40).'),
+          el('h3', { class: 'br-h3' }, 'Commuter Rail Single Rides'),
+          el('p', {}, 'Single-ride Commuter Rail tickets do not include free transfers to subway or bus. Monthly Commuter Rail CharlieTicket passes include unlimited subway and local bus transfers.')
+        ),
+        el('div', { class: 'br-card' },
+          el('h2', { class: 'br-h2' }, 'Ferry Fares by Route'),
+          el('table', { class: 'br-table' },
+            el('thead', {}, el('tr', {}, el('th', {}, 'Ferry Route'), el('th', {}, 'Fare Zone'), el('th', {}, 'One-Way'), el('th', {}, 'Round Trip'))),
+            el('tbody', {},
+              ...ferryRoutes.map((r) => {
+                const ow = FERRY_ROUTE_FARE_CENTS[r.id] || 240;
+                const z = ow === 240 ? 'Inner Harbor Zone 1A' : ow === 650 ? 'Zone 1' : ow === 700 ? 'Zone 2' : 'Outer Harbor';
+                return el('tr', {}, el('td', {}, r.long_name), el('td', {}, z), el('td', {}, money(ow)), el('td', {}, money(ow * 2)));
+              })
+            )
+          )
+        )
+      ),
+      el('aside', {},
+        el('div', { class: 'br-card' },
+          el('h2', { class: 'br-h2' }, 'Fare Calculator'),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'fare-mode' }, 'Transit Mode'),
+            el('select', {
+              id: 'fare-mode',
+              value: state.fareMode,
+              onChange: (e) => { state.fareMode = e.target.value; runFareLookup(); },
+            },
+              el('option', { value: 'commuter_rail' }, 'Commuter Rail'),
+              el('option', { value: 'ferry' }, 'Ferry'),
+              el('option', { value: 'subway' }, 'Subway'),
+              el('option', { value: 'bus' }, 'Local Bus'),
+              el('option', { value: 'express_bus' }, 'Express Bus')
+            )
+          ),
+          state.fareMode === 'commuter_rail' ? el('div', {},
+            el('div', { class: 'br-field' },
+              el('label', { for: 'fare-origin' }, `Origin Station (${crStops.length} stations)`),
+              el('select', {
+                id: 'fare-origin',
+                value: state.fareOrigin,
+                onChange: (e) => { state.fareOrigin = e.target.value; runFareLookup(); },
+              }, ...crStops.map((s) => el('option', { value: s.id }, `${s.name} (Zone ${s.zone || '1A'})`)))
+            ),
+            el('div', { class: 'br-field' },
+              el('label', { for: 'fare-dest' }, 'Destination Station'),
+              el('select', {
+                id: 'fare-dest',
+                value: state.fareDest,
+                onChange: (e) => { state.fareDest = e.target.value; runFareLookup(); },
+              }, ...crStops.map((s) => el('option', { value: s.id }, `${s.name} (Zone ${s.zone || '1A'})`)))
+            )
+          ) : null,
+          state.fareMode === 'ferry' ? el('div', { class: 'br-field' },
+            el('label', { for: 'fare-ferry-route' }, 'Ferry Route'),
+            el('select', {
+              id: 'fare-ferry-route',
+              value: state.fareRouteId,
+              onChange: (e) => { state.fareRouteId = e.target.value; runFareLookup(); },
+            }, ...ferryRoutes.map((r) => el('option', { value: r.id }, `${r.long_name} (${money(FERRY_ROUTE_FARE_CENTS[r.id] || 240)})`)))
+          ) : null,
+          el('div', { class: 'br-field' },
+            el('label', { for: 'fare-asof' }, 'Travel Date'),
+            el('input', {
+              id: 'fare-asof',
+              type: 'date',
+              value: state.fareAsOf || nyParts(state.virtualNow).ymd,
+              onInput: (e) => { state.fareAsOf = e.target.value; state.fareAsOfUserEdited = true; },
+            })
+          ),
+          el('button', { type: 'button', class: 'br-btn', id: 'fare-lookup-btn', onClick: runFareLookup }, 'Calculate Fare'),
+          renderFeedbackBox('fares'),
+          fare ? el('div', { class: 'br-price-preview', id: 'fare-result-box' },
+            el('div', { class: 'br-muted' }, `${humanize(fare.mode)} · ${fare.is_interzone ? fare.zone : `Zone ${fare.zone}`} · ${fare.as_of_date}`),
+            el('div', { class: 'br-price-preview-amt' }, `${money(fare.one_way_cents)} one-way`),
+            el('div', {}, `Round trip: ${money(fare.round_trip_cents)}`),
+            el('div', {}, `Monthly pass (${humanize(fare.monthly_pass_type)}${fare.mode === 'commuter_rail' ? ` Zone ${fare.pass_zone || fare.zone}` : ''}): `,
+              el('strong', {}, money(fare.monthly_pass_cents)),
+              fare.cr_50pct_promo_active ? ` (50% off promo; standard ${money(fare.standard_monthly_pass_cents)})` : ' (standard rate)'
+            ),
+            el('div', { class: 'br-muted' }, fare.fall_fare_pilot_active ? 'Fall Fare Pilot active: Express Bus $1.70 and unlimited 2h transfers.' : 'Standard pre-pilot transfer rules apply.')
+          ) : null
+        )
+      )
+    )
+  );
+}
+
+// -------------------- Page 5: My Cards & Passes --------------------
+
+function renderCards() {
+  const actCards = activeCards();
+  const selectedPassCard = state.cards.find((c) => c.id === state.passCardId) || actCards[0] || null;
+  const passPreview = calcPassPricePreview(state.passType, state.passZone, state.passMonth);
+  const visiblePasses = state.passes.slice(0, state.passLimit);
+  const visibleTrips = state.trips.slice(0, state.tripLimit);
+
+  return el('div', { 'data-view': 'cards' },
+    el('div', { class: 'br-breadcrumb' },
+      el('a', { href: '#/', onClick: (e) => { e.preventDefault(); navigateTo('home'); } }, 'Home'),
+      ' / CharlieCards & Monthly Passes'
+    ),
+    el('h1', { class: 'br-page-title' }, 'CharlieCards & Monthly Passes'),
+    state.pendingCreditCents > 0
+      ? el('div', { class: 'br-inline-msg br-inline-warn', id: 'pending-credit-banner' },
+          `Pending Fare Claim Credit: ${money(state.pendingCreditCents)}. Unfreeze or replace a card below to apply this approved refund immediately.`
+        )
+      : null,
+    el('div', { class: 'br-two-col' },
+      el('div', {},
+        el('div', { class: 'br-card' },
+          el('h2', { class: 'br-h2' }, 'Your Transit Cards'),
+          renderFeedbackBox('cards-list'),
+          ...state.cards.map((card) => {
+            const stCls = card.status === 'active' ? 'br-badge-green' : card.status === 'frozen' ? 'br-badge-amber' : 'br-badge-gray';
+            return el('div', { class: 'br-list-row', 'data-card-id': card.id },
+              el('div', { class: 'br-row-flex' },
+                el('div', {},
+                  el('strong', {}, cardLabel(card)),
+                  ' ',
+                  el('span', { class: `br-badge ${stCls}` }, humanize(card.status))
+                ),
+                el('strong', {}, `Stored Value: ${money(card.balance_cents)}`)
+              ),
+              card.status !== 'replaced' ? el('div', { class: 'br-actions' },
+                card.status === 'active'
+                  ? el('button', {
+                      type: 'button',
+                      class: 'br-btn br-btn-sec br-btn-sm',
+                      disabled: state.inFlight.has(`freeze-${card.id}`),
+                      onClick: () => runWrite(`freeze-${card.id}`, 'cards-list', 'bayride.card.freeze', { card_id: card.id, reason: 'Frozen from web wallet' }, () => `${cardLabel(card)} has been frozen.`),
+                    }, 'Freeze Card')
+                  : el('button', {
+                      type: 'button',
+                      class: 'br-btn br-btn-sm',
+                      disabled: state.inFlight.has(`unfreeze-${card.id}`),
+                      onClick: () => runWrite(`unfreeze-${card.id}`, 'cards-list', 'bayride.card.unfreeze', { card_id: card.id }, (out) => {
+                        const creditMsg = out.applied_pending_credit_cents > 0 ? ` Applied ${money(out.applied_pending_credit_cents)} pending fare refund.` : '';
+                        return `${cardLabel(card)} is active again.${creditMsg}`;
+                      }),
+                    }, 'Unfreeze Card'),
+                el('button', {
+                  type: 'button',
+                  class: 'br-btn br-btn-sec br-btn-sm',
+                  disabled: state.inFlight.has(`replace-${card.id}`),
+                  onClick: () => openConfirmModal({
+                    title: 'Replace Card & Transfer Balance',
+                    bodyLines: [
+                      `Card to deactivate: ${cardLabel(card)}`,
+                      `Stored value transferred: ${money(card.balance_cents)}${state.pendingCreditCents > 0 ? ` plus ${money(state.pendingCreditCents)} pending refund credit` : ''}`,
+                      'All active and scheduled monthly passes will transfer automatically to your new card.',
+                    ],
+                    confirmLabel: 'Replace Card',
+                    onConfirm: () => runWrite(`replace-${card.id}`, 'cards-list', 'bayride.card.replace_and_transfer', { source_card_id: card.id, new_nickname: 'Replacement CharlieCard' }, (out) => `Issued replacement card ${out.replacement_card_id} with ${money(out.balance_cents)} balance.`),
+                  }),
+                }, 'Replace & Transfer')
+              ) : el('div', { class: 'br-muted' }, `Replaced by ${card.replaced_by_card_id || 'new card'}`)
+            );
+          })
+        ),
+        el('div', { class: 'br-card' },
+          el('h2', { class: 'br-h2' }, `Monthly Passes (${state.passes.length})`),
+          renderFeedbackBox('passes-list'),
+          ...visiblePasses.map((p) => {
+            const pCard = state.cards.find((x) => x.id === p.card_id);
+            const stCls = p.status === 'active' ? 'br-badge-green' : p.status === 'scheduled' ? 'br-badge-blue' : 'br-badge-gray';
+            const canCancelAuto = p.auto_pay && !p.auto_renew_cancelled && (p.status === 'scheduled' || p.status === 'active');
+            return el('div', { class: 'br-list-row br-row-flex', 'data-pass-id': p.id },
+              el('div', {},
+                el('strong', {}, `${p.valid_month} · ${humanize(p.pass_type)}${p.pass_type === 'commuter_rail_monthly' ? ` (Zone ${p.zone})` : ''}`),
+                ' ',
+                el('span', { class: `br-badge ${stCls}` }, humanize(p.status)),
+                p.auto_pay ? el('span', { class: 'br-badge br-badge-blue' }, p.auto_renew_cancelled ? 'Auto-pay Off' : 'Auto-pay') : null,
+                el('div', { class: 'br-muted' }, `${money(p.price_cents)} · ${pCard ? cardLabel(pCard) : p.card_id}`)
+              ),
+              canCancelAuto
+                ? el('button', {
+                    type: 'button',
+                    class: 'br-btn br-btn-sec br-btn-sm',
+                    disabled: state.inFlight.has(`cancel-pass-${p.id}`),
+                    onClick: () => openConfirmModal({
+                      title: p.status === 'scheduled' ? 'Cancel Scheduled Auto-pay Pass' : 'Cancel Monthly Auto-pay Renewal',
+                      bodyLines: [
+                        `Pass: ${humanize(p.pass_type)}${p.pass_type === 'commuter_rail_monthly' ? ` Zone ${p.zone}` : ''} (${p.valid_month})`,
+                        `Card: ${pCard ? cardLabel(pCard) : p.card_id}`,
+                        p.status === 'active'
+                          ? 'Your current month pass remains valid through month end. No partial-month refund is issued.'
+                          : 'This scheduled upcoming Auto-pay renewal will be cancelled before billing.',
+                      ],
+                      confirmLabel: 'Confirm Cancellation',
+                      onConfirm: () => runWrite(`cancel-pass-${p.id}`, 'passes-list', 'bayride.pass.cancel', { pass_id: p.id }, (out) => out.note || `Cancelled Auto-pay pass ${p.valid_month}.`),
+                    }),
+                  }, p.status === 'scheduled' ? 'Cancel Scheduled Pass' : 'Cancel Auto-pay')
+                : null
+            );
+          }),
+          state.passes.length > visiblePasses.length
+            ? el('button', { type: 'button', class: 'br-btn br-btn-sec br-btn-sm', onClick: () => { state.passLimit += 20; render(); } },
+                `Show more passes (${state.passes.length - visiblePasses.length} remaining)`
+              )
+            : null
+        ),
+        el('div', { class: 'br-card' },
+          el('h2', { class: 'br-h2' }, `Recent Tap History (${state.trips.length})`),
+          el('table', { class: 'br-table' },
+            el('thead', {}, el('tr', {}, el('th', {}, 'Date & Time'), el('th', {}, 'Line & Station'), el('th', {}, 'Fare'), el('th', {}, 'Payment'))),
+            el('tbody', {},
+              ...visibleTrips.map((t) => el('tr', {},
+                el('td', {}, fmtDateTime(t.tapped_at)),
+                el('td', {}, buildLinePill(t.route_id), ` ${stopName(t.stop_id)}`),
+                el('td', {}, el('strong', {}, money(t.fare_cents)), t.fare_error ? el('span', { class: 'br-badge br-badge-red' }, 'Disputed') : null),
+                el('td', {}, humanize(t.charged_from))
+              ))
+            )
+          ),
+          state.trips.length > visibleTrips.length
+            ? el('div', { class: 'br-actions' },
+                el('button', { type: 'button', class: 'br-btn br-btn-sec br-btn-sm', onClick: () => { state.tripLimit += 30; render(); } },
+                  `Show more taps (${state.trips.length - visibleTrips.length} remaining)`
+                ),
+                el('button', { type: 'button', class: 'br-btn br-btn-sec br-btn-sm', onClick: () => { state.tripLimit = state.trips.length; render(); } }, 'Show all taps')
+              )
+            : null
+        )
+      ),
+      el('aside', {},
+        el('div', { class: 'br-card' },
+          el('h3', { class: 'br-h3' }, 'Add Stored Value'),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'add-val-card' }, 'Active Card'),
+            el('select', {
+              id: 'add-val-card',
+              value: state.loadCardId,
+              onChange: (e) => { state.loadCardId = e.target.value; render(); },
+            },
+              actCards.length === 0
+                ? el('option', { value: '' }, 'No active card available')
+                : actCards.map((c) => el('option', { value: c.id }, `${cardLabel(c)} — ${money(c.balance_cents)}`))
+            )
+          ),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'add-val-amt' }, 'Amount ($1.00 - $100.00, wallet cap $100.00)'),
+            el('input', {
+              id: 'add-val-amt',
+              type: 'text',
+              value: state.loadAmount,
+              onInput: (e) => { state.loadAmount = e.target.value; },
+            })
+          ),
+          el('button', {
+            type: 'button',
+            class: 'br-btn',
+            id: 'add-val-btn',
+            disabled: actCards.length === 0 || state.inFlight.has('add_value'),
+            onClick: () => {
+              const val = Number(state.loadAmount);
+              if (!Number.isFinite(val) || val < 1 || val > 100) {
+                setFeedback('add-val', 'Please enter a valid dollar amount between $1.00 and $100.00.', 'err');
+                render();
+                return;
+              }
+              const cents = Math.round(val * 100);
+              const card = state.cards.find((x) => x.id === state.loadCardId);
+              if (!card || card.status !== 'active') {
+                setFeedback('add-val', 'Please select an active transit card before loading stored value.', 'err');
+                render();
+                return;
+              }
+              runWrite('add_value', 'add-val', 'bayride.card.add_value', { card_id: card.id, amount_cents: cents }, (out) => `Loaded ${money(cents)} onto ${cardLabel(card)}. New balance: ${money(out.balance_cents)}.`);
+            },
+          }, state.inFlight.has('add_value') ? 'Loading...' : 'Load Stored Value'),
+          renderFeedbackBox('add-val', state.feedback['add-val'] && state.feedback['add-val'].kind === 'err' ? 'add-val-error' : null)
+        ),
+        el('div', { class: 'br-card' },
+          el('h3', { class: 'br-h3' }, 'Schedule Monthly Pass'),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'pass-card-select' }, 'Transit Card'),
+            el('select', {
+              id: 'pass-card-select',
+              value: state.passCardId,
+              onChange: (e) => { state.passCardId = e.target.value; render(); },
+            },
+              actCards.length === 0
+                ? el('option', { value: '' }, 'No active card available')
+                : actCards.map((c) => el('option', { value: c.id }, cardLabel(c)))
+            )
+          ),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'pass-type-select' }, 'Pass Type'),
+            el('select', {
+              id: 'pass-type-select',
+              value: state.passType,
+              onChange: (e) => { state.passType = e.target.value; render(); },
+            },
+              el('option', { value: 'commuter_rail_monthly' }, 'Commuter Rail Monthly Pass'),
+              el('option', { value: 'monthly_linkpass' }, 'Monthly LinkPass (Subway & Local Bus)'),
+              el('option', { value: 'local_bus_monthly' }, 'Local Bus Monthly Pass'),
+              el('option', { value: 'inner_harbor_ferry_monthly' }, 'Inner Harbor Ferry Monthly Pass')
+            )
+          ),
+          state.passType === 'commuter_rail_monthly' ? el('div', { class: 'br-field' },
+            el('label', { for: 'pass-zone-select' }, 'Commuter Rail Zone'),
+            el('select', {
+              id: 'pass-zone-select',
+              value: state.passZone,
+              onChange: (e) => { state.passZone = e.target.value; render(); },
+            }, ...ZONE_ORDER.map((z) => el('option', { value: z }, `Zone ${z}`)))
+          ) : null,
+          el('div', { class: 'br-field' },
+            el('label', { for: 'pass-month-input' }, 'Pass Month (YYYY-MM)'),
+            el('input', {
+              id: 'pass-month-input',
+              type: 'month',
+              value: state.passMonth,
+              onInput: (e) => { state.passMonth = e.target.value; render(); },
+            })
+          ),
+          el('label', { class: 'br-actions' },
+            el('input', {
+              id: 'pass-autopay-check',
+              type: 'checkbox',
+              checked: state.passAutoPay,
+              onChange: (e) => { state.passAutoPay = e.target.checked; render(); },
+            }),
+            'Enroll in Monthly Auto-pay (cutoff: 22nd at 5:00 PM ET)'
+          ),
+          el('div', { class: 'br-price-preview', id: 'pass-price-preview' },
+            el('div', { class: 'br-muted' }, `${humanize(state.passType)}${state.passType === 'commuter_rail_monthly' ? ` · Zone ${state.passZone}` : ''} · ${state.passMonth}`),
+            el('div', { class: 'br-price-preview-amt' }, money(passPreview.cents)),
+            el('div', { class: 'br-muted' },
+              `Card: ${selectedPassCard ? cardLabel(selectedPassCard) : 'None selected'} · `,
+              passPreview.promo ? `50% off promo (standard ${money(passPreview.std)})` : 'Standard rate',
+              ' · Monthly passes are non-refundable.'
+            )
+          ),
+          el('button', {
+            type: 'button',
+            class: 'br-btn',
+            id: 'schedule-pass-btn',
+            disabled: actCards.length === 0 || state.inFlight.has('schedule_pass'),
+            onClick: () => {
+              if (!/^\d{4}-\d{2}$/.test(state.passMonth)) {
+                setFeedback('schedule-pass', 'Please choose a valid pass month in YYYY-MM format.', 'err');
+                render();
+                return;
+              }
+              if (!selectedPassCard) {
+                setFeedback('schedule-pass', 'Please choose an active card before scheduling a pass.', 'err');
+                render();
+                return;
+              }
+              const zLabel = state.passType === 'commuter_rail_monthly' ? `Zone ${state.passZone}` : 'All Covered Zones';
+              openConfirmModal({
+                title: 'Confirm Monthly Pass Purchase',
+                bodyLines: [
+                  `Pass: ${humanize(state.passType)} (${zLabel}) for ${state.passMonth}`,
+                  `Price: ${money(passPreview.cents)} (${passPreview.promo ? '50% promotional rate' : 'standard rate'})`,
+                  `Transit Card: ${cardLabel(selectedPassCard)}`,
+                  `Billing: ${state.passAutoPay ? 'Monthly Auto-pay (renews automatically unless cancelled)' : 'One-time monthly pass purchase'}`,
+                  'Policy: Monthly passes are non-refundable once purchased.',
+                ],
+                confirmLabel: `Confirm ${money(passPreview.cents)} Pass`,
+                onConfirm: () => runWrite('schedule_pass', 'schedule-pass', 'bayride.pass.schedule', {
+                  card_id: selectedPassCard.id,
+                  pass_type: state.passType,
+                  zone: state.passType === 'commuter_rail_monthly' ? state.passZone : '1A',
+                  valid_month: state.passMonth,
+                  auto_pay: Boolean(state.passAutoPay),
+                }, (out) => `Scheduled ${state.passMonth} pass on ${cardLabel(selectedPassCard)} for ${money(out.price_cents)}.`),
+              });
+            },
+          }, 'Schedule Monthly Pass'),
+          renderFeedbackBox('schedule-pass')
+        )
+      )
+    )
+  );
+}
+
+// -------------------- Page 6: Mobile Tickets --------------------
+
+function renderTickets() {
+  const ticketRoutes = state.routes.filter((r) => r.mode === 'commuter_rail' || r.mode === 'ferry');
+  const route = routeById(state.ticketRouteId) || ticketRoutes[0];
+  const rStops = route ? getStopsForRoute(route.id) : [];
+  const origin = stopById(state.ticketOriginId) || rStops[0];
+  const dest = stopById(state.ticketDestId) || rStops[rStops.length - 1];
+  const isFerry = route && route.mode === 'ferry';
+  if (isFerry && state.ticketType === 'weekend_pass') state.ticketType = 'one_way';
+  const preview = calcTicketPricePreview(route, origin, dest, state.ticketType);
+
+  return el('div', { 'data-view': 'tickets' },
+    el('div', { class: 'br-breadcrumb' },
+      el('a', { href: '#/', onClick: (e) => { e.preventDefault(); navigateTo('home'); } }, 'Home'),
+      ' / Mobile Tickets'
+    ),
+    el('h1', { class: 'br-page-title' }, 'Mobile Tickets (mTicket Wallet)'),
+    el('div', { class: 'br-two-col' },
+      el('div', {},
+        el('div', { class: 'br-card' },
+          el('h2', { class: 'br-h2' }, `Your Tickets (${state.tickets.length})`),
+          renderFeedbackBox('ticket-wallet'),
+          state.tickets.length === 0
+            ? el('p', { class: 'br-muted' }, 'No mobile tickets in your wallet yet.')
+            : el('div', {}, ...state.tickets.map((tk) => {
+                const stCls = tk.status === 'active' ? 'br-badge-blue' : tk.status === 'activated' ? 'br-badge-green' : 'br-badge-gray';
+                return el('div', { class: 'br-list-row br-row-flex', 'data-ticket-id': tk.id },
+                  el('div', {},
+                    el('div', { class: 'br-actions' },
+                      buildLinePill(tk.route_id),
+                      el('strong', {}, `${humanize(tk.ticket_type)} · ${money(tk.price_cents)}`),
+                      el('span', { class: `br-badge ${stCls}` }, tk.status.toUpperCase())
+                    ),
+                    el('div', {}, `${stopName(tk.origin_stop_id)} → ${stopName(tk.destination_stop_id)} (${tk.zone})`),
+                    el('div', { class: 'br-muted' },
+                      `Purchased ${fmtDateTime(tk.purchased_at)}`,
+                      tk.activated_at ? ` · Activated until ${fmtDateTime(tk.activation_expires_at)}` : ` · Expires ${fmtDateShort(tk.expires_at)}`
+                    )
+                  ),
+                  tk.status === 'active' ? el('div', { class: 'br-actions' },
+                    el('button', {
+                      type: 'button',
+                      class: 'br-btn br-btn-sm',
+                      id: `activate-${tk.id}`,
+                      onClick: () => openConfirmModal({
+                        title: 'Activate Mobile Ticket',
+                        bodyLines: [
+                          `Ticket: ${humanize(tk.ticket_type)} on ${routeLabel(tk.route_id)} (${money(tk.price_cents)})`,
+                          `Trip: ${stopName(tk.origin_stop_id)} → ${stopName(tk.destination_stop_id)}`,
+                          tk.ticket_type === 'weekend_pass'
+                            ? 'Weekend Pass can only be activated on Saturday or Sunday and stays valid through Sunday 11:59 PM ET.'
+                            : tk.ticket_type === 'round_trip'
+                              ? 'Round-trip tickets remain valid through 11:59 PM ET today for both outbound and return travel.'
+                              : 'One-way tickets expire 3 hours after activation and cannot be deactivated or voided.',
+                        ],
+                        confirmLabel: 'Activate Now',
+                        onConfirm: () => runWrite(`activate-${tk.id}`, 'ticket-wallet', 'bayride.ticket.activate', { ticket_id: tk.id }, (out) => `Ticket activated. Valid until ${fmtDateTime(out.activation_expires_at)}.`),
+                      }),
+                    }, 'Activate'),
+                    el('button', {
+                      type: 'button',
+                      class: 'br-btn br-btn-sec br-btn-sm',
+                      id: `void-${tk.id}`,
+                      onClick: () => runWrite(`void-${tk.id}`, 'ticket-wallet', 'bayride.ticket.void', { ticket_id: tk.id }, (out) => `Ticket voided. Refunded ${money(out.refund_cents)}.`),
+                    }, 'Void (24h)')
+                  ) : null
+                );
+              }))
+        )
+      ),
+      el('aside', {},
+        el('div', { class: 'br-card' },
+          el('h3', { class: 'br-h3' }, 'Buy Mobile Ticket'),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'ticket-route' }, 'Commuter Rail or Ferry Line'),
+            el('select', {
+              id: 'ticket-route',
+              value: route ? route.id : '',
+              onChange: (e) => {
+                state.ticketRouteId = e.target.value;
+                const nextStops = getStopsForRoute(state.ticketRouteId);
+                state.ticketOriginId = nextStops[0] ? nextStops[0].id : '';
+                state.ticketDestId = nextStops[nextStops.length - 1] ? nextStops[nextStops.length - 1].id : '';
+                const nr = routeById(state.ticketRouteId);
+                if (nr && nr.mode === 'ferry' && state.ticketType === 'weekend_pass') state.ticketType = 'one_way';
+                render();
+              },
+            }, ...ticketRoutes.map((r) => el('option', { value: r.id }, r.long_name)))
+          ),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'ticket-origin' }, 'Origin Station / Dock'),
+            el('select', {
+              id: 'ticket-origin',
+              value: origin ? origin.id : '',
+              onChange: (e) => { state.ticketOriginId = e.target.value; render(); },
+            }, ...rStops.map((s) => el('option', { value: s.id }, `${s.name}${s.zone ? ` (Zone ${s.zone})` : ''}`)))
+          ),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'ticket-dest' }, 'Destination Station / Dock'),
+            el('select', {
+              id: 'ticket-dest',
+              value: dest ? dest.id : '',
+              onChange: (e) => { state.ticketDestId = e.target.value; render(); },
+            }, ...rStops.map((s) => el('option', { value: s.id }, `${s.name}${s.zone ? ` (Zone ${s.zone})` : ''}`)))
+          ),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'ticket-type' }, 'Ticket Type'),
+            el('select', {
+              id: 'ticket-type',
+              value: state.ticketType,
+              onChange: (e) => { state.ticketType = e.target.value; render(); },
+            },
+              el('option', { value: 'one_way' }, 'One-Way Ticket'),
+              el('option', { value: 'round_trip' }, 'Round-Trip Ticket'),
+              !isFerry ? el('option', { value: 'weekend_pass' }, 'Commuter Rail Weekend Pass ($10.00)') : null
+            )
+          ),
+          isFerry ? el('p', { class: 'br-muted' }, 'Note: The $10 Weekend Pass is valid on Commuter Rail lines only, not ferries.') : null,
+          el('div', { class: 'br-price-preview', id: 'ticket-price-preview' },
+            el('div', { class: 'br-muted' }, `${route ? route.long_name : ''} · ${preview.zoneLabel}`),
+            el('div', { class: 'br-price-preview-amt' }, money(preview.cents)),
+            el('div', { class: 'br-muted' }, preview.note)
+          ),
+          el('button', {
+            type: 'button',
+            class: 'br-btn',
+            id: 'buy-ticket-btn',
+            disabled: !route || !origin || !dest || origin.id === dest.id || preview.disabled || state.inFlight.has('buy_ticket'),
+            onClick: () => {
+              if (!origin || !dest || origin.id === dest.id) {
+                setFeedback('buy-ticket', 'Please choose different origin and destination stations.', 'err');
+                render();
+                return;
+              }
+              openConfirmModal({
+                title: 'Confirm Mobile Ticket Purchase',
+                bodyLines: [
+                  `Ticket: ${humanize(state.ticketType)} (${preview.zoneLabel})`,
+                  `Line: ${route.long_name}`,
+                  `Route: ${origin.name} → ${dest.name}`,
+                  `Total Price: ${money(preview.cents)}`,
+                  'Unused tickets may be voided within 24 hours of purchase.',
+                ],
+                confirmLabel: `Buy Ticket (${money(preview.cents)})`,
+                onConfirm: () => runWrite('buy_ticket', 'buy-ticket', 'bayride.ticket.purchase', {
+                  ticket_type: state.ticketType,
+                  route_id: route.id,
+                  origin_stop_id: origin.id,
+                  destination_stop_id: dest.id,
+                }, (out) => `Purchased ${humanize(state.ticketType)} (${out.zone}) for ${money(out.price_cents)}.`),
+              });
+            },
+          }, 'Buy Mobile Ticket'),
+          renderFeedbackBox('buy-ticket')
+        )
+      )
+    )
+  );
+}
+
+// -------------------- Page 7: Saved Commutes --------------------
+
+function renderCommutes() {
+  const subStops = getStopsForRoute(state.subRouteId);
+  const editStops = state.editingSubId ? getStopsForRoute(state.editSubRouteId) : [];
+
+  return el('div', { 'data-view': 'commutes' },
+    el('div', { class: 'br-breadcrumb' },
+      el('a', { href: '#/', onClick: (e) => { e.preventDefault(); navigateTo('home'); } }, 'Home'),
+      ' / Saved Commute Alerts'
+    ),
+    el('h1', { class: 'br-page-title' }, 'Saved Commute Alerts'),
+    el('div', { class: 'br-two-col' },
+      el('div', {},
+        el('div', { class: 'br-card' },
+          el('h2', { class: 'br-h2' }, `Your Subscriptions (${state.subscriptions.length})`),
+          renderFeedbackBox('sub-list'),
+          state.subscriptions.length === 0
+            ? el('p', { class: 'br-muted' }, 'No saved commute alerts yet.')
+            : el('div', {}, ...state.subscriptions.map((sub) => {
+                if (state.editingSubId === sub.id) {
+                  return el('div', { class: 'br-list-row', 'data-sub-id': sub.id },
+                    el('h3', { class: 'br-h3' }, 'Edit Commute Alert'),
+                    el('div', { class: 'br-field' },
+                      el('label', {}, 'Label'),
+                      el('input', { value: state.editSubLabel, onInput: (e) => { state.editSubLabel = e.target.value; } })
+                    ),
+                    el('div', { class: 'br-form-grid' },
+                      el('div', { class: 'br-field' },
+                        el('label', {}, 'Line'),
+                        el('select', {
+                          value: state.editSubRouteId,
+                          onChange: (e) => { state.editSubRouteId = e.target.value; state.editSubStopId = ''; render(); },
+                        }, ...state.routes.map((r) => el('option', { value: r.id }, r.long_name)))
+                      ),
+                      el('div', { class: 'br-field' },
+                        el('label', {}, 'Station (Optional)'),
+                        el('select', {
+                          value: state.editSubStopId,
+                          onChange: (e) => { state.editSubStopId = e.target.value; },
+                        },
+                          el('option', { value: '' }, 'All stations on this line'),
+                          ...editStops.map((s) => el('option', { value: s.id }, s.name))
+                        )
+                      )
+                    ),
+                    el('div', { class: 'br-field' },
+                      el('label', {}, 'Commute Window'),
+                      el('select', {
+                        value: state.editSubWindow,
+                        onChange: (e) => { state.editSubWindow = e.target.value; },
+                      },
+                        el('option', { value: 'weekday_am' }, humanize('weekday_am')),
+                        el('option', { value: 'weekday_pm' }, humanize('weekday_pm')),
+                        el('option', { value: 'all_day' }, humanize('all_day')),
+                        el('option', { value: 'weekend' }, humanize('weekend'))
+                      )
+                    ),
+                    el('label', { class: 'br-actions' },
+                      el('input', { type: 'checkbox', checked: state.editSubAccOnly, onChange: (e) => { state.editSubAccOnly = e.target.checked; } }),
+                      'Elevator & escalator accessibility alerts only'
+                    ),
+                    el('div', { class: 'br-actions' },
+                      el('button', {
+                        type: 'button',
+                        class: 'br-btn br-btn-sm',
+                        onClick: async () => {
+                          if (!state.editSubLabel.trim()) {
+                            setFeedback('sub-list', 'Please enter a label for this commute alert.', 'err');
+                            render();
+                            return;
+                          }
+                          const args = {
+                            id: sub.id,
+                            label: state.editSubLabel.trim(),
+                            route_id: state.editSubRouteId,
+                            stop_id: state.editSubStopId || null,
+                            window: state.editSubWindow,
+                            accessibility_only: Boolean(state.editSubAccOnly),
+                          };
+                          const res = await runWrite(`edit-sub-${sub.id}`, 'sub-list', 'bayride.subscription.update', args, () => `Updated commute alert "${args.label}".`);
+                          if (res) { state.editingSubId = null; render(); }
+                        },
+                      }, 'Save Changes'),
+                      el('button', { type: 'button', class: 'br-btn br-btn-sec br-btn-sm', onClick: () => { state.editingSubId = null; render(); } }, 'Cancel')
+                    )
+                  );
+                }
+                return el('div', { class: 'br-list-row br-row-flex', 'data-sub-id': sub.id },
+                  el('div', {},
+                    el('div', { class: 'br-actions' },
+                      buildLinePill(sub.route_id),
+                      el('strong', {}, sub.label),
+                      el('span', { class: `br-badge ${sub.status === 'active' ? 'br-badge-green' : 'br-badge-gray'}` }, humanize(sub.status))
+                    ),
+                    el('div', { class: 'br-muted' },
+                      `${routeLabel(sub.route_id)} · ${sub.stop_id ? stopName(sub.stop_id) : 'All stations'} · ${humanize(sub.window)}${sub.accessibility_only ? ' · Accessibility only' : ''}`
+                    )
+                  ),
+                  el('div', { class: 'br-actions' },
+                    el('button', {
+                      type: 'button',
+                      class: 'br-btn br-btn-sec br-btn-sm',
+                      onClick: () => {
+                        state.editingSubId = sub.id;
+                        state.editSubLabel = sub.label;
+                        state.editSubRouteId = sub.route_id;
+                        state.editSubStopId = sub.stop_id || '';
+                        state.editSubWindow = sub.window;
+                        state.editSubAccOnly = Boolean(sub.accessibility_only);
+                        render();
+                      },
+                    }, 'Edit'),
+                    el('button', {
+                      type: 'button',
+                      class: 'br-btn br-btn-sec br-btn-sm',
+                      onClick: () => runWrite(`toggle-sub-${sub.id}`, 'sub-list', 'bayride.subscription.update', { id: sub.id, status: sub.status === 'active' ? 'paused' : 'active' }, () => sub.status === 'active' ? `Paused "${sub.label}".` : `Resumed "${sub.label}".`),
+                    }, sub.status === 'active' ? 'Pause' : 'Resume'),
+                    el('button', {
+                      type: 'button',
+                      class: 'br-btn br-btn-danger br-btn-sm',
+                      onClick: () => runWrite(`del-sub-${sub.id}`, 'sub-list', 'bayride.subscription.delete', { id: sub.id }, () => `Deleted commute alert "${sub.label}".`),
+                    }, 'Delete')
+                  )
+                );
+              }))
+        )
+      ),
+      el('aside', {},
+        el('div', { class: 'br-card' },
+          el('h3', { class: 'br-h3' }, 'Save Commute Alert'),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'sub-label' }, 'Commute Name'),
+            el('input', {
+              id: 'sub-label',
+              placeholder: 'e.g., Morning Red Line to Park Street',
+              value: state.subLabel,
+              onInput: (e) => { state.subLabel = e.target.value; },
+            })
+          ),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'sub-route' }, 'Transit Line'),
+            el('select', {
+              id: 'sub-route',
+              value: state.subRouteId,
+              onChange: (e) => { state.subRouteId = e.target.value; state.subStopId = ''; render(); },
+            }, ...state.routes.map((r) => el('option', { value: r.id }, r.long_name)))
+          ),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'sub-stop' }, 'Station (Optional)'),
+            el('select', {
+              id: 'sub-stop',
+              value: state.subStopId,
+              onChange: (e) => { state.subStopId = e.target.value; },
+            },
+              el('option', { value: '' }, 'All stations on this line'),
+              ...subStops.map((s) => el('option', { value: s.id }, s.name))
+            )
+          ),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'sub-window' }, 'Commute Window'),
+            el('select', {
+              id: 'sub-window',
+              value: state.subWindow,
+              onChange: (e) => { state.subWindow = e.target.value; },
+            },
+              el('option', { value: 'weekday_am' }, humanize('weekday_am')),
+              el('option', { value: 'weekday_pm' }, humanize('weekday_pm')),
+              el('option', { value: 'all_day' }, humanize('all_day')),
+              el('option', { value: 'weekend' }, humanize('weekend'))
+            )
+          ),
+          el('label', { class: 'br-actions' },
+            el('input', { type: 'checkbox', checked: state.subAccOnly, onChange: (e) => { state.subAccOnly = e.target.checked; } }),
+            'Accessibility (elevator/escalator) alerts only'
+          ),
+          el('button', {
+            type: 'button',
+            class: 'br-btn',
+            id: 'create-sub-btn',
+            disabled: state.inFlight.has('create_sub'),
+            onClick: async () => {
+              const lbl = state.subLabel.trim();
+              if (!lbl) {
+                setFeedback('create-sub', 'Please enter a name for your commute alert.', 'err');
+                render();
+                return;
+              }
+              const args = {
+                label: lbl,
+                route_id: state.subRouteId,
+                window: state.subWindow,
+                accessibility_only: Boolean(state.subAccOnly),
+              };
+              if (state.subStopId) args.stop_id = state.subStopId;
+              const res = await runWrite('create_sub', 'create-sub', 'bayride.subscription.create', args, () => `Saved commute alert "${lbl}".`);
+              if (res) { state.subLabel = ''; render(); }
+            },
+          }, state.inFlight.has('create_sub') ? 'Saving...' : 'Save Commute Alert'),
+          renderFeedbackBox('create-sub')
+        )
+      )
+    )
+  );
+}
+
+// -------------------- Page 8: Fare Claims --------------------
+
+function renderClaims() {
+  const claimStops = getStopsForRoute(state.claimRouteId);
+  const stopOptions = claimStops.length > 0 ? claimStops : state.stops.slice(0, 60);
+  if (stopOptions.length > 0 && !stopOptions.some((s) => s.id === state.claimStopId)) {
+    state.claimStopId = stopOptions[0].id;
+  }
+  const paidTrips = state.trips.filter((t) => t.fare_cents > 0);
+
+  return el('div', { 'data-view': 'claims' },
+    el('div', { class: 'br-breadcrumb' },
+      el('a', { href: '#/', onClick: (e) => { e.preventDefault(); navigateTo('home'); } }, 'Home'),
+      ' / Fare Claims'
+    ),
+    el('h1', { class: 'br-page-title' }, 'Fare Claims & Adjustments'),
+    el('div', { class: 'br-two-col' },
+      el('div', {},
+        el('div', { class: 'br-card' },
+          el('h2', { class: 'br-h2' }, `Your Fare Claims (${state.claims.length})`),
+          renderFeedbackBox('claims-list'),
+          state.claims.length === 0
+            ? el('p', { class: 'br-muted' }, 'No fare claims submitted yet.')
+            : el('div', {}, ...state.claims.map((cl) => {
+                const stCls = cl.status === 'approved' ? 'br-badge-green' : cl.status === 'submitted' ? 'br-badge-blue' : cl.status === 'denied' ? 'br-badge-red' : 'br-badge-gray';
+                const isEditing = state.editingClaimId === cl.id;
+                return el('div', { class: 'br-list-row', 'data-claim-id': cl.id },
+                  el('div', { class: 'br-row-flex' },
+                    el('div', { class: 'br-actions' },
+                      buildLinePill(cl.route_id),
+                      el('strong', {}, `${humanize(cl.reason)} · ${money(cl.amount_cents)}`),
+                      el('span', { class: `br-badge ${stCls}` }, cl.status.toUpperCase())
+                    ),
+                    el('span', { class: 'br-muted' }, `Charge date: ${fmtDateShort(cl.charge_date)}`)
+                  ),
+                  el('div', { class: 'br-muted' }, `${routeLabel(cl.route_id)} at ${stopName(cl.stop_id)}${cl.trip_id ? ` · Trip ${cl.trip_id}` : ''}`),
+                  cl.notes && !isEditing ? el('p', {}, cl.notes) : null,
+                  cl.decision_note ? el('div', { class: 'br-muted' }, `Decision: ${cl.decision_note}${cl.refund_cents > 0 ? ` (Refund: ${money(cl.refund_cents)}${cl.refund_status === 'pending_active_card' ? ' — pending active card' : ''})` : ''}`) : null,
+                  isEditing
+                    ? el('div', {},
+                        el('div', { class: 'br-field' },
+                          el('label', {}, 'Updated Claim Notes'),
+                          el('textarea', { rows: 3, value: state.editClaimNotes, onInput: (e) => { state.editClaimNotes = e.target.value; } })
+                        ),
+                        el('div', { class: 'br-actions' },
+                          el('button', {
+                            type: 'button',
+                            class: 'br-btn br-btn-sm',
+                            onClick: async () => {
+                              if (!state.editClaimNotes.trim()) {
+                                setFeedback('claims-list', 'Please enter notes before saving your claim update.', 'err');
+                                render();
+                                return;
+                              }
+                              const res = await runWrite(`upd-clm-${cl.id}`, 'claims-list', 'bayride.claim.update', { claim_id: cl.id, notes: state.editClaimNotes.trim() }, () => 'Updated fare claim notes.');
+                              if (res) { state.editingClaimId = null; render(); }
+                            },
+                          }, 'Save Notes'),
+                          el('button', { type: 'button', class: 'br-btn br-btn-sec br-btn-sm', onClick: () => { state.editingClaimId = null; render(); } }, 'Cancel')
+                        )
+                      )
+                    : (cl.status === 'submitted' ? el('div', { class: 'br-actions' },
+                        el('button', {
+                          type: 'button',
+                          class: 'br-btn br-btn-sec br-btn-sm',
+                          onClick: () => { state.editingClaimId = cl.id; state.editClaimNotes = cl.notes || ''; render(); },
+                        }, 'Edit Notes'),
+                        el('button', {
+                          type: 'button',
+                          class: 'br-btn br-btn-danger br-btn-sm',
+                          onClick: () => runWrite(`wd-clm-${cl.id}`, 'claims-list', 'bayride.claim.withdraw', { claim_id: cl.id, reason: 'Withdrawn by rider' }, () => 'Fare claim withdrawn.'),
+                        }, 'Withdraw Claim')
+                      ) : null)
+                );
+              }))
+        ),
+        el('div', { class: 'br-card' },
+          el('h2', { class: 'br-h2' }, 'Fare Claim Guidelines'),
+          el('div', { class: 'br-list-row' },
+            el('strong', {}, '1. Gate Double Charges & Overcharges'),
+            el('div', { class: 'br-muted' }, 'Select the charged tap from your history above so the exact date, line, station, and charged amount are verified automatically.')
+          ),
+          el('div', { class: 'br-list-row' },
+            el('strong', {}, '2. Fall Fare Pilot Transfer Adjustments'),
+            el('div', { class: 'br-muted' }, 'From September 1 through December 31, 2026, subway, bus, and ferry transfers within 2 hours on the same payment method are capped at the highest-priced leg.')
+          ),
+          el('div', { class: 'br-list-row' },
+            el('strong', {}, '3. Refund Delivery to Your Active Card'),
+            el('div', { class: 'br-muted' }, 'Approved refunds are credited immediately to your active CharlieCard (bypassing the $100 self-load wallet cap), or held as pending account credit until a card is active.')
+          )
+        )
+      ),
+      el('aside', {},
+        el('div', { class: 'br-card' },
+          el('h3', { class: 'br-h3' }, 'Submit a Fare Claim'),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'claim-trip' }, 'Select Tap from History'),
+            el('select', {
+              id: 'claim-trip',
+              value: state.claimTripId,
+              onChange: (e) => {
+                const tid = e.target.value;
+                if (!tid) { state.claimTripId = ''; render(); return; }
+                const tr = state.trips.find((x) => x.id === tid);
+                if (tr) applyTripToClaimForm(tr);
+                render();
+              },
+            },
+              el('option', { value: '' }, 'Manual entry (unlinked trip)'),
+              ...paidTrips.slice(0, 40).map((t) => el('option', { value: t.id },
+                `${nyParts(t.tapped_at).ymd} · ${routeLabel(t.route_id)} · ${stopName(t.stop_id)} (${money(t.fare_cents)})${t.fare_error ? ' [Flagged]' : ''}`
+              ))
+            )
+          ),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'claim-date' }, 'Charge Date'),
+            el('input', {
+              id: 'claim-date',
+              type: 'date',
+              value: state.claimDate || nyParts(state.virtualNow).ymd,
+              onInput: (e) => { state.claimDate = e.target.value; },
+            })
+          ),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'claim-route' }, 'Transit Line'),
+            el('select', {
+              id: 'claim-route',
+              value: state.claimRouteId,
+              onChange: (e) => {
+                state.claimRouteId = e.target.value;
+                const ns = getStopsForRoute(state.claimRouteId);
+                state.claimStopId = ns[0] ? ns[0].id : '';
+                render();
+              },
+            }, ...state.routes.map((r) => el('option', { value: r.id }, r.long_name)))
+          ),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'claim-stop' }, 'Station / Stop'),
+            el('select', {
+              id: 'claim-stop',
+              value: state.claimStopId,
+              onChange: (e) => { state.claimStopId = e.target.value; },
+            }, ...stopOptions.map((s) => el('option', { value: s.id }, s.name)))
+          ),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'claim-amt' }, 'Disputed Amount ($)'),
+            el('input', {
+              id: 'claim-amt',
+              type: 'text',
+              value: state.claimAmount,
+              onInput: (e) => { state.claimAmount = e.target.value; },
+            })
+          ),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'claim-reason' }, 'Reason'),
+            el('select', {
+              id: 'claim-reason',
+              value: state.claimReason,
+              onChange: (e) => { state.claimReason = e.target.value; },
+            },
+              el('option', { value: 'gate_double_charge' }, 'Gate Double Charge'),
+              el('option', { value: 'duplicate_fare_gate_tap' }, 'Duplicate Fare Gate Tap'),
+              el('option', { value: 'pass_not_recognized' }, 'Monthly Pass Not Recognized'),
+              el('option', { value: 'incorrect_transfer' }, 'Incorrect Transfer Charge'),
+              el('option', { value: 'other_discrepancy' }, 'Other Fare Discrepancy')
+            )
+          ),
+          el('div', { class: 'br-field' },
+            el('label', { for: 'claim-notes' }, 'Details'),
+            el('textarea', {
+              id: 'claim-notes',
+              rows: 3,
+              placeholder: 'Explain what happened at the fare gate or boarding reader...',
+              value: state.claimNotes,
+              onInput: (e) => { state.claimNotes = e.target.value; },
+            })
+          ),
+          el('button', {
+            type: 'button',
+            class: 'br-btn',
+            id: 'submit-claim-btn',
+            disabled: state.inFlight.has('submit_claim'),
+            onClick: async () => {
+              const amt = Number(state.claimAmount);
+              if (!/^\d{4}-\d{2}-\d{2}$/.test(state.claimDate || '')) {
+                setFeedback('submit-claim', 'Please enter a valid charge date in YYYY-MM-DD format.', 'err');
+                render();
+                return;
+              }
+              if (!Number.isFinite(amt) || amt <= 0 || amt > 50) {
+                setFeedback('submit-claim', 'Please enter a valid disputed fare amount between $0.01 and $50.00.', 'err');
+                render();
+                return;
+              }
+              const args = {
+                charge_date: state.claimDate,
+                route_id: state.claimRouteId,
+                stop_id: state.claimStopId,
+                amount_cents: Math.round(amt * 100),
+                reason: state.claimReason,
+                notes: state.claimNotes.trim(),
+              };
+              if (state.claimTripId) args.trip_id = state.claimTripId;
+              const res = await runWrite('submit_claim', 'submit-claim', 'bayride.claim.submit', args, (out) => `Fare claim submitted for ${money(args.amount_cents)}. Reference: ${out.claim_id}.`);
+              if (res) { state.claimNotes = ''; render(); }
+            },
+          }, state.inFlight.has('submit_claim') ? 'Submitting...' : 'Submit Fare Claim'),
+          renderFeedbackBox('submit-claim')
+        )
+      )
+    )
+  );
+}
+
+// -------------------- Top-Level Shell & Render --------------------
+
+function render() {
+  const navTabs = [
+    ['home', 'Home'],
+    ['schedules', 'Schedules'],
+    ['alerts', 'Alerts'],
+    ['fares', 'Fares'],
+    ['cards', 'Cards'],
+    ['tickets', 'Tickets'],
+    ['commutes', 'My Alerts'],
+    ['claims', 'Claims'],
+  ];
+
+  const header = el('header', { class: 'br-header' },
+    el('div', { class: 'br-header-top' },
+      el('button', { type: 'button', class: 'br-brand', onClick: () => navigateTo('home') },
+        el('span', { class: 'br-t-badge' }, 'T'),
+        el('span', { class: 'br-brand-text' },
+          el('span', { class: 'br-brand-title' }, 'BayRide'),
+          el('span', { class: 'br-brand-sub' }, 'Greater Boston Transit Companion')
+        )
+      ),
+      el('div', { class: 'br-header-right' },
+        el('form', {
+          class: 'br-global-search',
+          onSubmit: (e) => {
+            e.preventDefault();
+            updateGlobalSearchDom();
+          },
+        },
+          el('input', {
+            id: 'global-search-input',
+            type: 'search',
+            placeholder: 'Search stations, lines, routes...',
+            value: state.globalSearchQuery,
+            onInput: (e) => {
+              state.globalSearchQuery = e.target.value;
+              updateGlobalSearchDom();
+            },
+          }),
+          el('button', { type: 'submit' }, 'Search')
+        ),
+        el('span', { class: 'br-rider-pill', id: 'rider-display-name' }, `${state.riderName} · ${fmtDateShort(state.virtualNow)}`)
+      )
+    ),
+    el('div', { class: 'br-nav-bar' },
+      el('nav', { class: 'br-nav', 'aria-label': 'Primary Navigation' },
+        ...navTabs.map(([id, label]) => el('button', {
+          type: 'button',
+          'data-tab': id,
+          class: (state.tab === id || (state.tab === 'line' && id === 'schedules')) ? 'active' : '',
+          onClick: () => navigateTo(id),
+        }, label))
+      )
+    )
+  );
+
+  let pageView;
+  if (state.tab === 'schedules') pageView = renderSchedules();
+  else if (state.tab === 'line') pageView = renderLineDetail();
+  else if (state.tab === 'alerts') pageView = renderAlerts();
+  else if (state.tab === 'fares') pageView = renderFares();
+  else if (state.tab === 'cards') pageView = renderCards();
+  else if (state.tab === 'tickets') pageView = renderTickets();
+  else if (state.tab === 'commutes') pageView = renderCommutes();
+  else if (state.tab === 'claims') pageView = renderClaims();
+  else pageView = renderHome();
+
+  const main = el('main', { class: 'br-main' },
+    el('div', { id: 'global-search-host' }, renderGlobalSearchMatches(state.globalSearchQuery)),
+    pageView
+  );
+
+  const footer = el('footer', { class: 'br-footer', id: 'bayride-non-affiliation-footer' },
+    el('div', { class: 'br-footer-inner' },
+      'BayRide is an independent Greater Boston transit companion and is not affiliated with or endorsed by the MBTA or MassDOT. Transit catalog and schedules derived from MassDOT / MBTA Open Data (GTFS & V3 API). Station photographs and subway map credited under Creative Commons licenses in NOTICE.'
+    )
+  );
+
+  const modalNode = renderModal();
+  root.innerHTML = '';
+  root.appendChild(header);
+  root.appendChild(main);
+  root.appendChild(footer);
+  if (modalNode) root.appendChild(modalNode);
+}
+
+// -------------------- Bootstrap --------------------
+
+(async () => {
+  const initialRoute = parseHash();
+  state.tab = initialRoute.tab;
+  if (initialRoute.lineId) state.lineId = initialRoute.lineId;
+  await refreshAll();
+  if (state.tab === 'fares') await runFareLookup();
+})();

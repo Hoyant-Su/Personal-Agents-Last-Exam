@@ -34,7 +34,7 @@
     },
     {
       "step": "service_alerts",
-      "historical_alerts_rendered": 24,
+      "historical_alerts_rendered": 25,
       "screenshot": "03-alerts-historical.png"
     },
     {

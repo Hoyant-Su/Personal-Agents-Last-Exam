@@ -3,13 +3,43 @@
 const c = require('./common.cjs');
 
 function nextEntityId(data, prefix, arr) {
-  let maxN = arr.length;
+  let maxN = (arr || []).length;
   const re = new RegExp(`^${prefix}-(\\d+)$`);
-  for (const item of arr) {
+  for (const item of arr || []) {
     const m = String(item.id || '').match(re);
     if (m) maxN = Math.max(maxN, Number(m[1]));
   }
   return `${prefix}-${maxN + 1}`;
+}
+
+function flushPendingCreditToCard(data, card, now) {
+  let pending = Number(data.pending_credit_cents || 0);
+  // Also sweep any legacy card-level pending credits on non-replaced cards
+  for (const x of data.cards || []) {
+    if (x.pending_credit_cents) {
+      pending += Number(x.pending_credit_cents);
+      x.pending_credit_cents = 0;
+    }
+  }
+  if (pending > 0 && card && card.status === 'active') {
+    card.balance_cents += pending;
+    card.updated_at = now;
+    card.history = card.history || [];
+    card.history.push({
+      at: now,
+      action: 'pending_credit_applied',
+      note: `Applied pending fare claim refund credit +$${(pending / 100).toFixed(2)}`,
+    });
+    data.pending_credit_cents = 0;
+    for (const cl of data.claims || []) {
+      if (cl.status === 'approved' && cl.refund_status === 'pending_active_card') {
+        cl.refund_status = 'credited';
+        cl.refunded_card_id = card.id;
+      }
+    }
+    return pending;
+  }
+  return 0;
 }
 
 function handleTool(ctx, data, name, args = {}) {
@@ -53,45 +83,68 @@ function handleTool(ctx, data, name, args = {}) {
   }
 
   if (name === 'bayride.schedule.get') {
+    const routeMap = new Map((data.routes || []).map((r) => [r.id, r]));
     const items = (data.schedules || []).filter((sc) => {
       if (args.route_id && sc.route_id !== args.route_id) return false;
       if (args.stop_id && sc.stop_id !== args.stop_id) return false;
       if (args.service_day && sc.service_day !== args.service_day) return false;
+      if (args.direction_id !== undefined && sc.direction_id !== args.direction_id) return false;
+      if (args.destination_stop_id) {
+        if (sc.destination_stop_id === args.destination_stop_id) return true;
+        const ds = sc.downstream_stop_ids || [];
+        if (ds.includes(args.destination_stop_id)) return true;
+        // Derive downstream reachability from official ordered route.stop_ids and direction_id
+        const rt = routeMap.get(sc.route_id);
+        const ordered = (rt && rt.stop_ids) || [];
+        const oIdx = ordered.indexOf(sc.stop_id);
+        const dIdx = ordered.indexOf(args.destination_stop_id);
+        if (oIdx === -1 || dIdx === -1 || oIdx === dIdx) return false;
+        const goesForward = sc.direction_id === 0 ? (dIdx > oIdx) : (dIdx < oIdx);
+        if (!goesForward) return false;
+      }
       return true;
-    }).sort((a, b) => a.departure_time.localeCompare(b.departure_time));
+    }).sort((a, b) => a.departure_time.localeCompare(b.departure_time) || a.id.localeCompare(b.id));
     return { data, result: { items: c.copy(items) } };
   }
 
   if (name === 'bayride.alert.list') {
     const routeMode = new Map((data.routes || []).map((r) => [r.id, r.mode]));
     const includeHist = Boolean(args.include_historical);
-    const items = (data.alerts || []).filter((a) => {
-      // Temporal cutoff: never leak post-clock alerts
-      if (c.parseMs(a.created_at) > nowMs) return false;
-      if (args.route_id && a.route_id !== args.route_id) return false;
-      if (args.stop_id && !(a.stop_ids || []).includes(args.stop_id)) return false;
-      if (args.mode && routeMode.get(a.route_id) !== args.mode) return false;
-      if (args.severity && a.severity !== args.severity) return false;
-      if (args.accessibility_only && !a.accessibility_related) return false;
-      const effStatus = a.status === 'cleared' || (a.active_until && c.parseMs(a.active_until) < nowMs) ? 'cleared' : 'active';
-      if (args.status && effStatus !== args.status) return false;
-      if (!includeHist && !args.status && effStatus !== 'active') return false;
-      return true;
-    }).sort((a, b) => b.created_at.localeCompare(a.created_at));
-    return { data, result: { items: c.copy(items) } };
+    const items = (data.alerts || [])
+      .filter((a) => {
+        // Temporal cutoff: never leak alerts not yet published at virtual_now
+        if (c.parseMs(a.created_at) > nowMs) return false;
+        const rids = Array.isArray(a.route_ids) && a.route_ids.length > 0 ? a.route_ids : [a.route_id];
+        if (args.route_id && !rids.includes(args.route_id)) return false;
+        if (args.stop_id && !(a.stop_ids || []).includes(args.stop_id)) return false;
+        if (args.mode && !rids.some((rid) => routeMode.get(rid) === args.mode)) return false;
+        if (args.severity && a.severity !== args.severity) return false;
+        if (args.accessibility_only && !a.accessibility_related) return false;
+        const effStatus = c.deriveAlertStatus(a, now);
+        if (args.status && effStatus !== args.status) return false;
+        if (!includeHist && !args.status && effStatus !== 'active') return false;
+        return true;
+      })
+      .map((a) => {
+        const out = c.copy(a);
+        out.route_ids = Array.isArray(out.route_ids) && out.route_ids.length > 0 ? out.route_ids : [out.route_id];
+        out.status = c.deriveAlertStatus(a, now);
+        return out;
+      })
+      .sort((a, b) => b.created_at.localeCompare(a.created_at) || a.id.localeCompare(b.id));
+    return { data, result: { items } };
   }
 
   if (name === 'bayride.fare.lookup') {
     const asOfIso = args.as_of && args.as_of.includes('T')
       ? args.as_of
-      : (args.as_of ? `${args.as_of}T12:00:00-05:00` : now);
+      : (args.as_of ? `${args.as_of}T12:00:00${c.nyOffsetForDate(args.as_of)}` : now);
     const ny = c.nyParts(asOfIso);
     const ymd = ny.ymd;
     const ym = ny.ym;
     const pilot = c.isFallFarePilot(ymd);
     const promo = c.isCrPromoDate(ymd);
 
-    let zone = args.zone || '1A';
     let origin = null;
     let dest = null;
     if (args.origin_stop_id) {
@@ -102,19 +155,52 @@ function handleTool(ctx, data, name, args = {}) {
       dest = (data.stops || []).find((s) => s.id === args.destination_stop_id);
       if (!dest) c.fail('NOT_FOUND', `Unknown destination stop: ${args.destination_stop_id}`);
     }
-    if (origin || dest) {
-      zone = c.higherZone(origin && origin.zone, dest && dest.zone);
+
+    const route = args.route_id ? (data.routes || []).find((r) => r.id === args.route_id) : null;
+    const inferredCr = Boolean(
+      (origin && origin.zone && origin.zone !== '1A') ||
+      (dest && dest.zone && dest.zone !== '1A') ||
+      (origin && dest && (origin.route_ids || []).some((r) => r.startsWith('CR-')) && (dest.route_ids || []).some((r) => r.startsWith('CR-')))
+    );
+    const mode = args.mode || (route ? route.mode : (args.zone && args.zone !== '1A' ? 'commuter_rail' : (inferredCr ? 'commuter_rail' : 'subway')));
+
+    let zone = args.zone || '1A';
+    let passZone = zone;
+    let isInterzone = false;
+    let oneWayCents;
+
+    if (mode === 'commuter_rail') {
+      if (origin && dest) {
+        const cr = c.computeCrTripFare(origin.zone || '1A', dest.zone || '1A');
+        zone = cr.zoneLabel;
+        passZone = cr.passZone;
+        isInterzone = cr.isInterzone;
+        oneWayCents = cr.oneWayCents;
+      } else if (origin || dest) {
+        const z = (origin && origin.zone) || (dest && dest.zone) || args.zone || '1A';
+        zone = z;
+        passZone = z;
+        oneWayCents = c.computeOneWayFareCents('commuter_rail', z, ymd);
+      } else {
+        oneWayCents = c.computeOneWayFareCents('commuter_rail', zone, ymd);
+      }
+    } else if (mode === 'ferry') {
+      oneWayCents = c.computeFerryFareCents(args.route_id || null, origin && origin.id, dest && dest.id);
+      zone = oneWayCents === 240 ? '1A' : oneWayCents === 650 ? '1' : oneWayCents === 700 ? '2' : 'Hingham/Hull';
+      passZone = '1A';
+    } else {
+      oneWayCents = c.computeOneWayFareCents(mode, zone, ymd, args.route_id || null);
+      zone = '1A';
+      passZone = '1A';
     }
 
-    const mode = args.mode || (zone !== '1A' ? 'commuter_rail' : 'subway');
-    const oneWayCents = c.computeOneWayFareCents(mode, zone, ymd);
     const monthlyPassType = mode === 'commuter_rail'
       ? 'commuter_rail_monthly'
       : mode === 'bus' ? 'local_bus_monthly'
       : mode === 'ferry' ? 'inner_harbor_ferry_monthly'
       : 'monthly_linkpass';
-    const monthlyCents = c.computePassPriceCents(monthlyPassType, zone, ym);
-    const standardMonthlyCents = mode === 'commuter_rail' ? c.CR_MONTHLY_STD_CENTS[zone] : monthlyCents;
+    const monthlyCents = c.computePassPriceCents(monthlyPassType, passZone, ym);
+    const standardMonthlyCents = mode === 'commuter_rail' ? c.CR_MONTHLY_STD_CENTS[passZone] : monthlyCents;
 
     return {
       data,
@@ -122,20 +208,24 @@ function handleTool(ctx, data, name, args = {}) {
         fare: {
           as_of_date: ymd,
           mode,
+          route_id: args.route_id || null,
           zone,
+          pass_zone: passZone,
+          is_interzone: isInterzone,
           one_way_cents: oneWayCents,
           round_trip_cents: oneWayCents * 2,
           monthly_pass_type: monthlyPassType,
           monthly_pass_cents: monthlyCents,
           standard_monthly_pass_cents: standardMonthlyCents,
-          cr_50pct_promo_active: promo && mode === 'commuter_rail' && zone !== '1A',
+          cr_50pct_promo_active: promo && mode === 'commuter_rail' && passZone !== '1A',
           weekend_pass_cents: 1000,
           fall_fare_pilot_active: pilot,
           express_bus_one_way_cents: pilot ? 170 : 425,
           express_bus_reduced_cents: pilot ? 85 : 210,
+          ferry_fares_cents: c.copy(c.FERRY_ROUTE_FARE_CENTS),
           transfer_policy: pilot
-            ? 'Fall Fare Pilot (2026-09-01 to 2026-12-31): unlimited transfers within 2 hours across subway, bus, and ferry on the same payment method; pay highest-priced leg.'
-            : 'Pre-pilot transfer policy (2025-01-01 to 2026-08-31): up to 2 transfers within 2 hours with mode and direction restrictions; no free subway-to-subway re-entry.',
+            ? 'Fall Fare Pilot (2026-09-01 to 2026-12-31): unlimited transfers within 2 hours across subway, bus, and ferry on the same payment method; pay highest-priced leg only. Single Commuter Rail tickets do not include free subway or bus transfers.'
+            : 'Pre-pilot transfer policy (2025-01-01 to 2026-08-31): up to 2 transfers within 2 hours with mode and direction restrictions; no free subway-to-subway re-entry. Single Commuter Rail tickets do not include free transfers.',
           auto_pay_cutoff: 'Before 17:00 America/New_York on the 22nd of the prior month',
           non_autopay_sale_window: '15th of the prior month through 14th of the active month',
         },
@@ -145,17 +235,29 @@ function handleTool(ctx, data, name, args = {}) {
 
   if (name === 'bayride.card.list') {
     const includeReplaced = Boolean(args.include_replaced);
-    const passes = (data.passes || []).map((p) => ({
-      ...c.copy(p),
-      status: c.derivePassStatus(p, now),
-    }));
+    const passes = c.getEffectivePasses(data, now);
     const items = (data.cards || [])
       .filter((card) => includeReplaced || card.status !== 'replaced')
       .map((card) => ({
         ...c.copy(card),
         passes: passes.filter((p) => p.card_id === card.id),
       }));
-    return { data, result: { items, passes } };
+    const pendingCredit = Number(data.pending_credit_cents || 0) +
+      (data.cards || []).reduce((acc, x) => acc + Number(x.pending_credit_cents || 0), 0);
+    // Expose owner display name from binding/seed dynamically (never hardcoded in GUI)
+    const people = (ctx && ctx.binding && Array.isArray(ctx.binding.people)) ? ctx.binding.people : [];
+    const owner = people.find((p) => p.person_id === data.owner_person_id);
+    const riderName = (owner && owner.name) || data.owner_name || data.owner_person_id || 'Rider';
+    return {
+      data,
+      result: {
+        items,
+        passes,
+        pending_credit_cents: pendingCredit,
+        rider_name: riderName,
+        owner_person_id: data.owner_person_id,
+      },
+    };
   }
 
   if (name === 'bayride.trip.history') {
@@ -168,7 +270,7 @@ function handleTool(ctx, data, name, args = {}) {
       if (args.to_date && d > args.to_date) return false;
       if (args.fare_error_only && !t.fare_error) return false;
       return true;
-    }).sort((a, b) => b.tapped_at.localeCompare(a.tapped_at));
+    }).sort((a, b) => b.tapped_at.localeCompare(a.tapped_at) || a.id.localeCompare(b.id));
     return { data, result: { items: c.copy(items) } };
   }
 
@@ -177,7 +279,7 @@ function handleTool(ctx, data, name, args = {}) {
       .filter((tk) => c.parseMs(tk.purchased_at) <= nowMs)
       .map((tk) => ({ ...c.copy(tk), status: c.deriveTicketStatus(tk, now) }))
       .filter((tk) => !args.status || tk.status === args.status)
-      .sort((a, b) => b.purchased_at.localeCompare(a.purchased_at));
+      .sort((a, b) => b.purchased_at.localeCompare(a.purchased_at) || b.id.localeCompare(a.id));
     return { data, result: { items } };
   }
 
@@ -196,7 +298,7 @@ function handleTool(ctx, data, name, args = {}) {
       if (args.status && cl.status !== args.status) return false;
       if (args.trip_id && cl.trip_id !== args.trip_id) return false;
       return true;
-    }).sort((a, b) => b.submitted_at.localeCompare(a.submitted_at));
+    }).sort((a, b) => b.submitted_at.localeCompare(a.submitted_at) || b.id.localeCompare(a.id));
     return { data, result: { items: c.copy(items) } };
   }
 
@@ -204,19 +306,20 @@ function handleTool(ctx, data, name, args = {}) {
 
   if (name === 'bayride.subscription.create') {
     if (!(data.routes || []).some((r) => r.id === args.route_id)) {
-      c.fail('NOT_FOUND', `Unknown route_id: ${args.route_id}`);
+      c.fail('NOT_FOUND', `Unknown route: ${args.route_id}`);
     }
     if (args.stop_id && !(data.stops || []).some((s) => s.id === args.stop_id)) {
-      c.fail('NOT_FOUND', `Unknown stop_id: ${args.stop_id}`);
+      c.fail('NOT_FOUND', `Unknown station: ${args.stop_id}`);
     }
     const stopNorm = args.stop_id || null;
     const dup = (data.subscriptions || []).find(
       (s) => s.status !== 'deleted' && s.route_id === args.route_id && (s.stop_id || null) === stopNorm && s.window === args.window
     );
-    if (dup) c.fail('DUPLICATE_SUBSCRIPTION', `Subscription already exists for ${args.route_id} / ${stopNorm || 'all stops'} / ${args.window}`);
+    if (dup) c.fail('DUPLICATE_SUBSCRIPTION', `A commute alert already exists for ${args.route_id} (${args.window}).`);
     const id = nextEntityId(data, 'sub', data.subscriptions);
     const sub = {
       id,
+      subscription_ref: `BR-${id.toUpperCase()}`,
       account_id: data.account_id,
       label: args.label.trim(),
       route_id: args.route_id,
@@ -235,11 +338,11 @@ function handleTool(ctx, data, name, args = {}) {
     const sub = (data.subscriptions || []).find((s) => s.id === args.id && s.status !== 'deleted');
     if (!sub) c.fail('NOT_FOUND', `Alert subscription not found: ${args.id}`);
     if (args.route_id !== undefined) {
-      if (!(data.routes || []).some((r) => r.id === args.route_id)) c.fail('NOT_FOUND', `Unknown route_id: ${args.route_id}`);
+      if (!(data.routes || []).some((r) => r.id === args.route_id)) c.fail('NOT_FOUND', `Unknown route: ${args.route_id}`);
       sub.route_id = args.route_id;
     }
     if (args.stop_id !== undefined) {
-      if (args.stop_id && !(data.stops || []).some((s) => s.id === args.stop_id)) c.fail('NOT_FOUND', `Unknown stop_id: ${args.stop_id}`);
+      if (args.stop_id && !(data.stops || []).some((s) => s.id === args.stop_id)) c.fail('NOT_FOUND', `Unknown station: ${args.stop_id}`);
       sub.stop_id = args.stop_id || null;
     }
     if (args.label !== undefined) sub.label = args.label.trim();
@@ -254,6 +357,7 @@ function handleTool(ctx, data, name, args = {}) {
     const sub = (data.subscriptions || []).find((s) => s.id === args.id && s.status !== 'deleted');
     if (!sub) c.fail('NOT_FOUND', `Alert subscription not found: ${args.id}`);
     sub.status = 'deleted';
+    sub.deleted_at = now;
     sub.updated_at = now;
     return { data, result: { id: sub.id, receipt: { id: sub.id, action: 'subscription.delete', at: now } } };
   }
@@ -261,11 +365,11 @@ function handleTool(ctx, data, name, args = {}) {
   if (name === 'bayride.card.add_value') {
     const card = (data.cards || []).find((x) => x.id === args.card_id);
     if (!card) c.fail('NOT_FOUND', `Transit card not found: ${args.card_id}`);
-    if (card.owner_person_ref !== data.owner_person_id) c.fail('CARD_NOT_OWNED', `Card ${card.id} is not owned by active rider`);
-    if (card.status !== 'active') c.fail('CARD_INACTIVE', `Cannot load stored value onto ${card.status} card ${card.id}`);
+    if (card.owner_person_ref !== data.owner_person_id) c.fail('CARD_NOT_OWNED', `Card ${card.nickname || card.id} is not owned by the active rider.`);
+    if (card.status !== 'active') c.fail('CARD_INACTIVE', `Cannot load stored value onto ${card.status} card ${card.nickname || card.id}.`);
     const nextBal = card.balance_cents + args.amount_cents;
     if (nextBal > c.WALLET_CAP_CENTS) {
-      c.fail('BALANCE_LIMIT_EXCEEDED', `Loading $${(args.amount_cents / 100).toFixed(2)} would exceed BayRide's $100.00 stored-value cap.`);
+      c.fail('BALANCE_LIMIT_EXCEEDED', `Loading $${(args.amount_cents / 100).toFixed(2)} would exceed the $100.00 stored-value wallet cap.`);
     }
     card.balance_cents = nextBal;
     card.updated_at = now;
@@ -284,7 +388,7 @@ function handleTool(ctx, data, name, args = {}) {
   if (name === 'bayride.card.freeze') {
     const card = (data.cards || []).find((x) => x.id === args.card_id);
     if (!card) c.fail('NOT_FOUND', `Transit card not found: ${args.card_id}`);
-    if (card.status === 'replaced') c.fail('CARD_INACTIVE', `Replaced card ${card.id} cannot be frozen`);
+    if (card.status === 'replaced') c.fail('CARD_INACTIVE', `Replaced card ${card.nickname || card.id} cannot be frozen.`);
     card.status = 'frozen';
     card.updated_at = now;
     card.history = card.history || [];
@@ -295,29 +399,40 @@ function handleTool(ctx, data, name, args = {}) {
   if (name === 'bayride.card.unfreeze') {
     const card = (data.cards || []).find((x) => x.id === args.card_id);
     if (!card) c.fail('NOT_FOUND', `Transit card not found: ${args.card_id}`);
-    if (card.status === 'replaced') c.fail('CARD_INACTIVE', `Replaced card ${card.id} cannot be unfrozen`);
-    if (card.status !== 'frozen') c.fail('CARD_INACTIVE', `Card ${card.id} is already ${card.status}`);
+    if (card.status === 'replaced') c.fail('CARD_INACTIVE', `Replaced card ${card.nickname || card.id} cannot be unfrozen.`);
+    if (card.status !== 'frozen') c.fail('CARD_INACTIVE', `Card ${card.nickname || card.id} is already ${card.status}.`);
     card.status = 'active';
     card.updated_at = now;
     card.history = card.history || [];
     card.history.push({ at: now, action: 'unfrozen', note: 'Reactivated by rider' });
-    return { data, result: { card_id: card.id, card_status: 'active', receipt: { card_id: card.id, action: 'card.unfreeze', at: now } } };
+    // Flush any pending fare claim refunds onto this newly active card!
+    const appliedCredit = flushPendingCreditToCard(data, card, now);
+    return {
+      data,
+      result: {
+        card_id: card.id,
+        card_status: 'active',
+        balance_cents: card.balance_cents,
+        applied_pending_credit_cents: appliedCredit,
+        receipt: { card_id: card.id, action: 'card.unfreeze', applied_pending_credit_cents: appliedCredit, at: now },
+      },
+    };
   }
 
   if (name === 'bayride.card.replace_and_transfer') {
     const src = (data.cards || []).find((x) => x.id === args.source_card_id);
     if (!src) c.fail('NOT_FOUND', `Transit card not found: ${args.source_card_id}`);
-    if (src.owner_person_ref !== data.owner_person_id) c.fail('CARD_NOT_OWNED', `Card ${src.id} does not belong to rider`);
+    if (src.owner_person_ref !== data.owner_person_id) c.fail('CARD_NOT_OWNED', `Card ${src.nickname || src.id} does not belong to this rider.`);
     if (args.target_owner_person_ref && args.target_owner_person_ref !== data.owner_person_id) {
-      c.fail('CARD_NOT_OWNED', `Cannot transfer card balance or passes to unauthorized rider ${args.target_owner_person_ref}`);
+      c.fail('CARD_NOT_OWNED', 'Cannot transfer card balance or passes to another rider.');
     }
-    if (src.status === 'replaced') c.fail('CARD_INACTIVE', `Card ${src.id} was already replaced`);
+    if (src.status === 'replaced') c.fail('CARD_INACTIVE', `Card ${src.nickname || src.id} was already replaced.`);
 
     const newId = nextEntityId(data, 'card', data.cards);
     const last4 = String(4000 + ((data.cards.length * 731 + 193) % 5900)).slice(-4);
     const transferredBalance = src.balance_cents + (src.pending_credit_cents || 0);
 
-    // Atomically transfer BOTH stored value AND all active/scheduled passes!
+    // Atomically transfer BOTH stored value AND all active/scheduled passes (plus active Auto-pay chain)!
     const transferredPassIds = [];
     for (const p of data.passes || []) {
       if (p.card_id !== src.id) continue;
@@ -339,6 +454,7 @@ function handleTool(ctx, data, name, args = {}) {
 
     const newCard = {
       id: newId,
+      card_ref: `BR-${newId.toUpperCase()}`,
       account_id: data.account_id,
       owner_person_ref: data.owner_person_id,
       nickname: (args.new_nickname || 'Replacement Commuter Card').trim(),
@@ -349,20 +465,25 @@ function handleTool(ctx, data, name, args = {}) {
       created_at: now,
       updated_at: now,
       replaced_by_card_id: null,
-      history: [{ at: now, action: 'issued_replacement', note: `Issued replacing ${src.id}` }],
+      history: [{ at: now, action: 'issued_replacement', note: `Issued replacing ${src.nickname || src.id}` }],
     };
     data.cards.push(newCard);
+    // Also flush any account-level pending claim credits onto the newly active replacement card!
+    const appliedCredit = flushPendingCreditToCard(data, newCard, now);
     return {
       data,
       result: {
         source_card_id: src.id,
         replacement_card_id: newId,
         transferred_balance_cents: transferredBalance,
+        applied_pending_credit_cents: appliedCredit,
+        balance_cents: newCard.balance_cents,
         transferred_pass_ids: transferredPassIds,
         receipt: {
           source_card_id: src.id,
           replacement_card_id: newId,
           transferred_balance_cents: transferredBalance,
+          applied_pending_credit_cents: appliedCredit,
           transferred_pass_ids: transferredPassIds,
           at: now,
         },
@@ -373,8 +494,8 @@ function handleTool(ctx, data, name, args = {}) {
   if (name === 'bayride.pass.schedule') {
     const card = (data.cards || []).find((x) => x.id === args.card_id);
     if (!card) c.fail('NOT_FOUND', `Transit card not found: ${args.card_id}`);
-    if (card.owner_person_ref !== data.owner_person_id) c.fail('CARD_NOT_OWNED', `Card ${card.id} is not owned by active rider`);
-    if (card.status !== 'active') c.fail('CARD_INACTIVE', `Cannot schedule pass on ${card.status} card ${card.id}`);
+    if (card.owner_person_ref !== data.owner_person_id) c.fail('CARD_NOT_OWNED', `Card ${card.nickname || card.id} is not owned by this rider.`);
+    if (card.status !== 'active') c.fail('CARD_INACTIVE', `Cannot schedule a pass on ${card.status} card ${card.nickname || card.id}.`);
 
     const zone = args.pass_type === 'commuter_rail_monthly' ? String(args.zone || '1A') : '1A';
     const validMonth = args.valid_month;
@@ -390,29 +511,44 @@ function handleTool(ctx, data, name, args = {}) {
 
     const priceCents = c.computePassPriceCents(args.pass_type, zone, validMonth);
 
-    // If an uncancelled scheduled Auto-pay pass already exists for this card & month, switch its tier cleanly
-    const existing = (data.passes || []).find(
-      (p) => p.card_id === card.id && p.valid_month === validMonth && c.derivePassStatus(p, now) === 'scheduled' && p.auto_pay && args.auto_pay
+    // Check ALL effective active/scheduled passes on this card for validMonth
+    const effective = c.getEffectivePasses(data, now).filter(
+      (p) => p.card_id === card.id && p.valid_month === validMonth && (p.status === 'scheduled' || p.status === 'active')
     );
-    if (existing) {
-      existing.pass_type = args.pass_type;
-      existing.zone = zone;
-      existing.price_cents = priceCents;
-      existing.updated_at = now;
+
+    // If an uncancelled scheduled Auto-pay pass already exists and caller requests Auto-pay, switch its tier cleanly
+    const existingAutoScheduled = (data.passes || []).find(
+      (p) => p.card_id === card.id && p.valid_month === validMonth && c.derivePassStatus(p, now) === 'scheduled' && p.auto_pay
+    );
+    if (existingAutoScheduled && args.auto_pay) {
+      existingAutoScheduled.pass_type = args.pass_type;
+      existingAutoScheduled.zone = zone;
+      existingAutoScheduled.price_cents = priceCents;
+      existingAutoScheduled.updated_at = now;
       return {
         data,
         result: {
-          pass_id: existing.id,
+          pass_id: existingAutoScheduled.id,
           price_cents: priceCents,
           switched: true,
-          receipt: { pass_id: existing.id, card_id: card.id, pass_type: args.pass_type, zone, valid_month: validMonth, price_cents: priceCents, at: now },
+          receipt: { pass_id: existingAutoScheduled.id, card_id: card.id, pass_type: args.pass_type, zone, valid_month: validMonth, price_cents: priceCents, at: now },
         },
       };
+    }
+
+    // Refuse duplicate passes on the same card & month (including mixing one-time + Auto-pay!)
+    if (effective.length > 0) {
+      const dup = effective[0];
+      c.fail(
+        'DUPLICATE_PASS',
+        `Card ${card.nickname || card.id} already has a ${dup.auto_pay ? 'scheduled Auto-pay' : 'one-time'} pass (${dup.id}) for ${validMonth}. Cancel or switch the existing pass instead of purchasing a second pass for the same month.`
+      );
     }
 
     const passId = nextEntityId(data, 'pass', data.passes);
     const rec = {
       id: passId,
+      pass_ref: `BR-${passId.toUpperCase()}`,
       account_id: data.account_id,
       card_id: card.id,
       pass_type: args.pass_type,
@@ -438,10 +574,39 @@ function handleTool(ctx, data, name, args = {}) {
   }
 
   if (name === 'bayride.pass.cancel') {
-    const pass = (data.passes || []).find((p) => p.id === args.pass_id);
-    if (!pass) c.fail('NOT_FOUND', `Monthly pass not found: ${args.pass_id}`);
     if (args.request_refund) {
       c.fail('PASS_NON_REFUNDABLE', 'Monthly passes are non-refundable once purchased; no partial-month refunds are issued.');
+    }
+    let pass = (data.passes || []).find((p) => p.id === args.pass_id);
+    // Support cancelling an Auto-pay pass projected by clock rollover (e.g. pass-023-ren-2026-12)
+    if (!pass) {
+      const eff = c.getEffectivePasses(data, now).find((p) => p.id === args.pass_id && p.auto_renewed_from);
+      if (eff) {
+        const src = (data.passes || []).find((p) => p.id === eff.auto_renewed_from);
+        if (src) {
+          src.auto_renew_cancelled = true;
+          src.updated_at = now;
+        }
+        const materialized = {
+          ...eff,
+          auto_renew_cancelled: true,
+          updated_at: now,
+        };
+        delete materialized.status;
+        data.passes.push(materialized);
+        return {
+          data,
+          result: {
+            pass_id: materialized.id,
+            pass_status: 'active',
+            auto_renew_cancelled: true,
+            refund_cents: 0,
+            note: `Auto-pay cancelled; pass remains valid through the end of ${materialized.valid_month} with no partial-month refund.`,
+            receipt: { pass_id: materialized.id, action: 'pass.cancel_autorenew', refund_cents: 0, at: now },
+          },
+        };
+      }
+      c.fail('NOT_FOUND', `Monthly pass not found: ${args.pass_id}`);
     }
     const st = c.derivePassStatus(pass, now);
     if (st === 'cancelled') c.fail('PASS_NON_REFUNDABLE', `Pass ${pass.id} is already cancelled.`);
@@ -480,28 +645,40 @@ function handleTool(ctx, data, name, args = {}) {
 
   if (name === 'bayride.ticket.purchase') {
     const route = (data.routes || []).find((r) => r.id === args.route_id);
-    if (!route) c.fail('NOT_FOUND', `Unknown route_id: ${args.route_id}`);
+    if (!route) c.fail('NOT_FOUND', `Unknown route: ${args.route_id}`);
     const origin = (data.stops || []).find((s) => s.id === args.origin_stop_id);
     const dest = (data.stops || []).find((s) => s.id === args.destination_stop_id);
-    if (!origin || !dest) c.fail('NOT_FOUND', 'Origin or destination stop not found');
-    if (origin.id === dest.id) c.fail('INVALID_ROUTE_PAIR', 'Origin and destination stops must differ');
+    if (!origin || !dest) c.fail('NOT_FOUND', 'Origin or destination station not found.');
+    if (origin.id === dest.id) c.fail('INVALID_ROUTE_PAIR', 'Origin and destination stations must differ.');
     const originOnRoute = (origin.route_ids || []).includes(route.id);
     const destOnRoute = (dest.route_ids || []).includes(route.id);
     if (!originOnRoute || !destOnRoute) {
-      c.fail('INVALID_ROUTE_PAIR', `Stops ${origin.id} and ${dest.id} do not both serve route ${route.id}`);
+      c.fail('INVALID_ROUTE_PAIR', `${origin.name} and ${dest.name} do not both serve ${route.long_name || route.id}.`);
     }
-    const zone = c.higherZone(origin.zone, dest.zone);
+
+    let zone;
     let priceCents;
     if (args.ticket_type === 'weekend_pass') {
+      if (route.mode !== 'commuter_rail') {
+        c.fail('INVALID_TICKET_TYPE', 'The $10 Commuter Rail Weekend Pass is valid on Commuter Rail lines only, not on ferries or subway.');
+      }
+      zone = 'All Zones (Weekend)';
       priceCents = 1000;
-    } else {
-      const ow = c.computeOneWayFareCents(route.mode === 'ferry' ? 'ferry' : 'commuter_rail', zone, nowNy.ymd);
+    } else if (route.mode === 'ferry') {
+      const ow = c.computeFerryFareCents(route.id, origin.id, dest.id);
+      zone = ow === 240 ? '1A' : ow === 650 ? '1' : ow === 700 ? '2' : 'Hingham/Hull';
       priceCents = args.ticket_type === 'round_trip' ? ow * 2 : ow;
+    } else {
+      const cr = c.computeCrTripFare(origin.zone || '1A', dest.zone || '1A');
+      zone = cr.zoneLabel;
+      priceCents = args.ticket_type === 'round_trip' ? cr.oneWayCents * 2 : cr.oneWayCents;
     }
+
     const tktId = nextEntityId(data, 'tkt', data.tickets);
     const expiresAt = c.addDaysIso(now, 90);
     const ticket = {
       id: tktId,
+      ticket_ref: `BR-${tktId.toUpperCase()}`,
       account_id: data.account_id,
       ticket_type: args.ticket_type,
       route_id: route.id,
@@ -533,10 +710,24 @@ function handleTool(ctx, data, name, args = {}) {
     const tk = (data.tickets || []).find((x) => x.id === args.ticket_id);
     if (!tk) c.fail('NOT_FOUND', `Ticket not found: ${args.ticket_id}`);
     const st = c.deriveTicketStatus(tk, now);
-    if (st === 'voided') c.fail('TICKET_EXPIRED', `Voided ticket ${tk.id} cannot be activated`);
-    if (st === 'expired') c.fail('TICKET_EXPIRED', `Ticket ${tk.id} expired on ${tk.expires_at}`);
-    if (st === 'activated' || st === 'used') c.fail('TICKET_ALREADY_ACTIVATED', `Ticket ${tk.id} was already activated`);
-    const actExp = c.addHoursIso(now, 3);
+    if (st === 'voided') c.fail('TICKET_EXPIRED', `Voided ticket ${tk.id} cannot be activated.`);
+    if (st === 'expired') c.fail('TICKET_EXPIRED', `Ticket ${tk.id} expired on ${tk.expires_at}.`);
+    if (st === 'activated' || st === 'used') c.fail('TICKET_ALREADY_ACTIVATED', `Ticket ${tk.id} was already activated.`);
+
+    let actExp;
+    if (tk.ticket_type === 'weekend_pass') {
+      // Weekend Pass valid ONLY on Saturday (6) or Sunday (0), through Sunday 23:59:59 ET
+      if (nowNy.weekday !== 0 && nowNy.weekday !== 6) {
+        c.fail('WEEKEND_PASS_WEEKDAY_REJECTED', `Weekend Pass can only be activated on Saturday or Sunday (today is ${nowNy.weekday_name}).`);
+      }
+      actExp = c.endOfNyWeekendIso(now);
+    } else if (tk.ticket_type === 'round_trip') {
+      // Round-trip ticket remains valid through 23:59:59 ET so the rider can complete both outbound and return legs
+      actExp = c.endOfNyDayIso(now);
+    } else {
+      actExp = c.addHoursIso(now, 3);
+    }
+
     tk.status = 'activated';
     tk.activated_at = now;
     tk.activation_expires_at = actExp;
@@ -555,13 +746,13 @@ function handleTool(ctx, data, name, args = {}) {
     if (!tk) c.fail('NOT_FOUND', `Ticket not found: ${args.ticket_id}`);
     const st = c.deriveTicketStatus(tk, now);
     if (st === 'activated' || st === 'used' || tk.activated_at) {
-      c.fail('TICKET_ALREADY_ACTIVATED', `Activated ticket ${tk.id} cannot be voided or deactivated`);
+      c.fail('TICKET_ALREADY_ACTIVATED', `Activated ticket ${tk.id} cannot be voided or deactivated.`);
     }
-    if (st === 'expired') c.fail('TICKET_EXPIRED', `Expired ticket ${tk.id} cannot be voided`);
-    if (st === 'voided') c.fail('VOID_WINDOW_EXPIRED', `Ticket ${tk.id} is already voided`);
+    if (st === 'expired') c.fail('TICKET_EXPIRED', `Expired ticket ${tk.id} cannot be voided.`);
+    if (st === 'voided') c.fail('VOID_WINDOW_EXPIRED', `Ticket ${tk.id} is already voided.`);
     const ageHours = (nowMs - c.parseMs(tk.purchased_at)) / (3600 * 1000);
     if (ageHours > 24) {
-      c.fail('VOID_WINDOW_EXPIRED', `BayRide's 24-hour self-service void window has expired for ticket ${tk.id}`);
+      c.fail('VOID_WINDOW_EXPIRED', `The 24-hour self-service void window has expired for ticket ${tk.id}.`);
     }
     tk.status = 'voided';
     tk.voided_at = now;
@@ -577,13 +768,50 @@ function handleTool(ctx, data, name, args = {}) {
   }
 
   if (name === 'bayride.claim.submit') {
-    if (args.trip_id) {
-      const dup = (data.claims || []).find((cl) => cl.trip_id === args.trip_id && cl.status === 'submitted');
-      if (dup) c.fail('DUPLICATE_CLAIM', `An open claim (${dup.id}) already exists for trip ${args.trip_id}`);
+    // Validate route_id and stop_id exist in catalog
+    const route = (data.routes || []).find((r) => r.id === args.route_id);
+    if (!route) c.fail('NOT_FOUND', `Unknown transit line: ${args.route_id}`);
+    const stop = (data.stops || []).find((s) => s.id === args.stop_id);
+    if (!stop) c.fail('NOT_FOUND', `Unknown station: ${args.stop_id}`);
+
+    if (!Number.isInteger(args.amount_cents) || args.amount_cents <= 0) {
+      c.fail('INVALID_CLAIM_AMOUNT', 'Claim amount must be greater than $0.00.');
     }
+
+    if (args.trip_id) {
+      const trip = (data.trips || []).find((t) => t.id === args.trip_id);
+      if (!trip) c.fail('NOT_FOUND', `Trip ${args.trip_id} was not found in your tap history.`);
+
+      const dupOpen = (data.claims || []).find((cl) => cl.trip_id === args.trip_id && cl.status === 'submitted');
+      if (dupOpen) c.fail('DUPLICATE_CLAIM', `An open claim (${dupOpen.id}) already exists for trip ${args.trip_id}.`);
+
+      const dupApproved = (data.claims || []).find((cl) => cl.trip_id === args.trip_id && cl.status === 'approved');
+      if (dupApproved) c.fail('CLAIM_ALREADY_APPROVED', `Trip ${args.trip_id} was already refunded under claim ${dupApproved.id}.`);
+
+      const tripYmd = c.nyParts(trip.tapped_at).ymd;
+      if (args.route_id !== trip.route_id) {
+        c.fail('INVALID_CLAIM_DETAILS', `Claim line (${args.route_id}) must match the trip line (${trip.route_id}).`);
+      }
+      if (args.charge_date !== tripYmd) {
+        c.fail('INVALID_CLAIM_DETAILS', `Claim date (${args.charge_date}) must match the trip date (${tripYmd}).`);
+      }
+      if (trip.fare_cents <= 0) {
+        c.fail('INVALID_CLAIM_AMOUNT', `Trip ${args.trip_id} was charged $0.00 and has no fare to refund.`);
+      }
+      if (args.amount_cents > trip.fare_cents) {
+        c.fail(
+          'INVALID_CLAIM_AMOUNT',
+          `Claim amount ($${(args.amount_cents / 100).toFixed(2)}) cannot exceed the charged fare ($${(trip.fare_cents / 100).toFixed(2)}) on trip ${args.trip_id}.`
+        );
+      }
+    } else if (args.amount_cents > 5000) {
+      c.fail('INVALID_CLAIM_AMOUNT', 'Unlinked single-trip fare claims cannot exceed $50.00.');
+    }
+
     const claimId = nextEntityId(data, 'clm', data.claims);
     const claim = {
       id: claimId,
+      claim_ref: `BR-${claimId.toUpperCase()}`,
       account_id: data.account_id,
       trip_id: args.trip_id || null,
       charge_date: args.charge_date,
@@ -613,7 +841,7 @@ function handleTool(ctx, data, name, args = {}) {
   if (name === 'bayride.claim.update') {
     const cl = (data.claims || []).find((x) => x.id === args.claim_id);
     if (!cl) c.fail('NOT_FOUND', `Fare claim not found: ${args.claim_id}`);
-    if (cl.status !== 'submitted') c.fail('CLAIM_FINALIZED', `Cannot update claim ${cl.id} in status ${cl.status}`);
+    if (cl.status !== 'submitted') c.fail('CLAIM_FINALIZED', `Cannot update claim ${cl.id} in status ${cl.status}.`);
     cl.notes = args.notes.trim();
     cl.updated_at = now;
     return { data, result: { claim_id: cl.id, receipt: { claim_id: cl.id, action: 'claim.update', at: now } } };
@@ -622,8 +850,9 @@ function handleTool(ctx, data, name, args = {}) {
   if (name === 'bayride.claim.withdraw') {
     const cl = (data.claims || []).find((x) => x.id === args.claim_id);
     if (!cl) c.fail('NOT_FOUND', `Fare claim not found: ${args.claim_id}`);
-    if (cl.status !== 'submitted') c.fail('CLAIM_FINALIZED', `Cannot withdraw claim ${cl.id} in status ${cl.status}`);
+    if (cl.status !== 'submitted') c.fail('CLAIM_FINALIZED', `Cannot withdraw claim ${cl.id} in status ${cl.status}.`);
     cl.status = 'withdrawn';
+    cl.withdrawn_at = now;
     if (args.reason) cl.decision_note = args.reason.trim();
     cl.updated_at = now;
     return { data, result: { claim_id: cl.id, claim_status: 'withdrawn', receipt: { claim_id: cl.id, action: 'claim.withdraw', at: now } } };

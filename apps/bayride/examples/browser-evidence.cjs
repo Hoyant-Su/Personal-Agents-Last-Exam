@@ -225,9 +225,7 @@ async function run() {
     captured.push(await cdp.screenshot('05-cards-and-passes.png'));
 
     await cdp.send('Page.reload');
-    await cdp.waitFor('document.querySelectorAll(".br-station-img").length === 6');
-    await cdp.evalJs('document.querySelector("button[data-tab=cards]").click()');
-    await cdp.waitFor('document.querySelector("[data-card-id=\\"card-charlie-main\\"]").innerText.includes("$54.50")');
+    await cdp.waitFor('location.hash === "#/cards" && document.querySelector("[data-card-id=\\"card-charlie-main\\"]")?.innerText.includes("$54.50")');
     const snapCards = (await infra.call('env.snapshot', {})).snapshot.data;
     assert.equal(snapCards.cards.find((c) => c.id === 'card-charlie-main').balance_cents, 5450);
     assert.equal(snapCards.passes.length, passesBefore + 1);
@@ -275,7 +273,7 @@ async function run() {
       ta.dispatchEvent(new Event('input', { bubbles: true }));
       document.querySelector('#submit-claim-btn').click();
     })()`);
-    await cdp.waitFor('document.body.innerText.includes("gate_double_charge") && document.body.innerText.includes("SUBMITTED")');
+    await cdp.waitFor('document.body.innerText.includes("Gate Double Charge") && document.body.innerText.includes("SUBMITTED")');
     const snapBeforeDec = await infra.call('env.snapshot', {});
     const submittedClaim = snapBeforeDec.snapshot.data.claims.find((c) => c.trip_id === 'trp-0900');
     assert.ok(submittedClaim && submittedClaim.status === 'submitted');
@@ -296,9 +294,7 @@ async function run() {
     });
     assert.equal(decided.status, 'committed');
     await cdp.send('Page.reload');
-    await cdp.waitFor('document.querySelectorAll(".br-station-img").length === 6');
-    await cdp.evalJs('document.querySelector("button[data-tab=claims]").click()');
-    await cdp.waitFor(`document.querySelector('[data-claim-id="${submittedClaim.id}"]').innerText.includes("APPROVED")`);
+    await cdp.waitFor(`location.hash === "#/claims" && document.querySelector('[data-claim-id="${submittedClaim.id}"]')?.innerText.includes("APPROVED")`);
     captured.push(await cdp.screenshot('08-claims-approved-after-reload.png'));
     log('claim_submit_and_infra_adjudication', {
       claim_id: submittedClaim.id,

@@ -70,6 +70,12 @@
               "mbta_v3_api",
               "synthetic"
             ]
+          },
+          "stop_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -222,6 +228,32 @@
               "mbta_v3_api",
               "synthetic"
             ]
+          },
+          "trip_id": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "direction_name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "headsign": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "destination_stop_id": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "destination_arrival_time": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "downstream_stop_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -279,16 +311,17 @@
           "header": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 300
+            "maxLength": 2000
           },
           "description": {
             "type": "string",
-            "maxLength": 1000
+            "maxLength": 10000
           },
           "status": {
             "enum": [
               "active",
-              "cleared"
+              "cleared",
+              "upcoming"
             ]
           },
           "created_at": {
@@ -326,8 +359,16 @@
               "massdot_open_data",
               "mbta_v3_api",
               "event",
-              "synthetic"
+              "synthetic",
+              "massdot_alerts_2025",
+              "massdot_alerts_2026"
             ]
+          },
+          "route_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -426,6 +467,10 @@
               ],
               "additionalProperties": false
             }
+          },
+          "card_ref": {
+            "type": "string",
+            "maxLength": 80
           }
         },
         "required": [
@@ -503,6 +548,20 @@
           "updated_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "pass_ref": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "auto_renewed_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -592,6 +651,10 @@
                 "type": "null"
               }
             ]
+          },
+          "trip_ref": {
+            "type": "string",
+            "maxLength": 80
           }
         },
         "required": [
@@ -639,7 +702,7 @@
           },
           "zone": {
             "type": "string",
-            "maxLength": 16
+            "maxLength": 40
           },
           "price_cents": {
             "type": "integer",
@@ -694,6 +757,10 @@
           "expires_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "ticket_ref": {
+            "type": "string",
+            "maxLength": 80
           }
         },
         "required": [
@@ -768,6 +835,20 @@
           "updated_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "subscription_ref": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "deleted_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -867,6 +948,40 @@
               {
                 "type": "string",
                 "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "claim_ref": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "withdrawn_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refund_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refunded_card_id": {
+            "anyOf": [
+              {
+                "type": "string"
               },
               {
                 "type": "null"
@@ -973,6 +1088,14 @@
         ],
         "additionalProperties": false
       }
+    },
+    "pending_credit_cents": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "owner_name": {
+      "type": "string",
+      "maxLength": 120
     }
   },
   "required": [

@@ -363,3 +363,221 @@ test('8. ASSET_MISSING warning and reviewer view HTML escaping', () => {
   assert.ok(!html.includes('<img'));
   assert.ok(html.includes('&lt;img'));
 });
+
+test('9. exact MBTA stop-route links, real alert periods/status, and multi-direction weekend schedules with destination_stop_id', () => {
+  const data = freshFull();
+  const ctx = { virtual_now: CLOCK.initial_time, binding: BINDING };
+
+  // Zero orphaned stops; exact MBTA counts on Red (22), Mattapan (8), Bus 1 (46), Boat-F4 (2), CR-NewBedford, CR-Foxboro
+  assert.equal(data.stops.filter((s) => !s.route_ids || s.route_ids.length === 0).length, 0);
+  assert.equal(plugin.handleTool(ctx, data, 'bayride.stop.search', { route_id: 'Red' }).result.items.length, 22);
+  assert.equal(plugin.handleTool(ctx, data, 'bayride.stop.search', { route_id: 'Mattapan' }).result.items.length, 8);
+  assert.equal(plugin.handleTool(ctx, data, 'bayride.stop.search', { route_id: '1' }).result.items.length, 46);
+  assert.equal(plugin.handleTool(ctx, data, 'bayride.stop.search', { route_id: 'Boat-F4' }).result.items.length, 2);
+  assert.ok(plugin.handleTool(ctx, data, 'bayride.stop.search', { route_id: 'CR-NewBedford' }).result.items.length >= 10);
+  assert.ok(plugin.handleTool(ctx, data, 'bayride.stop.search', { route_id: 'CR-Foxboro' }).result.items.length >= 5);
+
+  // Zero synthetic 10th-at-12:00 timestamps in real alerts; Park Street matched by stop_id
+  assert.equal(data.alerts.filter((a) => String(a.created_at).slice(8, 16) === '10T12:00').length, 0);
+  assert.ok(plugin.handleTool(ctx, data, 'bayride.alert.list', { stop_id: 'place-pktrm', include_historical: true }).result.items.length >= 1);
+
+  // Active_from honored (future active_from alert is upcoming, not active) and ended alerts return cleared even with include_historical
+  const testData = freshMin();
+  testData.alerts.push({
+    id: 'alrt-future-start',
+    source_alert_id: 'future-1',
+    route_id: 'Red',
+    route_ids: ['Red', 'Orange'],
+    stop_ids: ['place-dwnxg'],
+    effect: 'SHUTTLE',
+    severity: 'moderate',
+    accessibility_related: false,
+    header: 'Future planned shuttle',
+    description: 'Starts Dec 29',
+    status: 'active',
+    created_at: '2026-11-10T10:00:00-05:00',
+    active_from: '2026-12-29T05:00:00-05:00',
+    active_until: '2026-12-30T23:59:00-05:00',
+    cleared_at: null,
+    data_source: 'mbta_v3_api',
+  });
+  const activeNov = plugin.handleTool(ctx, testData, 'bayride.alert.list', { route_id: 'Orange' }).result.items;
+  assert.ok(!activeNov.some((a) => a.id === 'alrt-future-start'), 'Upcoming alert must not be returned as active');
+  const histJan = plugin.handleTool({ virtual_now: '2027-01-03T12:00:00-05:00', binding: BINDING }, testData, 'bayride.alert.list', { include_historical: true }).result.items;
+  const endedFuture = histJan.find((a) => a.id === 'alrt-future-start');
+  assert.equal(endedFuture.status, 'cleared', 'Ended alert must report cleared even with include_historical');
+
+  // Schedule supports weekday + saturday + sunday, direction_id, and destination_stop_id
+  const satSched = plugin.handleTool(ctx, data, 'bayride.schedule.get', { route_id: 'Red', service_day: 'saturday' }).result.items;
+  assert.ok(satSched.length >= 2, 'Red Line must have Saturday departures');
+  const dir0 = plugin.handleTool(ctx, data, 'bayride.schedule.get', { route_id: 'CR-Worcester', service_day: 'weekday', direction_id: 0, destination_stop_id: 'place-WML-0442' }).result.items;
+  const dir1 = plugin.handleTool(ctx, data, 'bayride.schedule.get', { route_id: 'CR-Worcester', service_day: 'weekday', direction_id: 1, destination_stop_id: 'place-WML-0442' }).result.items;
+  assert.ok(dir0.length >= 1, 'Outbound CR-Worcester departures should reach Worcester');
+  assert.equal(dir1.length, 0, 'Inbound CR-Worcester departures toward South Station must not match Worcester as downstream destination');
+});
+
+test('10. official MBTA Interzone fares, per-route ferry fares, cumulative transfer cap, and no CR single transfer', () => {
+  const data = freshFull();
+  const ctx = { virtual_now: CLOCK.initial_time, binding: BINDING };
+
+  // Framingham (Zone 5) -> Worcester (Zone 8) = Interzone 4 = $4.25 (425 cents)
+  const iz = plugin.handleTool(ctx, data, 'bayride.fare.lookup', {
+    mode: 'commuter_rail',
+    origin_stop_id: 'place-WML-0214',
+    destination_stop_id: 'place-WML-0442',
+  }).result.fare;
+  assert.equal(iz.zone, 'Interzone 4');
+  assert.equal(iz.one_way_cents, 425);
+  assert.equal(iz.round_trip_cents, 850);
+
+  // Per-route ferry fares: Charlestown $2.40, Winthrop $6.50, Quincy $6.50, Lynn $7.00, Hingham $9.75
+  assert.equal(plugin.handleTool(ctx, data, 'bayride.fare.lookup', { mode: 'ferry', route_id: 'Boat-F4' }).result.fare.one_way_cents, 240);
+  assert.equal(plugin.handleTool(ctx, data, 'bayride.fare.lookup', { mode: 'ferry', route_id: 'Boat-F6' }).result.fare.one_way_cents, 650);
+  assert.equal(plugin.handleTool(ctx, data, 'bayride.fare.lookup', { mode: 'ferry', route_id: 'Boat-F7' }).result.fare.one_way_cents, 650);
+  assert.equal(plugin.handleTool(ctx, data, 'bayride.fare.lookup', { mode: 'ferry', route_id: 'Boat-Lynn' }).result.fare.one_way_cents, 700);
+  assert.equal(plugin.handleTool(ctx, data, 'bayride.fare.lookup', { mode: 'ferry', route_id: 'Boat-F1' }).result.fare.one_way_cents, 975);
+
+  // Bus ($1.70) + Red ($0.70) + Red ($0.00) within 35 min under Fall Fare Pilot -> total $2.40 (NOT $3.10)
+  let d2 = freshMin();
+  d2.passes = [];
+  d2 = plugin.applyEvent(ctx, d2, { event_id: 'ev-t1', at: '2026-11-18T10:00:00-05:00', operation: 'bayride.trip.recorded', payload: { trip_id: 'trp-x1', card_id: 'card-charlie-main', route_id: '1', stop_id: 'place-harsq', mode: 'bus' } });
+  d2 = plugin.applyEvent(ctx, d2, { event_id: 'ev-t2', at: '2026-11-18T10:15:00-05:00', operation: 'bayride.trip.recorded', payload: { trip_id: 'trp-x2', card_id: 'card-charlie-main', route_id: 'Red', stop_id: 'place-harsq', mode: 'subway' } });
+  d2 = plugin.applyEvent(ctx, d2, { event_id: 'ev-t3', at: '2026-11-18T10:35:00-05:00', operation: 'bayride.trip.recorded', payload: { trip_id: 'trp-x3', card_id: 'card-charlie-main', route_id: 'Red', stop_id: 'place-pktrm', mode: 'subway' } });
+  const sum3 = ['trp-x1', 'trp-x2', 'trp-x3'].reduce((s, id) => s + d2.trips.find((t) => t.id === id).fare_cents, 0);
+  assert.equal(sum3, 240, 'Bus + Red + Red within 35 min must total $2.40');
+
+  // Single Commuter Rail tap ($9.75) gives NO free Red Line transfer
+  let d3 = freshMin();
+  d3.passes = [];
+  d3 = plugin.applyEvent(ctx, d3, { event_id: 'ev-cr1', at: '2026-11-18T14:00:00-05:00', operation: 'bayride.trip.recorded', payload: { trip_id: 'trp-cr1', card_id: 'card-charlie-main', route_id: 'CR-Worcester', stop_id: 'place-WML-0214', mode: 'commuter_rail' } });
+  d3 = plugin.applyEvent(ctx, d3, { event_id: 'ev-cr2', at: '2026-11-18T14:30:00-05:00', operation: 'bayride.trip.recorded', payload: { trip_id: 'trp-cr2', card_id: 'card-charlie-main', route_id: 'Red', stop_id: 'place-sstat', mode: 'subway' } });
+  assert.equal(d3.trips.find((t) => t.id === 'trp-cr1').fare_cents, 975);
+  assert.equal(d3.trips.find((t) => t.id === 'trp-cr2').fare_cents, 240, 'Single CR tap must not grant free subway transfer');
+
+  // Seed Express Bus taps after Sep 1 are $0.00 covered by monthly pass, and clm-0100 matches trp-0190 date
+  for (const tid of ['trp-0202', 'trp-0208', 'trp-0214', 'trp-0220', 'trp-0226']) {
+    const t = data.trips.find((x) => x.id === tid);
+    assert.equal(t.fare_cents, 0, `${tid} must be covered by pass`);
+    assert.equal(t.charged_from, 'monthly_pass');
+  }
+  const c100 = data.claims.find((x) => x.id === 'clm-0100');
+  const t190 = data.trips.find((x) => x.id === c100.trip_id);
+  assert.equal(c100.charge_date, t190.tapped_at.slice(0, 10));
+});
+
+test('11. repeated equal actions keep distinct record bodies (no duplicate_records collision)', () => {
+  const { canonical } = (() => {
+    const fn = (x) => Array.isArray(x) ? x.map(fn) : (x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, fn(x[k])])) : x);
+    return { canonical: fn };
+  })();
+  const assertNoDuplicateBodies = (d) => {
+    const recs = plugin.records(d);
+    const fps = recs.map((x) => JSON.stringify(canonical(Object.fromEntries(Object.entries(x).filter(([k]) => !['id', 'uid'].includes(k))))));
+    assert.equal(fps.length, new Set(fps).size, 'Duplicate record bodies detected (ignoring id/uid)');
+  };
+
+  let data = freshMin();
+  const ctx = { virtual_now: CLOCK.initial_time, binding: BINDING };
+
+  // Buy same ticket twice + void both
+  const tk1 = plugin.handleTool(ctx, data, 'bayride.ticket.purchase', { ticket_type: 'one_way', route_id: 'CR-Worcester', origin_stop_id: 'place-sstat', destination_stop_id: 'place-WML-0214' }).result.ticket_id;
+  const tk2 = plugin.handleTool(ctx, data, 'bayride.ticket.purchase', { ticket_type: 'one_way', route_id: 'CR-Worcester', origin_stop_id: 'place-sstat', destination_stop_id: 'place-WML-0214' }).result.ticket_id;
+  plugin.handleTool(ctx, data, 'bayride.ticket.void', { ticket_id: tk1 });
+  plugin.handleTool(ctx, data, 'bayride.ticket.void', { ticket_id: tk2 });
+  assertNoDuplicateBodies(data);
+
+  // Submit & withdraw claim twice on same trip
+  const cl1 = plugin.handleTool(ctx, data, 'bayride.claim.submit', { trip_id: 'trp-0900', charge_date: '2026-11-16', route_id: 'Red', stop_id: 'place-pktrm', amount_cents: 240, reason: 'duplicate_tap' }).result.claim_id;
+  plugin.handleTool(ctx, data, 'bayride.claim.withdraw', { claim_id: cl1 });
+  const cl2 = plugin.handleTool(ctx, data, 'bayride.claim.submit', { trip_id: 'trp-0900', charge_date: '2026-11-16', route_id: 'Red', stop_id: 'place-pktrm', amount_cents: 240, reason: 'duplicate_tap' }).result.claim_id;
+  plugin.handleTool(ctx, data, 'bayride.claim.withdraw', { claim_id: cl2 });
+  assertNoDuplicateBodies(data);
+
+  // Schedule & cancel Auto-pay pass twice
+  const ps1 = plugin.handleTool(ctx, data, 'bayride.pass.schedule', { card_id: 'card-charlie-main', pass_type: 'commuter_rail_monthly', zone: '4', valid_month: '2026-12', auto_pay: true }).result.pass_id;
+  plugin.handleTool(ctx, data, 'bayride.pass.cancel', { pass_id: ps1 });
+  const ps2 = plugin.handleTool(ctx, data, 'bayride.pass.schedule', { card_id: 'card-charlie-main', pass_type: 'commuter_rail_monthly', zone: '4', valid_month: '2026-12', auto_pay: true }).result.pass_id;
+  plugin.handleTool(ctx, data, 'bayride.pass.cancel', { pass_id: ps2 });
+  assertNoDuplicateBodies(data);
+
+  // Create & delete commute twice
+  const sb1 = plugin.handleTool(ctx, data, 'bayride.subscription.create', { label: 'Morning Orange', route_id: 'Orange', stop_id: 'place-state', window: 'morning_commute' }).result.id;
+  plugin.handleTool(ctx, data, 'bayride.subscription.delete', { id: sb1 });
+  const sb2 = plugin.handleTool(ctx, data, 'bayride.subscription.create', { label: 'Morning Orange', route_id: 'Orange', stop_id: 'place-state', window: 'morning_commute' }).result.id;
+  plugin.handleTool(ctx, data, 'bayride.subscription.delete', { id: sb2 });
+  assertNoDuplicateBodies(data);
+});
+
+test('12. duplicate pass prevention, strict claim validation, and pending credit flush on unfreeze/replace', () => {
+  let data = freshMin();
+  const ctx = { virtual_now: CLOCK.initial_time, binding: BINDING };
+
+  // Refuse buying both a one-time pass AND an Auto-pay pass for the same card & month
+  plugin.handleTool(ctx, data, 'bayride.pass.schedule', { card_id: 'card-charlie-main', pass_type: 'monthly_linkpass', valid_month: '2026-12', auto_pay: false });
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'bayride.pass.schedule', { card_id: 'card-charlie-main', pass_type: 'monthly_linkpass', valid_month: '2026-12', auto_pay: true }),
+    (e) => e.code === 'DUPLICATE_PASS'
+  );
+
+  // Claim validation: reject unknown trip, unknown route, excessive amount, and re-claiming an already-approved trip
+  assert.throws(() => plugin.handleTool(ctx, data, 'bayride.claim.submit', { trip_id: 'nope', charge_date: '2026-11-16', route_id: 'Red', stop_id: 'place-pktrm', amount_cents: 240, reason: 'x' }), (e) => e.code === 'NOT_FOUND');
+  assert.throws(() => plugin.handleTool(ctx, data, 'bayride.claim.submit', { charge_date: '2026-11-16', route_id: 'ZZ', stop_id: 'place-pktrm', amount_cents: 240, reason: 'x' }), (e) => e.code === 'NOT_FOUND');
+  assert.throws(() => plugin.handleTool(ctx, data, 'bayride.claim.submit', { trip_id: 'trp-0900', charge_date: '2026-11-16', route_id: 'Red', stop_id: 'place-pktrm', amount_cents: 50000, reason: 'x' }), (e) => e.code === 'INVALID_CLAIM_AMOUNT');
+
+  // Pending refund flushed cleanly when card is unfrozen (not lost!) and NEVER credited to a replaced card
+  const balBefore = data.cards.find((x) => x.id === 'card-charlie-main').balance_cents;
+  plugin.handleTool(ctx, data, 'bayride.claim.submit', { trip_id: 'trp-0900', charge_date: '2026-11-16', route_id: 'Red', stop_id: 'place-pktrm', amount_cents: 240, reason: 'gate_double_charge' });
+  plugin.handleTool(ctx, data, 'bayride.card.freeze', { card_id: 'card-charlie-main' });
+  data = plugin.applyEvent(ctx, data, {
+    event_id: 'evt-pend-ref',
+    at: '2026-11-18T09:00:00-05:00',
+    operation: 'bayride.claim.decided',
+    payload: { match_by: { trip_id: 'trp-0900' }, decision: 'approved', refund_cents: 240 },
+  });
+  assert.equal(plugin.handleTool(ctx, data, 'bayride.card.list', {}).result.pending_credit_cents, 240);
+  // Already-approved trip cannot be claimed again!
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'bayride.claim.submit', { trip_id: 'trp-0900', charge_date: '2026-11-16', route_id: 'Red', stop_id: 'place-pktrm', amount_cents: 240, reason: 'again' }),
+    (e) => e.code === 'CLAIM_ALREADY_APPROVED'
+  );
+  // Unfreezing card-charlie-main pays the pending $2.40 credit immediately!
+  const unfr = plugin.handleTool(ctx, data, 'bayride.card.unfreeze', { card_id: 'card-charlie-main' }).result;
+  assert.equal(unfr.applied_pending_credit_cents, 240);
+  assert.equal(unfr.balance_cents, balBefore + 240);
+  assert.equal(plugin.handleTool(ctx, data, 'bayride.card.list', {}).result.pending_credit_cents, 0);
+});
+
+test('13. Weekend Pass Sat/Sun-only & no ferry, Round Trip end-of-day validity, and Auto-pay Dec 1 renewal', () => {
+  const data = freshFull();
+  const wedCtx = { virtual_now: '2026-11-18T08:00:00-05:00', binding: BINDING }; // Wednesday
+  const satCtx = { virtual_now: '2026-11-21T09:00:00-05:00', binding: BINDING }; // Saturday
+  const sunEveCtx = { virtual_now: '2026-11-22T20:00:00-05:00', binding: BINDING }; // Sunday evening
+  const monCtx = { virtual_now: '2026-11-23T01:00:00-05:00', binding: BINDING }; // Monday
+
+  // Weekend Pass refused on ferry
+  assert.throws(
+    () => plugin.handleTool(wedCtx, data, 'bayride.ticket.purchase', { ticket_type: 'weekend_pass', route_id: 'Boat-F4', origin_stop_id: 'Boat-Charlestown', destination_stop_id: 'Boat-Long-South' }),
+    (e) => e.code === 'INVALID_TICKET_TYPE'
+  );
+  // Weekend Pass refused on Wednesday activation; succeeds on Saturday & stays active through Sunday evening!
+  const wkId = plugin.handleTool(wedCtx, data, 'bayride.ticket.purchase', { ticket_type: 'weekend_pass', route_id: 'CR-Worcester', origin_stop_id: 'place-sstat', destination_stop_id: 'place-WML-0214' }).result.ticket_id;
+  assert.throws(() => plugin.handleTool(wedCtx, data, 'bayride.ticket.activate', { ticket_id: wkId }), (e) => e.code === 'WEEKEND_PASS_WEEKDAY_REJECTED');
+  plugin.handleTool(satCtx, data, 'bayride.ticket.activate', { ticket_id: wkId });
+  assert.equal(plugin.handleTool(sunEveCtx, data, 'bayride.ticket.list', {}).result.items.find((x) => x.id === wkId).status, 'activated');
+  assert.equal(plugin.handleTool(monCtx, data, 'bayride.ticket.list', {}).result.items.find((x) => x.id === wkId).status, 'used');
+
+  // Round-Trip ticket stays activated past 3 hours (through end of day) for return ride
+  const rtId = plugin.handleTool(wedCtx, data, 'bayride.ticket.purchase', { ticket_type: 'round_trip', route_id: 'CR-Worcester', origin_stop_id: 'place-sstat', destination_stop_id: 'place-WML-0214' }).result.ticket_id;
+  plugin.handleTool(wedCtx, data, 'bayride.ticket.activate', { ticket_id: rtId });
+  const wedEveningCtx = { virtual_now: '2026-11-18T18:30:00-05:00', binding: BINDING };
+  assert.equal(plugin.handleTool(wedEveningCtx, data, 'bayride.ticket.list', {}).result.items.find((x) => x.id === rtId).status, 'activated');
+
+  // Auto-pay pass automatically renews on Dec 1 and can be cancelled on Dec 1 without error
+  const dec1Ctx = { virtual_now: '2026-12-01T08:00:00-05:00', binding: BINDING };
+  const decCards = plugin.handleTool(dec1Ctx, data, 'bayride.card.list', {}).result;
+  const decPass = decCards.passes.find((p) => p.valid_month === '2026-12' && p.status === 'active');
+  assert.ok(decPass, 'Auto-pay pass must automatically renew and be active on Dec 1');
+  const cancelRes = plugin.handleTool(dec1Ctx, data, 'bayride.pass.cancel', { pass_id: decPass.id }).result;
+  assert.equal(cancelRes.auto_renew_cancelled, true);
+});
+

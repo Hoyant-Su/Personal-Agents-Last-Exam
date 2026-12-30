@@ -1,203 +1,200 @@
 {
- "home": {
-  "facts_version": 9,
-  "url": "http://127.0.0.1:46223/",
-  "viewport": 1336,
-  "scroll_h": 1655,
-  "top": {
-   "h": 102,
-   "bg": "rgb(22, 92, 150)"
+  "home": {
+    "facts_version": 9,
+    "url": "http://127.0.0.1:33435/#/",
+    "viewport": 1336,
+    "scroll_h": 1696,
+    "top": {
+      "h": 98,
+      "bg": "rgb(22, 92, 150)"
+    },
+    "side": {
+      "w": 0
+    },
+    "columns": {
+      "n": 1,
+      "w": 1004
+    },
+    "content": {
+      "x": 142,
+      "w": 1004
+    },
+    "cards": {
+      "cols": 3,
+      "w": 345,
+      "h": 222
+    },
+    "rows": {
+      "w": 1064,
+      "h": 64,
+      "cells": 3
+    },
+    "pictures": 0.247,
+    "type": {
+      "body_px": 16,
+      "heading_px": 28
+    },
+    "palette": {
+      "page_bg": "rgb(255, 255, 255)",
+      "text": "rgb(28, 30, 35)"
+    },
+    "title": "BayRide · Greater Boston Transit Companion",
+    "shot": "shots/cand-home-3c8ef097.jpg"
   },
-  "side": {
-   "w": 0
+  "schedules": {
+    "facts_version": 9,
+    "url": "http://127.0.0.1:33435/#/schedules",
+    "viewport": 1336,
+    "scroll_h": 1628,
+    "top": {
+      "h": 98,
+      "bg": "rgb(22, 92, 150)"
+    },
+    "side": {
+      "w": 0
+    },
+    "columns": {
+      "n": 2,
+      "w": 730
+    },
+    "content": {
+      "x": 145,
+      "w": 701
+    },
+    "cards": null,
+    "rows": {
+      "w": 730,
+      "h": 261,
+      "cells": 6
+    },
+    "pictures": 0.027,
+    "type": {
+      "body_px": 16,
+      "heading_px": 32
+    },
+    "palette": {
+      "page_bg": "rgb(255, 255, 255)",
+      "text": "rgb(28, 30, 35)"
+    },
+    "title": "BayRide · Greater Boston Transit Companion",
+    "shot": "shots/cand-schedules-90b31f16.jpg"
   },
-  "columns": {
-   "n": 1,
-   "w": 916
+  "alerts": {
+    "facts_version": 9,
+    "url": "http://127.0.0.1:33435/#/alerts",
+    "viewport": 1336,
+    "scroll_h": 4923,
+    "top": {
+      "h": 98,
+      "bg": "rgb(22, 92, 150)"
+    },
+    "side": {
+      "w": 0
+    },
+    "columns": {
+      "n": 2,
+      "w": 770
+    },
+    "content": {
+      "x": 146,
+      "w": 1023
+    },
+    "cards": null,
+    "rows": {
+      "w": 770,
+      "h": 129,
+      "cells": 5
+    },
+    "pictures": 0,
+    "type": {
+      "body_px": 16,
+      "heading_px": 32
+    },
+    "palette": {
+      "page_bg": "rgb(255, 255, 255)",
+      "text": "rgb(28, 30, 35)"
+    },
+    "title": "BayRide · Greater Boston Transit Companion",
+    "shot": "shots/cand-alerts-21fb83db.jpg"
   },
-  "content": {
-   "x": 198,
-   "w": 916
+  "fares": {
+    "facts_version": 9,
+    "url": "http://127.0.0.1:33435/#/fares",
+    "viewport": 1336,
+    "scroll_h": 1464,
+    "top": {
+      "h": 98,
+      "bg": "rgb(22, 92, 150)"
+    },
+    "side": {
+      "w": 0
+    },
+    "columns": {
+      "n": 2,
+      "w": 730
+    },
+    "content": {
+      "x": 146,
+      "w": 964
+    },
+    "cards": {
+      "cols": 2,
+      "w": 358,
+      "h": 181
+    },
+    "rows": {
+      "w": 696,
+      "h": 37,
+      "cells": 4
+    },
+    "pictures": 0,
+    "type": {
+      "body_px": 16,
+      "heading_px": 32
+    },
+    "palette": {
+      "page_bg": "rgb(255, 255, 255)",
+      "text": "rgb(28, 30, 35)"
+    },
+    "title": "BayRide · Greater Boston Transit Companion",
+    "shot": "shots/cand-fares-c2f50869.jpg"
   },
-  "cards": {
-   "cols": 2,
-   "w": 470,
-   "h": 190
-  },
-  "rows": {
-   "w": 956,
-   "h": 62,
-   "cells": 3
-  },
-  "pictures": 0.089,
-  "type": {
-   "body_px": 16,
-   "heading_px": 30
-  },
-  "palette": {
-   "page_bg": "rgb(255, 255, 255)",
-   "text": "rgb(27, 36, 48)"
-  },
-  "shot": "shots/cand-home-9f9deb86.jpg"
- },
- "schedules": {
-  "facts_version": 9,
-  "url": "http://127.0.0.1:46223/",
-  "viewport": 1336,
-  "scroll_h": 1948,
-  "top": {
-   "h": 102,
-   "bg": "rgb(22, 92, 150)"
-  },
-  "side": {
-   "w": 0
-  },
-  "columns": {
-   "n": 2,
-   "w": 608
-  },
-  "content": {
-   "x": 200,
-   "w": 764
-  },
-  "cards": {
-   "cols": 1,
-   "w": 304,
-   "h": 188
-  },
-  "rows": {
-   "w": 559,
-   "h": 52,
-   "cells": 3
-  },
-  "pictures": 0.088,
-  "type": {
-   "body_px": 16,
-   "heading_px": 22
-  },
-  "palette": {
-   "page_bg": "rgb(255, 255, 255)",
-   "text": "rgb(27, 36, 48)"
-  },
-  "shot": "shots/cand-schedules-7cf3f00e.jpg"
- },
- "alerts": {
-  "facts_version": 9,
-  "url": "http://127.0.0.1:46223/",
-  "viewport": 1336,
-  "scroll_h": 3824,
-  "top": {
-   "h": 102,
-   "bg": "rgb(22, 92, 150)"
-  },
-  "side": {
-   "w": 0
-  },
-  "columns": {
-   "n": 2,
-   "w": 636
-  },
-  "content": {
-   "x": 280,
-   "w": 827
-  },
-  "cards": null,
-  "rows": {
-   "w": 636,
-   "h": 128,
-   "cells": 4
-  },
-  "pictures": 0,
-  "type": {
-   "body_px": 16,
-   "heading_px": 22
-  },
-  "palette": {
-   "page_bg": "rgb(255, 255, 255)",
-   "text": "rgb(27, 36, 48)"
-  },
-  "shot": "shots/cand-alerts-7ae2f217.jpg"
- },
- "fares": {
-  "facts_version": 9,
-  "url": "http://127.0.0.1:46223/",
-  "viewport": 1336,
-  "scroll_h": 1207,
-  "top": {
-   "h": 102,
-   "bg": "rgb(22, 92, 150)"
-  },
-  "side": {
-   "w": 0
-  },
-  "columns": {
-   "n": 2,
-   "w": 608
-  },
-  "content": {
-   "x": 198,
-   "w": 884
-  },
-  "cards": {
-   "cols": 1,
-   "w": 304,
-   "h": 188
-  },
-  "rows": {
-   "w": 548,
-   "h": 39,
-   "cells": 1
-  },
-  "pictures": 0,
-  "type": {
-   "body_px": 16,
-   "heading_px": 22
-  },
-  "palette": {
-   "page_bg": "rgb(255, 255, 255)",
-   "text": "rgb(27, 36, 48)"
-  },
-  "shot": "shots/cand-fares-29fca83f.jpg"
- },
- "claims": {
-  "facts_version": 9,
-  "url": "http://127.0.0.1:46223/",
-  "viewport": 1336,
-  "scroll_h": 1478,
-  "top": {
-   "h": 102,
-   "bg": "rgb(22, 92, 150)"
-  },
-  "side": {
-   "w": 0
-  },
-  "columns": {
-   "n": 2,
-   "w": 608
-  },
-  "content": {
-   "x": 200,
-   "w": 823
-  },
-  "cards": {
-   "cols": 1,
-   "w": 304,
-   "h": 188
-  },
-  "rows": {
-   "w": 574,
-   "h": 52,
-   "cells": 3
-  },
-  "pictures": 0,
-  "type": {
-   "body_px": 16,
-   "heading_px": 22
-  },
-  "palette": {
-   "page_bg": "rgb(255, 255, 255)",
-   "text": "rgb(27, 36, 48)"
-  },
-  "shot": "shots/cand-claims-df5870f2.jpg"
- }
+  "claims": {
+    "facts_version": 9,
+    "url": "http://127.0.0.1:33435/#/claims",
+    "viewport": 1336,
+    "scroll_h": 1023,
+    "top": {
+      "h": 98,
+      "bg": "rgb(22, 92, 150)"
+    },
+    "side": {
+      "w": 0
+    },
+    "columns": {
+      "n": 2,
+      "w": 730
+    },
+    "content": {
+      "x": 129,
+      "w": 900
+    },
+    "cards": null,
+    "rows": {
+      "w": 696,
+      "h": 88,
+      "cells": 1
+    },
+    "pictures": 0,
+    "type": {
+      "body_px": 16,
+      "heading_px": 32
+    },
+    "palette": {
+      "page_bg": "rgb(255, 255, 255)",
+      "text": "rgb(28, 30, 35)"
+    },
+    "title": "BayRide · Greater Boston Transit Companion",
+    "shot": "shots/cand-claims-a6fecb0e.jpg"
+  }
 }

@@ -2,7 +2,7 @@
   "schema_version": "pale.dataset.v1",
   "dataset_id": "bayride-full-window",
   "version": "1.0.0",
-  "description": "Full-window Greater Boston transit corpus spanning 2025-01-01 through 2026-12-31 in fixtures/full-window.json with 936 records across all 24 months: 49 real MBTA routes, 292 real stations with coordinates and wheelchair accessibility, 160 real weekday schedules, and 174 real official service alerts from MassDOT Open Data Portal 2025 to 2026 archives and live MBTA V3 API, plus 261 synthetic private rider records including transit cards, monthly passes, tap history, mobile tickets, alert subscriptions, and fare claims.",
+  "description": "Full-window Greater Boston transit corpus spanning 2025-01-01 through 2026-12-31 in fixtures/full-window.json with 2781 records across all 24 months: 49 real MBTA routes, 1343 real stations and stops with exact route links, coordinates, Commuter Rail fare zones, and wheelchair accessibility, 944 real multi-direction weekday and weekend departures across all 49 routes from MBTA GTFS/V3, and 184 real official service alerts with original timestamps and untruncated descriptions from MassDOT Open Data Portal 2025-2026 archives and live MBTA V3 API, plus 261 synthetic private rider records.",
   "record_source_ids": [
     "mbta-v3-api",
     "massdot-alerts-2025",
@@ -105,7 +105,7 @@
     "Normalized offset-bearing ISO-8601 timestamps in America/New_York, linked Commuter Rail fare zones from MBTA V3 stops, and separated public transit facts from private synthetic rider records."
   ],
   "expected_counts": {
-    "records": 971,
+    "records": 2781,
     "assets": 9
   },
   "quality_policy": {
