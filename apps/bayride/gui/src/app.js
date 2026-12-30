@@ -417,6 +417,8 @@ function installStyles() {
     .br-muted { color: var(--mbta-muted); font-size: 13.5px; }
     .br-row-flex { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .br-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+    .br-check-row { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 12px; font-size: 13.5px; color: var(--mbta-ink); cursor: pointer; }
+    .br-check-row input[type="checkbox"] { width: 16px; height: 16px; margin: 2px 0 0; flex: 0 0 auto; accent-color: var(--mbta-blue); }
 
     .br-pill-red { background: #da291c; color: #ffffff; }
     .br-pill-orange { background: #ed8b00; color: #ffffff; }
@@ -1726,6 +1728,7 @@ function renderFares() {
               type: 'date',
               value: state.fareAsOf || nyParts(state.virtualNow).ymd,
               onInput: (e) => { state.fareAsOf = e.target.value; state.fareAsOfUserEdited = true; },
+              onChange: (e) => { state.fareAsOf = e.target.value; state.fareAsOfUserEdited = true; runFareLookup(); },
             })
           ),
           el('button', { type: 'button', class: 'br-btn', id: 'fare-lookup-btn', onClick: runFareLookup }, 'Calculate Fare'),
@@ -1752,7 +1755,14 @@ function renderCards() {
   const actCards = activeCards();
   const selectedPassCard = state.cards.find((c) => c.id === state.passCardId) || actCards[0] || null;
   const passPreview = calcPassPricePreview(state.passType, state.passZone, state.passMonth);
-  const visiblePasses = state.passes.slice(0, state.passLimit);
+  const passOrder = { active: 0, scheduled: 1, expired: 2, cancelled: 3 };
+  const sortedPasses = [...state.passes].sort((a, b) => {
+    const oa = passOrder[a.status] ?? 9;
+    const ob = passOrder[b.status] ?? 9;
+    if (oa !== ob) return oa - ob;
+    return String(b.valid_month || '').localeCompare(String(a.valid_month || ''));
+  });
+  const visiblePasses = sortedPasses.slice(0, state.passLimit);
   const visibleTrips = state.trips.slice(0, state.tripLimit);
 
   return el('div', { 'data-view': 'cards' },
@@ -1895,7 +1905,7 @@ function renderCards() {
             },
               actCards.length === 0
                 ? el('option', { value: '' }, 'No active card available')
-                : actCards.map((c) => el('option', { value: c.id }, `${cardLabel(c)} — ${money(c.balance_cents)}`))
+                : actCards.map((c) => el('option', { value: c.id }, `${cardLabel(c)} · ${money(c.balance_cents)}`))
             )
           ),
           el('div', { class: 'br-field' },
@@ -1975,14 +1985,14 @@ function renderCards() {
               onInput: (e) => { state.passMonth = e.target.value; render(); },
             })
           ),
-          el('label', { class: 'br-actions' },
+          el('label', { class: 'br-check-row' },
             el('input', {
               id: 'pass-autopay-check',
               type: 'checkbox',
               checked: state.passAutoPay,
               onChange: (e) => { state.passAutoPay = e.target.checked; render(); },
             }),
-            'Enroll in Monthly Auto-pay (cutoff: 22nd at 5:00 PM ET)'
+            el('span', {}, 'Enroll in Monthly Auto-pay (cutoff: 22nd at 5:00 PM ET)')
           ),
           el('div', { class: 'br-price-preview', id: 'pass-price-preview' },
             el('div', { class: 'br-muted' }, `${humanize(state.passType)}${state.passType === 'commuter_rail_monthly' ? ` · Zone ${state.passZone}` : ''} · ${state.passMonth}`),
@@ -2256,9 +2266,9 @@ function renderCommutes() {
                         el('option', { value: 'weekend' }, humanize('weekend'))
                       )
                     ),
-                    el('label', { class: 'br-actions' },
+                    el('label', { class: 'br-check-row' },
                       el('input', { type: 'checkbox', checked: state.editSubAccOnly, onChange: (e) => { state.editSubAccOnly = e.target.checked; } }),
-                      'Elevator & escalator accessibility alerts only'
+                      el('span', {}, 'Elevator & escalator accessibility alerts only')
                     ),
                     el('div', { class: 'br-actions' },
                       el('button', {
@@ -2370,9 +2380,9 @@ function renderCommutes() {
               el('option', { value: 'weekend' }, humanize('weekend'))
             )
           ),
-          el('label', { class: 'br-actions' },
+          el('label', { class: 'br-check-row' },
             el('input', { type: 'checkbox', checked: state.subAccOnly, onChange: (e) => { state.subAccOnly = e.target.checked; } }),
-            'Accessibility (elevator/escalator) alerts only'
+            el('span', {}, 'Accessibility (elevator/escalator) alerts only')
           ),
           el('button', {
             type: 'button',

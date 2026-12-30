@@ -180,7 +180,7 @@ async function run() {
       inp.dispatchEvent(new Event('input', { bubbles: true }));
       document.querySelector('#fare-lookup-btn').click();
     })()`);
-    await cdp.waitFor('document.querySelector("#fare-result-box").innerText.includes("50% off")');
+    await cdp.waitFor('document.querySelector("#fare-result-box").innerText.includes("2026-08-15") && document.querySelector("#fare-result-box").innerText.includes("50% off")');
     captured.push(await cdp.screenshot('04-fares-zone-calculator.png'));
     log('fares_dated_policy', { as_of: '2026-08-15', promo_50pct_displayed: true, screenshot: '04-fares-zone-calculator.png' });
 
