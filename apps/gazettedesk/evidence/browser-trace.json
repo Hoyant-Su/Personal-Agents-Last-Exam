@@ -32,6 +32,14 @@
     }
   ],
   "checks": {
+    "pagination_search_back_validation": {
+      "badDateRes": {
+        "feedback": "Invalid calendar date: 2026-02-31. Enter a real YYYY-MM-DD date.",
+        "keptValue": "2026-02-31"
+      },
+      "keptSubLabel": "Test CFR99 Watchlist",
+      "historyBackPassed": true
+    },
     "double_click_guard": {
       "initially_disabled": true,
       "unlocked_after_delay": true

@@ -56,6 +56,32 @@ function nowIso(ctx) {
   return (ctx && ctx.virtual_now) || '2026-11-24T09:00:00-05:00';
 }
 
+function isValidCalendarYmd(ymd) {
+  if (typeof ymd !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return false;
+  const [y, m, d] = ymd.split('-').map(Number);
+  if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+function escapeRegExp(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function matchesWholeWordQuery(query, haystack) {
+  const tokens = String(query || '')
+    .trim()
+    .split(/\s+/)
+    .map((t) => t.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, ''))
+    .filter(Boolean);
+  if (tokens.length === 0) return true;
+  const text = String(haystack || '');
+  return tokens.every((tok) => {
+    const re = new RegExp(`(?<![A-Za-z0-9])${escapeRegExp(tok)}(?![A-Za-z0-9])`, 'i');
+    return re.test(text);
+  });
+}
+
 function daysBetweenYmd(fromYmd, toYmd) {
   const a = Date.parse(`${fromYmd}T00:00:00Z`);
   const b = Date.parse(`${toYmd}T00:00:00Z`);
@@ -197,12 +223,15 @@ function nextId(list, key, prefix) {
 
 module.exports = {
   TZ,
+  AGENCY_SHORT_ALIASES,
   copy,
   fail,
   parseMs,
   nyParts,
   todayYmd,
   nowIso,
+  isValidCalendarYmd,
+  matchesWholeWordQuery,
   daysBetweenYmd,
   assertAccountBinding,
   resolveAgencySlug,

@@ -24,7 +24,8 @@
       "public_fields": [
         "slug",
         "name",
-        "short_name"
+        "short_name",
+        "url"
       ],
       "identifying_fields": []
     },
@@ -52,7 +53,10 @@
         "title",
         "agency_slug",
         "publication_date",
-        "effective_on"
+        "effective_on",
+        "html_url",
+        "abstract",
+        "dates_text"
       ],
       "identifying_fields": []
     },
@@ -80,7 +84,8 @@
         "agency_slug",
         "meeting_at",
         "meeting_access",
-        "registration_sentence"
+        "registration_sentence",
+        "html_url"
       ],
       "identifying_fields": []
     },
@@ -170,18 +175,18 @@
         "2026-12": 54
       },
       "dates": [
-        "2026-12-30"
+        "2027-01-01"
       ]
     },
     {
       "kind": "meetings",
-      "records": 60,
-      "pages": 60,
+      "records": 58,
+      "pages": 58,
       "raw_files": 1,
       "raw_bytes": 392947,
       "raw_list_sha256": "4c63e279e6375488b0eacc1978076a4f38d79af110e313a0a58fab3b028a0b5c",
       "by_source": {
-        "federal-register-meeting-html": 60
+        "federal-register-meeting-html": 58
       },
       "by_month": {
         "2025-01": 1,
@@ -197,14 +202,14 @@
         "2026-07": 1,
         "2026-10": 1,
         "2026-11": 8,
-        "2026-12": 28
+        "2026-12": 26
       },
       "dates": [
-        "2026-12-30"
+        "2027-01-01"
       ]
     }
   ],
-  "selection": "542 real Federal Register documents spanning all 24 months 2025-01 through 2026-12 (minimum 21 real documents per month across RULE, PRORULE, NOTICE, and PRESDOCU), 92 active federal agencies from the 474-agency catalog, and 60 real Sunshine Act, hearing, and advisory committee meeting notices with verbatim registration sentences parsed from official body_html_url endpoints.",
+  "selection": "542 real Federal Register documents spanning all 24 months 2025-01 through 2026-12 (minimum 21 real documents per month across RULE, PRORULE, NOTICE, and PRESDOCU) with full untruncated abstracts and official federalregister.gov URLs, 92 active federal agencies from the 474-agency catalog, and 58 real Sunshine Act, hearing, and advisory committee meeting notices with exact notice dates, clock times, access policies, and verbatim registration sentences parsed from official body_html_url endpoints.",
   "product_counts": [
     {
       "kind": "agencies",
@@ -249,9 +254,9 @@
     },
     "meetings": {
       "meeting_access": {
-        "open_no_registration": 35,
+        "open_no_registration": 24,
         "closed": 18,
-        "open_registration": 7
+        "open_registration": 16
       }
     }
   },

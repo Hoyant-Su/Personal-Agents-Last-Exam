@@ -3915,7 +3915,9 @@
     "label": "real",
     "source_id": "federal-register-meeting-html",
     "collected_at": "2026-12-30",
-    "page_sha256": "4c63e279e6375488b0eacc1978076a4f38d79af110e313a0a58fab3b028a0b5c"
+    "page_sha256": "4c63e279e6375488b0eacc1978076a4f38d79af110e313a0a58fab3b028a0b5c",
+    "provenance": "mixed",
+    "note": "Real Federal Register meeting notice; clock time not stated in notice and explicitly labelled as filled."
   },
   "mtg-2026-06228": {
     "label": "real",
@@ -4068,18 +4070,6 @@
     "page_sha256": "4c63e279e6375488b0eacc1978076a4f38d79af110e313a0a58fab3b028a0b5c"
   },
   "mtg-2026-25149": {
-    "label": "real",
-    "source_id": "federal-register-meeting-html",
-    "collected_at": "2026-12-30",
-    "page_sha256": "4c63e279e6375488b0eacc1978076a4f38d79af110e313a0a58fab3b028a0b5c"
-  },
-  "mtg-2026-25248": {
-    "label": "real",
-    "source_id": "federal-register-meeting-html",
-    "collected_at": "2026-12-30",
-    "page_sha256": "4c63e279e6375488b0eacc1978076a4f38d79af110e313a0a58fab3b028a0b5c"
-  },
-  "mtg-2026-25247": {
     "label": "real",
     "source_id": "federal-register-meeting-html",
     "collected_at": "2026-12-30",

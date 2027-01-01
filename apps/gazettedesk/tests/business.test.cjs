@@ -485,7 +485,78 @@ test('8. Standalone plugin determinism, read-only immutability, and object hook 
   assert.ok(res2.result.total > 0);
   assert.ok(res3.result.total > 0);
   assert.ok(res4.result.total > 0);
-  assert.equal(plugin.records(data).length, 715);
-  assert.equal(plugin.objects(data).length, 715);
+  assert.equal(plugin.records(data).length, 713);
+  assert.equal(plugin.objects(data).length, 713);
   assert.ok(plugin.assetReferences(data).length >= 4);
+});
+
+test('9. Whole-word any-order search, CFR query matching, and calendar date validation', () => {
+  const data = freshFull();
+  const ctx = makeCtx();
+
+  // "EPA" must NOT match "department" substring
+  const epaRes = plugin.handleTool(ctx, data, 'gazettedesk.document.search', { query: 'EPA', limit: 200 }).result;
+  assert.ok(epaRes.total > 0 && epaRes.total < 150, `Expected real EPA matches only, got ${epaRes.total}`);
+  for (const d of epaRes.items) {
+    const isEpaAgency = d.agency_slug === 'environmental-protection-agency';
+    const hasWord = /\bepa\b/i.test(`${d.title} ${d.abstract || ''} ${d.agency_name}`);
+    assert.ok(isEpaAgency || hasWord, `Unexpected non-EPA match: ${d.document_number} (${d.agency_slug})`);
+  }
+
+  // "47 CFR" matches Title 47 CFR documents
+  const cfr47 = plugin.handleTool(ctx, data, 'gazettedesk.document.search', { query: '47 CFR', limit: 50 }).result;
+  assert.ok(cfr47.total > 0, 'Expected "47 CFR" to match Title 47 documents');
+
+  // "Medicare payment" matches words in any order across document fields
+  const medPay = plugin.handleTool(ctx, data, 'gazettedesk.document.search', { query: 'Medicare payment', limit: 50 }).result;
+  assert.ok(medPay.total > 0, 'Expected "Medicare payment" to find matching documents');
+  const payMed = plugin.handleTool(ctx, data, 'gazettedesk.document.search', { query: 'payment Medicare', limit: 50 }).result;
+  assert.equal(payMed.total, medPay.total, 'Word order must not change search total');
+
+  // Impossible calendar dates rejected in compliance.create, compliance.update, and document.search
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'gazettedesk.compliance.create', { document_number: '2026-22213', due_date: '2026-02-31' }),
+    (e) => e.code === 'invalid_input'
+  );
+  const openCmp = data.compliance_items.find((c) => c.status === 'open' || c.status === 'in_progress');
+  assert.ok(openCmp, 'Expected at least one open compliance item');
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'gazettedesk.compliance.update', { item_id: openCmp.item_id, due_date: '2026-02-31' }),
+    (e) => e.code === 'invalid_input'
+  );
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'gazettedesk.document.search', { published_from: '2026-02-31' }),
+    (e) => e.code === 'invalid_input'
+  );
+});
+
+test('10. Verified meeting dates, times, access policies, untruncated abstracts, and Federal Register URLs', () => {
+  const data = freshFull();
+  const byDoc = new Map(data.meetings.map((m) => [m.document_number, m]));
+
+  // Non-meetings 2026-25247 and 2026-25248 removed from meetings list
+  assert.equal(byDoc.has('2026-25247'), false);
+  assert.equal(byDoc.has('2026-25248'), false);
+  assert.equal(data.meetings.length, 58);
+
+  // Spot-check corrected dates, times, and access classifications
+  assert.ok(byDoc.get('2025-02202').meeting_at.startsWith('2025-02-19T13:00:00'));
+  assert.ok(byDoc.get('2026-23858').meeting_at.startsWith('2026-12-03T15:00:00'));
+  assert.ok(byDoc.get('2026-24751').meeting_at.startsWith('2027-01-25T08:00:00'));
+  assert.equal(byDoc.get('2026-24598').meeting_access, 'open_registration');
+  assert.equal(byDoc.get('2026-24598').registration_invited, true);
+  assert.equal(byDoc.get('2026-24599').meeting_access, 'open_registration');
+  assert.equal(byDoc.get('2026-24599').registration_invited, true);
+  assert.equal(byDoc.get('2026-06230').time_filled, true);
+
+  // All 542 documents link to official federalregister.gov URLs and have untruncated abstracts
+  for (const d of data.documents) {
+    assert.ok(String(d.html_url || '').startsWith('https://www.federalregister.gov/'), `Missing FR URL on ${d.document_number}`);
+  }
+  assert.ok(data.documents.some((d) => (d.abstract || '').length > 1000), 'Expected full untruncated abstracts > 1000 chars');
+
+  // Binder list includes document titles for GUI display
+  const bnds = plugin.handleTool(makeCtx(), data, 'gazettedesk.binder.list', {}).result.items;
+  assert.ok(bnds.length > 0 && bnds[0].entries.length > 0);
+  assert.ok(typeof bnds[0].entries[0].title === 'string' && bnds[0].entries[0].title.length > 5);
 });

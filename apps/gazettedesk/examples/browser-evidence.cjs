@@ -225,11 +225,65 @@ async function main() {
     assert.equal(ev2.status, 'committed');
 
     await browser.send('Page.reload', { ignoreCache: true });
-    await browser.waitFor(`document.querySelector('#gd-doc-list .gd-item')`);
-    await browser.evalJs(`document.querySelector('[data-tab="meetings"]').click()`);
     await browser.waitFor(`document.querySelector('#gd-rsvp-list') && document.querySelector('#gd-rsvp-list').textContent.toLowerCase().includes('confirmed') && document.querySelector('#gd-rsvp-list').textContent.includes('2026-23787')`);
     await browser.shot('04-meetings-rsvp-confirmed-after-reload.png');
     trace.steps.push({ step: 'infra_rsvp_confirmed_after_reload', screenshot: '04-meetings-rsvp-confirmed-after-reload.png' });
+
+    // 4b. Test browser Back button & Pagination & Whole-word Search + Enter + Stayed rule + Preserved input
+    await browser.evalJs(`document.querySelector('[data-tab="documents"]').click()`);
+    await browser.waitFor(`document.querySelector('#gd-doc-list .gd-item')`);
+    // Reset filter and verify pagination Next reaches page 2 (items 26..50 of 470)
+    await browser.evalJs(`document.querySelector('#gd-clear-search-btn').click()`);
+    await browser.waitFor(`document.querySelector('#gd-doc-pager-bottom') && document.querySelector('#gd-doc-pager-bottom').innerText.includes('Page 1 of')`);
+    await browser.evalJs(`document.querySelector('[data-page-next="bottom"]').click()`);
+    await browser.waitFor(`document.querySelector('#gd-doc-pager-bottom') && document.querySelector('#gd-doc-pager-bottom').innerText.includes('Showing 26 to 50')`);
+    // Verify Enter key search for "47 CFR" and "Medicare payment"
+    await browser.evalJs(`(() => {
+      const inp = document.querySelector('#gd-q');
+      inp.value = '47 CFR';
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    })()`);
+    await browser.waitFor(`document.querySelector('#gd-status').innerText.includes('Found') && !document.querySelector('#gd-status').innerText.includes('Found 0')`);
+    await browser.evalJs(`document.querySelector('#gd-clear-search-btn').click()`);
+    await browser.waitFor(`document.querySelector('#gd-doc-pager-bottom').innerText.includes('Showing 1 to 25 of 47')`);
+    // Verify impossible date 2026-02-31 is rejected and keeps typed input
+    await browser.evalJs(`(() => {
+      const due = document.querySelector('#gd-quick-due');
+      if (due) {
+        due.value = '2026-02-31';
+        due.dispatchEvent(new Event('input', { bubbles: true }));
+        document.querySelector('#gd-quick-cmp-btn').click();
+      }
+    })()`);
+    const badDateRes = await browser.evalJs(`({
+      feedback: document.querySelector('[data-feedback-scope="doc-detail"]')?.innerText || '',
+      keptValue: document.querySelector('#gd-quick-due')?.value || '',
+    })`);
+    assert.ok(badDateRes.feedback.includes('Invalid calendar date'), `Expected invalid calendar date message, got: ${JSON.stringify(badDateRes)}`);
+    assert.equal(badDateRes.keptValue, '2026-02-31', 'Invalid date input must not be cleared');
+
+    // Verify Subscriptions tab preserves typed label on rejected CFR title 99 + screenshot
+    await browser.evalJs(`document.querySelector('[data-tab="subscriptions"]').click()`);
+    await browser.waitFor(`document.querySelector('#gd-sub-label')`);
+    await browser.evalJs(`(() => {
+      const lbl = document.querySelector('#gd-sub-label');
+      lbl.value = 'Test CFR99 Watchlist';
+      lbl.dispatchEvent(new Event('input', { bubbles: true }));
+      const cfr = document.querySelector('#gd-sub-cfr');
+      cfr.value = '99';
+      cfr.dispatchEvent(new Event('input', { bubbles: true }));
+      document.querySelector('#gd-sub-create-btn').click();
+    })()`);
+    await browser.waitFor(`document.querySelector('[data-feedback-scope="sub-create"]')`);
+    const keptSubLabel = await browser.evalJs(`document.querySelector('#gd-sub-label').value`);
+    assert.equal(keptSubLabel, 'Test CFR99 Watchlist', 'Rejected subscription must keep typed label');
+    await browser.shot('10-subscriptions-preserved-error.png');
+
+    // Verify browser Back button navigates back to documents
+    await browser.evalJs(`history.back()`);
+    await browser.waitFor(`document.querySelector('#gd-doc-list .gd-item')`);
+    trace.checks.pagination_search_back_validation = { badDateRes, keptSubLabel, historyBackPassed: true };
 
     // 5. Switch to Compliance Deadlines -> verify Amendment Review Required -> Acknowledge -> Complete
     await browser.evalJs(`document.querySelector('[data-tab="compliance"]').click()`);

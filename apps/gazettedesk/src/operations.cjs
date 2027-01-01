@@ -1,11 +1,14 @@
 'use strict';
 
 const {
+  AGENCY_SHORT_ALIASES,
   copy,
   fail,
   parseMs,
   todayYmd,
   nowIso,
+  isValidCalendarYmd,
+  matchesWholeWordQuery,
   daysBetweenYmd,
   resolveAgencySlug,
   deriveDocEffectiveStatus,
@@ -14,6 +17,12 @@ const {
   normalizeFilterSignature,
   nextId,
 } = require('./common.cjs');
+
+const SLUG_TO_ALIASES = {};
+for (const [alias, slug] of Object.entries(AGENCY_SHORT_ALIASES || {})) {
+  if (!SLUG_TO_ALIASES[slug]) SLUG_TO_ALIASES[slug] = [];
+  SLUG_TO_ALIASES[slug].push(alias);
+}
 
 function enrichDocument(doc, today) {
   return {
@@ -47,6 +56,7 @@ function enrichCompliance(item, doc, today) {
 }
 
 function enrichRsvp(rsvp, mtg, nowStr) {
+  const mFields = mtg ? deriveMeetingFields(mtg, nowStr) : { meeting_status: 'past', rsvp_open: false, speaker_slot_open: false };
   return {
     ...copy(rsvp),
     derived_status: deriveRsvpStatus(rsvp, mtg, nowStr),
@@ -56,6 +66,9 @@ function enrichRsvp(rsvp, mtg, nowStr) {
     location: mtg ? mtg.location : null,
     rsvp_cutoff: mtg ? mtg.rsvp_cutoff : null,
     speaker_cutoff: mtg ? mtg.speaker_cutoff : null,
+    speaker_slots_offered: mtg ? Boolean(mtg.speaker_slots_offered) : false,
+    rsvp_open: mFields.rsvp_open,
+    speaker_slot_open: mFields.speaker_slot_open,
   };
 }
 
@@ -102,11 +115,17 @@ function handleTool(ctx, data, name, args = {}) {
   // ======================== READ OPERATIONS (NEVER MUTATE STATE) ========================
   if (name === 'gazettedesk.document.search') {
     const includeFuture = Boolean(args.include_future);
+    for (const dateField of ['published_from', 'published_to', 'effective_from', 'effective_to']) {
+      if (args[dateField] !== undefined && args[dateField] !== '' && !isValidCalendarYmd(String(args[dateField]))) {
+        fail('invalid_input', `Invalid calendar date for ${dateField}: ${args[dateField]}. Use a real YYYY-MM-DD date.`);
+      }
+    }
     const resolvedAgency = args.agency_slug ? resolveAgencySlug(data, args.agency_slug) : null;
     if (args.agency_slug && !resolvedAgency) {
-      return { data, result: { total: 0, items: [] } };
+      return { data, result: { total: 0, offset: 0, limit: Number(args.limit || 50), virtual_today: today, virtual_now: nowStr, items: [] } };
     }
-    const q = args.query ? String(args.query).trim().toLowerCase() : '';
+    const agencyMap = new Map((data.agencies || []).map((a) => [a.slug, a]));
+    const q = args.query ? String(args.query).trim() : '';
     let docs = (data.documents || []).filter((d) => {
       if (!includeFuture && d.publication_date > today) return false;
       if (args.document_number && d.document_number !== args.document_number) return false;
@@ -126,8 +145,23 @@ function handleTool(ctx, data, name, args = {}) {
         if (!(d.cfr_references || []).some((r) => Number(r.part) === p)) return false;
       }
       if (q) {
-        const hay = `${d.document_number} ${d.title} ${d.agency_name} ${d.agency_slug} ${d.abstract || ''} ${d.citation || ''}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+        const ag = agencyMap.get(d.agency_slug);
+        const aliases = SLUG_TO_ALIASES[d.agency_slug] || [];
+        const cfrText = (d.cfr_references || [])
+          .map((r) => `${r.title} CFR ${r.part} ${r.title} CFR part ${r.part}`)
+          .join(' ');
+        const hay = [
+          d.document_number,
+          d.title,
+          d.agency_name,
+          d.agency_slug,
+          ag && ag.short_name ? ag.short_name : '',
+          aliases.join(' '),
+          d.abstract || '',
+          d.citation || '',
+          cfrText,
+        ].join(' ');
+        if (!matchesWholeWordQuery(q, hay)) return false;
       }
       return true;
     });
@@ -136,7 +170,7 @@ function handleTool(ctx, data, name, args = {}) {
     const offset = Math.max(0, Number(args.offset || 0));
     const limit = Math.min(200, Math.max(1, Number(args.limit || 50)));
     const slice = docs.slice(offset, offset + limit).map((d) => enrichDocument(d, today));
-    return { data, result: { total, offset, limit, virtual_today: today, items: slice } };
+    return { data, result: { total, offset, limit, virtual_today: today, virtual_now: nowStr, items: slice } };
   }
 
   if (name === 'gazettedesk.document.get') {
@@ -234,8 +268,8 @@ function handleTool(ctx, data, name, args = {}) {
         if (args.registration_invited !== undefined && Boolean(m.registration_invited) !== Boolean(args.registration_invited)) return false;
         if (args.speaker_slots_offered !== undefined && Boolean(m.speaker_slots_offered) !== Boolean(args.speaker_slots_offered)) return false;
         if (q) {
-          const hay = `${m.document_number} ${m.title} ${m.agency_name} ${m.location} ${m.registration_sentence}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+          const hay = `${m.document_number} ${m.title} ${m.agency_name} ${m.agency_slug} ${m.location || ''} ${m.registration_sentence || ''}`;
+          if (!matchesWholeWordQuery(q, hay)) return false;
         }
         return true;
       })
@@ -255,9 +289,22 @@ function handleTool(ctx, data, name, args = {}) {
   }
 
   if (name === 'gazettedesk.binder.list') {
+    const docMap = new Map((data.documents || []).map((d) => [d.document_number, d]));
     const items = (data.binders || [])
       .filter((b) => (!args.status || b.status === args.status))
-      .map((b) => copy(b));
+      .map((b) => {
+        const cloned = copy(b);
+        cloned.entries = (cloned.entries || []).map((e) => {
+          const doc = docMap.get(e.document_number);
+          return {
+            ...e,
+            title: doc ? doc.title : null,
+            agency_name: doc ? doc.agency_name : null,
+            type: doc ? doc.type : null,
+          };
+        });
+        return cloned;
+      });
     return { data, result: { total: items.length, items } };
   }
 
@@ -409,8 +456,8 @@ function handleTool(ctx, data, name, args = {}) {
       fail('DUPLICATE_COMPLIANCE_ITEM', `An active compliance item (${dup.item_id}) already exists for ${doc.document_number} CFR part ${cfrPart}.`);
     }
     const dueDate = String(args.due_date || '');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
-      fail('invalid_input', 'due_date must use YYYY-MM-DD format.');
+    if (!isValidCalendarYmd(dueDate)) {
+      fail('invalid_input', `Invalid calendar date for due_date: ${dueDate}. Please provide a real YYYY-MM-DD date.`);
     }
     if (doc.effective_on && doc.effective_status !== 'stayed_indefinitely' && dueDate > doc.effective_on) {
       fail('DUE_AFTER_EFFECTIVE_DATE', `Internal due_date (${dueDate}) cannot be after binding effective_on (${doc.effective_on}).`);
@@ -456,7 +503,9 @@ function handleTool(ctx, data, name, args = {}) {
     const doc = (next.documents || []).find((d) => d.document_number === item.document_number);
     if (args.due_date !== undefined) {
       const dueDate = String(args.due_date);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) fail('invalid_input', 'due_date must use YYYY-MM-DD format.');
+      if (!isValidCalendarYmd(dueDate)) {
+        fail('invalid_input', `Invalid calendar date for due_date: ${dueDate}. Please provide a real YYYY-MM-DD date.`);
+      }
       if (item.effective_on && item.effective_status !== 'stayed_indefinitely' && dueDate > item.effective_on) {
         fail('DUE_AFTER_EFFECTIVE_DATE', `Internal due_date (${dueDate}) cannot be after binding effective_on (${item.effective_on}).`);
       }

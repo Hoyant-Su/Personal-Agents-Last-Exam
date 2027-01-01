@@ -2,7 +2,7 @@
   "schema_version": "pale.dataset.v1",
   "dataset_id": "gazettedesk-full-window",
   "version": "1.0.0",
-  "description": "24-month 2025 to 2026 Federal Register dataset containing 92 real federal agencies, 542 real published documents across all 24 months, and 60 real public meeting notices with full-text registration terms from the U.S. Federal Register Public API, plus 21 synthetic private account records covering subscriptions, compliance checklists, meeting RSVPs, and research binders.",
+  "description": "24-month 2025 to 2026 Federal Register dataset containing 92 real federal agencies, 542 real published documents across all 24 months, and 58 real public meeting notices with full-text registration terms from the U.S. Federal Register Public API, plus 21 synthetic private account records covering subscriptions, compliance checklists, meeting RSVPs, and research binders.",
   "record_source_ids": [
     "federal-register-api",
     "federal-register-meeting-html",
@@ -25,7 +25,7 @@
     {
       "source_id": "federal-register-meeting-html",
       "kind": "collected",
-      "description": "Real full HTML body texts of 60 Federal Register Sunshine Act, hearing, and advisory committee meeting notices fetched from API body_html_url endpoints to preserve exact verbatim registration sentences and published cutoffs.",
+      "description": "Real full HTML body texts of 58 Federal Register Sunshine Act, hearing, and advisory committee meeting notices fetched from API body_html_url endpoints to preserve exact verbatim registration sentences, notice dates and clock times, and published cutoffs.",
       "uri": "https://www.federalregister.gov/api/v1/documents.json",
       "license": "Public Domain (17 U.S.C. 105, U.S. federal government work)",
       "usage": "permitted",
@@ -91,7 +91,7 @@
     "Preserved each Federal Register document's own published effective_on field including under-30-day and null values, parsed verbatim registration sentences from official body_html_url meeting texts, and kept private workspace records separated from public records."
   ],
   "expected_counts": {
-    "records": 715,
+    "records": 713,
     "assets": 4
   },
   "quality_policy": {

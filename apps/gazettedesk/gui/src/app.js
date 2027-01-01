@@ -104,12 +104,29 @@ html, body { margin: 0; padding: 0; background: var(--gd-bg); color: #1e293b; fo
 .gd-item-title { font-weight: 700; color: var(--gd-navy); font-size: 14px; margin: 0; line-height: 1.35; }
 .gd-meta { font-size: 12px; color: var(--gd-muted); display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 6px; }
 .gd-sentence { font-size: 12px; background: #f1f5f9; border-left: 3px solid var(--gd-navy); padding: 6px 10px; margin: 6px 0; color: #1e293b; }
-.gd-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.gd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .gd-two-col { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
 .gd-detail-box { position: sticky; top: 14px; }
+.gd-inline-msg { margin: 10px 0; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; border: 1px solid transparent; word-break: break-word; }
+.gd-inline-msg.ok { background: var(--gd-ok-bg); color: var(--gd-ok); border-color: #bbf7d0; }
+.gd-inline-msg.err { background: var(--gd-err-bg); color: var(--gd-err); border-color: #fecaca; }
+.gd-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 13px; color: var(--gd-slate); }
+.gd-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.gd-chip { display: inline-flex; align-items: center; gap: 6px; background: #e2e8f0; color: #1e293b; border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 600; }
+.gd-chip button { background: none; border: none; color: #475569; cursor: pointer; font-weight: 700; padding: 0 2px; font-size: 13px; line-height: 1; }
+.gd-chip button:hover { color: #991b1b; }
+.gd-edit-panel { margin-top: 10px; padding: 10px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; }
+.gd-entry-row { border: 1px solid #e2e8f0; background: #ffffff; border-radius: 6px; padding: 8px 10px; margin-top: 6px; }
+.gd-link { color: var(--gd-info); font-weight: 600; text-decoration: underline; font-size: 13px; display: inline-block; }
+.gd-link:hover { color: var(--gd-navy); }
+.gd-checkbox-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 4px 0; }
+.gd-inline-pick { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; }
+.gd-inline-pick .gd-select { flex: 1; min-width: 0; width: auto; }
+.gd-inline-pick .gd-btn { flex: 0 0 auto; white-space: nowrap; }
+.gd-row-mt { margin-top: 10px; }
 .gd-pre { white-space: pre-wrap; word-break: break-word; background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; font-size: 12px; max-height: 260px; overflow: auto; }
 .gd-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
-.gd-modal { background: #fff; border-radius: 10px; max-width: 440px; width: 100%; padding: 18px; border: 1px solid var(--gd-border); box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
+.gd-modal { background: #fff; border-radius: 10px; max-width: 460px; width: 100%; padding: 18px; border: 1px solid var(--gd-border); box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
 .gd-modal h4 { margin: 0 0 8px 0; color: var(--gd-navy); font-family: Georgia, serif; }
 .gd-footer { background: var(--gd-navy-deep); color: #cbd5e1; padding: 16px 20px; font-size: 12px; line-height: 1.5; margin-top: auto; border-top: 2px solid var(--gd-gold); }
 .gd-footer-inner { max-width: 1240px; margin: 0 auto; }
@@ -130,6 +147,9 @@ const sheet = new CSSStyleSheet();
 sheet.replaceSync(CSS_TEXT);
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
 
+const VALID_TABS = new Set(['documents', 'meetings', 'compliance', 'subscriptions', 'binders']);
+const DOC_TYPES = ['RULE', 'PRORULE', 'NOTICE', 'PRESDOCU'];
+
 const state = {
   tab: 'documents',
   version: null,
@@ -137,22 +157,51 @@ const state = {
   virtualNow: '2026-11-24T09:00:00-05:00',
   statusText: 'Ready',
   statusKind: '',
+  localFeedback: {},
   agencies: [],
   documents: [],
   docTotal: 0,
+  docPage: 0,
+  docPageSize: 25,
   archiveDocTotal: 0,
   selectedDoc: null,
+  docCmpDraft: {},
+  clipForm: {
+    binder_id: '',
+    impact_level: 'medium',
+    tags: '',
+    notes: '',
+  },
   meetings: [],
+  mtgRegDraft: {},
+  editingRsvp: {},
   rsvps: [],
   complianceItems: [],
+  editingCmp: {},
   subscriptions: [],
+  subForm: {
+    label: '',
+    agency_pick: '',
+    agency_slugs: [],
+    cfr_titles: '',
+    cfr_parts: '',
+    document_types: ['RULE'],
+    cadence: 'daily',
+  },
+  editingSub: {},
   binders: [],
+  binderForm: { name: '', description: '' },
+  editingEntry: {},
   exportedBinder: null,
   filters: {
     query: '',
     type: '',
     agency_slug: '',
     cfr_title: '',
+    cfr_part: '',
+    published_from: '',
+    published_to: '',
+    significant_only: false,
     meeting_access: '',
     upcoming_only: true,
   },
@@ -176,10 +225,43 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
-function setStatus(msg, kind = '') {
+function isValidCalendarYmd(ymd) {
+  if (typeof ymd !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return false;
+  const [y, m, d] = ymd.split('-').map(Number);
+  if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+function parseIntList(raw) {
+  if (!String(raw || '').trim()) return [];
+  const parts = String(raw).split(/[\s,]+/).filter(Boolean);
+  const nums = [];
+  for (const p of parts) {
+    const n = Number(p);
+    if (!Number.isInteger(n)) throw new Error(`Invalid numeric value: ${p}`);
+    if (!nums.includes(n)) nums.push(n);
+  }
+  return nums;
+}
+
+function setStatus(msg, kind = '', scope = null) {
   state.statusText = msg;
   state.statusKind = kind;
+  if (scope) {
+    state.localFeedback[scope] = { text: msg, kind };
+  }
   render();
+}
+
+function renderInlineFeedback(scope) {
+  const fb = state.localFeedback[scope];
+  if (!fb || !fb.text) return null;
+  return el('div', {
+    class: `gd-inline-msg ${fb.kind || ''}`,
+    role: 'status',
+    'data-feedback-scope': scope,
+  }, fb.text);
 }
 
 function fmtDateHuman(ymd) {
@@ -205,8 +287,11 @@ function humanStatus(s) {
     in_effect: 'In Effect',
     none: 'Not Applicable',
     delayed: 'Effective Date Delayed',
-    stayed: 'Stayed',
-    withdrawn: 'Withdrawn',
+    amended: 'Effective Date Amended',
+    scheduled: 'Scheduled',
+    stayed: 'Rule Stayed',
+    stayed_indefinitely: 'Rule Stayed Indefinitely',
+    withdrawn: 'Rule Withdrawn',
     open: 'Open',
     in_progress: 'In Progress',
     completed: 'Completed',
@@ -216,7 +301,9 @@ function humanStatus(s) {
     confirmed: 'Confirmed',
     cancelled: 'Cancelled',
     waitlisted: 'Waitlisted',
+    expired: 'Expired',
     notice_text: 'published notice',
+    app_rule_fallback: 'default rule',
     default_rule: 'standard rule',
     virtual: 'Virtual',
     in_person: 'In-Person',
@@ -228,9 +315,43 @@ function humanStatus(s) {
 }
 
 function fmtEffective(effOn, effStatus) {
+  if (effStatus === 'stayed_indefinitely') return 'Rule stayed indefinitely';
+  if (effStatus === 'stayed') return effOn ? `Rule stayed until ${fmtDateHuman(effOn)}` : 'Rule stayed';
+  if (effStatus === 'withdrawn') return 'Rule withdrawn';
+  if (effStatus === 'superseded') return effOn ? `${fmtDateHuman(effOn)} · Superseded` : 'Rule superseded';
   if (!effOn) return 'No statutory effective date';
   return `${fmtDateHuman(effOn)} · ${humanStatus(effStatus)}`;
 }
+
+function agencyLabel(slug) {
+  const ag = state.agencies.find((a) => a.slug === slug);
+  return ag ? ag.name : slug;
+}
+
+function readTabFromHash() {
+  const h = String(location.hash || '').replace(/^#\/?/, '').split(/[?&]/)[0];
+  return VALID_TABS.has(h) ? h : null;
+}
+
+function navigateTab(tabId, pushHash = true) {
+  if (!VALID_TABS.has(tabId)) return;
+  state.tab = tabId;
+  state.statusText = 'Ready';
+  state.statusKind = '';
+  if (pushHash && location.hash !== `#/${tabId}`) {
+    history.pushState({ tab: tabId }, '', `#/${tabId}`);
+  }
+  window.scrollTo(0, 0);
+  render();
+}
+
+window.addEventListener('hashchange', () => {
+  const t = readTabFromHash();
+  if (t && t !== state.tab) {
+    state.tab = t;
+    render();
+  }
+});
 
 async function initSession() {
   const hash = location.hash || '';
@@ -244,12 +365,14 @@ async function initSession() {
     const out = await r.json();
     if (!r.ok) throw new Error(out.error || 'Session auth failed');
     csrfToken = out.csrf;
-    history.replaceState(null, '', location.pathname + location.search);
+    history.replaceState(null, '', location.pathname + location.search + '#/documents');
   } else {
     const r = await fetch('/session');
     const out = await r.json();
     if (!r.ok) throw new Error(out.error || 'Session unavailable');
     csrfToken = out.csrf;
+    const initialTab = readTabFromHash();
+    if (initialTab) state.tab = initialTab;
   }
 }
 
@@ -284,9 +407,19 @@ async function writeCall(tool, args, tag) {
   return apiCall(tool, payload);
 }
 
-function openConfirmGuard(title, message, onConfirm) {
+function openConfirmGuard(title, message, onConfirm, opts = {}) {
   const armedAt = Date.now() + 450;
-  state.confirmModal = { title, message, armedAt, ready: false, onConfirm };
+  state.confirmModal = {
+    title,
+    message,
+    armedAt,
+    ready: false,
+    onConfirm,
+    requireReason: Boolean(opts.requireReason),
+    reasonLabel: opts.reasonLabel || 'Reason',
+    reasonPlaceholder: opts.reasonPlaceholder || 'Enter reason',
+    reasonValue: '',
+  };
   render();
   setTimeout(() => {
     if (state.confirmModal && state.confirmModal.armedAt === armedAt) {
@@ -296,31 +429,85 @@ function openConfirmGuard(title, message, onConfirm) {
   }, 470);
 }
 
-async function loadDocuments() {
-  const args = { limit: 40 };
-  if (state.filters.query.trim()) args.query = state.filters.query.trim();
-  if (state.filters.type) args.type = state.filters.type;
-  if (state.filters.agency_slug) args.agency_slug = state.filters.agency_slug;
-  if (state.filters.cfr_title) args.cfr_title = Number(state.filters.cfr_title);
+function hasActiveDocFilters() {
+  const f = state.filters;
+  return Boolean(
+    f.query.trim() ||
+    f.type ||
+    f.agency_slug ||
+    String(f.cfr_title || '').trim() ||
+    String(f.cfr_part || '').trim() ||
+    String(f.published_from || '').trim() ||
+    String(f.published_to || '').trim() ||
+    f.significant_only
+  );
+}
+
+async function loadDocuments(resetPage = false) {
+  if (resetPage) state.docPage = 0;
+  const f = state.filters;
+  if (f.published_from.trim() && !isValidCalendarYmd(f.published_from.trim())) {
+    throw new Error(`Invalid Published From date: ${f.published_from.trim()}. Use a real YYYY-MM-DD date.`);
+  }
+  if (f.published_to.trim() && !isValidCalendarYmd(f.published_to.trim())) {
+    throw new Error(`Invalid Published To date: ${f.published_to.trim()}. Use a real YYYY-MM-DD date.`);
+  }
+  const args = {
+    limit: state.docPageSize,
+    offset: state.docPage * state.docPageSize,
+  };
+  if (f.query.trim()) args.query = f.query.trim();
+  if (f.type) args.type = f.type;
+  if (f.agency_slug) args.agency_slug = f.agency_slug;
+  if (String(f.cfr_title || '').trim()) {
+    const t = Number(f.cfr_title);
+    if (!Number.isInteger(t) || t < 1 || t > 50) throw new Error('CFR Title must be an integer between 1 and 50.');
+    args.cfr_title = t;
+  }
+  if (String(f.cfr_part || '').trim()) {
+    const p = Number(f.cfr_part);
+    if (!Number.isInteger(p) || p < 0) throw new Error('CFR Part must be a non-negative integer.');
+    args.cfr_part = p;
+  }
+  if (f.published_from.trim()) args.published_from = f.published_from.trim();
+  if (f.published_to.trim()) args.published_to = f.published_to.trim();
+  if (f.significant_only) args.significant = true;
+
   const res = await apiCall('gazettedesk.document.search', args);
   state.documents = res.items || [];
   state.docTotal = res.total || 0;
-  if (!state.filters.query.trim() && !state.filters.type && !state.filters.agency_slug && !state.filters.cfr_title) {
+  if (!hasActiveDocFilters()) {
     state.archiveDocTotal = state.docTotal;
   }
   if (res.virtual_today) state.virtualToday = res.virtual_today;
+  if (res.virtual_now) state.virtualNow = res.virtual_now;
   if (!state.selectedDoc && state.documents.length > 0) {
-    await selectDocument(state.documents[0].document_number);
+    await selectDocument(state.documents[0].document_number, false);
   }
 }
 
-async function selectDocument(docNum) {
+async function selectDocument(docNum, scrollIntoView = true) {
   try {
     const res = await apiCall('gazettedesk.document.get', { document_number: docNum });
     state.selectedDoc = res;
+    if (res && res.document && !state.docCmpDraft[docNum]) {
+      state.docCmpDraft[docNum] = {
+        due_date: res.document.effective_on || '2026-12-15',
+        notes: '',
+      };
+    }
+    const activeBinders = state.binders.filter((b) => b.status === 'active');
+    if (activeBinders.length > 0 && !activeBinders.some((b) => b.binder_id === state.clipForm.binder_id)) {
+      state.clipForm.binder_id = activeBinders[0].binder_id;
+    }
+    delete state.localFeedback['doc-detail'];
     render();
+    if (scrollIntoView) {
+      const box = document.getElementById('gd-doc-detail');
+      if (box) box.scrollIntoView({ behavior: 'instant', block: 'start' });
+    }
   } catch (err) {
-    setStatus(err.message, 'err');
+    setStatus(err.message, 'err', 'doc-detail');
   }
 }
 
@@ -347,7 +534,21 @@ async function refreshAll() {
   state.rsvps = rsvps.items || [];
   state.binders = bnds.items || [];
   if (cmps.virtual_today) state.virtualToday = cmps.virtual_today;
-  await Promise.all([loadDocuments(), loadMeetings()]);
+  if (!state.subForm.agency_pick && state.agencies.length > 0) {
+    state.subForm.agency_pick = state.agencies[0].slug;
+  }
+  const activeBinders = state.binders.filter((b) => b.status === 'active');
+  if (activeBinders.length > 0 && !activeBinders.some((b) => b.binder_id === state.clipForm.binder_id)) {
+    state.clipForm.binder_id = activeBinders[0].binder_id;
+  }
+  await Promise.all([loadDocuments(false), loadMeetings()]);
+  if (state.selectedDoc && state.selectedDoc.document) {
+    try {
+      state.selectedDoc = await apiCall('gazettedesk.document.get', {
+        document_number: state.selectedDoc.document.document_number,
+      });
+    } catch {}
+  }
   render();
 }
 
@@ -355,16 +556,33 @@ function badgeClassForType(t) {
   return String(t || 'notice').toLowerCase();
 }
 
+async function runDocSearch() {
+  try {
+    await loadDocuments(true);
+    setStatus(`Found ${state.docTotal} published documents matching filter.`, 'ok', 'doc-search');
+  } catch (err) {
+    setStatus(err.message, 'err', 'doc-search');
+  }
+}
+
 function renderDocumentsTab() {
+  const onEnter = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      runDocSearch();
+    }
+  };
+
   const searchCard = el('section', { class: 'gd-card' },
     el('h3', {}, 'Search 2025 to 2026 Federal Register Archive'),
     el('div', { class: 'gd-row' },
-      el('div', { class: 'gd-field' },
+      el('div', { class: 'gd-field', style: 'min-width:210px;flex:1.5' },
         el('label', { for: 'gd-q' }, 'Keyword or Document Number'),
         el('input', {
-          id: 'gd-q', class: 'gd-input', placeholder: 'e.g. 2026-23787, Medicare, 47 CFR',
+          id: 'gd-q', class: 'gd-input', placeholder: 'e.g. 2026-23787, Medicare payment, 47 CFR',
           value: state.filters.query,
           onInput: (e) => { state.filters.query = e.target.value; },
+          onKeydown: onEnter,
         })
       ),
       el('div', { class: 'gd-field' },
@@ -380,7 +598,7 @@ function renderDocumentsTab() {
           el('option', { value: 'PRESDOCU', selected: state.filters.type === 'PRESDOCU' }, 'Presidential Document (PRESDOCU)')
         )
       ),
-      el('div', { class: 'gd-field' },
+      el('div', { class: 'gd-field', style: 'min-width:190px;flex:1.3' },
         el('label', { for: 'gd-agency' }, 'Agency'),
         el('select', {
           id: 'gd-agency', class: 'gd-select',
@@ -389,23 +607,112 @@ function renderDocumentsTab() {
           el('option', { value: '' }, 'All agencies'),
           ...state.agencies.map((a) => el('option', { value: a.slug, selected: state.filters.agency_slug === a.slug }, a.name))
         )
+      )
+    ),
+    el('div', { class: 'gd-row', style: 'margin-top:10px' },
+      el('div', { class: 'gd-field', style: 'max-width:120px;min-width:100px' },
+        el('label', { for: 'gd-cfr-title' }, 'CFR Title'),
+        el('input', {
+          id: 'gd-cfr-title', class: 'gd-input', placeholder: '1-50',
+          value: state.filters.cfr_title,
+          onInput: (e) => { state.filters.cfr_title = e.target.value; },
+          onKeydown: onEnter,
+        })
+      ),
+      el('div', { class: 'gd-field', style: 'max-width:120px;min-width:100px' },
+        el('label', { for: 'gd-cfr-part' }, 'CFR Part'),
+        el('input', {
+          id: 'gd-cfr-part', class: 'gd-input', placeholder: 'e.g. 73',
+          value: state.filters.cfr_part,
+          onInput: (e) => { state.filters.cfr_part = e.target.value; },
+          onKeydown: onEnter,
+        })
+      ),
+      el('div', { class: 'gd-field', style: 'max-width:155px;min-width:130px' },
+        el('label', { for: 'gd-pub-from' }, 'Published From'),
+        el('input', {
+          id: 'gd-pub-from', class: 'gd-input', placeholder: 'YYYY-MM-DD',
+          value: state.filters.published_from,
+          onInput: (e) => { state.filters.published_from = e.target.value; },
+          onKeydown: onEnter,
+        })
+      ),
+      el('div', { class: 'gd-field', style: 'max-width:155px;min-width:130px' },
+        el('label', { for: 'gd-pub-to' }, 'Published To'),
+        el('input', {
+          id: 'gd-pub-to', class: 'gd-input', placeholder: 'YYYY-MM-DD',
+          value: state.filters.published_to,
+          onInput: (e) => { state.filters.published_to = e.target.value; },
+          onKeydown: onEnter,
+        })
+      ),
+      el('label', { class: 'gd-check-label' },
+        el('input', {
+          id: 'gd-significant', type: 'checkbox', checked: state.filters.significant_only,
+          onChange: (e) => { state.filters.significant_only = e.target.checked; },
+        }),
+        el('span', {}, 'Significant only')
       ),
       el('button', {
         id: 'gd-search-btn', class: 'gd-btn',
+        onClick: runDocSearch,
+      }, 'Search'),
+      el('button', {
+        id: 'gd-clear-search-btn', class: 'gd-btn secondary',
         onClick: async () => {
-          try {
-            await loadDocuments();
-            setStatus(`Found ${state.docTotal} published documents matching filter.`, 'ok');
-          } catch (err) { setStatus(err.message, 'err'); }
+          state.filters.query = '';
+          state.filters.type = '';
+          state.filters.agency_slug = '';
+          state.filters.cfr_title = '';
+          state.filters.cfr_part = '';
+          state.filters.published_from = '';
+          state.filters.published_to = '';
+          state.filters.significant_only = false;
+          delete state.localFeedback['doc-search'];
+          await loadDocuments(true);
+          render();
         },
-      }, 'Search')
+      }, 'Reset')
+    ),
+    renderInlineFeedback('doc-search')
+  );
+
+  const totalPages = Math.max(1, Math.ceil(state.docTotal / state.docPageSize));
+  const startIdx = state.docTotal === 0 ? 0 : state.docPage * state.docPageSize + 1;
+  const endIdx = Math.min(state.docTotal, (state.docPage + 1) * state.docPageSize);
+
+  const pagerBar = (pos) => el('div', { class: 'gd-pager', id: `gd-doc-pager-${pos}` },
+    el('span', {}, state.docTotal > 0 ? `Showing ${startIdx} to ${endIdx} of ${state.docTotal} documents (Page ${state.docPage + 1} of ${totalPages})` : 'No documents match current filters.'),
+    el('div', { style: 'display:flex;gap:8px;align-items:center' },
+      el('button', {
+        class: 'gd-btn secondary',
+        'data-page-prev': pos,
+        disabled: state.docPage <= 0,
+        onClick: async () => {
+          if (state.docPage <= 0) return;
+          state.docPage -= 1;
+          await loadDocuments(false);
+          render();
+        },
+      }, 'Previous'),
+      el('button', {
+        class: 'gd-btn secondary',
+        'data-page-next': pos,
+        disabled: state.docPage + 1 >= totalPages,
+        onClick: async () => {
+          if (state.docPage + 1 >= totalPages) return;
+          state.docPage += 1;
+          await loadDocuments(false);
+          render();
+        },
+      }, 'Next')
     )
   );
 
   const listPane = el('div', { class: 'gd-card' },
     el('h3', {}, `Published Documents (${state.docTotal} visible as of ${state.virtualToday})`),
     el('div', { class: 'gd-list', id: 'gd-doc-list' },
-      ...state.documents.slice(0, 20).map((d) => el('article', { class: 'gd-item', 'data-doc': d.document_number },
+      ...state.documents.map((d) => el('article', { class: 'gd-item', 'data-doc': d.document_number },
         el('div', { class: 'gd-item-head' },
           el('h4', { class: 'gd-item-title' }, `${d.document_number}: ${d.title}`),
           el('span', { class: `gd-badge ${badgeClassForType(d.type)}` }, d.type)
@@ -419,22 +726,36 @@ function renderDocumentsTab() {
         el('div', { class: 'gd-actions' },
           el('button', {
             class: 'gd-btn secondary',
-            onClick: () => selectDocument(d.document_number),
-          }, 'Inspect Document')
+            onClick: () => selectDocument(d.document_number, true),
+          }, 'Inspect Document'),
+          d.html_url ? el('a', {
+            class: 'gd-link',
+            href: d.html_url,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            style: 'align-self:center;margin-left:4px',
+          }, 'FederalRegister.gov ↗') : null
         )
       ))
-    )
+    ),
+    pagerBar('bottom')
   );
 
   let detailPane;
   if (state.selectedDoc && state.selectedDoc.document) {
     const d = state.selectedDoc.document;
     const activeBinders = state.binders.filter((b) => b.status === 'active');
-    let clipBinderId = activeBinders[0] ? activeBinders[0].binder_id : '';
-    let cmpDue = d.effective_on || '2026-12-15';
+    if (!state.docCmpDraft[d.document_number]) {
+      state.docCmpDraft[d.document_number] = { due_date: d.effective_on || '2026-12-15', notes: '' };
+    }
+    const cmpDraft = state.docCmpDraft[d.document_number];
+    if (activeBinders.length > 0 && !activeBinders.some((b) => b.binder_id === state.clipForm.binder_id)) {
+      state.clipForm.binder_id = activeBinders[0].binder_id;
+    }
 
     detailPane = el('aside', { class: 'gd-card gd-detail-box', id: 'gd-doc-detail' },
       el('h3', {}, `Document ${d.document_number}`),
+      renderInlineFeedback('doc-detail'),
       el('p', { class: 'gd-item-title' }, d.title),
       el('div', { class: 'gd-meta', style: 'margin-top:8px' },
         el('span', { class: `gd-badge ${badgeClassForType(d.type)}` }, d.type),
@@ -442,10 +763,19 @@ function renderDocumentsTab() {
         el('span', {}, `Published: ${fmtDateHuman(d.publication_date)}`),
         el('span', {}, `Effective: ${fmtEffective(d.effective_on, d.derived_effective_status)}`)
       ),
+      d.html_url ? el('div', { style: 'margin:6px 0 8px 0' },
+        el('a', {
+          id: 'gd-doc-source-link',
+          class: 'gd-link',
+          href: d.html_url,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+        }, 'Open full notice on FederalRegister.gov ↗')
+      ) : null,
       d.cfr_references && d.cfr_references.length > 0
         ? el('p', { class: 'gd-meta' }, `CFR Citations: ${d.cfr_references.map((r) => `${r.title} CFR ${r.part}`).join(', ')}`)
         : null,
-      el('p', { style: 'font-size:13px;line-height:1.5;color:#334155' }, d.abstract || 'No abstract supplied by Federal Register record.'),
+      el('p', { id: 'gd-doc-abstract', style: 'font-size:13px;line-height:1.55;color:#334155' }, d.abstract || 'No abstract supplied by Federal Register record.'),
       d.dates_text ? el('div', { class: 'gd-sentence' }, `Published dates text: ${d.dates_text}`) : null,
       (d.amendments || []).length > 0
         ? el('div', { class: 'gd-sentence' }, `Amendments (${d.amendments.length}): ${d.amendments.map((a) => `${a.amendment_document_number} [${a.action}] ${a.summary}`).join(' | ')}`)
@@ -453,23 +783,44 @@ function renderDocumentsTab() {
       (d.type === 'RULE' || d.type === 'PRESDOCU') ? el('div', { style: 'margin-top:12px;border-top:1px solid #e2e8f0;padding-top:10px' },
         el('strong', { style: 'font-size:13px' }, 'Track in Compliance Checklist'),
         el('div', { class: 'gd-row', style: 'margin-top:6px' },
-          el('input', {
-            id: 'gd-quick-due', class: 'gd-input', value: cmpDue,
-            onInput: (e) => { cmpDue = e.target.value; },
-          }),
+          el('div', { class: 'gd-field', style: 'min-width:130px' },
+            el('label', { for: 'gd-quick-due' }, 'Internal Due Date (YYYY-MM-DD)'),
+            el('input', {
+              id: 'gd-quick-due', class: 'gd-input', value: cmpDraft.due_date,
+              onInput: (e) => { cmpDraft.due_date = e.target.value; },
+            })
+          ),
+          el('div', { class: 'gd-field', style: 'min-width:150px' },
+            el('label', { for: 'gd-quick-cmp-notes' }, 'Notes (optional)'),
+            el('input', {
+              id: 'gd-quick-cmp-notes', class: 'gd-input', placeholder: 'Internal checklist notes',
+              value: cmpDraft.notes,
+              onInput: (e) => { cmpDraft.notes = e.target.value; },
+            })
+          )
+        ),
+        el('div', { class: 'gd-actions' },
           el('button', {
             id: 'gd-quick-cmp-btn', class: 'gd-btn',
             onClick: async () => {
+              const due = String(cmpDraft.due_date || '').trim();
+              if (!isValidCalendarYmd(due)) {
+                setStatus(`Invalid calendar date: ${due}. Enter a real YYYY-MM-DD date.`, 'err', 'doc-detail');
+                return;
+              }
               try {
                 const r = await writeCall('gazettedesk.compliance.create', {
                   document_number: d.document_number,
-                  due_date: cmpDue,
-                  notes: `Created from Document Detail for ${d.document_number}.`,
+                  due_date: due,
+                  notes: cmpDraft.notes.trim(),
                 }, 'cmp-create');
+                cmpDraft.notes = '';
                 await refreshAll();
-                await selectDocument(d.document_number);
-                setStatus(`Created compliance checklist ${r.item_id} for ${d.document_number}.`, 'ok');
-              } catch (err) { setStatus(err.message, 'err'); }
+                await selectDocument(d.document_number, false);
+                setStatus(`Created compliance checklist ${r.item_id} for ${d.document_number}.`, 'ok', 'doc-detail');
+              } catch (err) {
+                setStatus(err.message, 'err', 'doc-detail');
+              }
             },
           }, 'Add Compliance Item')
         )
@@ -477,34 +828,138 @@ function renderDocumentsTab() {
       activeBinders.length > 0 ? el('div', { style: 'margin-top:12px;border-top:1px solid #e2e8f0;padding-top:10px' },
         el('strong', { style: 'font-size:13px' }, 'Clip to Research Binder'),
         el('div', { class: 'gd-row', style: 'margin-top:6px' },
-          el('select', {
-            class: 'gd-select',
-            onChange: (e) => { clipBinderId = e.target.value; },
-          }, ...activeBinders.map((b) => el('option', { value: b.binder_id }, b.name))),
+          el('div', { class: 'gd-field', style: 'min-width:150px' },
+            el('label', { for: 'gd-clip-binder' }, 'Target Binder'),
+            el('select', {
+              id: 'gd-clip-binder', class: 'gd-select',
+              onChange: (e) => { state.clipForm.binder_id = e.target.value; },
+            }, ...activeBinders.map((b) => el('option', { value: b.binder_id, selected: b.binder_id === state.clipForm.binder_id }, b.name)))
+          ),
+          el('div', { class: 'gd-field', style: 'max-width:130px;min-width:110px' },
+            el('label', { for: 'gd-clip-impact' }, 'Impact Level'),
+            el('select', {
+              id: 'gd-clip-impact', class: 'gd-select',
+              onChange: (e) => { state.clipForm.impact_level = e.target.value; },
+            },
+              el('option', { value: 'low', selected: state.clipForm.impact_level === 'low' }, 'Low'),
+              el('option', { value: 'medium', selected: state.clipForm.impact_level === 'medium' }, 'Medium'),
+              el('option', { value: 'high', selected: state.clipForm.impact_level === 'high' }, 'High'),
+              el('option', { value: 'critical', selected: state.clipForm.impact_level === 'critical' }, 'Critical')
+            )
+          )
+        ),
+        el('div', { class: 'gd-row', style: 'margin-top:6px' },
+          el('div', { class: 'gd-field' },
+            el('label', { for: 'gd-clip-tags' }, 'Tags (comma-separated)'),
+            el('input', {
+              id: 'gd-clip-tags', class: 'gd-input', placeholder: 'e.g. medicare, 42-cfr',
+              value: state.clipForm.tags,
+              onInput: (e) => { state.clipForm.tags = e.target.value; },
+            })
+          ),
+          el('div', { class: 'gd-field' },
+            el('label', { for: 'gd-clip-notes' }, 'Notes'),
+            el('input', {
+              id: 'gd-clip-notes', class: 'gd-input', placeholder: 'Why this document matters',
+              value: state.clipForm.notes,
+              onInput: (e) => { state.clipForm.notes = e.target.value; },
+            })
+          )
+        ),
+        el('div', { class: 'gd-actions' },
           el('button', {
             id: 'gd-quick-clip-btn', class: 'gd-btn secondary',
             onClick: async () => {
               try {
+                const tags = state.clipForm.tags.split(',').map((t) => t.trim()).filter(Boolean);
                 await writeCall('gazettedesk.binder.clip_document', {
-                  binder_id: clipBinderId,
+                  binder_id: state.clipForm.binder_id,
                   document_number: d.document_number,
-                  impact_level: 'high',
-                  tags: [d.type.toLowerCase()],
-                  notes: 'Clipped from Daily Issue viewer.',
+                  impact_level: state.clipForm.impact_level,
+                  tags,
+                  notes: state.clipForm.notes.trim(),
                 }, 'bnd-clip');
+                state.clipForm.tags = '';
+                state.clipForm.notes = '';
                 await refreshAll();
-                setStatus(`Clipped ${d.document_number} into binder ${clipBinderId}.`, 'ok');
-              } catch (err) { setStatus(err.message, 'err'); }
+                setStatus(`Clipped ${d.document_number} into binder ${state.clipForm.binder_id}.`, 'ok', 'doc-detail');
+              } catch (err) {
+                setStatus(err.message, 'err', 'doc-detail');
+              }
             },
           }, 'Clip Document')
         )
       ) : null
     );
   } else {
-    detailPane = el('aside', { class: 'gd-card gd-detail-box' }, el('p', {}, 'Select any document to inspect its CFR citations and effective timeline.'));
+    detailPane = el('aside', { class: 'gd-card gd-detail-box', id: 'gd-doc-detail' }, el('p', {}, 'Select any document to inspect its CFR citations and effective timeline.'));
   }
 
   return el('div', {}, searchCard, el('div', { class: 'gd-two-col' }, listPane, detailPane));
+}
+
+function renderRsvpEditPanel(rsvp, speakerOffered) {
+  const draft = state.editingRsvp[rsvp.rsvp_id];
+  if (!draft) return null;
+  return el('div', { class: 'gd-edit-panel', 'data-rsvp-edit-form': rsvp.rsvp_id },
+    el('div', { class: 'gd-row' },
+      el('div', { class: 'gd-field', style: 'max-width:170px' },
+        el('label', {}, 'Attendance Mode'),
+        el('select', {
+          class: 'gd-select',
+          'data-edit-rsvp-mode': rsvp.rsvp_id,
+          onChange: (e) => { draft.attendance_mode = e.target.value; },
+        },
+          el('option', { value: 'virtual', selected: draft.attendance_mode === 'virtual' }, 'Virtual'),
+          el('option', { value: 'in_person', selected: draft.attendance_mode === 'in_person' }, 'In-Person')
+        )
+      ),
+      speakerOffered ? el('label', { class: 'gd-check-label' },
+        el('input', {
+          type: 'checkbox',
+          'data-edit-rsvp-speak': rsvp.rsvp_id,
+          checked: draft.request_speaker_slot,
+          onChange: (e) => { draft.request_speaker_slot = e.target.checked; render(); },
+        }),
+        el('span', {}, 'Request speaker slot')
+      ) : null,
+      speakerOffered && draft.request_speaker_slot ? el('div', { class: 'gd-field' },
+        el('label', {}, 'Speaker Topic'),
+        el('input', {
+          class: 'gd-input',
+          'data-edit-rsvp-topic': rsvp.rsvp_id,
+          value: draft.speaker_topic,
+          placeholder: 'Topic for public remarks',
+          onInput: (e) => { draft.speaker_topic = e.target.value; },
+        })
+      ) : null
+    ),
+    el('div', { class: 'gd-actions' },
+      el('button', {
+        class: 'gd-btn',
+        'data-save-rsvp': rsvp.rsvp_id,
+        onClick: async () => {
+          try {
+            await writeCall('gazettedesk.rsvp.update', {
+              rsvp_id: rsvp.rsvp_id,
+              attendance_mode: draft.attendance_mode,
+              request_speaker_slot: Boolean(draft.request_speaker_slot),
+              speaker_topic: draft.request_speaker_slot ? draft.speaker_topic.trim() : '',
+            }, 'rsvp-upd');
+            delete state.editingRsvp[rsvp.rsvp_id];
+            await refreshAll();
+            setStatus(`Updated RSVP ${rsvp.rsvp_id}.`, 'ok', 'meetings');
+          } catch (err) {
+            setStatus(err.message, 'err', 'meetings');
+          }
+        },
+      }, 'Save RSVP'),
+      el('button', {
+        class: 'gd-btn secondary',
+        onClick: () => { delete state.editingRsvp[rsvp.rsvp_id]; render(); },
+      }, 'Cancel')
+    )
+  );
 }
 
 function renderMeetingsTab() {
@@ -538,7 +993,8 @@ function renderMeetingsTab() {
         }),
         el('span', {}, 'Upcoming only')
       )
-    )
+    ),
+    renderInlineFeedback('meetings')
   );
 
   const mtgList = el('section', { class: 'gd-card' },
@@ -546,52 +1002,89 @@ function renderMeetingsTab() {
     el('div', { class: 'gd-list', id: 'gd-meeting-list' },
       ...state.meetings.map((m) => {
         const existingRsvp = state.rsvps.find((r) => r.meeting_document_number === m.document_number && r.status !== 'cancelled');
-        let mode = 'virtual';
-        let wantSpeak = false;
-        let topic = '';
+        if (!state.mtgRegDraft[m.document_number]) {
+          state.mtgRegDraft[m.document_number] = { mode: 'virtual', wantSpeak: false, topic: '' };
+        }
+        const regDraft = state.mtgRegDraft[m.document_number];
         const badgeCls = m.meeting_access === 'open_registration' ? 'ok' : m.meeting_access === 'closed' ? 'err' : 'muted';
+        const filledTag = m.date_filled && m.time_filled
+          ? ' (date and time filled)'
+          : m.date_filled
+            ? ' (date filled)'
+            : m.time_filled
+              ? ' (time filled)'
+              : '';
         return el('article', { class: 'gd-item', 'data-meeting': m.document_number },
           el('div', { class: 'gd-item-head' },
             el('h4', { class: 'gd-item-title' }, `${m.document_number}: ${m.title}`),
-            el('span', { class: `gd-badge ${badgeCls}` }, m.meeting_access.replace(/_/g, ' '))
+            el('span', { class: `gd-badge ${badgeCls}` }, humanStatus(m.meeting_access))
           ),
           el('div', { class: 'gd-meta' },
             el('span', {}, m.agency_name),
-            el('span', {}, `Meeting: ${fmtDateTimeHuman(m.meeting_at)}`),
+            el('span', {}, `Meeting: ${fmtDateTimeHuman(m.meeting_at)}${filledTag}`),
             m.rsvp_cutoff ? el('span', {}, `RSVP Cutoff: ${fmtDateTimeHuman(m.rsvp_cutoff)} (${humanStatus(m.cutoff_source)})`) : null,
-            el('span', {}, m.speaker_slots_offered ? 'Speaker slots offered' : 'Observer registration only')
+            el('span', {}, m.speaker_slots_offered ? 'Speaker slots offered' : 'Observer registration only'),
+            m.html_url ? el('a', {
+              class: 'gd-link',
+              href: m.html_url,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+            }, 'Notice on FederalRegister.gov ↗') : null
           ),
           el('div', { class: 'gd-sentence' }, `Published notice text: "${m.registration_sentence}"`),
           existingRsvp
-            ? el('div', { class: 'gd-actions' },
-                el('span', { class: 'gd-badge ok' }, `RSVP ${existingRsvp.rsvp_id}: ${existingRsvp.derived_status}${existingRsvp.speaker_slot ? ` (${existingRsvp.speaker_slot})` : ''}`),
-                el('button', {
-                  class: 'gd-btn danger',
-                  'data-cancel-rsvp': existingRsvp.rsvp_id,
-                  onClick: () => openConfirmGuard(
-                    'Cancel Meeting RSVP',
-                    `Cancel RSVP ${existingRsvp.rsvp_id} for ${m.document_number}? Cancelled RSVPs cannot be reopened.`,
-                    async () => {
-                      await writeCall('gazettedesk.rsvp.cancel', { rsvp_id: existingRsvp.rsvp_id, reason: 'Cancelled via GazetteDesk workspace' }, 'rsvp-cancel');
-                      await refreshAll();
-                      setStatus(`Cancelled RSVP ${existingRsvp.rsvp_id}.`, 'ok');
-                    }
-                  ),
-                }, 'Cancel RSVP')
+            ? el('div', {},
+                el('div', { class: 'gd-actions' },
+                  el('span', { class: 'gd-badge ok' }, `RSVP ${existingRsvp.rsvp_id}: ${humanStatus(existingRsvp.derived_status)} · ${humanStatus(existingRsvp.attendance_mode)}${existingRsvp.speaker_slot ? ` (${existingRsvp.speaker_slot})` : existingRsvp.request_speaker_slot ? ' (Speaker requested)' : ''}`),
+                  m.rsvp_open ? el('button', {
+                    class: 'gd-btn secondary',
+                    'data-edit-rsvp': existingRsvp.rsvp_id,
+                    onClick: () => {
+                      state.editingRsvp[existingRsvp.rsvp_id] = {
+                        attendance_mode: existingRsvp.attendance_mode || 'virtual',
+                        request_speaker_slot: Boolean(existingRsvp.request_speaker_slot),
+                        speaker_topic: existingRsvp.speaker_topic || '',
+                      };
+                      render();
+                    },
+                  }, 'Edit RSVP') : null,
+                  el('button', {
+                    class: 'gd-btn danger',
+                    'data-cancel-rsvp': existingRsvp.rsvp_id,
+                    onClick: () => openConfirmGuard(
+                      'Cancel Meeting RSVP',
+                      `Cancel RSVP ${existingRsvp.rsvp_id} for ${m.document_number}? Cancelled RSVPs cannot be reopened.`,
+                      async () => {
+                        await writeCall('gazettedesk.rsvp.cancel', { rsvp_id: existingRsvp.rsvp_id, reason: 'Cancelled via GazetteDesk workspace' }, 'rsvp-cancel');
+                        delete state.editingRsvp[existingRsvp.rsvp_id];
+                        await refreshAll();
+                        setStatus(`Cancelled RSVP ${existingRsvp.rsvp_id}.`, 'ok', 'meetings');
+                      }
+                    ),
+                  }, 'Cancel RSVP')
+                ),
+                renderRsvpEditPanel(existingRsvp, m.speaker_slots_offered)
               )
             : (m.rsvp_open
               ? el('div', { class: 'gd-row', style: 'margin-top:8px' },
-                  el('select', { class: 'gd-select', style: 'max-width:160px', onChange: (e) => { mode = e.target.value; } },
-                    el('option', { value: 'virtual' }, 'Virtual'),
-                    el('option', { value: 'in_person' }, 'In-person')
+                  el('select', {
+                    class: 'gd-select', style: 'max-width:160px',
+                    onChange: (e) => { regDraft.mode = e.target.value; },
+                  },
+                    el('option', { value: 'virtual', selected: regDraft.mode === 'virtual' }, 'Virtual'),
+                    el('option', { value: 'in_person', selected: regDraft.mode === 'in_person' }, 'In-person')
                   ),
-                  m.speaker_slots_offered ? el('label', { style: 'display:flex;align-items:center;gap:5px;font-size:12px' },
-                    el('input', { type: 'checkbox', onChange: (e) => { wantSpeak = e.target.checked; } }),
-                    'Request speaker slot'
+                  m.speaker_slots_offered ? el('label', { class: 'gd-check-label', style: 'padding-bottom:0' },
+                    el('input', {
+                      type: 'checkbox', checked: regDraft.wantSpeak,
+                      onChange: (e) => { regDraft.wantSpeak = e.target.checked; },
+                    }),
+                    el('span', {}, 'Request speaker slot')
                   ) : null,
                   m.speaker_slots_offered ? el('input', {
                     class: 'gd-input', style: 'max-width:220px', placeholder: 'Optional speaker topic',
-                    onInput: (e) => { topic = e.target.value; },
+                    value: regDraft.topic,
+                    onInput: (e) => { regDraft.topic = e.target.value; },
                   }) : null,
                   el('button', {
                     class: 'gd-btn',
@@ -600,13 +1093,16 @@ function renderMeetingsTab() {
                       try {
                         const r = await writeCall('gazettedesk.rsvp.register', {
                           meeting_document_number: m.document_number,
-                          attendance_mode: mode,
-                          request_speaker_slot: wantSpeak,
-                          speaker_topic: topic,
+                          attendance_mode: regDraft.mode,
+                          request_speaker_slot: regDraft.wantSpeak,
+                          speaker_topic: regDraft.topic,
                         }, 'rsvp-reg');
+                        state.mtgRegDraft[m.document_number] = { mode: 'virtual', wantSpeak: false, topic: '' };
                         await refreshAll();
-                        setStatus(`Registered RSVP ${r.rsvp_id} for ${m.document_number}.`, 'ok');
-                      } catch (err) { setStatus(err.message, 'err'); }
+                        setStatus(`Registered RSVP ${r.rsvp_id} for ${m.document_number}.`, 'ok', 'meetings');
+                      } catch (err) {
+                        setStatus(err.message, 'err', 'meetings');
+                      }
                     },
                   }, 'Register RSVP')
                 )
@@ -619,17 +1115,36 @@ function renderMeetingsTab() {
   const rsvpCard = el('section', { class: 'gd-card' },
     el('h3', {}, `My Meeting RSVPs (${state.rsvps.length})`),
     el('div', { class: 'gd-list', id: 'gd-rsvp-list' },
-      ...state.rsvps.map((r) => el('article', { class: 'gd-item', 'data-rsvp': r.rsvp_id },
-        el('div', { class: 'gd-item-head' },
-          el('h4', { class: 'gd-item-title' }, `${r.rsvp_id} · ${r.meeting_document_number} (${r.agency_name || 'Agency'})`),
-          el('span', { class: `gd-badge ${r.derived_status === 'confirmed' ? 'ok' : r.derived_status === 'cancelled' ? 'err' : 'warn'}` }, r.derived_status)
-        ),
-        el('div', { class: 'gd-meta' },
-          el('span', {}, `Mode: ${humanStatus(r.attendance_mode)}`),
-          el('span', {}, `Speaker slot: ${r.speaker_slot || (r.request_speaker_slot ? 'Requested' : 'Observer')}`),
-          r.decision_note ? el('span', {}, `Note: ${r.decision_note}`) : null
-        )
-      ))
+      ...state.rsvps.map((r) => {
+        const canEdit = r.status !== 'cancelled' && r.derived_status !== 'expired' && r.rsvp_open !== false;
+        return el('article', { class: 'gd-item', 'data-rsvp': r.rsvp_id },
+          el('div', { class: 'gd-item-head' },
+            el('h4', { class: 'gd-item-title' }, `${r.rsvp_id} · ${r.meeting_document_number}${r.meeting_title ? `: ${r.meeting_title}` : ''} (${r.agency_name || 'Agency'})`),
+            el('span', { class: `gd-badge ${r.derived_status === 'confirmed' ? 'ok' : r.derived_status === 'cancelled' ? 'err' : 'warn'}` }, humanStatus(r.derived_status))
+          ),
+          el('div', { class: 'gd-meta' },
+            el('span', {}, `Mode: ${humanStatus(r.attendance_mode)}`),
+            el('span', {}, `Speaker slot: ${r.speaker_slot || (r.request_speaker_slot ? 'Requested' : 'Observer')}`),
+            r.speaker_topic ? el('span', {}, `Topic: ${r.speaker_topic}`) : null,
+            r.decision_note ? el('span', {}, `Note: ${r.decision_note}`) : null
+          ),
+          canEdit ? el('div', { class: 'gd-actions' },
+            el('button', {
+              class: 'gd-btn secondary',
+              'data-rsvp-list-edit': r.rsvp_id,
+              onClick: () => {
+                state.editingRsvp[r.rsvp_id] = {
+                  attendance_mode: r.attendance_mode || 'virtual',
+                  request_speaker_slot: Boolean(r.request_speaker_slot),
+                  speaker_topic: r.speaker_topic || '',
+                };
+                render();
+              },
+            }, 'Edit RSVP')
+          ) : null,
+          renderRsvpEditPanel(r, Boolean(r.speaker_slots_offered))
+        );
+      })
     )
   );
 
@@ -653,9 +1168,12 @@ function renderComplianceTab() {
   });
   return el('section', { class: 'gd-card' },
     el('h3', {}, `Rule Compliance Checklists (${state.complianceItems.length})`),
+    renderInlineFeedback('compliance'),
     el('div', { class: 'gd-list', id: 'gd-compliance-list' },
       ...sortedCompliance.map((c) => {
         const badgeCls = c.status === 'completed' ? 'ok' : c.status === 'superseded' || c.status === 'waived' ? 'muted' : c.amendment_review_required || c.is_overdue ? 'err' : 'warn';
+        const isEditable = c.status === 'open' || c.status === 'in_progress';
+        const editDraft = state.editingCmp[c.item_id];
         return el('article', { class: 'gd-item', 'data-cmp': c.item_id },
           el('div', { class: 'gd-item-head' },
             el('h4', { class: 'gd-item-title' }, `${c.item_id} · ${c.document_number}: ${c.title}`),
@@ -668,6 +1186,7 @@ function renderComplianceTab() {
             c.superseding_document_number ? el('span', { class: 'gd-badge warn' }, `Superseded by ${c.superseding_document_number}`) : null
           ),
           c.notes ? el('p', { style: 'font-size:12px;color:#475569;margin:4px 0' }, c.notes) : null,
+          renderInlineFeedback(`cmp-${c.item_id}`),
           el('div', { class: 'gd-actions' },
             c.amendment_review_required ? el('button', {
               class: 'gd-btn warn',
@@ -679,11 +1198,25 @@ function renderComplianceTab() {
                     notes: 'Reviewed agency amendment in GazetteDesk workspace.',
                   }, 'cmp-ack');
                   await refreshAll();
-                  setStatus(`Acknowledged amendment on ${c.item_id}.`, 'ok');
-                } catch (err) { setStatus(err.message, 'err'); }
+                  setStatus(`Acknowledged amendment on ${c.item_id}.`, 'ok', `cmp-${c.item_id}`);
+                } catch (err) {
+                  setStatus(err.message, 'err', `cmp-${c.item_id}`);
+                }
               },
             }, 'Acknowledge Amendment') : null,
-            (c.status === 'open' || c.status === 'in_progress') ? el('button', {
+            isEditable ? el('button', {
+              class: 'gd-btn secondary',
+              'data-edit-cmp': c.item_id,
+              onClick: () => {
+                state.editingCmp[c.item_id] = {
+                  due_date: c.due_date || '',
+                  status: c.status,
+                  notes: c.notes || '',
+                };
+                render();
+              },
+            }, 'Edit') : null,
+            isEditable ? el('button', {
               class: 'gd-btn',
               'data-complete-cmp': c.item_id,
               onClick: async () => {
@@ -692,123 +1225,417 @@ function renderComplianceTab() {
                     item_id: c.item_id,
                     completion_notes: 'Completed via GazetteDesk compliance checklist.',
                   }, 'cmp-done');
+                  delete state.editingCmp[c.item_id];
                   await refreshAll();
-                  setStatus(`Marked ${c.item_id} completed.`, 'ok');
-                } catch (err) { setStatus(err.message, 'err'); }
+                  setStatus(`Marked ${c.item_id} completed.`, 'ok', `cmp-${c.item_id}`);
+                } catch (err) {
+                  setStatus(err.message, 'err', `cmp-${c.item_id}`);
+                }
               },
             }, 'Mark Completed') : null,
-            (c.status === 'open' || c.status === 'in_progress') ? el('button', {
+            isEditable ? el('button', {
               class: 'gd-btn danger',
               'data-waive-cmp': c.item_id,
               onClick: () => openConfirmGuard(
                 'Waive Compliance Item',
-                `Waive compliance item ${c.item_id} (${c.document_number})? This action is permanent.`,
-                async () => {
+                `Waive compliance item ${c.item_id} (${c.document_number})? Enter the reason below. This action is permanent.`,
+                async (reason) => {
                   await writeCall('gazettedesk.compliance.waive', {
                     item_id: c.item_id,
-                    reason: 'Waived after internal applicability review.',
+                    reason,
                   }, 'cmp-waive');
+                  delete state.editingCmp[c.item_id];
                   await refreshAll();
-                  setStatus(`Waived compliance item ${c.item_id}.`, 'ok');
+                  setStatus(`Waived compliance item ${c.item_id}.`, 'ok', `cmp-${c.item_id}`);
+                },
+                {
+                  requireReason: true,
+                  reasonLabel: 'Waiver Reason (required)',
+                  reasonPlaceholder: 'e.g. Rule does not apply to our facility class',
                 }
               ),
             }, 'Waive Item') : null
-          )
+          ),
+          editDraft ? el('div', { class: 'gd-edit-panel', 'data-cmp-edit-form': c.item_id },
+            el('div', { class: 'gd-row' },
+              el('div', { class: 'gd-field', style: 'max-width:170px' },
+                el('label', {}, 'Due Date (YYYY-MM-DD)'),
+                el('input', {
+                  class: 'gd-input',
+                  'data-edit-cmp-due': c.item_id,
+                  value: editDraft.due_date,
+                  onInput: (e) => { editDraft.due_date = e.target.value; },
+                })
+              ),
+              el('div', { class: 'gd-field', style: 'max-width:160px' },
+                el('label', {}, 'Status'),
+                el('select', {
+                  class: 'gd-select',
+                  'data-edit-cmp-status': c.item_id,
+                  onChange: (e) => { editDraft.status = e.target.value; },
+                },
+                  el('option', { value: 'open', selected: editDraft.status === 'open' }, 'Open'),
+                  el('option', { value: 'in_progress', selected: editDraft.status === 'in_progress' }, 'In Progress')
+                )
+              ),
+              el('div', { class: 'gd-field' },
+                el('label', {}, 'Notes'),
+                el('input', {
+                  class: 'gd-input',
+                  'data-edit-cmp-notes': c.item_id,
+                  value: editDraft.notes,
+                  placeholder: 'Compliance review notes',
+                  onInput: (e) => { editDraft.notes = e.target.value; },
+                })
+              )
+            ),
+            el('div', { class: 'gd-actions' },
+              el('button', {
+                class: 'gd-btn',
+                'data-save-cmp': c.item_id,
+                onClick: async () => {
+                  const due = String(editDraft.due_date || '').trim();
+                  if (!isValidCalendarYmd(due)) {
+                    setStatus(`Invalid calendar date: ${due}. Enter a real YYYY-MM-DD date.`, 'err', `cmp-${c.item_id}`);
+                    return;
+                  }
+                  try {
+                    await writeCall('gazettedesk.compliance.update', {
+                      item_id: c.item_id,
+                      due_date: due,
+                      status: editDraft.status,
+                      notes: editDraft.notes,
+                    }, 'cmp-upd');
+                    delete state.editingCmp[c.item_id];
+                    await refreshAll();
+                    setStatus(`Updated compliance item ${c.item_id}.`, 'ok', `cmp-${c.item_id}`);
+                  } catch (err) {
+                    setStatus(err.message, 'err', `cmp-${c.item_id}`);
+                  }
+                },
+              }, 'Save Changes'),
+              el('button', {
+                class: 'gd-btn secondary',
+                onClick: () => { delete state.editingCmp[c.item_id]; render(); },
+              }, 'Cancel')
+            )
+          ) : null
         );
       })
     )
   );
 }
 
+function renderAgencyChipPicker(selectedSlugs, pickValue, onPickChange, onAdd, onRemove, idPrefix) {
+  return el('div', { class: 'gd-field' },
+    el('label', { for: `${idPrefix}-agency-pick` }, 'Agencies (optional multi-select)'),
+    el('div', { class: 'gd-inline-pick' },
+      el('select', {
+        id: `${idPrefix}-agency-pick`,
+        class: 'gd-select',
+        onChange: (e) => onPickChange(e.target.value),
+      },
+        el('option', { value: '', selected: !pickValue }, 'Select agency to add...'),
+        ...state.agencies.map((a) => el('option', { value: a.slug, selected: a.slug === pickValue }, a.name))
+      ),
+      el('button', {
+        type: 'button',
+        class: 'gd-btn secondary',
+        'data-add-agency': idPrefix,
+        onClick: onAdd,
+      }, 'Add')
+    ),
+    selectedSlugs.length > 0 ? el('div', { class: 'gd-chips' },
+      ...selectedSlugs.map((slug) => el('span', { class: 'gd-chip' },
+        agencyLabel(slug),
+        el('button', {
+          type: 'button',
+          'aria-label': `Remove ${slug}`,
+          onClick: () => onRemove(slug),
+        }, '×')
+      ))
+    ) : null
+  );
+}
+
+function renderDocTypeCheckboxes(selectedTypes, onToggle, idPrefix) {
+  return el('div', { class: 'gd-field', style: 'min-width:250px' },
+    el('label', {}, 'Document Types'),
+    el('div', { class: 'gd-checkbox-group' },
+      ...DOC_TYPES.map((dt) => el('label', { class: 'gd-check-label', style: 'padding-bottom:0;font-size:12px' },
+        el('input', {
+          type: 'checkbox',
+          'data-sub-type': `${idPrefix}-${dt}`,
+          checked: selectedTypes.includes(dt),
+          onChange: (e) => onToggle(dt, e.target.checked),
+        }),
+        el('span', {}, dt)
+      ))
+    )
+  );
+}
+
 function renderSubscriptionsTab() {
-  let label = '';
-  let agencySlug = state.agencies[0] ? state.agencies[0].slug : 'environmental-protection-agency';
-  let cfrTitle = '40';
-  let cadence = 'daily';
+  const sf = state.subForm;
 
   const createCard = el('section', { class: 'gd-card' },
     el('h3', {}, 'Create Watchlist Subscription'),
     el('div', { class: 'gd-row' },
-      el('div', { class: 'gd-field' },
-        el('label', {}, 'Label'),
-        el('input', { id: 'gd-sub-label', class: 'gd-input', placeholder: 'e.g. EPA Clean Air Rules', onInput: (e) => { label = e.target.value; } })
+      el('div', { class: 'gd-field', style: 'min-width:220px;flex:1.8' },
+        el('label', { for: 'gd-sub-label' }, 'Label'),
+        el('input', {
+          id: 'gd-sub-label', class: 'gd-input', placeholder: 'e.g. EPA & FCC Air/Spectrum Rules',
+          value: sf.label,
+          onInput: (e) => { sf.label = e.target.value; },
+        })
       ),
-      el('div', { class: 'gd-field' },
-        el('label', {}, 'Agency'),
-        el('select', { id: 'gd-sub-agency', class: 'gd-select', onChange: (e) => { agencySlug = e.target.value; } },
-          ...state.agencies.map((a) => el('option', { value: a.slug, selected: a.slug === agencySlug }, a.name))
+      el('div', { class: 'gd-field', style: 'max-width:130px;min-width:110px' },
+        el('label', { for: 'gd-sub-cfr' }, 'CFR Titles'),
+        el('input', {
+          id: 'gd-sub-cfr', class: 'gd-input', placeholder: 'e.g. 40, 47',
+          value: sf.cfr_titles,
+          onInput: (e) => { sf.cfr_titles = e.target.value; },
+        })
+      ),
+      el('div', { class: 'gd-field', style: 'max-width:130px;min-width:110px' },
+        el('label', { for: 'gd-sub-parts' }, 'CFR Parts'),
+        el('input', {
+          id: 'gd-sub-parts', class: 'gd-input', placeholder: 'e.g. 15, 73',
+          value: sf.cfr_parts,
+          onInput: (e) => { sf.cfr_parts = e.target.value; },
+        })
+      ),
+      el('div', { class: 'gd-field', style: 'max-width:150px;min-width:120px' },
+        el('label', { for: 'gd-sub-cadence' }, 'Cadence'),
+        el('select', {
+          id: 'gd-sub-cadence', class: 'gd-select',
+          onChange: (e) => { sf.cadence = e.target.value; },
+        },
+          el('option', { value: 'immediate', selected: sf.cadence === 'immediate' }, 'Immediate'),
+          el('option', { value: 'daily', selected: sf.cadence === 'daily' }, 'Daily'),
+          el('option', { value: 'weekly', selected: sf.cadence === 'weekly' }, 'Weekly')
         )
+      )
+    ),
+    el('div', { class: 'gd-row gd-row-mt' },
+      renderAgencyChipPicker(
+        sf.agency_slugs,
+        sf.agency_pick,
+        (val) => { sf.agency_pick = val; },
+        () => {
+          if (sf.agency_pick && !sf.agency_slugs.includes(sf.agency_pick)) {
+            sf.agency_slugs.push(sf.agency_pick);
+            render();
+          }
+        },
+        (slug) => {
+          sf.agency_slugs = sf.agency_slugs.filter((x) => x !== slug);
+          render();
+        },
+        'gd-sub-new'
       ),
-      el('div', { class: 'gd-field', style: 'max-width:110px' },
-        el('label', {}, 'CFR Title'),
-        el('input', { id: 'gd-sub-cfr', class: 'gd-input', value: cfrTitle, onInput: (e) => { cfrTitle = e.target.value; } })
-      ),
-      el('div', { class: 'gd-field', style: 'max-width:140px' },
-        el('label', {}, 'Cadence'),
-        el('select', { id: 'gd-sub-cadence', class: 'gd-select', onChange: (e) => { cadence = e.target.value; } },
-          el('option', { value: 'immediate' }, 'Immediate'),
-          el('option', { value: 'daily', selected: true }, 'Daily'),
-          el('option', { value: 'weekly' }, 'Weekly')
-        )
+      renderDocTypeCheckboxes(
+        sf.document_types,
+        (dt, checked) => {
+          if (checked && !sf.document_types.includes(dt)) sf.document_types.push(dt);
+          if (!checked) sf.document_types = sf.document_types.filter((x) => x !== dt);
+        },
+        'new'
       ),
       el('button', {
         id: 'gd-sub-create-btn', class: 'gd-btn',
         onClick: async () => {
           try {
+            const cfrTitles = parseIntList(sf.cfr_titles);
+            const cfrParts = parseIntList(sf.cfr_parts);
+            const agencySlugs = sf.agency_slugs.length > 0
+              ? [...sf.agency_slugs]
+              : (sf.agency_pick ? [sf.agency_pick] : []);
             const r = await writeCall('gazettedesk.subscription.create', {
-              label: label || `Watchlist ${agencySlug}`,
-              agency_slugs: [agencySlug],
-              cfr_titles: cfrTitle ? [Number(cfrTitle)] : [],
-              document_types: ['RULE'],
-              cadence,
+              label: sf.label.trim(),
+              agency_slugs: agencySlugs,
+              cfr_titles: cfrTitles,
+              cfr_parts: cfrParts,
+              document_types: [...sf.document_types],
+              cadence: sf.cadence,
             }, 'sub-create');
+            sf.label = '';
+            sf.agency_slugs = [];
+            sf.cfr_titles = '';
+            sf.cfr_parts = '';
+            sf.document_types = ['RULE'];
             await refreshAll();
-            setStatus(`Created subscription ${r.subscription_id}.`, 'ok');
-          } catch (err) { setStatus(err.message, 'err'); }
+            setStatus(`Created subscription ${r.subscription_id}.`, 'ok', 'sub-create');
+          } catch (err) {
+            setStatus(err.message, 'err', 'sub-create');
+          }
         },
       }, 'Add Watchlist')
-    )
+    ),
+    renderInlineFeedback('sub-create')
   );
 
   const listCard = el('section', { class: 'gd-card' },
     el('h3', {}, `Active & Paused Watchlists (${state.subscriptions.length})`),
+    renderInlineFeedback('sub-list'),
     el('div', { class: 'gd-list', id: 'gd-sub-list' },
-      ...state.subscriptions.map((s) => el('article', { class: 'gd-item', 'data-sub': s.subscription_id },
-        el('div', { class: 'gd-item-head' },
-          el('h4', { class: 'gd-item-title' }, `${s.subscription_id}: ${s.label}`),
-          el('span', { class: `gd-badge ${s.status === 'active' ? 'ok' : 'muted'}` }, `${s.status} · ${s.cadence}`)
-        ),
-        el('div', { class: 'gd-meta' },
-          el('span', {}, `Agencies: ${(s.agency_slugs || []).join(', ') || 'Any'}`),
-          el('span', {}, `CFR Titles: ${(s.cfr_titles || []).join(', ') || 'Any'}`),
-          el('span', {}, `Types: ${(s.document_types || []).join(', ') || 'Any'}`)
-        ),
-        el('div', { class: 'gd-actions' },
-          el('button', {
-            class: 'gd-btn secondary',
-            onClick: async () => {
-              try {
-                const nextStatus = s.status === 'active' ? 'paused' : 'active';
-                await writeCall('gazettedesk.subscription.update', { subscription_id: s.subscription_id, status: nextStatus }, 'sub-toggle');
-                await refreshAll();
-                setStatus(`Subscription ${s.subscription_id} is now ${nextStatus}.`, 'ok');
-              } catch (err) { setStatus(err.message, 'err'); }
-            },
-          }, s.status === 'active' ? 'Pause' : 'Resume'),
-          el('button', {
-            class: 'gd-btn danger',
-            onClick: () => openConfirmGuard(
-              'Delete Watchlist Subscription',
-              `Delete subscription ${s.subscription_id} (${s.label})?`,
-              async () => {
-                await writeCall('gazettedesk.subscription.delete', { subscription_id: s.subscription_id }, 'sub-del');
-                await refreshAll();
-                setStatus(`Deleted subscription ${s.subscription_id}.`, 'ok');
-              }
+      ...state.subscriptions.map((s) => {
+        const draft = state.editingSub[s.subscription_id];
+        return el('article', { class: 'gd-item', 'data-sub': s.subscription_id },
+          el('div', { class: 'gd-item-head' },
+            el('h4', { class: 'gd-item-title' }, `${s.subscription_id}: ${s.label}`),
+            el('span', { class: `gd-badge ${s.status === 'active' ? 'ok' : 'muted'}` }, `${s.status} · ${s.cadence}`)
+          ),
+          el('div', { class: 'gd-meta' },
+            el('span', {}, `Agencies: ${(s.agency_slugs || []).map(agencyLabel).join(', ') || 'Any'}`),
+            el('span', {}, `CFR Titles: ${(s.cfr_titles || []).join(', ') || 'Any'}`),
+            (s.cfr_parts || []).length > 0 ? el('span', {}, `CFR Parts: ${s.cfr_parts.join(', ')}`) : null,
+            el('span', {}, `Types: ${(s.document_types || []).join(', ') || 'Any'}`)
+          ),
+          renderInlineFeedback(`sub-${s.subscription_id}`),
+          el('div', { class: 'gd-actions' },
+            el('button', {
+              class: 'gd-btn secondary',
+              'data-edit-sub': s.subscription_id,
+              onClick: () => {
+                state.editingSub[s.subscription_id] = {
+                  label: s.label || '',
+                  agency_pick: '',
+                  agency_slugs: [...(s.agency_slugs || [])],
+                  cfr_titles: (s.cfr_titles || []).join(', '),
+                  cfr_parts: (s.cfr_parts || []).join(', '),
+                  document_types: [...(s.document_types || [])],
+                  cadence: s.cadence || 'daily',
+                };
+                render();
+              },
+            }, 'Edit'),
+            el('button', {
+              class: 'gd-btn secondary',
+              onClick: async () => {
+                try {
+                  const nextStatus = s.status === 'active' ? 'paused' : 'active';
+                  await writeCall('gazettedesk.subscription.update', { subscription_id: s.subscription_id, status: nextStatus }, 'sub-toggle');
+                  await refreshAll();
+                  setStatus(`Subscription ${s.subscription_id} is now ${nextStatus}.`, 'ok', `sub-${s.subscription_id}`);
+                } catch (err) {
+                  setStatus(err.message, 'err', `sub-${s.subscription_id}`);
+                }
+              },
+            }, s.status === 'active' ? 'Pause' : 'Resume'),
+            el('button', {
+              class: 'gd-btn danger',
+              onClick: () => openConfirmGuard(
+                'Delete Watchlist Subscription',
+                `Delete subscription ${s.subscription_id} (${s.label})?`,
+                async () => {
+                  await writeCall('gazettedesk.subscription.delete', { subscription_id: s.subscription_id }, 'sub-del');
+                  delete state.editingSub[s.subscription_id];
+                  await refreshAll();
+                  setStatus(`Deleted subscription ${s.subscription_id}.`, 'ok', 'sub-list');
+                }
+              ),
+            }, 'Delete')
+          ),
+          draft ? el('div', { class: 'gd-edit-panel', 'data-sub-edit-form': s.subscription_id },
+            el('div', { class: 'gd-row' },
+              el('div', { class: 'gd-field' },
+                el('label', {}, 'Label'),
+                el('input', {
+                  class: 'gd-input',
+                  'data-edit-sub-label': s.subscription_id,
+                  value: draft.label,
+                  onInput: (e) => { draft.label = e.target.value; },
+                })
+              ),
+              renderAgencyChipPicker(
+                draft.agency_slugs,
+                draft.agency_pick,
+                (val) => { draft.agency_pick = val; },
+                () => {
+                  if (draft.agency_pick && !draft.agency_slugs.includes(draft.agency_pick)) {
+                    draft.agency_slugs.push(draft.agency_pick);
+                    render();
+                  }
+                },
+                (slug) => {
+                  draft.agency_slugs = draft.agency_slugs.filter((x) => x !== slug);
+                  render();
+                },
+                `edit-${s.subscription_id}`
+              ),
+              el('div', { class: 'gd-field', style: 'max-width:120px' },
+                el('label', {}, 'CFR Titles'),
+                el('input', {
+                  class: 'gd-input',
+                  'data-edit-sub-cfr': s.subscription_id,
+                  value: draft.cfr_titles,
+                  onInput: (e) => { draft.cfr_titles = e.target.value; },
+                })
+              ),
+              el('div', { class: 'gd-field', style: 'max-width:120px' },
+                el('label', {}, 'CFR Parts'),
+                el('input', {
+                  class: 'gd-input',
+                  'data-edit-sub-parts': s.subscription_id,
+                  value: draft.cfr_parts,
+                  onInput: (e) => { draft.cfr_parts = e.target.value; },
+                })
+              ),
+              el('div', { class: 'gd-field', style: 'max-width:130px' },
+                el('label', {}, 'Cadence'),
+                el('select', {
+                  class: 'gd-select',
+                  'data-edit-sub-cadence': s.subscription_id,
+                  onChange: (e) => { draft.cadence = e.target.value; },
+                },
+                  el('option', { value: 'immediate', selected: draft.cadence === 'immediate' }, 'Immediate'),
+                  el('option', { value: 'daily', selected: draft.cadence === 'daily' }, 'Daily'),
+                  el('option', { value: 'weekly', selected: draft.cadence === 'weekly' }, 'Weekly')
+                )
+              )
             ),
-          }, 'Delete')
-        )
-      ))
+            el('div', { class: 'gd-row', style: 'margin-top:8px' },
+              renderDocTypeCheckboxes(
+                draft.document_types,
+                (dt, checked) => {
+                  if (checked && !draft.document_types.includes(dt)) draft.document_types.push(dt);
+                  if (!checked) draft.document_types = draft.document_types.filter((x) => x !== dt);
+                },
+                `edit-${s.subscription_id}`
+              )
+            ),
+            el('div', { class: 'gd-actions' },
+              el('button', {
+                class: 'gd-btn',
+                'data-save-sub': s.subscription_id,
+                onClick: async () => {
+                  try {
+                    await writeCall('gazettedesk.subscription.update', {
+                      subscription_id: s.subscription_id,
+                      label: draft.label.trim(),
+                      agency_slugs: [...draft.agency_slugs],
+                      cfr_titles: parseIntList(draft.cfr_titles),
+                      cfr_parts: parseIntList(draft.cfr_parts),
+                      document_types: [...draft.document_types],
+                      cadence: draft.cadence,
+                    }, 'sub-upd');
+                    delete state.editingSub[s.subscription_id];
+                    await refreshAll();
+                    setStatus(`Updated subscription ${s.subscription_id}.`, 'ok', `sub-${s.subscription_id}`);
+                  } catch (err) {
+                    setStatus(err.message, 'err', `sub-${s.subscription_id}`);
+                  }
+                },
+              }, 'Save Changes'),
+              el('button', {
+                class: 'gd-btn secondary',
+                onClick: () => { delete state.editingSub[s.subscription_id]; render(); },
+              }, 'Cancel')
+            )
+          ) : null
+        );
+      })
     )
   );
 
@@ -816,34 +1643,50 @@ function renderSubscriptionsTab() {
 }
 
 function renderBindersTab() {
-  let bName = '';
-  let bDesc = '';
+  const bf = state.binderForm;
   const createCard = el('section', { class: 'gd-card' },
     el('h3', {}, 'Create Research Binder'),
     el('div', { class: 'gd-row' },
       el('div', { class: 'gd-field' },
-        el('label', {}, 'Binder Name'),
-        el('input', { id: 'gd-bnd-name', class: 'gd-input', placeholder: 'e.g. Q4 2026 Agency Briefings', onInput: (e) => { bName = e.target.value; } })
+        el('label', { for: 'gd-bnd-name' }, 'Binder Name'),
+        el('input', {
+          id: 'gd-bnd-name', class: 'gd-input', placeholder: 'e.g. Q4 2026 Agency Briefings',
+          value: bf.name,
+          onInput: (e) => { bf.name = e.target.value; },
+        })
       ),
       el('div', { class: 'gd-field' },
-        el('label', {}, 'Description'),
-        el('input', { id: 'gd-bnd-desc', class: 'gd-input', placeholder: 'Scope and key regulations', onInput: (e) => { bDesc = e.target.value; } })
+        el('label', { for: 'gd-bnd-desc' }, 'Description'),
+        el('input', {
+          id: 'gd-bnd-desc', class: 'gd-input', placeholder: 'Scope and key regulations',
+          value: bf.description,
+          onInput: (e) => { bf.description = e.target.value; },
+        })
       ),
       el('button', {
         id: 'gd-bnd-create-btn', class: 'gd-btn',
         onClick: async () => {
           try {
-            const r = await writeCall('gazettedesk.binder.create', { name: bName, description: bDesc }, 'bnd-create');
+            const r = await writeCall('gazettedesk.binder.create', {
+              name: bf.name.trim(),
+              description: bf.description.trim(),
+            }, 'bnd-create');
+            bf.name = '';
+            bf.description = '';
             await refreshAll();
-            setStatus(`Created binder ${r.binder_id}.`, 'ok');
-          } catch (err) { setStatus(err.message, 'err'); }
+            setStatus(`Created binder ${r.binder_id}.`, 'ok', 'bnd-create');
+          } catch (err) {
+            setStatus(err.message, 'err', 'bnd-create');
+          }
         },
       }, 'Create Binder')
-    )
+    ),
+    renderInlineFeedback('bnd-create')
   );
 
   const listCard = el('section', { class: 'gd-card' },
     el('h3', {}, `Research Binders (${state.binders.length})`),
+    renderInlineFeedback('binders'),
     el('div', { class: 'gd-list', id: 'gd-binder-list' },
       ...state.binders.map((b) => el('article', { class: 'gd-item', 'data-binder': b.binder_id },
         el('div', { class: 'gd-item-head' },
@@ -851,9 +1694,119 @@ function renderBindersTab() {
           el('span', { class: `gd-badge ${b.status === 'active' ? 'ok' : 'muted'}` }, `${b.status} · ${(b.entries || []).length} entries`)
         ),
         b.description ? el('p', { style: 'font-size:12px;color:#475569;margin:4px 0' }, b.description) : null,
-        el('div', { class: 'gd-meta' },
-          ...(b.entries || []).map((e) => el('span', {}, `${e.document_number} [${e.impact_level}]`))
-        ),
+        (b.entries || []).length > 0 ? el('div', { style: 'margin-top:8px' },
+          ...(b.entries || []).map((e) => {
+            const entryKey = `${b.binder_id}::${e.document_number}`;
+            const eDraft = state.editingEntry[entryKey];
+            const impCls = e.impact_level === 'critical' ? 'err' : e.impact_level === 'high' ? 'warn' : e.impact_level === 'medium' ? 'rule' : 'muted';
+            return el('div', { class: 'gd-entry-row', 'data-binder-entry': entryKey },
+              el('div', { class: 'gd-item-head', style: 'margin-bottom:4px' },
+                el('div', { style: 'font-size:13px;font-weight:700;color:var(--gd-navy)' },
+                  `${e.document_number}${e.title ? `: ${e.title}` : ''}`
+                ),
+                el('span', { class: `gd-badge ${impCls}` }, e.impact_level)
+              ),
+              el('div', { class: 'gd-meta', style: 'margin-bottom:4px' },
+                e.agency_name ? el('span', {}, e.agency_name) : null,
+                (e.tags || []).length > 0 ? el('span', {}, `Tags: ${e.tags.join(', ')}`) : null,
+                e.notes ? el('span', {}, `Notes: ${e.notes}`) : null
+              ),
+              b.status === 'active' ? el('div', { class: 'gd-actions', style: 'margin-top:4px' },
+                el('button', {
+                  class: 'gd-btn secondary',
+                  'data-edit-entry': entryKey,
+                  onClick: () => {
+                    state.editingEntry[entryKey] = {
+                      impact_level: e.impact_level || 'medium',
+                      tags: (e.tags || []).join(', '),
+                      notes: e.notes || '',
+                    };
+                    render();
+                  },
+                }, 'Edit Entry'),
+                el('button', {
+                  class: 'gd-btn danger',
+                  'data-remove-entry': entryKey,
+                  onClick: async () => {
+                    try {
+                      await writeCall('gazettedesk.binder.remove_document', {
+                        binder_id: b.binder_id,
+                        document_number: e.document_number,
+                      }, 'bnd-rm');
+                      delete state.editingEntry[entryKey];
+                      await refreshAll();
+                      setStatus(`Removed ${e.document_number} from binder ${b.binder_id}.`, 'ok', 'binders');
+                    } catch (err) {
+                      setStatus(err.message, 'err', 'binders');
+                    }
+                  },
+                }, 'Remove')
+              ) : null,
+              eDraft ? el('div', { class: 'gd-edit-panel', 'data-entry-edit-form': entryKey },
+                el('div', { class: 'gd-row' },
+                  el('div', { class: 'gd-field', style: 'max-width:140px' },
+                    el('label', {}, 'Impact Level'),
+                    el('select', {
+                      class: 'gd-select',
+                      'data-edit-entry-impact': entryKey,
+                      onChange: (ev) => { eDraft.impact_level = ev.target.value; },
+                    },
+                      el('option', { value: 'low', selected: eDraft.impact_level === 'low' }, 'Low'),
+                      el('option', { value: 'medium', selected: eDraft.impact_level === 'medium' }, 'Medium'),
+                      el('option', { value: 'high', selected: eDraft.impact_level === 'high' }, 'High'),
+                      el('option', { value: 'critical', selected: eDraft.impact_level === 'critical' }, 'Critical')
+                    )
+                  ),
+                  el('div', { class: 'gd-field' },
+                    el('label', {}, 'Tags (comma-separated)'),
+                    el('input', {
+                      class: 'gd-input',
+                      'data-edit-entry-tags': entryKey,
+                      value: eDraft.tags,
+                      onInput: (ev) => { eDraft.tags = ev.target.value; },
+                    })
+                  ),
+                  el('div', { class: 'gd-field' },
+                    el('label', {}, 'Notes'),
+                    el('input', {
+                      class: 'gd-input',
+                      'data-edit-entry-notes': entryKey,
+                      value: eDraft.notes,
+                      onInput: (ev) => { eDraft.notes = ev.target.value; },
+                    })
+                  )
+                ),
+                el('div', { class: 'gd-actions' },
+                  el('button', {
+                    class: 'gd-btn',
+                    'data-save-entry': entryKey,
+                    onClick: async () => {
+                      try {
+                        const tags = eDraft.tags.split(',').map((t) => t.trim()).filter(Boolean);
+                        await writeCall('gazettedesk.binder.update_entry', {
+                          binder_id: b.binder_id,
+                          document_number: e.document_number,
+                          impact_level: eDraft.impact_level,
+                          tags,
+                          notes: eDraft.notes.trim(),
+                        }, 'bnd-entry-upd');
+                        delete state.editingEntry[entryKey];
+                        await refreshAll();
+                        setStatus(`Updated ${e.document_number} in binder ${b.binder_id}.`, 'ok', 'binders');
+                      } catch (err) {
+                        setStatus(err.message, 'err', 'binders');
+                      }
+                    },
+                  }, 'Save Entry'),
+                  el('button', {
+                    class: 'gd-btn secondary',
+                    onClick: () => { delete state.editingEntry[entryKey]; render(); },
+                  }, 'Cancel')
+                )
+              ) : null
+            );
+          })
+        ) : el('p', { class: 'gd-meta' }, 'No documents clipped in this binder yet.'),
         el('div', { class: 'gd-actions' },
           el('button', {
             class: 'gd-btn secondary',
@@ -861,8 +1814,10 @@ function renderBindersTab() {
             onClick: async () => {
               try {
                 state.exportedBinder = await apiCall('gazettedesk.binder.export', { binder_id: b.binder_id });
-                setStatus(`Exported dossier for ${b.binder_id}.`, 'ok');
-              } catch (err) { setStatus(err.message, 'err'); }
+                setStatus(`Exported dossier for ${b.binder_id}.`, 'ok', 'binders');
+              } catch (err) {
+                setStatus(err.message, 'err', 'binders');
+              }
             },
           }, 'Export Markdown'),
           b.status === 'active' ? el('button', {
@@ -874,7 +1829,7 @@ function renderBindersTab() {
               async () => {
                 await writeCall('gazettedesk.binder.archive', { binder_id: b.binder_id }, 'bnd-arch');
                 await refreshAll();
-                setStatus(`Archived binder ${b.binder_id}.`, 'ok');
+                setStatus(`Archived binder ${b.binder_id}.`, 'ok', 'binders');
               }
             ),
           }, 'Archive Binder') : null
@@ -949,7 +1904,7 @@ function render() {
           ...tabs.map(([id, label]) => el('button', {
             class: `gd-nav-btn${state.tab === id ? ' active' : ''}`,
             'data-tab': id,
-            onClick: () => { state.tab = id; window.scrollTo(0, 0); render(); },
+            onClick: () => navigateTab(id, true),
           }, label))
         )
       )
@@ -979,10 +1934,25 @@ function render() {
 
   if (state.confirmModal) {
     const m = state.confirmModal;
+    const confirmDisabled = !m.ready || (m.requireReason && !m.reasonValue.trim());
     root.appendChild(el('div', { class: 'gd-modal-backdrop', id: 'gd-confirm-modal' },
       el('div', { class: 'gd-modal' },
         el('h4', {}, m.title),
         el('p', { style: 'font-size:13px;color:#334155;line-height:1.5' }, m.message),
+        m.requireReason ? el('div', { class: 'gd-field', style: 'margin:10px 0' },
+          el('label', { for: 'gd-modal-reason' }, m.reasonLabel),
+          el('input', {
+            id: 'gd-modal-reason',
+            class: 'gd-input',
+            placeholder: m.reasonPlaceholder,
+            value: m.reasonValue,
+            onInput: (e) => {
+              m.reasonValue = e.target.value;
+              const btn = document.getElementById('gd-modal-confirm');
+              if (btn) btn.disabled = !m.ready || !m.reasonValue.trim();
+            },
+          })
+        ) : null,
         el('div', { class: 'gd-actions', style: 'justify-content:flex-end' },
           el('button', {
             id: 'gd-modal-cancel', class: 'gd-btn secondary',
@@ -990,13 +1960,15 @@ function render() {
           }, 'Cancel'),
           el('button', {
             id: 'gd-modal-confirm', class: 'gd-btn danger',
-            disabled: !m.ready,
+            disabled: confirmDisabled,
             onClick: async () => {
               if (!m.ready || Date.now() < m.armedAt) return;
+              if (m.requireReason && !m.reasonValue.trim()) return;
               const fn = m.onConfirm;
+              const reason = m.reasonValue.trim();
               state.confirmModal = null;
               render();
-              try { await fn(); } catch (err) { setStatus(err.message, 'err'); }
+              try { await fn(reason); } catch (err) { setStatus(err.message, 'err'); }
             },
           }, m.ready ? 'Confirm Action' : 'Confirming...')
         )
