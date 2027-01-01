@@ -122,7 +122,7 @@ function applyEvent(ctx, data, event) {
     } else {
       // Check active pass coverage (including clock-driven Auto-pay renewals!)
       const effectivePasses = c.getEffectivePasses(data, at).filter((ps) => ps.card_id === card.id);
-      const coveredByPass = effectivePasses.some((ps) => c.passCoversRide(ps, mode, zone, at));
+      const coveredByPass = effectivePasses.some((ps) => c.passCoversRide(ps, mode, zone, at, p.route_id, p.stop_id));
       if (coveredByPass) {
         fareCents = 0;
         chargedFrom = 'monthly_pass';

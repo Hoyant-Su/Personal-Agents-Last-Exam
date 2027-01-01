@@ -172,19 +172,19 @@
     },
     {
       "kind": "stops",
-      "records": 1343,
+      "records": 1341,
       "pages": 1,
       "raw_files": 1,
-      "raw_bytes": 151556,
-      "raw_list_sha256": "558f03dfd2cf456a742f6651657e2945c66ae5ade51838972388f9510cd6bd9c",
+      "raw_bytes": 1011221,
+      "raw_list_sha256": "9593041d65e8d2a6ed695a74c894e0416e2675bf899ff4a41b867d7336cc0243",
       "by_source": {
-        "mbta-v3-api": 1343
+        "mbta-v3-api": 1341
       },
       "by_month": {
-        "2026-12": 1343
+        "2027-01": 1341
       },
       "dates": [
-        "2026-12-30"
+        "2027-01-01"
       ]
     },
     {
@@ -231,23 +231,23 @@
     },
     {
       "kind": "schedules",
-      "records": 944,
+      "records": 2385,
       "pages": 1,
       "raw_files": 1,
-      "raw_bytes": 191414,
-      "raw_list_sha256": "06d5cc97b98ba2da9c3be4b02347336617e4a580dbef304da72ca533b814c508",
+      "raw_bytes": 25129746,
+      "raw_list_sha256": "a21264e080294e9515cc8ef5a1953a3534eec7c5cae65d8843ea6f27c379efde",
       "by_source": {
-        "mbta-v3-api": 944
+        "mbta-v3-api": 2385
       },
       "by_month": {
-        "2026-12": 944
+        "2027-01": 2385
       },
       "dates": [
-        "2026-12-30"
+        "2027-01-01"
       ]
     }
   ],
-  "selection": "All 5 subway and light rail lines, all 13 Commuter Rail lines, all 8 ferry routes, and 20 major bus and Express Bus routes (49 real routes) plus all 1343 real stops and stations linked directly from MBTA GTFS and V3 API, 944 real multi-direction weekday and weekend departures across all 49 routes, and 184 real service alerts spanning all 24 months 2025-01 through 2026-12 from MassDOT 2025-2026 CSV archives and live MBTA V3 API.",
+  "selection": "All 5 subway and light rail lines, all 13 Commuter Rail lines, all 8 ferry routes, and 20 major bus and Express Bus routes (49 real routes) plus all 1341 real stops and stations matching live MBTA V3 API stop lists for every route, 2385 multi-day stop timetable schedules (40810 real weekday and weekend departures) from official MBTA GTFS/V3, and 184 real service alerts spanning all 24 months 2025-01 through 2026-12 from MassDOT 2025-2026 CSV archives and live MBTA V3 API.",
   "product_counts": [
     {
       "kind": "routes",
@@ -258,8 +258,8 @@
     {
       "kind": "stops",
       "query": "MBTA GTFS / V3 API stops serving the 49 selected routes",
-      "count": 1343,
-      "captured": "2026-12-30"
+      "count": 1341,
+      "captured": "2027-01-01"
     },
     {
       "kind": "alerts",

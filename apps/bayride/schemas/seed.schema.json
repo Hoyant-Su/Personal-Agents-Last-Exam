@@ -215,6 +215,22 @@
             "type": "string",
             "pattern": "^[0-9]{2}:[0-9]{2}$"
           },
+          "departure_times": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{2}:[0-9]{2}$"
+            }
+          },
+          "day_times": {
+            "type": "object",
+            "properties": {
+              "weekday": { "type": "string" },
+              "saturday": { "type": "string" },
+              "sunday": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
           "arrival_time": {
             "type": "string",
             "pattern": "^[0-9]{2}:[0-9]{2}$"
@@ -509,7 +525,10 @@
               "monthly_linkpass",
               "commuter_rail_monthly",
               "local_bus_monthly",
-              "inner_harbor_ferry_monthly"
+              "inner_harbor_ferry_monthly",
+              "winthrop_quincy_ferry_monthly",
+              "lynn_ferry_monthly",
+              "hingham_hull_ferry_monthly"
             ]
           },
           "zone": {

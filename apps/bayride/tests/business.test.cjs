@@ -581,3 +581,141 @@ test('13. Weekend Pass Sat/Sun-only & no ferry, Round Trip end-of-day validity, 
   assert.equal(cancelRes.auto_renew_cancelled, true);
 });
 
+test('14. Cancel Auto-pay permanently stops renewal across future months until explicitly re-enrolled', () => {
+  const novCtx = { virtual_now: '2026-11-18T08:00:00-05:00', binding: BINDING };
+  const decCtx = { virtual_now: '2026-12-02T08:00:00-05:00', binding: BINDING };
+  const janCtx = { virtual_now: '2027-01-02T08:00:00-05:00', binding: BINDING };
+
+  // Case A: cancel active November Auto-pay pass -> nothing renews in December or January (never falls back to October Zone 4 pass)
+  const d1 = freshFull();
+  plugin.handleTool(novCtx, d1, 'bayride.pass.cancel', { pass_id: 'pass-2026-11' });
+  const decPasses1 = plugin.handleTool(decCtx, d1, 'bayride.card.list', {}).result.passes;
+  assert.equal(decPasses1.filter((p) => p.valid_month === '2026-12').length, 0, 'Must NOT renew into December from older October pass');
+  const janPasses1 = plugin.handleTool(janCtx, d1, 'bayride.card.list', {}).result.passes;
+  assert.equal(janPasses1.filter((p) => p.valid_month === '2027-01').length, 0, 'Must NOT renew into January from older September pass');
+
+  // Case B: schedule December Auto-pay pass and cancel it -> nothing renews in December or January (never falls back to November)
+  const d2 = freshFull();
+  const decId = plugin.handleTool(novCtx, d2, 'bayride.pass.schedule', {
+    card_id: 'card-charlie-main',
+    pass_type: 'monthly_linkpass',
+    valid_month: '2026-12',
+    auto_pay: true,
+  }).result.pass_id;
+  plugin.handleTool(novCtx, d2, 'bayride.pass.cancel', { pass_id: decId });
+  const decPasses2 = plugin.handleTool(decCtx, d2, 'bayride.card.list', {}).result.passes.filter((p) => p.valid_month === '2026-12' && p.status === 'active');
+  assert.equal(decPasses2.length, 0, 'Cancelled December pass must not be active');
+  const janPasses2 = plugin.handleTool(janCtx, d2, 'bayride.card.list', {}).result.passes.filter((p) => p.valid_month === '2027-01' && p.status === 'active');
+  assert.equal(janPasses2.length, 0, 'January must NOT renew from November after cancelling scheduled December pass');
+
+  // Case C: re-enrolling in Auto-pay for December resumes renewal cleanly into January
+  plugin.handleTool(novCtx, d1, 'bayride.pass.schedule', {
+    card_id: 'card-charlie-main',
+    pass_type: 'local_bus_monthly',
+    valid_month: '2026-12',
+    auto_pay: true,
+  });
+  const janPasses3 = plugin.handleTool(janCtx, d1, 'bayride.card.list', {}).result.passes.filter((p) => p.valid_month === '2027-01' && p.status === 'active');
+  assert.equal(janPasses3.length, 1);
+  assert.equal(janPasses3[0].pass_type, 'local_bus_monthly');
+});
+
+test('15. Full-day MBTA timetable coverage across Red Line and every active route station', () => {
+  const data = freshFull();
+  const ctx = { virtual_now: CLOCK.initial_time, binding: BINDING };
+
+  // Red Line southbound weekday departures at Alewife, Harvard, Park Street, South Station span the full day
+  for (const stopId of ['place-alfcl', 'place-harsq', 'place-pktrm', 'place-sstat']) {
+    const items = plugin.handleTool(ctx, data, 'bayride.schedule.get', {
+      route_id: 'Red',
+      stop_id: stopId,
+      direction_id: 0,
+      service_day: 'weekday',
+    }).result.items;
+    assert.ok(items.length >= 12, `Expected >=12 weekday southbound departures at ${stopId}, got ${items.length}`);
+    assert.ok(items[0].departure_time < '06:00', `Expected early morning first train at ${stopId}, got ${items[0].departure_time}`);
+    assert.ok(items[items.length - 1].departure_time >= '21:00', `Expected late evening train at ${stopId}, got ${items[items.length - 1].departure_time}`);
+  }
+});
+
+test('16. Exact MBTA API stop lists on Green B/C/E, CR-Providence, Bus 23/39, and Boat-F2H', () => {
+  const data = freshFull();
+  const ctx = { virtual_now: CLOCK.initial_time, binding: BINDING };
+  const byId = new Map(data.routes.map((r) => [r.id, r]));
+
+  assert.equal(byId.get('Green-B').stop_ids.length, 23);
+  assert.ok(!byId.get('Green-B').stop_ids.includes('place-mdftf'));
+  assert.ok(!byId.get('Green-B').stop_ids.includes('place-balsq'));
+  assert.equal(byId.get('Green-C').stop_ids.length, 19);
+  assert.equal(byId.get('Green-E').stop_ids.length, 25);
+  assert.ok(!byId.get('Green-E').stop_ids.includes('place-unsqu'));
+  assert.equal(byId.get('CR-Providence').stop_ids.length, 17);
+  assert.ok(!byId.get('CR-Providence').stop_ids.includes('place-DB-2240')); // Uphams Corner (Fairmount Line)
+  assert.ok(!byId.get('CR-Providence').stop_ids.includes('place-DB-2205')); // Morton Street (Fairmount Line)
+  assert.equal(byId.get('23').stop_ids.length, 58);
+  assert.equal(byId.get('39').stop_ids.length, 84);
+  assert.equal(byId.get('Boat-F2H').stop_ids.length, 5);
+  assert.ok(byId.get('Boat-F2H').stop_ids.includes('Boat-Rowes'));
+
+  // Buying a ticket from Uphams Corner (Fairmount) to Providence on CR-Providence MUST be rejected
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'bayride.ticket.purchase', {
+      ticket_type: 'one_way',
+      route_id: 'CR-Providence',
+      origin_stop_id: 'place-DB-2240',
+      destination_stop_id: 'place-NEC-1851',
+    }),
+    (e) => e.code === 'INVALID_ROUTE_PAIR'
+  );
+});
+
+test('17. Official MBTA monthly ferry pass pricing ($90/$214/$232/$319) and strict tier-scoped coverage', () => {
+  const data = freshFull();
+  const novCtx = { virtual_now: '2026-11-18T08:00:00-05:00', binding: BINDING };
+  const decCtx = { virtual_now: '2026-12-05T09:00:00-05:00', binding: BINDING };
+
+  // Official MBTA ferry monthly pass prices in both November (no 50% ferry promo) and December
+  for (const asOf of ['2026-11-18', '2026-12-05']) {
+    const fHingham = plugin.handleTool(novCtx, data, 'bayride.fare.lookup', { mode: 'ferry', route_id: 'Boat-F1', as_of: asOf }).result.fare;
+    assert.equal(fHingham.monthly_pass_cents, 31900);
+    assert.equal(fHingham.monthly_pass_type, 'hingham_hull_ferry_monthly');
+    const fLynn = plugin.handleTool(novCtx, data, 'bayride.fare.lookup', { mode: 'ferry', route_id: 'Boat-Lynn', as_of: asOf }).result.fare;
+    assert.equal(fLynn.monthly_pass_cents, 23200);
+    assert.equal(fLynn.monthly_pass_type, 'lynn_ferry_monthly');
+    const fWinthrop = plugin.handleTool(novCtx, data, 'bayride.fare.lookup', { mode: 'ferry', route_id: 'Boat-F6', as_of: asOf }).result.fare;
+    assert.equal(fWinthrop.monthly_pass_cents, 21400);
+    assert.equal(fWinthrop.monthly_pass_type, 'winthrop_quincy_ferry_monthly');
+    const fInner = plugin.handleTool(novCtx, data, 'bayride.fare.lookup', { mode: 'ferry', route_id: 'Boat-F4', as_of: asOf }).result.fare;
+    assert.equal(fInner.monthly_pass_cents, 9000);
+    assert.equal(fInner.monthly_pass_type, 'inner_harbor_ferry_monthly');
+  }
+
+  // An Inner Harbor $90 ferry pass covers Charlestown (Boat-F4) at $0.00, but NEVER makes a Hingham (Boat-F1) trip free!
+  plugin.handleTool(novCtx, data, 'bayride.pass.cancel', { pass_id: 'pass-2026-11' });
+  const ihPass = plugin.handleTool(novCtx, data, 'bayride.pass.schedule', {
+    card_id: 'card-charlie-main',
+    pass_type: 'inner_harbor_ferry_monthly',
+    valid_month: '2026-12',
+    auto_pay: false,
+  }).result;
+  assert.equal(ihPass.price_cents, 9000);
+
+  let d = plugin.applyEvent(decCtx, data, {
+    event_id: 'evt-ferry-inner',
+    at: '2026-12-05T09:10:00-05:00',
+    operation: 'bayride.trip.recorded',
+    payload: { trip_id: 'trp-ferry-inner', route_id: 'Boat-F4', stop_id: 'Boat-Charlestown', mode: 'ferry' },
+  });
+  assert.equal(d.trips.find((t) => t.id === 'trp-ferry-inner').fare_cents, 0);
+  assert.equal(d.trips.find((t) => t.id === 'trp-ferry-inner').charged_from, 'monthly_pass');
+
+  d = plugin.applyEvent(decCtx, d, {
+    event_id: 'evt-ferry-hingham',
+    at: '2026-12-05T13:00:00-05:00',
+    operation: 'bayride.trip.recorded',
+    payload: { trip_id: 'trp-ferry-hingham', route_id: 'Boat-F1', stop_id: 'Boat-Hingham', mode: 'ferry' },
+  });
+  assert.equal(d.trips.find((t) => t.id === 'trp-ferry-hingham').fare_cents, 975);
+  assert.equal(d.trips.find((t) => t.id === 'trp-ferry-hingham').charged_from, 'stored_value');
+});
+

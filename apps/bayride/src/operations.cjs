@@ -84,10 +84,16 @@ function handleTool(ctx, data, name, args = {}) {
 
   if (name === 'bayride.schedule.get') {
     const routeMap = new Map((data.routes || []).map((r) => [r.id, r]));
-    const items = (data.schedules || []).filter((sc) => {
+    const matched = (data.schedules || []).filter((sc) => {
       if (args.route_id && sc.route_id !== args.route_id) return false;
       if (args.stop_id && sc.stop_id !== args.stop_id) return false;
-      if (args.service_day && sc.service_day !== args.service_day) return false;
+      if (args.service_day) {
+        if (sc.day_times) {
+          if (!sc.day_times[args.service_day]) return false;
+        } else if (sc.service_day !== args.service_day) {
+          return false;
+        }
+      }
       if (args.direction_id !== undefined && sc.direction_id !== args.direction_id) return false;
       if (args.destination_stop_id) {
         if (sc.destination_stop_id === args.destination_stop_id) return true;
@@ -103,8 +109,43 @@ function handleTool(ctx, data, name, args = {}) {
         if (!goesForward) return false;
       }
       return true;
-    }).sort((a, b) => a.departure_time.localeCompare(b.departure_time) || a.id.localeCompare(b.id));
-    return { data, result: { items: c.copy(items) } };
+    });
+    const expanded = [];
+    const targetDays = args.service_day ? [args.service_day] : ['weekday', 'saturday', 'sunday'];
+    for (const sc of matched) {
+      if (sc.day_times) {
+        for (const day of targetDays) {
+          const raw = sc.day_times[day];
+          if (!raw) continue;
+          const times = raw.split(',').filter(Boolean);
+          for (let i = 0; i < times.length; i += 1) {
+            const row = c.copy(sc);
+            delete row.day_times;
+            delete row.departure_times;
+            row.service_day = day;
+            row.departure_time = times[i];
+            row.data_source = sc.data_source || 'mbta_v3_api';
+            row.id = `${sc.id}-${day[0]}${String(i + 1).padStart(3, '0')}`;
+            expanded.push(row);
+          }
+        }
+      } else {
+        const times = Array.isArray(sc.departure_times) && sc.departure_times.length > 0
+          ? sc.departure_times
+          : [sc.departure_time];
+        for (let i = 0; i < times.length; i += 1) {
+          const t = times[i];
+          const row = c.copy(sc);
+          delete row.departure_times;
+          row.departure_time = t;
+          row.data_source = sc.data_source || 'mbta_v3_api';
+          row.id = times.length > 1 ? `${sc.id}-${String(i + 1).padStart(3, '0')}` : sc.id;
+          expanded.push(row);
+        }
+      }
+    }
+    expanded.sort((a, b) => a.departure_time.localeCompare(b.departure_time) || a.id.localeCompare(b.id));
+    return { data, result: { items: expanded } };
   }
 
   if (name === 'bayride.alert.list') {
@@ -169,6 +210,7 @@ function handleTool(ctx, data, name, args = {}) {
     let isInterzone = false;
     let oneWayCents;
 
+    let monthlyPassType;
     if (mode === 'commuter_rail') {
       if (origin && dest) {
         const cr = c.computeCrTripFare(origin.zone || '1A', dest.zone || '1A');
@@ -184,21 +226,20 @@ function handleTool(ctx, data, name, args = {}) {
       } else {
         oneWayCents = c.computeOneWayFareCents('commuter_rail', zone, ymd);
       }
+      monthlyPassType = 'commuter_rail_monthly';
     } else if (mode === 'ferry') {
+      const ferryTier = c.ferryTierForRide(args.route_id || null, origin && origin.id, dest && dest.id, args.zone || null);
       oneWayCents = c.computeFerryFareCents(args.route_id || null, origin && origin.id, dest && dest.id);
-      zone = oneWayCents === 240 ? '1A' : oneWayCents === 650 ? '1' : oneWayCents === 700 ? '2' : 'Hingham/Hull';
-      passZone = '1A';
+      zone = ferryTier === 'inner_harbor' ? '1A' : ferryTier === 'winthrop_quincy' ? '1' : ferryTier === 'lynn' ? '2' : 'Hingham/Hull';
+      passZone = zone;
+      monthlyPassType = c.ferryMonthlyPassTypeForTier(ferryTier);
     } else {
       oneWayCents = c.computeOneWayFareCents(mode, zone, ymd, args.route_id || null);
       zone = '1A';
       passZone = '1A';
+      monthlyPassType = mode === 'bus' ? 'local_bus_monthly' : 'monthly_linkpass';
     }
 
-    const monthlyPassType = mode === 'commuter_rail'
-      ? 'commuter_rail_monthly'
-      : mode === 'bus' ? 'local_bus_monthly'
-      : mode === 'ferry' ? 'inner_harbor_ferry_monthly'
-      : 'monthly_linkpass';
     const monthlyCents = c.computePassPriceCents(monthlyPassType, passZone, ym);
     const standardMonthlyCents = mode === 'commuter_rail' ? c.CR_MONTHLY_STD_CENTS[passZone] : monthlyCents;
 
@@ -223,6 +264,7 @@ function handleTool(ctx, data, name, args = {}) {
           express_bus_one_way_cents: pilot ? 170 : 425,
           express_bus_reduced_cents: pilot ? 85 : 210,
           ferry_fares_cents: c.copy(c.FERRY_ROUTE_FARE_CENTS),
+          ferry_monthly_passes_cents: c.copy(c.FERRY_MONTHLY_PASS_CENTS),
           transfer_policy: pilot
             ? 'Fall Fare Pilot (2026-09-01 to 2026-12-31): unlimited transfers within 2 hours across subway, bus, and ferry on the same payment method; pay highest-priced leg only. Single Commuter Rail tickets do not include free subway or bus transfers.'
             : 'Pre-pilot transfer policy (2025-01-01 to 2026-08-31): up to 2 transfers within 2 hours with mode and direction restrictions; no free subway-to-subway re-entry. Single Commuter Rail tickets do not include free transfers.',
@@ -256,6 +298,7 @@ function handleTool(ctx, data, name, args = {}) {
         pending_credit_cents: pendingCredit,
         rider_name: riderName,
         owner_person_id: data.owner_person_id,
+        virtual_now: now,
       },
     };
   }
@@ -497,7 +540,12 @@ function handleTool(ctx, data, name, args = {}) {
     if (card.owner_person_ref !== data.owner_person_id) c.fail('CARD_NOT_OWNED', `Card ${card.nickname || card.id} is not owned by this rider.`);
     if (card.status !== 'active') c.fail('CARD_INACTIVE', `Cannot schedule a pass on ${card.status} card ${card.nickname || card.id}.`);
 
-    const zone = args.pass_type === 'commuter_rail_monthly' ? String(args.zone || '1A') : '1A';
+    const zone = args.pass_type === 'commuter_rail_monthly'
+      ? String(args.zone || '1A')
+      : args.pass_type === 'winthrop_quincy_ferry_monthly' ? '1'
+      : args.pass_type === 'lynn_ferry_monthly' ? '2'
+      : args.pass_type === 'hingham_hull_ferry_monthly' ? 'Hingham/Hull'
+      : '1A';
     const validMonth = args.valid_month;
     if (args.auto_pay) {
       if (!c.checkAutoPayCutoff(validMonth, now)) {

@@ -1495,7 +1495,10 @@
             "monthly_linkpass",
             "commuter_rail_monthly",
             "local_bus_monthly",
-            "inner_harbor_ferry_monthly"
+            "inner_harbor_ferry_monthly",
+            "winthrop_quincy_ferry_monthly",
+            "lynn_ferry_monthly",
+            "hingham_hull_ferry_monthly"
           ]
         },
         "zone": {

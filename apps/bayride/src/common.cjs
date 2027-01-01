@@ -44,6 +44,14 @@ const FERRY_ROUTE_FARE_CENTS = {
   'Boat-F2H': 975,        // Hingham/Hull Ferry (Outer Harbor)
 };
 
+// Official MBTA Ferry monthly pass prices (cents) verified 2027-01-01 on mbta.com/fares/ferry-fares
+const FERRY_MONTHLY_PASS_CENTS = {
+  inner_harbor_ferry_monthly: 9000,     // Inner Harbor Zone 1A ($90.00)
+  winthrop_quincy_ferry_monthly: 21400, // Zone 1: Winthrop & Quincy Ferry ($214.00)
+  lynn_ferry_monthly: 23200,            // Zone 2: Lynn Ferry ($232.00)
+  hingham_hull_ferry_monthly: 31900,    // Hingham/Hull Ferry ($319.00)
+};
+
 // Standard CharlieTicket / LinkPass monthly pass pricing (cents); 50% promo applies to Zones 1-10 in 2026-06..2026-11
 const CR_MONTHLY_STD_CENTS = {
   '1A': 9000,
@@ -65,12 +73,16 @@ const INNER_HARBOR_DOCKS = new Set([
   'Boat-Long-South',
   'Boat-Long',
   'Boat-Long-North',
+  'Boat-Long-North-5B',
   'Boat-Long-North-5C',
   'Boat-Rowes',
   'Boat-Lewis',
   'Boat-Lovejoy',
+  'Boat-Fan',
   'Boat-FanPier',
+  'Boat-Commonwealth',
   'Boat-Aquarium',
+  'Boat-Logan',
 ]);
 
 function copy(x) {
@@ -243,18 +255,33 @@ function computeCrTripFare(originZone, destZone) {
   };
 }
 
-function computeFerryFareCents(routeId, originStopId = null, destStopId = null) {
+function ferryTierForRide(routeId = null, originStopId = null, destStopId = null, zone = null) {
   if (originStopId && destStopId && INNER_HARBOR_DOCKS.has(originStopId) && INNER_HARBOR_DOCKS.has(destStopId)) {
-    return 240;
+    return 'inner_harbor';
   }
-  if (routeId && FERRY_ROUTE_FARE_CENTS[routeId] !== undefined) {
-    return FERRY_ROUTE_FARE_CENTS[routeId];
-  }
-  // Infer from stops if routeId omitted
-  const s = `${originStopId || ''} ${destStopId || ''}`;
-  if (/Hingham|Hull/i.test(s)) return 975;
-  if (/Blossom|Lynn/i.test(s)) return 700;
-  if (/Winthrop|Quincy|Squantum/i.test(s)) return 650;
+  if (routeId === 'Boat-F1' || routeId === 'Boat-F2H') return 'hingham_hull';
+  if (routeId === 'Boat-Lynn') return 'lynn';
+  if (routeId === 'Boat-F6' || routeId === 'Boat-F7') return 'winthrop_quincy';
+  if (routeId === 'Boat-F4' || routeId === 'Boat-EastBoston' || routeId === 'Boat-F10') return 'inner_harbor';
+  const s = `${originStopId || ''} ${destStopId || ''} ${zone || ''}`;
+  if (/Hingham|Hull/i.test(s)) return 'hingham_hull';
+  if (/Blossom|Lynn/i.test(s) || String(zone || '') === '2') return 'lynn';
+  if (/Winthrop|Quincy|Squantum/i.test(s) || String(zone || '') === '1') return 'winthrop_quincy';
+  return 'inner_harbor';
+}
+
+function ferryMonthlyPassTypeForTier(tier) {
+  if (tier === 'hingham_hull') return 'hingham_hull_ferry_monthly';
+  if (tier === 'lynn') return 'lynn_ferry_monthly';
+  if (tier === 'winthrop_quincy') return 'winthrop_quincy_ferry_monthly';
+  return 'inner_harbor_ferry_monthly';
+}
+
+function computeFerryFareCents(routeId, originStopId = null, destStopId = null) {
+  const tier = ferryTierForRide(routeId, originStopId, destStopId);
+  if (tier === 'hingham_hull') return 975;
+  if (tier === 'lynn') return 700;
+  if (tier === 'winthrop_quincy') return 650;
   return 240;
 }
 
@@ -262,7 +289,7 @@ function computePassPriceCents(passType, zone, validMonth) {
   const promo = isCrPromoMonth(validMonth);
   if (passType === 'monthly_linkpass') return 9000;
   if (passType === 'local_bus_monthly') return 5500;
-  if (passType === 'inner_harbor_ferry_monthly') return promo ? 1750 : 3500;
+  if (FERRY_MONTHLY_PASS_CENTS[passType] !== undefined) return FERRY_MONTHLY_PASS_CENTS[passType];
   if (passType === 'commuter_rail_monthly') {
     const z = String(zone || '1A');
     const std = CR_MONTHLY_STD_CENTS[z];
@@ -321,24 +348,41 @@ function resolveCurrentCardId(data, cardId) {
 // Clock-only Auto-pay renewal projection (non-mutating; gives active renewed pass when clock rolls into next month)
 function getEffectivePasses(data, nowIso) {
   const { ym: currentYm } = nyParts(nowIso);
-  const stored = (data.passes || []).map((p) => ({
+  const stored = (data.passes || []).map((p, idx) => ({
     ...copy(p),
     status: derivePassStatus(p, nowIso),
+    _idx: idx,
   }));
 
-  // Group Auto-pay passes by their current card to check whether the latest uncancelled Auto-pay pass should renew into currentYm
+  // Find the single most recent Auto-pay pass (< currentYm) per card, INCLUDING cancelled passes.
+  // If that latest Auto-pay pass was cancelled (cancelled_at or auto_renew_cancelled), Auto-pay is off
+  // and must NOT fall back to any older Auto-pay pass until the rider enrolls in Auto-pay again.
   const latestAutoByCard = new Map();
   for (const p of stored) {
-    if (!p.auto_pay || p.cancelled_at || p.auto_renew_cancelled) continue;
+    if (!p.auto_pay) continue;
     if (p.valid_month >= currentYm) continue;
     const cid = resolveCurrentCardId(data, p.card_id);
     const prev = latestAutoByCard.get(cid);
-    if (!prev || p.valid_month > prev.valid_month) {
+    if (!prev) {
       latestAutoByCard.set(cid, p);
+      continue;
+    }
+    const cmpYm = String(p.valid_month).localeCompare(String(prev.valid_month));
+    if (cmpYm > 0) {
+      latestAutoByCard.set(cid, p);
+    } else if (cmpYm === 0) {
+      const pUpd = String(p.updated_at || p.purchased_at || '');
+      const prevUpd = String(prev.updated_at || prev.purchased_at || '');
+      const cmpUpd = pUpd.localeCompare(prevUpd);
+      if (cmpUpd > 0 || (cmpUpd === 0 && p._idx > prev._idx)) {
+        latestAutoByCard.set(cid, p);
+      }
     }
   }
 
   for (const [cid, src] of latestAutoByCard.entries()) {
+    // If the latest Auto-pay pass on this card was cancelled or had Auto-pay turned off, stop renewal completely.
+    if (src.cancelled_at || src.auto_renew_cancelled) continue;
     const card = (data.cards || []).find((x) => x.id === cid);
     if (!card || card.status === 'replaced') continue;
     // Skip if this card already has ANY pass (active, scheduled, or cancelled) for currentYm
@@ -366,7 +410,11 @@ function getEffectivePasses(data, nowIso) {
       status: 'active',
     });
   }
-  return stored;
+  return stored.map((p) => {
+    const out = { ...p };
+    delete out._idx;
+    return out;
+  });
 }
 
 // Clock-only mobile ticket lifecycle
@@ -416,17 +464,29 @@ function checkNonAutoPayWindow(validMonth, nowIso) {
   return false;
 }
 
-function passCoversRide(pass, mode, zone, nowIso) {
+function passCoversRide(pass, mode, zone, nowIso, routeId = null, originStopId = null, destStopId = null) {
   const st = pass.status || derivePassStatus(pass, nowIso);
   if (st !== 'active') return false;
+  if (mode === 'ferry') {
+    const tier = ferryTierForRide(routeId, originStopId, destStopId, zone);
+    if (pass.pass_type === 'inner_harbor_ferry_monthly') return tier === 'inner_harbor';
+    if (pass.pass_type === 'winthrop_quincy_ferry_monthly') return tier === 'winthrop_quincy' || tier === 'inner_harbor';
+    if (pass.pass_type === 'lynn_ferry_monthly') return tier === 'lynn' || tier === 'inner_harbor';
+    if (pass.pass_type === 'hingham_hull_ferry_monthly') return tier === 'hingham_hull' || tier === 'inner_harbor';
+    if (pass.pass_type === 'monthly_linkpass') return tier === 'inner_harbor';
+    if (pass.pass_type === 'commuter_rail_monthly') {
+      if (tier === 'inner_harbor') return true;
+      if (tier === 'winthrop_quincy') return zoneRank(pass.zone || '1A') >= zoneRank('1');
+      if (tier === 'lynn') return zoneRank(pass.zone || '1A') >= zoneRank('2');
+      return false;
+    }
+    return false;
+  }
   if (pass.pass_type === 'monthly_linkpass') {
     return mode === 'subway' || mode === 'light_rail' || mode === 'bus' || (mode === 'express_bus' && isFallFarePilot(nyParts(nowIso).ymd)) || (mode === 'commuter_rail' && String(zone || '1A') === '1A');
   }
   if (pass.pass_type === 'local_bus_monthly') {
     return mode === 'bus' || (mode === 'express_bus' && isFallFarePilot(nyParts(nowIso).ymd));
-  }
-  if (pass.pass_type === 'inner_harbor_ferry_monthly') {
-    return mode === 'ferry';
   }
   if (pass.pass_type === 'commuter_rail_monthly') {
     if (mode === 'subway' || mode === 'light_rail' || mode === 'bus') return true;
@@ -442,8 +502,10 @@ module.exports = {
   CR_ONE_WAY_CENTS,
   CR_INTERZONE_ONE_WAY_CENTS,
   FERRY_ROUTE_FARE_CENTS,
+  FERRY_MONTHLY_PASS_CENTS,
   CR_MONTHLY_STD_CENTS,
   ZONE_ORDER,
+  INNER_HARBOR_DOCKS,
   copy,
   fail,
   parseMs,
@@ -464,6 +526,8 @@ module.exports = {
   zoneRank,
   higherZone,
   computeCrTripFare,
+  ferryTierForRide,
+  ferryMonthlyPassTypeForTier,
   computeFerryFareCents,
   computePassPriceCents,
   computeOneWayFareCents,

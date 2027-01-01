@@ -5,8 +5,8 @@ Collected sources (dataset.json): mbta-v3-api (2026-12-29), massdot-alerts-2025 
 | Record kind | Month | real | mixed | filled | synthetic | Check |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | routes | all | 49 | 0 | 0 | 0 | real+mixed 100% |
-| stops | all | 1343 | 0 | 0 | 0 | real+mixed 100% |
-| schedules | all | 944 | 0 | 0 | 0 | real+mixed 100% |
+| stops | all | 1341 | 0 | 0 | 0 | real+mixed 100% |
+| schedules | all | 2385 | 0 | 0 | 0 | real+mixed 100% |
 | alerts | 2025-01 | 8 | 0 | 0 | 0 | real+mixed+filled 100% |
 | alerts | 2025-02 | 8 | 0 | 0 | 0 | real+mixed+filled 100% |
 | alerts | 2025-03 | 8 | 0 | 0 | 0 | real+mixed+filled 100% |
@@ -43,8 +43,8 @@ Collected sources (dataset.json): mbta-v3-api (2026-12-29), massdot-alerts-2025 
 | Record kind | Collected locally | Pages | Raw files | Raw size | Months | In the seed | Seed share |
 | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | routes | 49 | 1 | 1 | 0 MB | 2026-12 49 | 49 | 100.0% |
-| stops | 1343 | 1 | 1 | 0 MB | 2026-12 1343 | 1343 | 100.0% |
-| schedules | 944 | 1 | 1 | 0 MB | 2026-12 944 | 944 | 100.0% |
+| stops | 1341 | 1 | 1 | 1 MB | 2027-01 1341 | 1341 | 100.0% |
+| schedules | 2385 | 1 | 1 | 25 MB | 2027-01 2385 | 2385 | 100.0% |
 | alerts | 97462 | 3 | 3 | 20 MB | 2025-01 4902, 2025-02 4749, 2025-03 4983, 2025-04 5777, 2025-05 6355, 2025-06 6034, 2025-07 5275, 2025-08 5261, 2025-09 5710, 2025-10 6924, 2025-11 5708, 2025-12 5267, 2026-01 6988, 2026-02 7145, 2026-03 5782, 2026-04 4959, 2026-05 5550, 2026-06 2, 2026-07 2, 2026-08 2, 2026-09 6, 2026-10 11, 2026-11 6, 2026-12 64 | 184 | 0.2% |
 
 ## Distributions, local collection against the seed
@@ -57,7 +57,7 @@ Collected sources (dataset.json): mbta-v3-api (2026-12-29), massdot-alerts-2025 
 
 ## Examples: the saved page with personal data redacted beside the stored record
 
-- stops: place-FR-0115, place-MM-0277, 1787
+- schedules: s1659, s1048, s192
 
 ## Review notes (advisory)
 
@@ -65,7 +65,7 @@ Collected sources (dataset.json): mbta-v3-api (2026-12-29), massdot-alerts-2025 
 
 - routes: filter mode has values with fewer than 5 records: {'subway': 3, 'express_bus': 3}
 
-- stops: 1343 in the seed against 1343 on the product (MBTA GTFS / V3 API stops serving the 49 selected routes)
+- stops: 1341 in the seed against 1341 on the product (MBTA GTFS / V3 API stops serving the 49 selected routes)
 
 - alerts.severity: the seed's distribution is 66% away from the local collection; the selection rule should say why
 

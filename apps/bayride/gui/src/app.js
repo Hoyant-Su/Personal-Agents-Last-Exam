@@ -104,6 +104,9 @@ const HUMAN_LABELS = {
   monthly_linkpass: 'Monthly LinkPass (Subway & Local Bus)',
   local_bus_monthly: 'Local Bus Monthly Pass',
   inner_harbor_ferry_monthly: 'Inner Harbor Ferry Monthly Pass',
+  winthrop_quincy_ferry_monthly: 'Winthrop & Quincy Ferry Monthly Pass',
+  lynn_ferry_monthly: 'Lynn Ferry Monthly Pass',
+  hingham_hull_ferry_monthly: 'Hingham/Hull Ferry Monthly Pass',
   commuter_rail_monthly: 'Commuter Rail Monthly Pass',
   one_way: 'One-Way Ticket',
   round_trip: 'Round-Trip Ticket',
@@ -136,13 +139,22 @@ const CR_ONE_WAY_CENTS = { '1A': 240, '1': 650, '2': 700, '3': 800, '4': 875, '5
 const CR_INTERZONE_CENTS = { 1: 275, 2: 325, 3: 350, 4: 425, 5: 475, 6: 525, 7: 575, 8: 625, 9: 675, 10: 725 };
 const CR_MONTHLY_STD_CENTS = { '1A': 9000, '1': 21400, '2': 23200, '3': 26100, '4': 28100, '5': 31100, '6': 34000, '7': 36000, '8': 38800, '9': 40600, '10': 42600 };
 const FERRY_ROUTE_FARE_CENTS = { 'Boat-F4': 240, 'Boat-EastBoston': 240, 'Boat-F10': 240, 'Boat-F6': 650, 'Boat-F7': 650, 'Boat-Lynn': 700, 'Boat-F1': 975, 'Boat-F2H': 975 };
+const FERRY_MONTHLY_PASS_CENTS = {
+  inner_harbor_ferry_monthly: 9000,
+  winthrop_quincy_ferry_monthly: 21400,
+  lynn_ferry_monthly: 23200,
+  hingham_hull_ferry_monthly: 31900,
+};
 const ZONE_ORDER = ['1A', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
 
 function calcPassPricePreview(passType, zone, validMonth) {
   const promo = validMonth >= '2026-06' && validMonth <= '2026-11';
   if (passType === 'monthly_linkpass') return { cents: 9000, promo: false, std: 9000 };
   if (passType === 'local_bus_monthly') return { cents: 5500, promo: false, std: 5500 };
-  if (passType === 'inner_harbor_ferry_monthly') return { cents: promo ? 1750 : 3500, promo, std: 3500 };
+  if (FERRY_MONTHLY_PASS_CENTS[passType] !== undefined) {
+    const std = FERRY_MONTHLY_PASS_CENTS[passType];
+    return { cents: std, promo: false, std };
+  }
   const z = String(zone || '1A');
   const std = CR_MONTHLY_STD_CENTS[z] || 9000;
   const isPromo = promo && z !== '1A';
@@ -857,7 +869,10 @@ async function refreshAll(opts = {}) {
   if (state.tab === 'fares') await runFareLookup();
 }
 
+let schedReqSeq = 0;
+
 async function loadLineDepartures() {
+  const mySeq = ++schedReqSeq;
   const args = {
     route_id: state.lineId,
     service_day: state.lineDay,
@@ -866,6 +881,7 @@ async function loadLineDepartures() {
   if (state.lineOriginStop) args.stop_id = state.lineOriginStop;
   if (state.lineDestStop) args.destination_stop_id = state.lineDestStop;
   const res = await apiCall('bayride.schedule.get', args);
+  if (mySeq !== schedReqSeq) return;
   state.lineDepartures = (res && res.items) || [];
   render();
 }
@@ -1444,7 +1460,7 @@ function renderLineDetail() {
             ? el('p', { class: 'br-muted' }, 'Normal service reported on this line right now.')
             : el('div', {}, ...lineAlerts.map((a) => el('div', { class: `br-alert-card br-alert-${a.severity}` },
                 el('strong', {}, a.header),
-                el('p', { class: 'br-muted' }, a.description || ''),
+                el('p', { class: 'br-muted', style: 'white-space: pre-line;' }, String(a.description || '').replace(/\\n/g, '\n')),
                 el('div', { class: 'br-muted' }, `Active from ${fmtDateTime(a.active_from)}`)
               )))
         )
@@ -1587,7 +1603,7 @@ function renderAlerts() {
                     el('span', { class: `br-badge ${stBadgeCls}` }, stLabel)
                   ),
                   el('h3', { class: 'br-h3' }, a.header),
-                  a.description && a.description !== a.header ? el('p', {}, a.description) : null,
+                  a.description && a.description !== a.header ? el('p', { style: 'white-space: pre-line;' }, String(a.description).replace(/\\n/g, '\n')) : null,
                   el('div', { class: 'br-muted' },
                     `Published ${fmtDateTime(a.created_at)} · Active ${fmtDateTime(a.active_from)}${a.active_until ? ` to ${fmtDateTime(a.active_until)}` : ' (ongoing)'}`,
                     (a.stop_ids && a.stop_ids.length) ? ` · Stations: ${a.stop_ids.map((sid) => stopName(sid)).join(', ')}` : ''
@@ -1667,12 +1683,13 @@ function renderFares() {
         el('div', { class: 'br-card' },
           el('h2', { class: 'br-h2' }, 'Ferry Fares by Route'),
           el('table', { class: 'br-table' },
-            el('thead', {}, el('tr', {}, el('th', {}, 'Ferry Route'), el('th', {}, 'Fare Zone'), el('th', {}, 'One-Way'), el('th', {}, 'Round Trip'))),
+            el('thead', {}, el('tr', {}, el('th', {}, 'Ferry Route'), el('th', {}, 'Fare Zone'), el('th', {}, 'One-Way'), el('th', {}, 'Monthly Pass'))),
             el('tbody', {},
               ...ferryRoutes.map((r) => {
                 const ow = FERRY_ROUTE_FARE_CENTS[r.id] || 240;
-                const z = ow === 240 ? 'Inner Harbor Zone 1A' : ow === 650 ? 'Zone 1' : ow === 700 ? 'Zone 2' : 'Outer Harbor';
-                return el('tr', {}, el('td', {}, r.long_name), el('td', {}, z), el('td', {}, money(ow)), el('td', {}, money(ow * 2)));
+                const z = ow === 240 ? 'Inner Harbor Zone 1A' : ow === 650 ? 'Zone 1 (Winthrop/Quincy)' : ow === 700 ? 'Zone 2 (Lynn)' : 'Hingham/Hull';
+                const mp = ow === 240 ? 9000 : ow === 650 ? 21400 : ow === 700 ? 23200 : 31900;
+                return el('tr', {}, el('td', {}, r.long_name), el('td', {}, z), el('td', {}, money(ow)), el('td', {}, money(mp)));
               })
             )
           )
@@ -1965,7 +1982,10 @@ function renderCards() {
               el('option', { value: 'commuter_rail_monthly' }, 'Commuter Rail Monthly Pass'),
               el('option', { value: 'monthly_linkpass' }, 'Monthly LinkPass (Subway & Local Bus)'),
               el('option', { value: 'local_bus_monthly' }, 'Local Bus Monthly Pass'),
-              el('option', { value: 'inner_harbor_ferry_monthly' }, 'Inner Harbor Ferry Monthly Pass')
+              el('option', { value: 'inner_harbor_ferry_monthly' }, 'Inner Harbor Ferry Monthly Pass ($90)'),
+              el('option', { value: 'winthrop_quincy_ferry_monthly' }, 'Winthrop & Quincy Ferry Monthly Pass ($214)'),
+              el('option', { value: 'lynn_ferry_monthly' }, 'Lynn Ferry Monthly Pass ($232)'),
+              el('option', { value: 'hingham_hull_ferry_monthly' }, 'Hingham/Hull Ferry Monthly Pass ($319)')
             )
           ),
           state.passType === 'commuter_rail_monthly' ? el('div', { class: 'br-field' },
