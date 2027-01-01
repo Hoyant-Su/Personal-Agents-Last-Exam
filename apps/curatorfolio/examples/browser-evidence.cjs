@@ -146,17 +146,19 @@ async function main() {
     browser = await launchChromium(bin);
     trace.browser = browser.browser;
 
-    // 1. Desktop Overview load
+    // 1. Desktop Overview load (verify opening hours displayed)
     await browser.send('Page.navigate', { url: server.accessUrl });
-    await browser.waitFor(`document.querySelectorAll('.cf-art-thumb').length >= 6`);
+    await browser.waitFor(`document.querySelectorAll('.cf-art-thumb').length >= 6 && document.querySelector('#cf-opening-hours')`);
     await new Promise((r) => setTimeout(r, 300));
     const hOverview = await browser.checkHealth();
     assert.equal(hOverview.broken.length, 0);
     assert.equal(hOverview.overflow, 0);
     assert.equal(hOverview.hasFooter, true);
+    const hasHoursText = await browser.evalJs(`document.querySelector('#cf-opening-hours').innerText.includes('10:00 AM') && document.querySelector('#cf-opening-hours').innerText.includes('9:00 PM')`);
+    assert.equal(hasHoursText, true, 'Overview & Hours must display museum opening hours');
     await browser.shot('01-overview-desktop.png');
 
-    // 2. CC0 Collection Browser: verify ALL 60/60 local detail images load with naturalWidth > 0!
+    // 2. CC0 Collection Browser: verify ALL 60/60 local detail images load + Enter search + dept list preserved
     await browser.evalJs(`document.querySelector('[data-tab="collection"]').click()`);
     await browser.waitFor(`document.querySelectorAll('#cf-artwork-grid .cf-art-thumb').length === 60`);
     await browser.waitFor(`[...document.querySelectorAll('img')].every((i) => i.complete && i.naturalWidth > 0)`);
@@ -166,13 +168,56 @@ async function main() {
     await browser.shot('02-collection-60-artworks.png');
     trace.checks.collection_60_images_loaded = hCollection.imgCount;
 
-    // 3. Timed Tickets tab: verify disabled Refund / Exchange button + 450ms guard on non-refundable booking
+    // Verify accent-insensitive Enter search ("Durer") + department dropdown keeps all departments after filter
+    await browser.evalJs(`(() => {
+      const q = document.querySelector('#cf-art-q');
+      q.value = 'Durer';
+      q.dispatchEvent(new Event('input', { bubbles: true }));
+      q.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    })()`);
+    await browser.waitFor(`document.querySelector('#cf-artwork-grid [data-object="336228"]')`);
+    const deptCountAfterFilter = await browser.evalJs(`document.querySelectorAll('#cf-art-dept option').length`);
+    assert.ok(deptCountAfterFilter >= 9, `Department dropdown shrank to ${deptCountAfterFilter} options`);
+    await browser.evalJs(`document.querySelector('#cf-art-reset-btn').click()`);
+    await browser.waitFor(`document.querySelectorAll('#cf-artwork-grid .cf-art-thumb').length === 60`);
+
+    // 2b. Exhibitions & Previews: verify all 19 subject-matched exhibition images load cleanly!
+    await browser.evalJs(`document.querySelector('[data-tab="exhibitions"]').click()`);
+    await browser.waitFor(`document.querySelectorAll('.cf-exh-thumb').length === 19`);
+    await browser.waitFor(`[...document.querySelectorAll('.cf-exh-thumb')].every((i) => i.complete && i.naturalWidth > 0)`);
+    const hExh = await browser.checkHealth();
+    assert.equal(hExh.broken.length, 0, `Broken exhibition images: ${JSON.stringify(hExh.broken)}`);
+    assert.equal(hExh.overflow, 0);
+    await browser.shot('09-exhibitions-with-images.png');
+    trace.checks.exhibitions_19_images_loaded = hExh.imgCount;
+
+    // 3. Timed Tickets tab: verify price in confirm dialog, impossible date refusal, pagination to all 24+ tickets, disabled Refund button + 450ms guard
     await browser.evalJs(`document.querySelector('[data-tab="tickets"]').click()`);
     await browser.waitFor(`document.querySelector('[data-refund-disabled]')`);
     const refundDisabled = await browser.evalJs(`document.querySelector('[data-refund-disabled]').disabled`);
     assert.equal(refundDisabled, true);
-    await browser.evalJs(`document.querySelector('#cf-tkt-book-btn').click()`);
+    // Verify Show All reaches all 24 seeded tickets
+    await browser.evalJs(`document.querySelector('#cf-tkt-show-all-btn').click()`);
+    await browser.waitFor(`document.querySelectorAll('#cf-ticket-list [data-ticket]').length >= 24`);
+    await browser.evalJs(`document.querySelector('#cf-tkt-show-all-btn').click()`);
+    // Verify impossible date 2026-13-45 refused inline
+    await browser.evalJs(`(() => {
+      const inp = document.querySelector('#cf-tkt-date');
+      inp.value = '2026-13-45';
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      document.querySelector('#cf-tkt-book-btn').click();
+    })()`);
+    await browser.waitFor(`document.querySelector('[data-feedback-scope="tickets"]')?.innerText.includes('Invalid calendar date')`);
+    // Restore valid date 2026-11-14 and verify confirm modal shows exact $30.00 price
+    await browser.evalJs(`(() => {
+      const inp = document.querySelector('#cf-tkt-date');
+      inp.value = '2026-11-14';
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      document.querySelector('#cf-tkt-book-btn').click();
+    })()`);
     await browser.waitFor(`document.querySelector('#cf-confirm-modal')`);
+    const modalShowsPrice = await browser.evalJs(`document.querySelector('#cf-confirm-modal').innerText.includes('$30.00')`);
+    assert.equal(modalShowsPrice, true, 'Non-refundable ticket dialog must display exact price ($30.00)');
     const initDisabled = await browser.evalJs(`document.querySelector('#cf-modal-confirm').disabled`);
     assert.equal(initDisabled, true);
     await new Promise((r) => setTimeout(r, 560));
@@ -182,6 +227,7 @@ async function main() {
     await browser.waitFor(`document.querySelector('#cf-status').innerText.includes('Booked non-refundable ticket')`);
     await browser.shot('03-tickets-non-refundable.png');
     trace.checks.refund_button_disabled = refundDisabled;
+    trace.checks.ticket_modal_shows_price = modalShowsPrice;
     trace.checks.double_click_guard = { initially_disabled: initDisabled, unlocked_after_delay: armed };
 
     // 4. Membership tab: upgrade Individual -> Dual via guarded dialog
@@ -229,10 +275,14 @@ async function main() {
     assert.equal(ev2.status, 'committed');
 
     await browser.send('Page.reload', { ignoreCache: true });
-    await browser.waitFor(`document.querySelector('#cf-closed-galleries-banner')`);
-    await browser.evalJs(`document.querySelector('[data-tab="workspace"]').click()`);
-    await browser.waitFor(`document.querySelector('#cf-study-list').textContent.toLowerCase().includes('approved') && document.querySelector('#cf-itinerary-list').textContent.includes('Climate maintenance')`);
+    await browser.waitFor(`document.querySelector('#cf-study-list') && document.querySelector('#cf-study-list').textContent.toLowerCase().includes('approved') && document.querySelector('#cf-itinerary-list').textContent.includes('Climate maintenance')`);
     await browser.shot('06-workspace-closure-and-study-approved.png');
+    await browser.evalJs(`document.querySelector('[data-tab="overview"]').click()`);
+    await browser.waitFor(`document.querySelector('#cf-closed-galleries-banner')`);
+    // Verify browser Back returns to workspace
+    await browser.evalJs(`history.back()`);
+    await browser.waitFor(`document.querySelector('#cf-study-list')`);
+    trace.checks.history_back_passed = true;
 
     // 7. HTTP 403 isolation on browser env.reset
     const infraStatus = await browser.evalJs(`(async () => {

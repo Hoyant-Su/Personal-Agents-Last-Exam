@@ -1,11 +1,16 @@
 'use strict';
 
 const {
+  TIERS_2026,
+  TIERS_2025,
   FIXED_ADMISSION_CENTS,
   copy,
   fail,
   todayYmd,
   nowIso,
+  isValidCalendarYmd,
+  matchesAllTokens,
+  isStudyRoomEligible,
   daysBetweenYmd,
   addOneYearYmd,
   tierInfo,
@@ -85,8 +90,9 @@ function handleTool(ctx, data, name, args = {}) {
     }
     if (q) {
       items = items.filter((a) => {
-        const hay = `${a.object_id} ${a.title} ${a.artist} ${a.department} ${a.medium} ${a.culture} ${a.period} ${a.gallery_number || ''}`.toLowerCase();
-        return hay.includes(q);
+        const galLabel = a.gallery_number ? `Gallery ${a.gallery_number} Gal ${a.gallery_number}` : 'Off View';
+        const hay = `${a.object_id} ${a.title} ${a.artist} ${a.department} ${a.medium} ${a.culture} ${a.period} ${galLabel} ${a.venue}`;
+        return matchesAllTokens(q, hay);
       });
     }
     const total = items.length;
@@ -141,6 +147,9 @@ function handleTool(ctx, data, name, args = {}) {
     if (args.gallery_number) items = items.filter((g) => String(g.gallery_number) === String(args.gallery_number));
     if (args.status) items = items.filter((g) => g.status === args.status);
     const checkDate = args.visit_date || today;
+    if (!isValidCalendarYmd(checkDate)) {
+      fail('invalid_input', `Invalid calendar date for visit_date: ${checkDate}. Please provide a real YYYY-MM-DD date.`);
+    }
     const fifthClosure = checkMuseumClosure('fifth_avenue', checkDate);
     const cloistersClosure = checkMuseumClosure('cloisters', checkDate);
     const studyClosure = checkStudyRoomClosure(checkDate);
@@ -161,11 +170,15 @@ function handleTool(ctx, data, name, args = {}) {
 
   if (name === 'curatorfolio.membership.get') {
     const current = getCurrentMembership(data, today);
+    const tiers = today < '2026-01-01' ? TIERS_2025 : TIERS_2026;
     return {
       data,
       result: {
         virtual_today: today,
         current_membership: current,
+        tier_schedule: copy(tiers),
+        account_distance_miles: Number((data.account && data.account.distance_miles) || 0),
+        account_billing_state: (data.account && data.account.billing_state) || '',
         history: (data.memberships || []).map((m) => copy(m)),
         pricing_boundary_note: '2026-01-01 pricing transition from archived 2025 rates ($110 Individual / $210 Dual) to verified 2026 rates ($90 Global, $120 Individual, $220 Dual, $230 Family, $600 Enthusiast) is a CuratorFolio App rule.',
       },
@@ -215,7 +228,10 @@ function handleTool(ctx, data, name, args = {}) {
 
   if (name === 'curatorfolio.ticket.book') {
     const venue = args.venue;
-    const visitDate = args.visit_date;
+    const visitDate = String(args.visit_date || '');
+    if (!isValidCalendarYmd(visitDate)) {
+      fail('invalid_input', `Invalid calendar date for visit_date: ${visitDate}. Please provide a real YYYY-MM-DD date.`);
+    }
     if (visitDate < today) fail('invalid_input', `Cannot book admission for past date ${visitDate}.`);
     const closedReason = checkMuseumClosure(venue, visitDate);
     if (closedReason) fail('MUSEUM_CLOSED', closedReason);
@@ -231,6 +247,22 @@ function handleTool(ctx, data, name, args = {}) {
     const curMem = getCurrentMembership(next, today);
     const hasActiveMem = curMem && curMem.derived_status === 'active';
     const accState = (next.account && next.account.billing_state) || '';
+
+    const memberQty = visitors
+      .filter((v) => v.category === 'member')
+      .reduce((acc, v) => acc + Number(v.quantity || 0), 0);
+    if (memberQty > 0) {
+      if (!hasActiveMem) {
+        fail('MEMBERSHIP_EXPIRED', 'Active membership is required for complimentary member admission.');
+      }
+      if (curMem.expires_on < visitDate) {
+        fail('MEMBERSHIP_EXPIRED', `Active ${curMem.tier} membership expires on ${curMem.expires_on}, before visit date ${visitDate}. Renew membership first.`);
+      }
+      const maxMemberAdmissions = 1 + Number(curMem.guest_allowance || 0);
+      if (memberQty > maxMemberAdmissions) {
+        fail('MEMBER_QUOTA_EXCEEDED', `Active ${curMem.tier} membership covers at most ${maxMemberAdmissions} complimentary admission(s) per visit (member plus ${curMem.guest_allowance} guest(s)), requested ${memberQty}.`);
+      }
+    }
 
     let totalCents = 0;
     const priced = [];
@@ -543,7 +575,10 @@ function handleTool(ctx, data, name, args = {}) {
   }
 
   if (name === 'curatorfolio.study.request') {
-    const visitDate = args.visit_date;
+    const visitDate = String(args.visit_date || '');
+    if (!isValidCalendarYmd(visitDate)) {
+      fail('invalid_input', `Invalid calendar date for visit_date: ${visitDate}. Please provide a real YYYY-MM-DD date.`);
+    }
     const leadDays = daysBetweenYmd(today, visitDate);
     if (leadDays < 14) {
       fail('LEAD_TIME_TOO_SHORT', `Study Room requests require at least 14 calendar days advance notice (requested ${leadDays} days ahead).`);
@@ -560,6 +595,9 @@ function handleTool(ctx, data, name, args = {}) {
       if (!art) fail('NOT_FOUND', `Artwork object_id ${oid} not found.`);
       if (art.view_status === 'on_loan') {
         fail('OBJECT_ON_LOAN', `Artwork ${oid} (${art.title}) is currently on external loan and unavailable for Study Room viewing.`);
+      }
+      if (!isStudyRoomEligible(art, galleryMap)) {
+        fail('OBJECT_NOT_ELIGIBLE', `Artwork ${oid} (${art.title}, ${art.department}, ${art.view_status}) is not eligible for the Drawings and Prints Study Room. Only off-view Drawings and Prints works on paper may be requested.`);
       }
     }
     const appt = {

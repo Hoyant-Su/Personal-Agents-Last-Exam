@@ -1,7 +1,7 @@
 {
   "minimal_fixture": {
     "file": "apps/curatorfolio/fixtures/minimal.json",
-    "sha256": "0832f323bb90f052caa4d1cce9440ad686690a81c43c054f614a8ff702125539",
+    "sha256": "4a7e1f5e952351a405481705dc1e693ae7c1b95e18d32df1e1eab4286a72e1f9",
     "timezone": "America/New_York",
     "window": {
       "start": "2025-01-01",
@@ -41,6 +41,7 @@
       }
     },
     "missing_months": [
+      "2025-01",
       "2025-06",
       "2025-07",
       "2025-08",
@@ -51,7 +52,7 @@
     ],
     "monthly_breakdown": {
       "2025-01": {
-        "records": 1,
+        "records": 0,
         "active_exhibitions": 1
       },
       "2025-02": {
@@ -150,7 +151,7 @@
   },
   "full_window_dataset": {
     "file": "apps/curatorfolio/fixtures/full-window.json",
-    "sha256": "615ef490476524fa1475d39997caef11951bd2cdfa312df143df9225caab3753",
+    "sha256": "93511bca929dada101a7ef904a48c75dd85ecadea11f561a8422bdbad7d5d00f",
     "timezone": "America/New_York",
     "window": {
       "start": "2025-01-01",
@@ -192,15 +193,15 @@
     "missing_months": [],
     "monthly_breakdown": {
       "2025-01": {
-        "records": 3,
-        "active_exhibitions": 2
+        "records": 1,
+        "active_exhibitions": 3
       },
       "2025-02": {
         "records": 4,
-        "active_exhibitions": 4
+        "active_exhibitions": 5
       },
       "2025-03": {
-        "records": 3,
+        "records": 2,
         "active_exhibitions": 6
       },
       "2025-04": {

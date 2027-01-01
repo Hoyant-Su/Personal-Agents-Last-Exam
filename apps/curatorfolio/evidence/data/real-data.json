@@ -82,7 +82,9 @@
         "title",
         "venue",
         "start_date",
-        "end_date"
+        "end_date",
+        "source_url",
+        "image_credit"
       ],
       "identifying_fields": []
     },
@@ -169,9 +171,11 @@
         "met-exhibitions-2025-2026": 19
       },
       "by_month": {
-        "2025-01": 2,
+        "2024-08": 1,
+        "2024-09": 1,
+        "2024-11": 1,
         "2025-02": 2,
-        "2025-03": 2,
+        "2025-03": 1,
         "2025-04": 1,
         "2025-05": 3,
         "2025-09": 2,
@@ -182,7 +186,7 @@
         "2026-10": 2
       },
       "dates": [
-        "2026-12-30"
+        "2027-01-01"
       ]
     }
   ],
@@ -242,7 +246,7 @@
     }
   },
   "pictures": {
-    "policy": "60 local CC0 1.0 Universal artwork photographs stored in gui/assets/artworks/<object_id>.jpg at crisp detail resolution (median 33.9 KiB), plus Hugo Schneider CC BY-SA 2.0 exterior venue photo and original MIT icon attributed in NOTICE.",
+    "policy": "60 local CC0 1.0 Universal artwork photographs stored in gui/assets/artworks/<object_id>.jpg, 19 subject-matched licensed exhibition photographs stored in gui/assets/exhibitions/<exhibition_id>.jpg (Wikimedia Commons CC0 / Public domain / CC BY / CC BY-SA, attributed in NOTICE), plus Hugo Schneider CC BY-SA 2.0 exterior venue photo and original MIT icon attributed in NOTICE.",
     "licence": "CC0 1.0 / CC BY-SA 2.0 / MIT"
   }
 }

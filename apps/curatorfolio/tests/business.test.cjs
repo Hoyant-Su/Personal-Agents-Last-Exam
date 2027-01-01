@@ -327,3 +327,93 @@ test('8. Standalone read-only immutability and object hook counts', () => {
   assert.equal(plugin.records(data).length, plugin.objects(data).length);
   assert.ok(plugin.records(data).length >= 120);
 });
+
+test('9. Calendar date validation, member ticket quotas/expiry, and Study Room eligibility', () => {
+  const data = freshFull();
+  const ctx = makeCtx('2026-11-08T10:00:00-05:00');
+
+  // Impossible calendar date 2026-13-45 rejected
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'curatorfolio.ticket.book', {
+      venue: 'fifth_avenue', visit_date: '2026-13-45', visitors: [{ category: 'adult', quantity: 1 }],
+    }),
+    (e) => e.code === 'invalid_input'
+  );
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'curatorfolio.study.request', {
+      visit_date: '2026-02-31', object_ids: [335537],
+    }),
+    (e) => e.code === 'invalid_input'
+  );
+
+  // Individual membership (guest_allowance=1 -> max 2 free member admissions, expires 2026-11-30):
+  // 14 free member tickets rejected with MEMBER_QUOTA_EXCEEDED
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'curatorfolio.ticket.book', {
+      venue: 'fifth_avenue', visit_date: '2026-11-14', visitors: [{ category: 'member', quantity: 14 }],
+    }),
+    (e) => e.code === 'MEMBER_QUOTA_EXCEEDED'
+  );
+  // Member ticket for a date after membership expires (2026-12-06 > 2026-11-30) rejected with MEMBERSHIP_EXPIRED
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'curatorfolio.ticket.book', {
+      venue: 'fifth_avenue', visit_date: '2026-12-06', visitors: [{ category: 'member', quantity: 1 }],
+    }),
+    (e) => e.code === 'MEMBERSHIP_EXPIRED'
+  );
+  // 2 free member tickets within active dates succeed
+  const memOk = plugin.handleTool(ctx, data, 'curatorfolio.ticket.book', {
+    venue: 'fifth_avenue', visit_date: '2026-11-14', visitors: [{ category: 'member', quantity: 2 }],
+  });
+  assert.equal(memOk.result.total_cents, 0);
+
+  // Study Room rejects on-view painting 11417 and marble sculpture 252954
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'curatorfolio.study.request', {
+      visit_date: '2026-11-24', object_ids: [11417],
+    }),
+    (e) => e.code === 'OBJECT_NOT_ELIGIBLE'
+  );
+  assert.throws(
+    () => plugin.handleTool(ctx, data, 'curatorfolio.study.request', {
+      visit_date: '2026-11-24', object_ids: [252954],
+    }),
+    (e) => e.code === 'OBJECT_NOT_ELIGIBLE'
+  );
+
+  // Upgrading after membership expiry (2026-12-05) charges full $220.00 (22000 cents), not prorated $100
+  const postExpCtx = makeCtx('2026-12-05T10:00:00-05:00');
+  const enrollDual = plugin.handleTool(postExpCtx, data, 'curatorfolio.membership.enroll_or_upgrade', { tier: 'dual', auto_renew: true });
+  assert.equal(enrollDual.result.action, 'enrolled');
+  assert.equal(enrollDual.result.charged_cents, 22000);
+});
+
+test('10. Word-order and accent-insensitive artwork search, and verified exhibition dates, URLs, and images', () => {
+  const data = freshFull();
+  const ctx = makeCtx();
+
+  const g822 = plugin.handleTool(ctx, data, 'curatorfolio.artwork.search', { query: 'Gallery 822' }).result;
+  assert.ok(g822.total > 0 && g822.items.some((a) => a.object_id === 436535), 'Expected Gallery 822 search to find 436535');
+
+  const vgWheat = plugin.handleTool(ctx, data, 'curatorfolio.artwork.search', { query: 'van gogh wheat' }).result;
+  assert.ok(vgWheat.total >= 2, `Expected >=2 matches for "van gogh wheat", got ${vgWheat.total}`);
+
+  const durer = plugin.handleTool(ctx, data, 'curatorfolio.artwork.search', { query: 'Durer' }).result;
+  assert.ok(durer.items.some((a) => a.object_id === 336228), 'Expected accent-insensitive "Durer" to match Dürer 336228');
+
+  // Verify all 19 exhibitions have real dates, official metmuseum.org URLs, and local subject-matched images
+  assert.equal(data.exhibitions.length, 19);
+  const byId = new Map(data.exhibitions.map((e) => [e.exhibition_id, e]));
+  assert.equal(byId.get('exh-2025-01').start_date, '2024-09-30');
+  assert.equal(byId.get('exh-2025-02').start_date, '2024-11-21');
+  assert.equal(byId.get('exh-2025-05').start_date, '2024-08-10');
+  assert.equal(byId.get('exh-2025-06').start_date, '2025-03-25');
+  assert.equal(byId.get('exh-2025-07').start_date, '2025-04-27');
+
+  for (const e of data.exhibitions) {
+    assert.ok(String(e.source_url || '').startsWith('https://www.metmuseum.org/'), `Missing metmuseum.org URL on ${e.exhibition_id}`);
+    const imgPath = path.join(__dirname, '../gui', String(e.image_path || '').replace(/^\//, ''));
+    assert.ok(fs.existsSync(imgPath), `Missing exhibition image ${imgPath}`);
+    assert.ok(fs.statSync(imgPath).size > 4000, `Suspiciously small exhibition image ${imgPath}`);
+  }
+});

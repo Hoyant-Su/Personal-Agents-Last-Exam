@@ -94,6 +94,40 @@ function nowIso(ctx) {
   return (ctx && ctx.virtual_now) || '2026-11-08T10:00:00-05:00';
 }
 
+function isValidCalendarYmd(ymd) {
+  if (typeof ymd !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return false;
+  const [y, m, d] = ymd.split('-').map(Number);
+  if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+function stripAccents(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+function matchesAllTokens(query, haystack) {
+  const tokens = stripAccents(query)
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+  if (tokens.length === 0) return true;
+  const normHay = stripAccents(haystack);
+  return tokens.every((tok) => normHay.includes(tok));
+}
+
+function isStudyRoomEligible(art, galleryMap) {
+  if (!art) return false;
+  const gal = art.gallery_number && galleryMap ? galleryMap.get(String(art.gallery_number)) : null;
+  const eff = art.view_status === 'on_loan'
+    ? 'on_loan'
+    : (gal && gal.status === 'closed' ? 'off_view' : art.view_status);
+  if (eff !== 'off_view') return false;
+  return art.department === 'Drawings and Prints';
+}
+
 function dayOfWeekUtc(ymd) {
   // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
   return new Date(`${ymd}T12:00:00Z`).getUTCDay();
@@ -200,6 +234,10 @@ module.exports = {
   nyParts,
   todayYmd,
   nowIso,
+  isValidCalendarYmd,
+  stripAccents,
+  matchesAllTokens,
+  isStudyRoomEligible,
   dayOfWeekUtc,
   daysBetweenYmd,
   addOneYearYmd,

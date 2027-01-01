@@ -6,9 +6,11 @@ Collected sources (dataset.json): met-open-access-api (2026-12-30), met-exhibiti
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | artworks | all | 60 | 0 | 0 | 0 | real+mixed 100% |
 | galleries | all | 16 | 0 | 0 | 0 | real+mixed 100% |
-| exhibitions | 2025-01 | 2 | 0 | 0 | 0 | real+mixed+filled 100% |
+| exhibitions | 2024-08 | 1 | 0 | 0 | 0 | real+mixed+filled 100% |
+| exhibitions | 2024-09 | 1 | 0 | 0 | 0 | real+mixed+filled 100% |
+| exhibitions | 2024-11 | 1 | 0 | 0 | 0 | real+mixed+filled 100% |
 | exhibitions | 2025-02 | 2 | 0 | 0 | 0 | real+mixed+filled 100% |
-| exhibitions | 2025-03 | 2 | 0 | 0 | 0 | real+mixed+filled 100% |
+| exhibitions | 2025-03 | 1 | 0 | 0 | 0 | real+mixed+filled 100% |
 | exhibitions | 2025-04 | 1 | 0 | 0 | 0 | real+mixed+filled 100% |
 | exhibitions | 2025-05 | 3 | 0 | 0 | 0 | real+mixed+filled 100% |
 | exhibitions | 2025-09 | 2 | 0 | 0 | 0 | real+mixed+filled 100% |
@@ -29,7 +31,7 @@ Collected sources (dataset.json): met-open-access-api (2026-12-30), met-exhibiti
 | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | artworks | 60 | 60 | 1 | 0 MB | - | 60 | 100.0% |
 | galleries | 16 | 1 | 1 | 0 MB | - | 16 | 100.0% |
-| exhibitions | 19 | 1 | 1 | 0 MB | 2025-01 2, 2025-02 2, 2025-03 2, 2025-04 1, 2025-05 3, 2025-09 2, 2025-10 1, 2025-12 1, 2026-03 1, 2026-05 2, 2026-10 2 | 19 | 100.0% |
+| exhibitions | 19 | 1 | 1 | 0 MB | 2024-08 1, 2024-09 1, 2024-11 1, 2025-02 2, 2025-03 1, 2025-04 1, 2025-05 3, 2025-09 2, 2025-10 1, 2025-12 1, 2026-03 1, 2026-05 2, 2026-10 2 | 19 | 100.0% |
 
 ## Distributions, local collection against the seed
 
